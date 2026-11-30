@@ -1,40 +1,39 @@
 "use client";
 
-// 홈: 인사 + 검색바 → 날씨 배너 → 테마 칩 → "지금 가기 좋은 곳" → AI 플래너 안내
+// 홈: 큰 사진 슬라이드(인사 · 날씨 · 검색바) → 테마 칩 → "지금 가기 좋은 곳" → AI 플래너 안내
 import Link from "next/link";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
+import { HomeHero } from "@/components/HomeHero";
 import { SearchBar } from "@/components/SearchBar";
 import { SpotCard } from "@/components/SpotCard";
 import { ThemeChips } from "@/components/ThemeChips";
 import { WeatherBanner } from "@/components/WeatherBanner";
 import { ErrorBox, Loading } from "@/components/States";
 import { btnPrimary } from "@/components/ui";
-import { BRAND } from "@/lib/brand";
 import { buildQuery } from "@/lib/format";
 import { getMeta, getSpots, getWeather } from "@/lib/api";
+import { pickHeroSlides } from "@/lib/heroSlides";
 import { useAsync } from "@/hooks/useAsync";
+
+// 큰 사진 슬라이드에는 사진이 시원한 바다 테마 관광지를 씁니다.
+const loadHeroSpots = () => getSpots({ theme: "바다", size: 12 });
 
 export default function HomePage() {
   const router = useRouter();
   const meta = useAsync(getMeta);
   const weather = useAsync(getWeather);
+  const heroSpots = useAsync(loadHeroSpots);
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-4 pt-2">
-        <h1 className="text-3xl font-extrabold md:text-4xl">{BRAND.greeting}</h1>
-        <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />
-      </section>
-
-      {weather.data ? (
-        <WeatherBanner weather={weather.data} />
-      ) : weather.error ? (
-        <p role="status" className="rounded-card bg-sand px-4 py-3 text-sm text-muted">
-          날씨를 불러오지 못했어요. ({weather.error})
-        </p>
-      ) : null}
+    <div className="space-y-10">
+      {/* 사진을 못 불러와도(서버 꺼짐 등) 그라데이션 바탕 위에 인사말과 검색바는 그대로 보입니다 */}
+      <HomeHero
+        slides={heroSpots.data ? pickHeroSlides(heroSpots.data.items) : []}
+        weather={<WeatherBanner weather={weather.data} error={weather.error} />}
+        search={<SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />}
+      />
 
       <section aria-label="테마" className="space-y-3">
         <h2 className="text-lg font-bold">테마로 찾기</h2>
@@ -46,7 +45,13 @@ export default function HomePage() {
       </section>
 
       <section aria-label="지금 가기 좋은 곳" className="space-y-3">
-        <h2 className="text-lg font-bold">지금 가기 좋은 곳</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold">지금 가기 좋은 곳</h2>
+          <Link href="/explore" className="inline-flex items-center text-sm font-semibold text-secondary hover:underline">
+            전체 보기
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
         {/* 날씨 확인이 끝난 뒤에 불러옵니다. 날씨를 못 불러오면 비 안 오는 것으로 보고 실외 장소를 보여 줍니다. */}
         {weather.loading ? <Loading /> : <Recommended indoor={weather.data?.rainy_today ?? false} />}
       </section>

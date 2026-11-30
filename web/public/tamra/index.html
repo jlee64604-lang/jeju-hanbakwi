@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAMRA JEJU</title>
+<meta name="description" content="제주 신화 · 전통주 · 미식 페어링 · 여행 동선을 잇는 학습용 프로토타입">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+  TAMRA JEJU 프로토타입 — HTML/CSS/JS 한 파일.
+  왜 한 파일인가: 기획을 빨리 보여 주고 고치기 위한 시안이라, 서버 없이 파일만 열어도 돌아가게 했습니다.
+  색·모서리·글꼴은 아래 :root 토큰에서만 바꿉니다.
+*/
+:root {
+  --bg: #13100e;          /* 현무암 밤바다 */
+  --surface: #1d1916;
+  --surface-2: #27211c;
+  --ink: #f4ede3;
+  --muted: #b5a894;
+  --line: #3b332c;
+  --gold: #d6a650;        /* 술빛 · 장인의 금빛 */
+  --citrus: #f08a3c;      /* 감귤 */
+  --sea: #4fb3a6;         /* 동부 바다 */
+  --deep: #d6a650;        /* 코어(Deep) 구간 */
+  --light: #8fd1c4;       /* 라이트(Light) 구간 */
+  --card-paper: #fffaf0;  /* 기사님·직원에게 보여 줄 카드 바탕(밝아야 잘 읽힘) */
+  --card-ink: #111;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --pill: 999px;
+  --serif: "Noto Serif KR", "Noto Serif TC", "Apple SD Gothic Neo", serif;
+  --sans: "Noto Sans KR", "Noto Sans TC", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[lang="zh-TW"] {
+  --serif: "Noto Serif TC", "Noto Serif KR", serif;
+  --sans: "Noto Sans TC", "Noto Sans KR", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.serif { font-family: var(--serif); }
+.eyebrow { letter-spacing: .22em; text-transform: uppercase; font-size: 12px; color: var(--gold); font-weight: 700; }
+.muted { color: var(--muted); }
+
+/* 맨 위 안내 띠 */
+.notice { background: #2a1f14; color: #f1d8a8; font-size: 13px; text-align: center; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+
+/* 머리말 */
+header.top { position: sticky; top: 0; z-index: 20; background: rgb(19 16 14 / .85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; }
+.logo { font-family: var(--serif); font-weight: 900; letter-spacing: .12em; font-size: 18px; text-decoration: none; white-space: nowrap; }
+.logo small { color: var(--gold); font-weight: 500; letter-spacing: .05em; margin-left: 6px; font-size: 12px; }
+nav.links { display: flex; gap: 20px; font-size: 14px; }
+nav.links a { text-decoration: none; color: var(--muted); }
+nav.links a:hover { color: var(--ink); }
+.langs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); padding: 3px; }
+.langs button { white-space: nowrap; border: 0; background: transparent; padding: 5px 10px; border-radius: var(--pill); font-size: 13px; color: var(--muted); }
+.langs button[aria-pressed="true"] { background: var(--gold); color: #1a130b; font-weight: 700; }
+@media (max-width: 760px) { nav.links { display: none; } }
+@media (max-width: 420px) { .logo small { display: none; } } /* 좁은 폰에서 언어 단추 자리를 확보 */
+
+/* 첫 화면 */
+.hero { position: relative; overflow: hidden; padding: 96px 0 80px; border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgb(214 166 80 / .22), transparent 60%),
+    radial-gradient(800px 400px at 0% 110%, rgb(79 179 166 / .18), transparent 60%),
+    var(--bg); }
+.hero::after { /* 오름 능선 실루엣 */
+  content: ""; position: absolute; inset: auto 0 0 0; height: 140px; opacity: .55; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V96c120-10 200-60 300-62s170 46 260 44 160-80 290-82 210 70 320 70 180-36 270-38v112z' fill='%231d1916'/%3E%3Cpath d='M0 140v-20c160-6 260-40 380-40s200 34 330 32 240-48 360-46 230 40 370 42v32z' fill='%2327211c'/%3E%3C/svg%3E") bottom/100% 100% no-repeat; }
+.hero .wrap { position: relative; z-index: 1; }
+.hero h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(40px, 8vw, 84px); line-height: 1.05; margin: 14px 0 8px; letter-spacing: .04em; }
+.hero h1 span { color: var(--gold); }
+.hero .slogan { font-family: var(--serif); font-size: clamp(18px, 2.6vw, 26px); margin: 0 0 18px; }
+.hero .why-name { max-width: 620px; color: var(--muted); margin: 0 0 28px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--pill); padding: 12px 22px; font-weight: 700; text-decoration: none; border: 1px solid transparent; font-size: 15px; }
+.btn-gold { background: var(--gold); color: #1a130b; }
+.btn-gold:hover { background: #e5b862; }
+.btn-ghost { border-color: var(--line); background: var(--surface); }
+.btn-ghost:hover { border-color: var(--gold); }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+
+section.block { padding: 72px 0; border-bottom: 1px solid var(--line); }
+section.block h2 { font-family: var(--serif); font-size: clamp(26px, 4vw, 38px); margin: 8px 0 12px; line-height: 1.25; }
+section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
+
+/* 세 가지 문제 → 해결 */
+.pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 860px) { .pains { grid-template-columns: 1fr; } }
+.pain { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.pain .num { font-family: var(--serif); color: var(--gold); font-size: 28px; font-weight: 900; }
+.pain h3 { margin: 6px 0 8px; font-size: 18px; }
+.pain p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* 코스 고르기 */
+.deities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+@media (max-width: 860px) { .deities { grid-template-columns: 1fr; } }
+.deity { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden; }
+.deity::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent, var(--gold)); opacity: .5; }
+.deity[aria-pressed="true"] { border-color: var(--accent, var(--gold)); background: var(--surface-2); }
+.deity[aria-pressed="true"]::before { opacity: 1; }
+.deity .glyph { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--accent, var(--gold)); }
+.deity strong { display: block; font-family: var(--serif); font-size: 19px; margin-top: 10px; }
+.deity span { display: block; color: var(--muted); font-size: 14px; }
+
+/* 코스 상세 */
+.course { display: grid; gap: 18px; }
+.course-head { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .course-head { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.panel h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.panel.myth-panel { position: relative; overflow: hidden; }
+.panel.myth-panel .watermark { position: absolute; right: -10px; bottom: -40px; font-family: var(--serif); font-size: 220px; line-height: 1; color: var(--accent, var(--gold)); opacity: .09; pointer-events: none; }
+.myth { position: relative; font-family: var(--serif); font-size: clamp(20px, 2.6vw, 26px); line-height: 1.5; margin: 0 0 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { border: 1px solid var(--line); border-radius: var(--pill); padding: 4px 12px; font-size: 13px; color: var(--muted); }
+
+/* 테이스팅 그래프 */
+.spirit-name { font-family: var(--serif); font-size: 22px; margin: 0 0 4px; }
+.meter { display: grid; grid-template-columns: 64px 1fr 22px; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; }
+.meter .dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.meter .dots i { height: 10px; border-radius: var(--pill); background: var(--line); }
+.meter .dots i.on { background: var(--accent, var(--gold)); }
+.meter b { text-align: right; font-variant-numeric: tabular-nums; }
+.flavor { margin: 12px 0 0; font-style: italic; color: var(--ink); }
+
+/* 코어 × 라이트 동선 */
+.route { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; }
+@media (max-width: 860px) { .route { grid-template-columns: 1fr; } }
+.stop { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; position: relative; }
+.stop .kind { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 3px 10px; border-radius: var(--pill); }
+.stop.deep .kind { background: rgb(214 166 80 / .15); color: var(--deep); }
+.stop.light .kind { background: rgb(143 209 196 / .15); color: var(--light); }
+.stop.light { border-style: dashed; }
+.stop .seg { color: var(--muted); font-size: 13px; margin: 12px 0 2px; }
+.stop h4 { font-family: var(--serif); font-size: 19px; margin: 0 0 8px; }
+.stop p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.route-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+
+/* 라스트 마일 */
+.lastmile { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .lastmile { grid-template-columns: 1fr; } }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.steps li { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px; }
+.shot { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-family: var(--serif); font-weight: 900; font-size: 30px; color: #1a130b;
+  background: linear-gradient(135deg, var(--accent, var(--gold)), #6b5a43); position: relative; }
+.shot small { position: absolute; bottom: 4px; font-family: var(--sans); font-size: 10px; font-weight: 500; color: rgb(0 0 0 / .65); }
+.steps .ko { display: block; font-size: 13px; color: var(--muted); }
+.lm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* 메뉴 디코더 */
+.decoder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 860px) { .decoder { grid-template-columns: 1fr; } }
+.dish { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.dish .kname { font-family: var(--serif); font-size: 34px; font-weight: 900; line-height: 1.1; }
+.dish .roman { color: var(--muted); font-size: 14px; }
+.wrong { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #f0a39a; }
+.wrong s { text-decoration-thickness: 2px; }
+.proper { font-weight: 700; font-size: 17px; color: var(--gold); }
+.dish p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.pair { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.dish .btn { margin-top: auto; }
+
+/* 크게 보여 주는 카드(택시 · 주문) */
+dialog.show-card { border: 0; padding: 0; background: transparent; width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); color: var(--card-ink); }
+dialog.show-card::backdrop { background: rgb(0 0 0 / .75); }
+.paper { background: var(--card-paper); border-radius: var(--radius); padding: 28px 24px; text-align: center; }
+.paper .for { font-size: 15px; color: #6b5f4f; margin: 0 0 12px; }
+.paper .big { font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: clamp(28px, 6.5vw, 46px); line-height: 1.35; margin: 0 0 16px; word-break: keep-all; }
+.paper .meaning { font-size: 15px; color: #4b4237; margin: 0 0 18px; }
+.qty[hidden] { display: none; } /* 택시 카드에는 수량이 없으므로 숨김(아래 display 가 hidden 을 덮지 않게) */
+.qty { display: inline-flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+.qty button { width: 48px; height: 48px; border-radius: var(--pill); border: 2px solid #111; background: #fff; font-size: 24px; font-weight: 700; color: #111; }
+.qty output { font-size: 28px; font-weight: 700; min-width: 3ch; }
+.paper .close { background: #111; color: #fff; border: 0; border-radius: var(--pill); padding: 12px 28px; font-weight: 700; }
+
+footer { padding: 40px 0 64px; color: var(--muted); font-size: 13px; }
+footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="notice" id="notice"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top">TAMRA JEJU<small id="logoSub"></small></a>
+    <nav class="links" aria-label="sections">
+      <a href="#courses" data-t="navCourses"></a>
+      <a href="#lastmile" data-t="navLastMile"></a>
+      <a href="#decoder" data-t="navDecoder"></a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="ko">한국어</button>
+      <button type="button" data-lang="zh-TW">繁中</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Myth &amp; Spirits</div>
+      <h1>TAMRA <span>JEJU</span></h1>
+      <p class="slogan" data-t="slogan"></p>
+      <p class="why-name" data-t="whyName"></p>
+      <div class="ctas">
+        <a class="btn btn-gold" href="#courses" data-t="ctaCourses"></a>
+        <a class="btn btn-ghost" href="#decoder" data-t="ctaDecoder"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="whyTitle">
+    <div class="wrap">
+      <div class="eyebrow">Why TAMRA</div>
+      <h2 id="whyTitle" data-t="whyTitle"></h2>
+      <div class="pains" id="pains"></div>
+    </div>
+  </section>
+
+  <section class="block" id="courses" aria-labelledby="coursesTitle">
+    <div class="wrap">
+      <div class="eyebrow">Courses · Terroir &amp; Tasting</div>
+      <h2 id="coursesTitle" data-t="coursesTitle"></h2>
+      <p class="lead" data-t="coursesLead"></p>
+      <div class="deities" id="deities" role="group"></div>
+      <div class="course" id="course" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="block" id="lastmile" aria-labelledby="lmTitle">
+    <div class="wrap">
+      <div class="eyebrow">Last-Mile Guide</div>
+      <h2 id="lmTitle" data-t="lmTitle"></h2>
+      <p class="lead" data-t="lmLead"></p>
+      <div class="lastmile" id="lastmileBody"></div>
+    </div>
+  </section>
+
+  <section class="block" id="decoder" aria-labelledby="decTitle">
+    <div class="wrap">
+      <div class="eyebrow">Menu Decoder · Point &amp; Order</div>
+      <h2 id="decTitle" data-t="decTitle"></h2>
+      <p class="lead" data-t="decLead"></p>
+      <div class="decoder" id="decoderBody"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="serif" style="color:var(--ink)">TAMRA JEJU : Myth &amp; Spirits · 타무라 제주</p>
+    <p data-t="footer1"></p>
+    <p data-t="footer2"></p>
+  </div>
+</footer>
+
+<dialog class="show-card" id="showCard" aria-labelledby="cardBig">
+  <div class="paper">
+    <p class="for" id="cardFor"></p>
+    <p class="big" id="cardBig" lang="ko"></p>
+    <div class="qty" id="cardQty" hidden>
+      <button type="button" id="qtyMinus" aria-label="-">−</button>
+      <output id="qtyOut">1</output>
+      <button type="button" id="qtyPlus" aria-label="+">+</button>
+    </div>
+    <p class="meaning" id="cardMeaning"></p>
+    <button type="button" class="close" id="cardClose"></button>
+  </div>
+</dialog>
+
+<script>
+// ───────── 화면 문구 (세 언어) ─────────
+const UI = {
+  ko: {
+    notice: "학습용 결과물입니다. 공식 안내가 아닙니다. 길 안내·가게 정보는 예시이니 방문 전 꼭 확인하세요.",
+    logoSub: "타무라 제주",
+    navCourses: "신화 코스", navLastMile: "길 안내", navDecoder: "메뉴 디코더",
+    slogan: "신의 술을 마시고, 전설을 걷다",
+    whyName: "‘탐라(耽羅)’는 고대 해상왕국이었던 제주의 옛 이름입니다. 신화와 역사, 화산섬의 시간과 사람의 이야기를 술 한 잔에 켜켜이 담아 빚는다는 뜻으로 ‘TAMRA’라 이름 붙였습니다.",
+    ctaCourses: "신화 코스 보기", ctaDecoder: "메뉴 디코더",
+    whyTitle: "제주 로컬 여행의 세 가지 벽을 넘습니다",
+    pains: [
+      ["서사가 있는 여행", "단순한 관광지 목록이 아니라, 1만 8천 신의 이야기와 전통주의 떼루아로 양조장·중산간·서귀포까지 찾아갈 이유를 만듭니다."],
+      ["끊기지 않는 길", "구글 지도 핀, 버스 하차 후 3단계 길 안내, 그리고 택시 기사님께 그대로 보여 줄 한국어 큰 글씨 카드."],
+      ["오역 없는 메뉴", "‘몸국’은 Body Soup가 아닙니다. 이야기로 읽는 메뉴 디코더와 직원에게 내미는 주문 카드."],
+    ],
+    coursesTitle: "세 여신의 길, 세 가지 술",
+    coursesLead: "코스마다 신화 → 양조장 테이스팅 → 향토 페어링 식사(코어)에, 가볍게 쉬어 가는 카페·산책(라이트)을 섞었습니다.",
+    myth: "신화", region: "지역", landmark: "근처 명소",
+    spirit: "이 코스의 술", ingredients: "원료", sweetness: "당도", acidity: "산미", body: "바디감",
+    routeTitle: "코어 × 라이트 동선",
+    deep: "코어 · Deep", light: "라이트 · Light",
+    deepDesc: "이야기와 맛을 깊게", lightDesc: "쉬어 가는 리프레시 스톱",
+    seg1: "구간 1 · 신화 & 양조장 테이스팅", seg2: "구간 2 · 향토 페어링 식사", seg3: "구간 3 · 카페 · 디저트 · 산책",
+    seg1Body: (c) => `‘왜 이 술이 여기 있는가’ — ${c.deityName}의 이야기와 함께 양조장에서 직접 맛봅니다.`,
+    lmTitle: "정류장에서 양조장 문 앞까지",
+    lmLead: "한국에서는 구글 지도의 도보·대중교통 안내가 끊기기 쉽습니다. 마지막 몇백 미터는 사진 3컷과 한국어 카드로 이어 갑니다.",
+    lmFor: (c) => `${c.deityName} 코스`,
+    walk: "버스 하차 후 걷는 길", photoSoon: "사진 준비 중",
+    taxiTitle: "택시 기사님께 보여 주세요", taxiBtn: "기사님용 카드 크게 보기", mapBtn: "구글 지도에서 핀 보기",
+    taxiFor: "기사님께 이 화면을 보여 주세요", meaningLabel: "뜻",
+    decTitle: "메뉴 디코더 — 이름 뒤의 이야기",
+    decLead: "기계 번역이 만든 오해를 풀고, 어울리는 술까지 알려 드립니다. 마음에 들면 주문 카드를 직원에게 보여 주세요.",
+    wrongLabel: "기계 번역", orderBtn: "직원에게 주문 카드 보여 주기",
+    orderFor: "직원분께 이 화면을 보여 주세요",
+    orderMeaning: (d) => `‘${d.korean}’ 주문 카드입니다.`,
+    pairLabel: "페어링",
+    close: "닫기",
+    footer1: "지나친 음주는 건강을 해칩니다. 술을 마신 뒤에는 절대 운전하지 마세요.",
+    footer2: "중국어(번체)·영어 번역은 원어민 검수 전입니다. 가게 이름은 예시이며 운영 여부를 확인하지 않았습니다.",
+  },
+  "zh-TW": {
+    notice: "本頁為學習用作品，並非官方資訊。路線與店家資訊僅為範例，出發前請再次確認。",
+    logoSub: "耽羅濟州",
+    navCourses: "神話路線", navLastMile: "最後一哩", navDecoder: "菜單解碼",
+    slogan: "飲眾神之酒，行傳說之路",
+    whyName: "「耽羅（TAMRA）」是濟州的古名，一個古老的海上王國。我們將神話與歷史、火山島的時光與人們的故事，一層層釀進每一杯酒裡。",
+    ctaCourses: "查看神話路線", ctaDecoder: "菜單解碼",
+    whyTitle: "跨越濟州在地旅行的三道牆",
+    pains: [
+      ["值得繞路的故事", "不只是景點清單——一萬八千神話與傳統酒的風土，給你深入釀酒廠、中山間與西歸浦的理由。"],
+      ["路不再中斷", "Google 地圖定位、公車下車後三步驟步行指引，以及可直接出示給司機的韓文大字卡。"],
+      ["不再誤譯的菜單", "「몸국」不是 Body Soup。用故事讀懂菜單，再把點餐卡出示給店員。"],
+    ],
+    coursesTitle: "三位女神之路，三種酒",
+    coursesLead: "每條路線結合 神話 → 釀酒廠品飲 → 在地餐酒搭配（核心），再加入輕鬆的咖啡・散步（輕量）喘口氣。",
+    myth: "神話", region: "區域", landmark: "附近景點",
+    spirit: "本路線的酒", ingredients: "原料", sweetness: "甜度", acidity: "酸度", body: "酒體",
+    routeTitle: "核心 × 輕量 路線",
+    deep: "核心 · Deep", light: "輕量 · Light",
+    deepDesc: "深入故事與風味", lightDesc: "喘口氣的充電站",
+    seg1: "第一段 · 神話與釀酒廠品飲", seg2: "第二段 · 在地餐酒搭配", seg3: "第三段 · 咖啡・甜點・散步",
+    seg1Body: (c) => `「為什麼這款酒會在這裡？」——聆聽 ${c.deityName} 的故事，品嚐 ${c.spiritName}。`,
+    lmTitle: "從公車站到釀酒廠門口",
+    lmLead: "在韓國，Google 地圖的步行與大眾運輸導航經常中斷。最後幾百公尺，就用三張照片與韓文卡接上。",
+    lmFor: (c) => `${c.deityName} 路線`,
+    walk: "公車下車後的步行路線", photoSoon: "照片準備中",
+    taxiTitle: "請出示給計程車司機", taxiBtn: "放大司機用韓文卡", mapBtn: "在 Google 地圖查看",
+    taxiFor: "請將此畫面出示給司機", meaningLabel: "意思",
+    decTitle: "菜單解碼——名字背後的故事",
+    decLead: "解開機器翻譯造成的誤會，也告訴你適合搭配的酒。喜歡的話，就把點餐卡出示給店員。",
+    wrongLabel: "機器翻譯", orderBtn: "出示點餐卡給店員",
+    orderFor: "請將此畫面出示給店員",
+    orderMeaning: (d) => `這是點「${d.korean}」的卡片。`,
+    pairLabel: "餐酒搭配",
+    close: "關閉",
+    footer1: "飲酒過量有害健康。飲酒後請勿開車。",
+    footer2: "繁體中文與英文翻譯尚未經母語人士審閱。店名僅為範例，未確認營業狀況。",
+  },
+  en: {
+    notice: "A learning project — not an official guide. Directions and shop details are examples; please check before you go.",
+    logoSub: "Myth & Spirits",
+    navCourses: "Myth Courses", navLastMile: "Last Mile", navDecoder: "Menu Decoder",
+    slogan: "Drink the Spirits of Gods, Walk the Legends",
+    whyName: "TAMRA (耽羅) is the ancient name of Jeju — once a seafaring kingdom. We infuse its myths, history, volcanic time and people’s stories, layer by layer, into every glass.",
+    ctaCourses: "Explore the courses", ctaDecoder: "Menu Decoder",
+    whyTitle: "Three walls of local Jeju travel — and how we cross them",
+    pains: [
+      ["Stories worth the detour", "Not another list of sights. 18,000 gods and the terroir of traditional spirits give you a reason to reach breweries, the mid-mountains and Seogwipo."],
+      ["No more dead ends", "Google Maps pins, 3-step walking directions from the bus stop, and a big-letter Korean card you can hand to a taxi driver."],
+      ["Menus without mistranslation", "‘Mom-guk’ is not Body Soup. A story-driven Menu Decoder and a Point & Order card for the staff."],
+    ],
+    coursesTitle: "Three goddesses, three paths, three spirits",
+    coursesLead: "Each course pairs myth → brewery tasting → local pairing meal (Deep) with an easy café or stroll (Light) to recharge.",
+    myth: "Myth", region: "Region", landmark: "Nearby",
+    spirit: "Spirit of this course", ingredients: "Ingredients", sweetness: "Sweet", acidity: "Acidity", body: "Body",
+    routeTitle: "Deep × Light route",
+    deep: "Deep", light: "Light",
+    deepDesc: "Story and flavor, in depth", lightDesc: "A refresh stop",
+    seg1: "Leg 1 · Myth & Brewery Tasting", seg2: "Leg 2 · Local Pairing Meal", seg3: "Leg 3 · Café · Dessert · Stroll",
+    seg1Body: (c) => `“Why is this spirit made here?” — hear the story of ${c.deityName} while tasting ${c.spiritName}.`,
+    lmTitle: "From the bus stop to the brewery door",
+    lmLead: "Google Maps walking and transit directions often break off in Korea. We bridge the last few hundred meters with three photo steps and a Korean card.",
+    lmFor: (c) => `${c.deityName} course`,
+    walk: "Walking from the bus stop", photoSoon: "Photo coming",
+    taxiTitle: "Show this to your taxi driver", taxiBtn: "Open the driver card", mapBtn: "Open pin in Google Maps",
+    taxiFor: "Please show this screen to the driver", meaningLabel: "Meaning",
+    decTitle: "Menu Decoder — the story behind the name",
+    decLead: "We untangle machine-translation mix-ups and tell you which spirit to pair. Like it? Show the order card to the staff.",
+    wrongLabel: "Machine translation", orderBtn: "Show order card to staff",
+    orderFor: "Please show this screen to the staff",
+    orderMeaning: (d) => `This card orders “${d.korean}”.`,
+    pairLabel: "Pairing",
+    close: "Close",
+    footer1: "Drinking too much harms your health. Never drive after drinking.",
+    footer2: "Traditional Chinese and English translations have not been reviewed by native speakers. Shop names are examples; opening status not verified.",
+  },
+};
+
+// ───────── 콘텐츠 (기획서 JSON을 세 언어로) ─────────
+// 택시 카드와 주문 카드의 큰 글씨는 기사님·직원이 읽으므로 언제나 한국어(ko)만 씁니다.
+const COURSES = [
+  {
+    id: "seolmundae", glyph: "創", accent: "#d6a650",
+    mapQuery: "성읍민속마을",
+    tasting: { sweetness: 3, acidity: 2, body: 4 },
+    ko: {
+      deity: "설문대할망", theme: "창조와 풍요의 코스", region: "서귀포 · 중산간 라인",
+      myth: "거대한 몸으로 한라산과 360여 개 오름을 빚어낸 제주 창조·풍요의 여신.",
+      spirit: "오메기술 & 고소리술", ingredients: "제주 차좁쌀, 화산암반수, 누룩",
+      flavor: "구수한 곡물의 단맛과 화산암반수의 묵직하고 깔끔한 피니시",
+      food: "몸국 & 돔베고기", pairing: "잔칫날 돼지 육수에 모자반을 넣어 끓인 의례 음식으로, 맑은 약주·증류주가 육향을 깔끔하게 잡아 줍니다.",
+      place: "보롬왓 & 서귀포 로컬 보리·제철과일 디저트 카페", activity: "계절 꽃밭 산책 및 메밀 라떼·메밀 크루아상으로 가벼운 리프레시",
+      landmark: "한라산 영실기암 / 성산일출봉",
+      taxi: "기사님, 서귀포 표선면 성읍민속마을 인근 로컬 양조장으로 모셔다 주세요.",
+      steps: ["버스 정류장 하차 후 돌담길 방향으로 50m 직진", "감귤밭 사잇길 붉은 지붕 표지판에서 우회전", "현무암 대문 안쪽 양조장 입구 도착"],
+    },
+    "zh-TW": {
+      deity: "Seolmundae Halmang（創世女神）", theme: "創世與豐饒之旅", region: "西歸浦・中山間路線",
+      myth: "以巨大身軀堆出漢拏山與三百六十多座寄生火山（오름）的濟州創世與豐饒女神。",
+      spirit: "Omegi 酒 與 Gosori 燒酒", ingredients: "濟州糯小米、火山岩盤水、麴（누룩）",
+      flavor: "穀物的香甜，搭配火山岩盤水帶來的厚實而俐落的尾韻",
+      food: "馬尾藻豬肉湯（몸국）與 砧板白切肉（돔베고기）", pairing: "宴席日以豬骨湯加入馬尾藻熬煮的儀式料理，清澈的藥酒或蒸餾酒能俐落地化解肉香的厚重。",
+      place: "Boromwat（보롬왓）與西歸浦在地大麥・當季水果甜點咖啡廳", activity: "漫步季節花田，再以蕎麥拿鐵、蕎麥可頌輕鬆充電",
+      landmark: "漢拏山靈室奇岩 / 城山日出峰",
+      taxiMeaning: "司機您好，請載我到西歸浦表善面城邑民俗村附近的在地釀酒廠。",
+      steps: ["公車站下車後，朝石牆小路直走 50 公尺", "在橘子園小路間的紅屋頂指示牌右轉", "穿過玄武岩大門，抵達釀酒廠入口"],
+    },
+    en: {
+      deity: "Seolmundae Halmang", theme: "Course of Creation & Abundance", region: "Seogwipo · Mid-mountain line",
+      myth: "The giant goddess who shaped Hallasan and more than 360 oreum (volcanic cones) with her own body — Jeju’s mother of creation and abundance.",
+      spirit: "Omegi-sul & Gosori-sul", ingredients: "Jeju glutinous millet, volcanic bedrock water, nuruk (traditional starter)",
+      flavor: "Nutty grain sweetness with a weighty, clean finish from volcanic bedrock water",
+      food: "Mom-guk & Dombe-gogi", pairing: "A ceremonial feast dish of pork broth simmered with gulfweed; a clear yakju or distilled spirit cleanly lifts the richness of the pork.",
+      place: "Boromwat & Seogwipo local barley / seasonal-fruit dessert cafés", activity: "Stroll the seasonal flower fields, then recharge with a buckwheat latte and buckwheat croissant",
+      landmark: "Hallasan Yeongsil Rocks / Seongsan Ilchulbong",
+      taxiMeaning: "Driver, please take me to the local brewery near Seongeup Folk Village, Pyoseon-myeon, Seogwipo.",
+      steps: ["Get off at the bus stop and walk 50 m straight toward the stone-wall lane", "Turn right at the red-roof sign between the tangerine orchards", "Arrive at the brewery entrance behind the basalt gate"],
+    },
+  },
+  {
+    id: "yeongdeung", glyph: "風", accent: "#4fb3a6",
+    mapQuery: "김녕 해안도로",
+    tasting: { sweetness: 4, acidity: 5, body: 2 },
+    ko: {
+      deity: "영등할망", theme: "바람과 바다의 코스", region: "동부 해안 (구좌 · 김녕 · 성산)",
+      myth: "음력 2월 바람을 타고 제주에 와서 씨앗과 해산물의 풍요를 안겨 주고 떠나는 바람의 여신.",
+      spirit: "제주 감귤 와인 & 한라봉 증류주", ingredients: "제주 온주감귤, 한라봉, 해풍 맞은 과실",
+      flavor: "비 온 뒤 곶자왈의 상쾌함과 바다 바람을 머금은 시트러스 아로마",
+      food: "옥돔구이 & 성게미역국", pairing: "바다의 감칠맛과 담백한 흰살생선에 산뜻한 감귤 발효주의 산미가 완벽한 마리아주를 이룹니다.",
+      place: "김녕·구좌 바다 뷰 카페 (카페 무문 / 델문도 김녕 등)", activity: "에메랄드빛 바다와 풍력발전기를 배경으로 말차 크루아상·고구마 빵 티타임",
+      landmark: "우도 / 김녕 해안도로",
+      taxi: "기사님, 구좌읍 김녕 해안도로 인근 감귤 와이너리로 부탁드립니다.",
+      steps: ["해안도로 정류장 하차 후 바다를 등지고 골목 진입", "해녀 탈의장 벽화 지나 100m 직진", "돌하르방 두 기가 서 있는 감귤 창고 개조 양조장 도착"],
+    },
+    "zh-TW": {
+      deity: "Yeongdeung Halmang（風之女神）", theme: "風與海之旅", region: "東部海岸（舊左・金寧・城山）",
+      myth: "農曆二月乘風來到濟州，帶來種子與海產豐收後離去的風之女神。",
+      spirit: "濟州柑橘酒 與 漢拏峰蒸餾酒", ingredients: "濟州溫州蜜柑、漢拏峰、吹拂海風的果實",
+      flavor: "雨後 Gotjawal 森林的清新，與飽含海風的柑橘香氣",
+      food: "烤方頭魚 與 海膽海帶湯", pairing: "海洋的鮮味與清淡白肉魚，配上柑橘發酵酒的清爽酸度，形成完美的搭配。",
+      place: "金寧・舊左海景咖啡廳（如 Cafe Mumun、Delmoondo 金寧）", activity: "以翡翠色大海與風力發電機為背景，享用抹茶可頌與地瓜麵包下午茶",
+      landmark: "牛島 / 金寧海岸道路",
+      taxiMeaning: "司機您好，請載我到舊左邑金寧海岸道路附近的柑橘酒莊。",
+      steps: ["在海岸道路站下車，背對大海走進巷子", "經過海女更衣室壁畫後直走 100 公尺", "抵達門口立著兩座石爺爺的柑橘倉庫改建釀酒廠"],
+    },
+    en: {
+      deity: "Yeongdeung Halmang", theme: "Course of Wind & Sea", region: "East coast (Gujwa · Gimnyeong · Seongsan)",
+      myth: "The wind goddess who rides the winds to Jeju in the second lunar month, leaves seeds and the bounty of the sea, then departs.",
+      spirit: "Jeju Tangerine Wine & Hallabong Spirit", ingredients: "Jeju satsuma mandarin, Hallabong, fruit ripened in the sea breeze",
+      flavor: "Citrus aromas carrying the freshness of a gotjawal forest after rain and the sea wind",
+      food: "Grilled Okdom (tilefish) & Sea-urchin Seaweed Soup", pairing: "The bright acidity of fermented tangerine wine meets ocean umami and delicate white fish — a perfect marriage.",
+      place: "Ocean-view cafés in Gimnyeong · Gujwa (e.g. Cafe Mumun, Delmoondo Gimnyeong)", activity: "Tea time with matcha croissants and sweet-potato bread against an emerald sea and wind turbines",
+      landmark: "Udo Island / Gimnyeong Coastal Road",
+      taxiMeaning: "Driver, please take me to the tangerine winery near Gimnyeong Coastal Road in Gujwa-eup.",
+      steps: ["Get off at the coastal-road stop and enter the alley with the sea at your back", "Pass the haenyeo changing-house mural and walk 100 m straight", "Arrive at the converted tangerine-warehouse brewery guarded by two dol hareubang statues"],
+    },
+  },
+  {
+    id: "jacheongbi", glyph: "穀", accent: "#f08a3c",
+    mapQuery: "애월읍 새별오름",
+    tasting: { sweetness: 2, acidity: 3, body: 3 },
+    ko: {
+      deity: "자청비와 문도령", theme: "농경과 개척의 코스", region: "서부 · 애월 · 한림 라인",
+      myth: "금기와 시련을 스스로 이겨 내고 하늘에서 오곡의 씨앗을 가져온 주체적인 농경의 여신.",
+      spirit: "제주 메밀 소주 & 보리 막걸리", ingredients: "제주 메밀, 겉보리, 허브",
+      flavor: "고소한 메밀의 견과류 향과 허브의 은은한 여운",
+      food: "제주 흑돼지 구이 & 빙떡", pairing: "메밀전병에 무채를 말아 낸 빙떡과 흑돼지의 풍미를 구수한 메밀 증류주가 깔끔하게 정리합니다.",
+      place: "애월·한림 감성 건축 카페 (레이지 펌프 / 슬로우보트 / 노티드 애월)", activity: "한라봉·우도 땅콩 도넛과 스페셜티 커피로 트렌디한 제주 무드 즐기기",
+      landmark: "새별오름 억새밭 / 서귀포 치유의 숲",
+      taxi: "기사님, 애월읍 중산간 메밀 양조장 체험관 앞으로 가 주세요.",
+      steps: ["읍면순환버스 정류장 하차 후 오름 방향 80m 이동", "삼나무 숲길 입구 안내판에서 좌회전", "전통 옹기들이 놓인 양조장 마당 도착"],
+    },
+    "zh-TW": {
+      deity: "Jacheongbi 與 Mundoryeong（農耕女神）", theme: "農耕與開拓之旅", region: "西部・涯月・翰林路線",
+      myth: "憑自己的力量克服禁忌與考驗，從天上帶回五穀種子的自主農耕女神。",
+      spirit: "濟州蕎麥燒酒 與 大麥馬格利", ingredients: "濟州蕎麥、帶殼大麥、香草",
+      flavor: "蕎麥的堅果香氣與香草淡淡的餘韻",
+      food: "烤濟州黑豬肉 與 蕎麥蘿蔔捲餅（빙떡）", pairing: "以蕎麥煎餅捲入蘿蔔絲的 빙떡 與黑豬肉的濃郁風味，由香醇的蕎麥蒸餾酒俐落收尾。",
+      place: "涯月・翰林建築感咖啡廳（Lazy Pump / Slowboat / Knotted 涯月）", activity: "以漢拏峰、牛島花生甜甜圈與精品咖啡，感受時下濟州氛圍",
+      landmark: "曉星岳芒草原 / 西歸浦治癒之林",
+      taxiMeaning: "司機您好，請載我到涯月邑中山間的蕎麥釀酒體驗館門口。",
+      steps: ["在邑面循環公車站下車，朝寄生火山方向走 80 公尺", "在杉木林步道入口的指示牌左轉", "抵達擺滿傳統甕缸的釀酒廠庭院"],
+    },
+    en: {
+      deity: "Jacheongbi & Mundoryeong", theme: "Course of Farming & Pioneering", region: "West · Aewol · Hallim line",
+      myth: "The self-determined goddess of farming who overcame taboos and trials on her own and brought the seeds of the five grains down from heaven.",
+      spirit: "Jeju Buckwheat Soju & Barley Makgeolli", ingredients: "Jeju buckwheat, hulled barley, herbs",
+      flavor: "Nutty buckwheat aroma with a gentle herbal finish",
+      food: "Grilled Jeju Black Pork & Bing-tteok", pairing: "A nutty buckwheat spirit neatly rounds off bing-tteok — buckwheat crepes rolled around radish — and rich black pork.",
+      place: "Design-architecture cafés in Aewol · Hallim (Lazy Pump / Slowboat / Knotted Aewol)", activity: "Soak up the trendy Jeju mood with Hallabong and Udo-peanut doughnuts and specialty coffee",
+      landmark: "Saebyeol Oreum silver-grass field / Seogwipo Healing Forest",
+      taxiMeaning: "Driver, please take me to the buckwheat brewery experience center in the mid-mountain area of Aewol-eup.",
+      steps: ["Get off at the town circular-bus stop and walk 80 m toward the oreum", "Turn left at the sign at the entrance of the cedar forest path", "Arrive at the brewery yard lined with traditional onggi jars"],
+    },
+  },
+];
+
+const DISHES = [
+  {
+    korean: "몸국", romanized: "Mom-guk", wrong: "Body Soup",
+    ko: { proper: "제주 모자반 돼지고기 해장국", story: "제주의 큰 잔칫날, 귀한 돼지를 삶은 육수에 바다 해조류인 ‘모자반(제주어로 몸)’을 넣어 끓인 전통 의례 음식입니다.", pairing: "15도 내외의 맑은 청주(오메기술)와 페어링하면 묵직한 육향과 바다 내음이 조화를 이룹니다." },
+    "zh-TW": { proper: "濟州馬尾藻豬肉湯", story: "濟州盛大宴席的傳統儀式料理：以珍貴的豬肉熬成高湯，再加入海藻「馬尾藻」（濟州話稱為「몸」）燉煮而成。", pairing: "搭配約 15 度的清酒（Omegi 酒），厚實肉香與海潮氣息相得益彰。" },
+    en: { proper: "Jeju Gulfweed & Pork Broth", story: "A ceremonial dish for Jeju’s great feast days: precious pork is boiled into a broth and simmered with mojaban gulfweed — called ‘mom’ in Jeju dialect.", pairing: "Pair with a clear cheongju (Omegi-sul) of around 15% ABV — the rich pork and briny sea notes come together." },
+  },
+  {
+    korean: "빙떡", romanized: "Bing-tteok", wrong: "Ice Rice Cake",
+    ko: { proper: "제주 메밀 무채 전병", story: "메밀 반죽을 얇게 부쳐 삶은 무채 소를 돌돌 말아 낸 제주 대표 향토 음식으로, 농경의 신 자청비가 가져온 메밀 문화를 상징합니다.", pairing: "은은한 단맛의 보리 막걸리 또는 메밀 증류주와 잘 어울립니다." },
+    "zh-TW": { proper: "濟州蕎麥蘿蔔絲捲餅", story: "將蕎麥麵糊煎成薄餅，捲入燙熟蘿蔔絲的濟州代表鄉土料理，象徵農耕女神 Jacheongbi 帶來的蕎麥文化。", pairing: "適合搭配微甜的大麥馬格利或蕎麥蒸餾酒。" },
+    en: { proper: "Jeju Buckwheat Crepe with Radish Filling", story: "A signature Jeju dish: thin buckwheat crepes rolled around boiled shredded radish. It symbolizes the buckwheat culture brought by Jacheongbi, goddess of farming.", pairing: "Goes well with gently sweet barley makgeolli or a buckwheat spirit." },
+  },
+  {
+    korean: "돔베고기", romanized: "Dombe-gogi", wrong: "Cutting Board Meat",
+    ko: { proper: "나무 도마 수육", story: "‘돔베’는 도마의 제주어로, 갓 삶아 낸 흑돼지 수육을 나무 도마 위에서 바로 썰어 내어 따뜻함과 육즙을 유지하는 방식입니다.", pairing: "도수가 높은 고소리술(증류식 소주) 한 잔을 곁들이면 입안이 깔끔해집니다." },
+    "zh-TW": { proper: "木砧板白切黑豬肉", story: "「돔베」是濟州話的砧板。剛煮好的黑豬白切肉直接在木砧板上切片端上，保留溫度與肉汁。", pairing: "搭配一杯高度數的 Gosori 燒酒（蒸餾式燒酒），口中更加清爽。" },
+    en: { proper: "Jeju Boiled Pork Slices on a Wooden Board", story: "‘Dombe’ means cutting board in Jeju dialect. Freshly boiled black pork is sliced right on the wooden board, keeping it warm and juicy.", pairing: "A glass of strong gosori-sul (distilled soju) alongside leaves the palate clean." },
+  },
+];
+
+// ───────── 상태 ─────────
+// 언어 선택은 이 브라우저에만 기억합니다(저장이 막힌 환경에서도 화면은 그대로 돌아가게 try/catch).
+const LANGS = ["ko", "zh-TW", "en"];
+function loadLang() {
+  try { const v = localStorage.getItem("tamra-lang"); if (LANGS.includes(v)) return v; } catch (e) {}
+  const nav = (navigator.language || "").toLowerCase();
+  if (nav.startsWith("zh")) return "zh-TW";
+  if (nav.startsWith("ko")) return "ko";
+  return "en";
+}
+let lang = loadLang();
+let courseId = COURSES[0].id;
+
+const $ = (sel) => document.querySelector(sel);
+const t = (key) => UI[lang][key];
+const course = () => COURSES.find((c) => c.id === courseId);
+// 데이터는 이 파일 안의 고정 글이지만, 나중에 서버 글을 넣을 때를 대비해 HTML 로 해석되지 않게 바꿔 둡니다.
+const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+// 언어별 글 + 한국어 원문(택시 카드 · 걸음 원문)
+function courseText(c) {
+  const k = c.ko, l = c[lang];
+  return { ...l, taxi: k.taxi, stepsKo: k.steps, deityName: l.deity.replace(/（.*）/, ""), spiritName: l.spirit };
+}
+
+// ───────── 그리기 ─────────
+function renderStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  $("#notice").textContent = t("notice");
+  $("#logoSub").textContent = t("logoSub");
+  $("#cardClose").textContent = t("close");
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("#pains").innerHTML = t("pains").map(([h, p], i) =>
+    `<article class="pain"><div class="num">0${i + 1}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join("");
+}
+
+function renderDeities() {
+  $("#deities").setAttribute("aria-label", t("coursesTitle"));
+  $("#deities").innerHTML = COURSES.map((c) => {
+    const x = c[lang];
+    return `<button type="button" class="deity" data-course="${c.id}" aria-pressed="${c.id === courseId}" style="--accent:${c.accent}">
+      <div class="glyph" aria-hidden="true">${c.glyph}</div>
+      <strong>${esc(x.deity)}</strong>
+      <span>${esc(x.theme)} · ${esc(x.region)}</span>
+    </button>`;
+  }).join("");
+}
+
+function meter(label, value) {
+  const dots = [1, 2, 3, 4, 5].map((n) => `<i class="${n <= value ? "on" : ""}"></i>`).join("");
+  return `<div class="meter" role="img" aria-label="${esc(label)} ${value} / 5"><span>${esc(label)}</span><div class="dots" aria-hidden="true">${dots}</div><b aria-hidden="true">${value}</b></div>`;
+}
+
+function renderCourse() {
+  const c = course(), x = courseText(c);
+  $("#course").style.setProperty("--accent", c.accent);
+  $("#course").innerHTML = `
+    <div class="course-head">
+      <div class="panel myth-panel">
+        <div class="watermark" aria-hidden="true">${c.glyph}</div>
+        <h3>${esc(t("myth"))} · ${esc(x.deity)}</h3>
+        <p class="myth">${esc(x.myth)}</p>
+        <div class="tags">
+          <span class="tag">${esc(t("region"))} · ${esc(x.region)}</span>
+          <span class="tag">${esc(t("landmark"))} · ${esc(x.landmark)}</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>${esc(t("spirit"))}</h3>
+        <p class="spirit-name">${esc(x.spirit)}</p>
+        <p class="muted" style="margin:0 0 6px;font-size:14px">${esc(t("ingredients"))} · ${esc(x.ingredients)}</p>
+        ${meter(t("sweetness"), c.tasting.sweetness)}
+        ${meter(t("acidity"), c.tasting.acidity)}
+        ${meter(t("body"), c.tasting.body)}
+        <p class="flavor">“${esc(x.flavor)}”</p>
+      </div>
+    </div>
+    <div>
+      <h3 class="serif" style="font-size:22px;margin:12px 0 8px">${esc(t("routeTitle"))}</h3>
+      <div class="route-legend">
+        <span><b style="color:var(--deep)">●</b> ${esc(t("deep"))} — ${esc(t("deepDesc"))}</span>
+        <span><b style="color:var(--light)">●</b> ${esc(t("light"))} — ${esc(t("lightDesc"))}</span>
+      </div>
+      <div class="route">
+        <article class="stop deep"><span class="kind">${esc(t("deep"))}</span>
+          <p class="seg">${esc(t("seg1"))}</p><h4>${esc(x.spirit)}</h4><p>${esc(t("seg1Body")(x))}</p></article>
+        <article class="stop deep"><span class="kind">${esc(t("deep"))}</span>
+          <p class="seg">${esc(t("seg2"))}</p><h4>${esc(x.food)}</h4><p>${esc(x.pairing)}</p></article>
+        <article class="stop light"><span class="kind">${esc(t("light"))}</span>
+          <p class="seg">${esc(t("seg3"))}</p><h4>${esc(x.place)}</h4><p>${esc(x.activity)}</p></article>
+      </div>
+    </div>`;
+  renderLastMile();
+}
+
+function renderLastMile() {
+  const c = course(), x = courseText(c);
+  const steps = x.steps.map((s, i) => `
+    <li><div class="shot" aria-hidden="true">${i + 1}<small>${esc(t("photoSoon"))}</small></div>
+      <div>${esc(s)}${lang === "ko" ? "" : `<span class="ko" lang="ko">${esc(x.stepsKo[i])}</span>`}</div></li>`).join("");
+  const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.mapQuery);
+  $("#lastmileBody").style.setProperty("--accent", c.accent);
+  $("#lastmileBody").innerHTML = `
+    <div class="panel">
+      <h3>${esc(t("lmFor")(x))} · ${esc(t("walk"))}</h3>
+      <ol class="steps">${steps}</ol>
+    </div>
+    <div class="panel">
+      <h3>${esc(t("taxiTitle"))}</h3>
+      <p class="serif" lang="ko" style="font-size:22px;margin:0 0 10px;line-height:1.5">${esc(x.taxi)}</p>
+      ${lang === "ko" ? "" : `<p class="muted" style="margin:0">${esc(x.taxiMeaning)}</p>`}
+      <div class="lm-actions">
+        <button type="button" class="btn btn-gold" id="taxiBtn">${esc(t("taxiBtn"))}</button>
+        <a class="btn btn-ghost" href="${mapUrl}" target="_blank" rel="noopener noreferrer">${esc(t("mapBtn"))} ↗</a>
+      </div>
+    </div>`;
+  $("#taxiBtn").addEventListener("click", () => openCard({
+    forText: t("taxiFor"), big: x.taxi, meaning: lang === "ko" ? "" : `${t("meaningLabel")}: ${x.taxiMeaning}`,
+  }));
+}
+
+function renderDecoder() {
+  $("#decoderBody").innerHTML = DISHES.map((d, i) => {
+    const x = d[lang];
+    return `<article class="dish">
+      <div><div class="kname" lang="ko">${esc(d.korean)}</div><div class="roman">${esc(d.romanized)}</div></div>
+      <div class="wrong">${esc(t("wrongLabel"))}: <s>${esc(d.wrong)}</s> ✕</div>
+      <div class="proper">${esc(x.proper)}</div>
+      <p>${esc(x.story)}</p>
+      <div class="pair"><b>${esc(t("pairLabel"))}</b> · ${esc(x.pairing)}</div>
+      <button type="button" class="btn btn-ghost" data-order="${i}">${esc(t("orderBtn"))}</button>
+    </article>`;
+  }).join("");
+}
+
+// ───────── 크게 보여 주는 카드 ─────────
+let orderDish = null, qty = 1;
+function orderLine() { return `${orderDish.korean} ${qty}인분 주세요.`; }
+function openCard({ forText, big, meaning, order = null }) {
+  orderDish = order; qty = 1;
+  $("#cardFor").textContent = forText;
+  $("#cardBig").textContent = order ? orderLine() : big;
+  $("#cardMeaning").textContent = meaning;
+  $("#cardQty").hidden = !order;
+  $("#qtyOut").textContent = qty;
+  const dlg = $("#showCard");
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+function setQty(n) { qty = Math.max(1, Math.min(9, n)); $("#qtyOut").textContent = qty; $("#cardBig").textContent = orderLine(); }
+
+// ───────── 이벤트 ─────────
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("tamra-lang", lang); } catch (e) {}
+  renderAll();
+}));
+$("#deities").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-course]");
+  if (!btn) return;
+  courseId = btn.dataset.course;
+  renderDeities(); renderCourse();
+});
+$("#decoderBody").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-order]");
+  if (!btn) return;
+  const d = DISHES[Number(btn.dataset.order)];
+  openCard({ forText: t("orderFor"), order: d, meaning: lang === "ko" ? "" : t("orderMeaning")(d) + ` (${d[lang].proper})` });
+});
+$("#qtyMinus").addEventListener("click", () => setQty(qty - 1));
+$("#qtyPlus").addEventListener("click", () => setQty(qty + 1));
+$("#cardClose").addEventListener("click", () => { const d = $("#showCard"); d.close ? d.close() : d.removeAttribute("open"); });
+$("#showCard").addEventListener("click", (e) => { if (e.target.id === "showCard") e.target.close(); }); // 바깥을 눌러도 닫힘
+
+function renderAll() { renderStatic(); renderDeities(); renderCourse(); renderDecoder(); }
+renderAll();
+</script>
+</body>
+</html>
