@@ -60,12 +60,12 @@ header.top .wrap { display: flex; align-items: center; justify-content: space-be
 .logo b { display: block; font-family: var(--display); font-style: normal; font-weight: 600; letter-spacing: .1em; font-size: 19px; line-height: 1; }
 .logo small { display: block; color: var(--gold); letter-spacing: .22em; font-size: 10px; font-weight: 700; margin-top: 3px; }
 nav.links { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
-nav.links a { text-decoration: none; color: #c9d1dc; }
+nav.links a { text-decoration: none; color: #c9d1dc; white-space: nowrap; }
 nav.links a:hover { color: var(--gold); }
 .langs { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); padding: 3px; }
 .langs button { white-space: nowrap; border: 0; background: transparent; padding: 5px 10px; border-radius: var(--pill); font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .langs button[aria-pressed="true"] { background: var(--gold); color: #1a130b; }
-@media (max-width: 900px) { nav.links { display: none; } }
+@media (max-width: 1100px) { nav.links { display: none; } } /* 메뉴가 두 줄로 꺾이기 전에 숨김(영어 메뉴가 길어서) */
 @media (max-width: 420px) { .logo small { display: none; } .logo b { font-size: 16px; } }
 
 /* 버튼 */
@@ -204,6 +204,28 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .prize { margin: 16px 0 0; padding: 14px 18px; border-radius: var(--radius-sm); background: var(--grad); color: #1d1206; font-weight: 700; }
 .reset { margin-top: 12px; background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; }
 
+/* 탐라 아카이브 (서버 /tamra/items 에서 받아 옴) */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.filter { border: 1px solid var(--line); background: var(--surface); border-radius: var(--pill); padding: 7px 14px; font-size: 13.5px; font-weight: 700; color: #c9d1dc; }
+.filter[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a130b; }
+.archive-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+@media (max-width: 1000px) { .archive-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .archive-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .archive-grid { grid-template-columns: 1fr; } }
+.a-card { overflow: hidden; display: flex; flex-direction: column; }
+.a-photo { aspect-ratio: 4 / 3; background: linear-gradient(135deg, #2a3546, #1a2230); position: relative; }
+.a-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.a-photo .cat { position: absolute; left: 10px; top: 10px; background: rgb(13 18 25 / .78); color: var(--gold); border-radius: var(--pill); padding: 3px 10px; font-size: 11.5px; font-weight: 700; }
+.a-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.a-body h3 { margin: 0; font-size: 17px; }
+.a-body .course { color: var(--orange); font-size: 12px; font-weight: 700; }
+.a-body p { margin: 0; color: #c3cbd6; font-size: 13.5px; }
+.a-meta { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); display: grid; gap: 3px; }
+.a-meta a { color: var(--muted); }
+.a-meta a:hover { color: var(--gold); }
+.state { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 18px; margin-top: 16px; color: var(--muted); }
+.state.error { border-color: rgb(240 140 134 / .5); color: var(--wrong); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+
 /* 모달 */
 dialog { border: 0; padding: 0; background: transparent; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
 dialog::backdrop { background: rgb(0 0 0 / .72); }
@@ -250,6 +272,7 @@ footer p { margin: 2px 0; }
       <a href="#oracle" data-t="navOracle"></a>
       <a href="#tour" data-t="navTour"></a>
       <a href="#decoder" data-t="navDecoder"></a>
+      <a href="#archive" data-t="navArchive"></a>
       <a href="#passport" data-t="navPassport"></a>
     </nav>
     <div class="langs" role="group" aria-label="Language">
@@ -331,7 +354,20 @@ footer p { margin: 2px 0; }
     </div>
   </section>
 
-  <section class="block" id="passport" aria-labelledby="passTitle">
+  <section class="block" id="archive" aria-labelledby="archiveTitle">
+    <div class="wrap">
+      <div class="eyebrow">TAMRA Archive · Live from API</div>
+      <h2 id="archiveTitle" data-t="archiveTitle"></h2>
+      <p class="lead" data-t="archiveLead"></p>
+      <div class="filters" id="archiveCats" role="group"></div>
+      <div class="filters" id="archiveCourses" role="group"></div>
+      <p class="note" id="archiveNotice"></p>
+      <div id="archiveState" role="status" aria-live="polite"></div>
+      <div class="archive-grid" id="archiveGrid"></div>
+    </div>
+  </section>
+
+  <section class="block alt" id="passport" aria-labelledby="passTitle">
     <div class="wrap">
       <article class="card passport">
         <div class="pass-head">
@@ -680,6 +716,29 @@ const DISHES = [
 const STEP_KEYS = ["flavor", "scene", "pace"];
 const STEP_EMOJI = { citrus: "🍊", grain: "🌾", nutty: "🥃", east: "🌊", halla: "⛰️", west: "🌅", deep: "🍷", balance: "☕" };
 
+// 탐라 아카이브 화면 문구 (세 언어)
+Object.assign(UI.ko, {
+  navArchive: "아카이브", archiveTitle: "탐라 아카이브 : 신화 · 술 · 음식 · 장소",
+  archiveLead: "서버(/tamra/items)에서 받아 온 샘플 20건이에요. 분류와 코스로 골라 보세요.",
+  catAll: "전체", cats: { myth: "신화", spirit: "전통주", food: "향토음식", place: "장소" }, courseAll: "모든 코스",
+  loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
+  photo: "사진", map: "지도에서 보기", sourcePublic: "공공데이터", sourceSample: "샘플", count: (n) => `${n}건`,
+});
+Object.assign(UI["zh-TW"], {
+  navArchive: "資料庫", archiveTitle: "耽羅資料庫：神話・酒・料理・景點",
+  archiveLead: "從伺服器（/tamra/items）取得的 20 筆範例資料，可依類別與路線篩選。",
+  catAll: "全部", cats: { myth: "神話", spirit: "傳統酒", food: "鄉土料理", place: "景點" }, courseAll: "所有路線",
+  loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", retry: "重試", empty: "沒有符合條件的項目。",
+  photo: "照片", map: "在地圖上查看", sourcePublic: "公共資料", sourceSample: "範例", count: (n) => `${n} 筆`,
+});
+Object.assign(UI.en, {
+  navArchive: "Archive", archiveTitle: "TAMRA Archive: myths · spirits · food · places",
+  archiveLead: "20 sample items loaded from the server (/tamra/items). Filter by category and course.",
+  catAll: "All", cats: { myth: "Myths", spirit: "Spirits", food: "Local food", place: "Places" }, courseAll: "All courses",
+  loading: "Loading from the server…", loadError: "Can’t reach the server.", retry: "Try again", empty: "No items match.",
+  photo: "Photo", map: "View on map", sourcePublic: "Public data", sourceSample: "Sample", count: (n) => `${n} items`,
+});
+
 // ───────── 상태 ─────────
 // 언어 · 스탬프는 이 브라우저에만 기억합니다(저장이 막힌 환경에서도 화면은 그대로 돌아가게 try/catch).
 const LANGS = ["ko", "zh-TW", "en"];
@@ -919,8 +978,100 @@ $("#cardClose").addEventListener("click", () => closeDialog($("#showCard")));
 // 어두운 바깥을 눌러도 닫힘
 ["#showCard", "#lmDialog"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target === e.currentTarget) closeDialog(e.currentTarget); }));
 
-function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); }
+// ───────── 탐라 아카이브: 서버(/tamra/items)에서 받아 오기 ─────────
+// 서버 주소는 웹 서버가 /tamra/config.json 으로 알려 줍니다(.env 의 NEXT_PUBLIC_API_URL). 못 받으면 내 PC 의 서버.
+const archive = { category: "", course: "", status: "loading", items: [], notice: "", error: "", seq: 0 };
+let apiBase = null;
+async function getApiBase() {
+  if (apiBase) return apiBase;
+  try {
+    const res = await fetch("/tamra/config.json", { cache: "no-store" });
+    apiBase = res.ok ? (await res.json()).apiUrl : "http://localhost:8000";
+  } catch (e) { apiBase = "http://localhost:8000"; }
+  return apiBase;
+}
+async function loadArchive() {
+  const seq = ++archive.seq; // 늦게 온 앞 요청의 답은 버립니다(필터를 빨리 바꿀 때)
+  archive.status = "loading"; renderArchive();
+  try {
+    const query = new URLSearchParams();
+    if (archive.category) query.set("category", archive.category);
+    if (archive.course) query.set("course", archive.course);
+    const res = await fetch(`${await getApiBase()}/tamra/items?${query}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    if (seq !== archive.seq) return;
+    Object.assign(archive, { status: "done", items: body.items, notice: body.notice, error: "" });
+  } catch (e) {
+    if (seq !== archive.seq) return;
+    Object.assign(archive, { status: "error", items: [], error: String(e.message || e) });
+  }
+  renderArchive();
+}
+const pick = (text) => text[lang === "zh-TW" ? "zh" : lang] || text.ko; // 서버 글은 ko · en · zh
+
+function renderArchiveFilters() {
+  const cats = [["", t("catAll")], ...Object.entries(t("cats"))];
+  $("#archiveCats").setAttribute("aria-label", t("archiveTitle"));
+  $("#archiveCats").innerHTML = cats.map(([value, label]) =>
+    `<button type="button" class="filter" data-cat="${value}" aria-pressed="${archive.category === value}">${esc(label)}</button>`).join("");
+  const courses = [["", t("courseAll")], ...COURSES.map((c) => [c.id, `${c.emoji} ${c[lang].deity}`])];
+  $("#archiveCourses").innerHTML = courses.map(([value, label]) =>
+    `<button type="button" class="filter" data-arc-course="${value}" aria-pressed="${archive.course === value}">${esc(label)}</button>`).join("");
+}
+
+function archiveCard(item) {
+  const course = byId(item.course);
+  const img = item.image
+    ? `<img src="${esc(item.image.url)}" alt="${esc(pick(item.name))}" loading="lazy" onerror="this.remove()">` : "";
+  const photo = item.image
+    ? `<a href="${esc(item.image.source_url)}" target="_blank" rel="noopener noreferrer">📷 ${esc(item.image.shows)} · ${esc(item.image.license)} · ${esc(item.image.author)}</a>` : "";
+  const map = item.location
+    ? `<a href="https://www.google.com/maps/search/?api=1&query=${item.location.lat},${item.location.lng}" target="_blank" rel="noopener noreferrer">📍 ${esc(t("map"))} ↗</a>` : "";
+  const source = item.source.type === "public-data"
+    ? `<a href="${esc(item.source.url)}" target="_blank" rel="noopener noreferrer">🗂 ${esc(t("sourcePublic"))}: ${esc(item.source.name)}</a>`
+    : `<span>🗂 ${esc(t("sourceSample"))}</span>`;
+  return `<article class="card a-card">
+    <div class="a-photo">${img}<span class="cat">${esc(t("cats")[item.category])}</span></div>
+    <div class="a-body">
+      <span class="course">${course ? `${course.emoji} ${esc(course[lang].deity)}` : ""}</span>
+      <h3>${esc(pick(item.name))}</h3>
+      <p>${esc(pick(item.summary))}</p>
+      <div class="a-meta">${photo}${map}${source}</div>
+    </div>
+  </article>`;
+}
+
+function renderArchive() {
+  renderArchiveFilters();
+  $("#archiveNotice").textContent = archive.status === "done" && archive.notice ? `ⓘ ${archive.notice} · ${t("count")(archive.items.length)}` : "";
+  if (archive.status === "loading") {
+    $("#archiveState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
+    $("#archiveGrid").innerHTML = "";
+  } else if (archive.status === "error") {
+    $("#archiveState").innerHTML = `<div class="state error"><span>${esc(t("loadError"))} (${esc(archive.error)})</span>
+      <button type="button" class="btn btn-ghost" id="archiveRetry">${esc(t("retry"))}</button></div>`;
+    $("#archiveGrid").innerHTML = "";
+  } else if (archive.items.length === 0) {
+    $("#archiveState").innerHTML = `<div class="state">${esc(t("empty"))}</div>`;
+    $("#archiveGrid").innerHTML = "";
+  } else {
+    $("#archiveState").innerHTML = "";
+    $("#archiveGrid").innerHTML = archive.items.map(archiveCard).join("");
+  }
+}
+
+$("#archive").addEventListener("click", (e) => {
+  const cat = e.target.closest("[data-cat]");
+  const course = e.target.closest("[data-arc-course]");
+  if (cat) { archive.category = cat.dataset.cat; loadArchive(); }
+  else if (course) { archive.course = course.dataset.arcCourse; loadArchive(); }
+  else if (e.target.closest("#archiveRetry")) loadArchive();
+});
+
+function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); }
 renderAll();
+loadArchive();
 </script>
 </body>
 </html>

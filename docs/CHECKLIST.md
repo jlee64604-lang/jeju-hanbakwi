@@ -545,3 +545,13 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 로컬 Docker DB | ✅ 이미 켜져 있던 DB 에 005 를 직접 실행 → 표 생성, 샘플 20건 넣음(두 번 넣어도 20건 그대로, 신화 6 · 전통주 4 · 음식 4 · 장소 6) |
 | 로컬 API | ✅ `/tamra/items` 20건 · `?category=spirit` 4건 · `?category=myth&course=seolmundae` 3건 · `/tamra/items/food-momguk` 몸국 · 없는 id 404 · 모르는 분류 422, 기존 `/spots` 200 |
 | ⏳ 확인 못 한 것 | 진짜 Supabase(배포 DB)에는 005 를 아직 실행하지 않음 — 배포 서버의 `/tamra/items` 는 아직 없음. TAMRA 화면(web/public/tamra)은 아직 이 주소를 부르지 않음(화면 작업은 따로) |
+
+## TAMRA 화면을 서버(/tamra/items)에 연결 — 탐라 아카이브 (2026-12-01)
+
+| 무엇 | 내용 |
+|---|---|
+| 화면 | `/tamra` 에 "탐라 아카이브" 칸 추가 — 서버의 `/tamra/items` 를 불러 카드 20장(사진 · 분류 · 코스 · 세 언어 이름과 요약 · 사진 출처와 라이선스 · 지도 링크 · 공공데이터/샘플 표시). 분류 · 코스 버튼은 서버에 `category` · `course` 로 물어봄. 불러오는 중 · 결과 없음 · 오류(다시 시도) 상태 |
+| 서버 주소 | `public/` 의 HTML 에는 .env 가 안 들어가서, `src/app/tamra/config.json/route.ts` 가 `NEXT_PUBLIC_API_URL` 을 알려 줌(비밀 값 아님). 로컬 `web/.env.local` 은 `http://localhost:8000`(로컬 Docker DB 를 쓰는 서버)로 바꿈 |
+| 확인 | ✅ 로컬 웹 + 로컬 API + Docker DB: 20장 · 전통주 4 · 장소+영등할망 2(성산일출봉 · 우도) · 향토음식+설문대할망 1(몸국) · 영어로 바꾸면 Mom-guk · 서버를 못 부르면 "서버에 연결할 수 없어요" + 다시 시도 → 다시 불러옴 · 휴대폰 폭 375px 옆 넘침 없음. lint · tsc · vitest 148건 · build 통과 |
+| ⏳ 확인 못 한 것 | 배포 웹(Vercel)에는 아직 서버가 없음 — 그대로 배포하면 아카이브 칸은 오류 상태(다시 시도)로 보임. 배포하려면 api 서버 배포 + Supabase 에 005 실행 + Vercel 의 NEXT_PUBLIC_API_URL 설정이 필요 |
+
