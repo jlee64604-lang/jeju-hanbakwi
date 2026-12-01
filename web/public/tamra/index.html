@@ -26,7 +26,10 @@
   --orange: #e57a43;      /* 감귤 주황 */
   --grad: linear-gradient(135deg, #ecbb62, #e2763f);
   --core: #e6b762;        /* 코어(Deep) */
-  --light: #6fd3b8;       /* 라이트(Light) */
+  --light: #6fd3b8;       /* 라이트(Light) · 내 여정 리스트 버튼 */
+  --rain: #6ea8ff;        /* 날씨: 비 — 빗물 파랑 */
+  --wind: #8fd8e6;        /* 날씨: 바람 — 하늘 하늘색 */
+  --clear: #ffd257;       /* 날씨: 맑음 — 햇빛 노랑 */
   --wrong: #f08c86;
   --right: #f0a04b;
   --paper: #fffaf0;       /* 기사님·직원에게 보여 줄 카드(밝아야 잘 읽힘) */
@@ -38,7 +41,8 @@
 }
 :root[lang="zh-TW"] { --sans: "Noto Sans TC", "Noto Sans KR", system-ui, sans-serif; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+@media (max-width: 1180px) { html { scroll-padding-top: 124px; } } /* 메뉴가 둘째 줄로 내려가 머리말이 높아짐 */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
@@ -54,19 +58,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 머리말 */
 header.top { position: sticky; top: 0; z-index: 20; background: rgb(13 18 25 / .88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; }
-.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+/* 머리말은 메뉴 6개 · 언어 · 리스트 버튼이 한 줄에 들어가게 본문(1120px)보다 넓게 씁니다 */
+header.top .wrap { max-width: 1360px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 20px; min-height: 76px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; white-space: nowrap; }
 .logo .mark { width: 38px; height: 38px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; box-shadow: 0 6px 18px rgb(229 122 67 / .35); }
 .logo b { display: block; font-family: var(--display); font-style: normal; font-weight: 600; letter-spacing: .1em; font-size: 19px; line-height: 1; }
 .logo small { display: block; color: var(--gold); letter-spacing: .22em; font-size: 10px; font-weight: 700; margin-top: 3px; }
-nav.links { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
-nav.links a { text-decoration: none; color: #c9d1dc; white-space: nowrap; }
-nav.links a:hover { color: var(--gold); }
+/* 섹션 메뉴: 로고 옆 한 줄. 지금 보고 있는 칸은 금색 + 밑줄(aria-current) */
+nav.links { display: flex; flex: 1; justify-content: center; gap: clamp(16px, 2.2vw, 34px); font-size: 16px; font-weight: 500; }
+nav.links a { position: relative; text-decoration: none; color: #c9d1dc; white-space: nowrap; padding: 6px 0; }
+nav.links a:hover, nav.links a[aria-current="true"] { color: var(--gold); }
+nav.links a[aria-current="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--gold); }
 .langs { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill); padding: 3px; }
 .langs button { white-space: nowrap; border: 0; background: transparent; padding: 5px 10px; border-radius: var(--pill); font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .langs button[aria-pressed="true"] { background: var(--gold); color: #1a130b; }
-@media (max-width: 1100px) { nav.links { display: none; } } /* 메뉴가 두 줄로 꺾이기 전에 숨김(영어 메뉴가 길어서) */
-@media (max-width: 420px) { .logo small { display: none; } .logo b { font-size: 16px; } }
+/* 언어 옆 ★ 내 여정 리스트 — 담은 수를 늘 보이게 하고 누르면 리스트 칸으로 이동 */
+.top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.my-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; color: var(--light); font-weight: 900; font-size: 14px;
+  background: rgb(111 211 184 / .1); border: 1px solid rgb(111 211 184 / .45); border-radius: 16px; padding: 6px 10px 6px 13px; }
+.my-btn:hover { background: rgb(111 211 184 / .18); }
+.my-btn .star { font-size: 15px; }
+.my-btn b { min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--pill); background: var(--light); color: #0d1219; font-size: 13px; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+/* 한 줄에 다 안 들어가면 메뉴를 숨기지 않고 둘째 줄로 내려 옆으로 밀어 보게 합니다(어느 폭에서나 메뉴가 보이게) */
+@media (max-width: 1180px) {
+  header.top .wrap { min-height: 0; padding-top: 10px; }
+  nav.links { order: 3; flex: 0 0 100%; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; font-size: 14.5px; gap: 22px; padding: 6px 2px 4px; margin-top: 4px; }
+  nav.links::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 560px) { .my-btn .label { display: none; } .my-btn { padding: 6px 8px; gap: 5px; } } /* 좁은 화면은 ★ 와 숫자만 */
+@media (max-width: 420px) { .logo small { display: none; } .logo b { font-size: 16px; } .langs button { padding: 5px 8px; } }
+@media (max-width: 390px) { .logo span:last-child { display: none; } } /* 언어 · 리스트 버튼이 한 줄에 들어가게 로고 글자를 숨김(술병 표시는 남김) */
 
 /* 버튼 */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-sm); padding: 14px 22px; font-weight: 700; text-decoration: none; border: 1px solid transparent; font-size: 15px; }
@@ -225,8 +246,12 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .a-meta a:hover { color: var(--gold); }
 .state { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 18px; margin-top: 16px; color: var(--muted); }
 .state.error { border-color: rgb(240 140 134 / .5); color: var(--wrong); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
-/* 날씨 퀵 필터 — 분류 · 코스 필터와 구분되게 테두리를 금색 점선으로 */
-.filters.weather .filter { border-style: dashed; border-color: rgb(230 183 98 / .5); }
+/* 날씨 퀵 필터 — 날씨마다 제 색(--wc). 안 눌렸을 땐 점선 테두리 · 글자만, 누르면 그 색으로 채움 */
+.filters.weather .filter { --wc: var(--gold); border-style: dashed; border-color: color-mix(in srgb, var(--wc) 55%, transparent); }
+.filters.weather .filter[data-weather="rain"] { --wc: var(--rain); color: var(--rain); }
+.filters.weather .filter[data-weather="wind"] { --wc: var(--wind); color: var(--wind); }
+.filters.weather .filter[data-weather="clear"] { --wc: var(--clear); color: var(--clear); }
+.filters.weather .filter[aria-pressed="true"] { background: var(--wc); border: 1px solid var(--wc); color: #0d1219; box-shadow: 0 6px 18px color-mix(in srgb, var(--wc) 35%, transparent); }
 .filters.weather .hint { align-self: center; font-size: 12px; color: var(--muted); }
 /* 음주 여행자 안내 뱃지 (양조장 · 식당 카드) */
 .guides { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -307,13 +332,15 @@ footer p { margin: 2px 0; }
       <a href="#tour" data-t="navTour"></a>
       <a href="#decoder" data-t="navDecoder"></a>
       <a href="#archive" data-t="navArchive"></a>
-      <a href="#mylist" data-t="navMyList"></a>
       <a href="#passport" data-t="navPassport"></a>
     </nav>
-    <div class="langs" role="group" aria-label="Language">
-      <button type="button" data-lang="ko">한국어</button>
-      <button type="button" data-lang="zh-TW">繁體中文</button>
-      <button type="button" data-lang="en">EN</button>
+    <div class="top-actions">
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="ko">한국어</button>
+        <button type="button" data-lang="zh-TW">繁體中文</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <a class="my-btn" href="#mylist" id="myBtn"><span class="star" aria-hidden="true">★</span><span class="label" data-t="myBtn"></span><b id="myCount">0</b></a>
     </div>
   </div>
 </header>
@@ -805,7 +832,7 @@ Object.assign(UI.ko, {
   guideNote: "뱃지는 샘플 값이에요. 방문 전 가게에 꼭 확인하세요.",
   save: "☆ 담기", saved: "★ 담음", saveLabel: (name) => `${name} 내 여행 리스트에 담기`,
   more: "함께 보기", pairWith: "함께 즐기기", courseOf: (deity) => `이 항목이 들어 있는 여정: ${deity} 코스 보기 →`,
-  navMyList: "내 리스트", myTitle: "★ 내 탐라 리스트",
+  myBtn: "내 여정 리스트", myTitle: "★ 내 탐라 리스트",
   myLead: "아카이브에서 ‘☆ 담기’를 누른 곳이 모여요. 이 브라우저에만 저장됩니다.",
   myEmpty: "아직 담은 곳이 없어요. 위 아카이브 카드의 ‘☆ 담기’를 눌러 보세요.",
   myMaps: (n) => `🗺️ 구글 지도에서 ${n}곳 한 번에 보기`, myMapsSkipped: (n) => `지도 주소에는 10곳까지만 들어가서 ${n}곳은 빠졌어요.`,
@@ -835,7 +862,7 @@ Object.assign(UI["zh-TW"], {
   guideNote: "標籤為範例資料，出發前請向店家確認。",
   save: "☆ 加入", saved: "★ 已加入", saveLabel: (name) => `將 ${name} 加入我的旅行清單`,
   more: "延伸探索", pairWith: "一起享用", courseOf: (deity) => `包含此項目的旅程：查看 ${deity} 路線 →`,
-  navMyList: "我的清單", myTitle: "★ 我的耽羅清單",
+  myBtn: "我的旅程清單", myTitle: "★ 我的耽羅清單",
   myLead: "在資料庫按下「☆ 加入」的地點會集中在這裡，只儲存在這個瀏覽器。",
   myEmpty: "還沒有加入任何地點。請按上方資料庫卡片的「☆ 加入」。",
   myMaps: (n) => `🗺️ 在 Google 地圖一次查看 ${n} 個地點`, myMapsSkipped: (n) => `地圖網址最多放 10 個地點，已略過 ${n} 個。`,
@@ -865,7 +892,7 @@ Object.assign(UI.en, {
   guideNote: "Badges are sample values — please check with the shop before you go.",
   save: "☆ Save", saved: "★ Saved", saveLabel: (name) => `Save ${name} to my trip list`,
   more: "See also", pairWith: "Goes well with", courseOf: (deity) => `On this journey: see the ${deity} course →`,
-  navMyList: "My List", myTitle: "★ My Tamra List",
+  myBtn: "My Trip List", myTitle: "★ My Tamra List",
   myLead: "Places you ‘☆ Save’ in the archive gather here. Stored only in this browser.",
   myEmpty: "Nothing saved yet. Tap ‘☆ Save’ on an archive card above.",
   myMaps: (n) => `🗺️ Open all ${n} in Google Maps`, myMapsSkipped: (n) => `Map links hold up to 10 places, so ${n} were left out.`,
@@ -1296,6 +1323,8 @@ $("#archive").addEventListener("click", (e) => {
 // ───────── 내 탐라 리스트 ─────────
 function renderMyList() {
   $("#myTitle").textContent = `${t("myTitle")} (${myList.length})`;
+  $("#myCount").textContent = myList.length; // 머리말 버튼의 담은 수
+  $("#myBtn").setAttribute("aria-label", `${t("myBtn")} ${myList.length}`);
   $("#myLead").textContent = t("myLead");
   if (!myList.length) { $("#myBody").innerHTML = `<div class="state">${esc(t("myEmpty"))}</div>`; return; }
   const rows = myList.map((x) => {
@@ -1389,9 +1418,33 @@ async function openSouvenir() {
   $("#souvenirClose").addEventListener("click", () => closeDialog($("#souvenirDialog")));
 }
 
+// ───────── 머리말 메뉴: 누른 칸으로 이동하고, 지금 보고 있는 칸을 표시 ─────────
+const NAV_IDS = [...document.querySelectorAll("nav.links a")].map((a) => a.getAttribute("href").slice(1));
+function setCurrentNav(id) {
+  document.querySelectorAll("nav.links a").forEach((a) => {
+    const on = a.getAttribute("href") === `#${id}`;
+    if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    // 좁은 화면에서 메뉴가 옆으로 밀려 있으면 지금 칸이 보이게 메뉴만 옆으로 옮깁니다(페이지는 그대로)
+    if (on) { const nav = a.parentElement; nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2; }
+  });
+}
+function updateCurrentNav() {
+  const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 40; // 머리말 바로 아래 줄
+  let current = "";
+  for (const id of NAV_IDS) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= line) current = id; }
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = NAV_IDS[NAV_IDS.length - 1]; // 맨 아래
+  setCurrentNav(current);
+}
+let navTicking = false;
+window.addEventListener("scroll", () => { if (navTicking) return; navTicking = true; requestAnimationFrame(() => { navTicking = false; updateCurrentNav(); }); }, { passive: true });
+window.addEventListener("scrollend", updateCurrentNav); // 화면 그리기가 쉬는 동안(뒤에 숨은 창)에도 멈춘 자리에서 한 번 더 맞춤
+window.addEventListener("resize", updateCurrentNav);
+document.querySelector("nav.links").addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) setCurrentNav(a.getAttribute("href").slice(1)); });
+
 function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); }
 renderAll();
 loadArchive();
+updateCurrentNav();
 </script>
 </body>
 </html>
