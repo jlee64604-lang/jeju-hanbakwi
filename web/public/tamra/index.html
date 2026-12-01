@@ -225,6 +225,40 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .a-meta a:hover { color: var(--gold); }
 .state { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 18px; margin-top: 16px; color: var(--muted); }
 .state.error { border-color: rgb(240 140 134 / .5); color: var(--wrong); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+/* 날씨 퀵 필터 — 분류 · 코스 필터와 구분되게 테두리를 금색 점선으로 */
+.filters.weather .filter { border-style: dashed; border-color: rgb(230 183 98 / .5); }
+.filters.weather .hint { align-self: center; font-size: 12px; color: var(--muted); }
+/* 음주 여행자 안내 뱃지 (양조장 · 식당 카드) */
+.guides { display: flex; flex-wrap: wrap; gap: 5px; }
+.guide { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: var(--pill); background: rgb(111 211 184 / .12); color: var(--light); border: 1px solid rgb(111 211 184 / .3); white-space: nowrap; }
+.a-photo .save { position: absolute; right: 10px; top: 10px; border: 1px solid rgb(255 255 255 / .25); background: rgb(13 18 25 / .78); color: var(--ink); border-radius: var(--pill); padding: 4px 10px; font-size: 12px; font-weight: 700; }
+.a-photo .save[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a130b; }
+.a-card.flash { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* 함께 보기 (크로스 링크) */
+.links-more { font-size: 12.5px; border-top: 1px dashed var(--line); padding-top: 6px; }
+.links-more summary { cursor: pointer; color: var(--gold); font-weight: 700; }
+.links-more ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+.links-more button { background: none; border: 0; padding: 0; text-align: left; color: #d7dde6; text-decoration: underline; text-underline-offset: 3px; font-size: 12.5px; }
+.links-more button:hover { color: var(--gold); }
+.links-more small { color: var(--muted); }
+/* 내 탐라 리스트 */
+.mylist { padding: 24px; }
+.mylist ol { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.mylist li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
+.mylist li .what { flex: 1 1 180px; min-width: 0; }
+.mylist li .what b { display: block; }
+.mylist li .what small { color: var(--muted); font-size: 12px; }
+.mylist li .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 700; }
+.mini:hover { border-color: var(--gold); }
+.mini.x { color: var(--muted); }
+.list-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+/* 주문 카드의 재료 · 도수 안내 (직원 카드라 밝은 바탕 위) */
+.ing { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.ing span { border: 1px solid #d8cbb5; background: #fff; border-radius: var(--pill); padding: 4px 10px; font-size: 13.5px; font-weight: 700; color: #3b3227; }
+.ing-note { font-size: 12.5px; color: #6b5f4f; margin: 0 0 16px; }
+/* 기념 카드(여행 후 저장하는 세로 요약) */
+.souvenir img { width: 100%; max-height: 62vh; object-fit: contain; border-radius: var(--radius-sm); background: #000; display: block; }
 
 /* 모달 */
 dialog { border: 0; padding: 0; background: transparent; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
@@ -273,6 +307,7 @@ footer p { margin: 2px 0; }
       <a href="#tour" data-t="navTour"></a>
       <a href="#decoder" data-t="navDecoder"></a>
       <a href="#archive" data-t="navArchive"></a>
+      <a href="#mylist" data-t="navMyList"></a>
       <a href="#passport" data-t="navPassport"></a>
     </nav>
     <div class="langs" role="group" aria-label="Language">
@@ -361,9 +396,21 @@ footer p { margin: 2px 0; }
       <p class="lead" data-t="archiveLead"></p>
       <div class="filters" id="archiveCats" role="group"></div>
       <div class="filters" id="archiveCourses" role="group"></div>
+      <div class="filters weather" id="archiveWeather" role="group"></div>
       <p class="note" id="archiveNotice"></p>
       <div id="archiveState" role="status" aria-live="polite"></div>
       <div class="archive-grid" id="archiveGrid"></div>
+    </div>
+  </section>
+
+  <section class="block" id="mylist" aria-labelledby="myTitle" style="padding-top:0">
+    <div class="wrap">
+      <article class="card mylist">
+        <div class="eyebrow">My Tamra List</div>
+        <h2 id="myTitle" style="font-size:clamp(22px,3vw,30px);margin:8px 0 6px"></h2>
+        <p class="muted" style="margin:0" id="myLead"></p>
+        <div id="myBody"></div>
+      </article>
     </div>
   </section>
 
@@ -414,10 +461,18 @@ footer p { margin: 2px 0; }
       <button type="button" id="qtyPlus" aria-label="+">+</button>
     </div>
     <p class="meaning" id="cardMeaning"></p>
+    <div id="cardNotes"></div>
     <button type="button" class="close" id="cardClose"></button>
   </div>
 </dialog>
 
+<!-- 여행 후 저장하는 기념 카드 -->
+<dialog id="souvenirDialog" aria-labelledby="souvenirTitle">
+  <div class="modal souvenir" id="souvenirBody"></div>
+</dialog>
+
+<!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
+<script src="/tamra/planner.js?v=2026-12-01"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -713,6 +768,23 @@ const DISHES = [
   },
 ];
 
+// 주문 카드에 붙일 재료 · 도수 (한국어 이름 → 값). 외국인 여행자가 민감한 돼지고기 · 해산물 · 메밀 · 술 도수만 적은 예시 값입니다.
+// 음식은 곁들이는 술의 도수(pairAbv), 술은 그 술의 도수(abv).
+const ORDER_NOTES = {
+  "몸국": { ing: ["pork", "seafood"], pairAbv: 15 },
+  "돔베고기": { ing: ["pork"], pairAbv: 40 },
+  "성게미역국": { ing: ["seafood"], pairAbv: 12 },
+  "빙떡": { ing: ["buckwheat"], pairAbv: 6 },
+  "흑돼지 구이": { ing: ["pork"], pairAbv: 40 },
+  "오메기술": { ing: [], abv: 15 },
+  "고소리술": { ing: [], abv: 40 },
+  "제주 감귤 와인": { ing: [], abv: 12 },
+  "보리 막걸리": { ing: [], abv: 6 },
+};
+
+// 주문 카드의 큰 글씨는 직원이 읽으므로 단위도 언제나 한국어입니다.
+const ORDER_UNIT = { food: "인분", spirit: "병" };
+
 const STEP_KEYS = ["flavor", "scene", "pace"];
 const STEP_EMOJI = { citrus: "🍊", grain: "🌾", nutty: "🥃", east: "🌊", halla: "⛰️", west: "🌅", deep: "🍷", balance: "☕" };
 
@@ -723,6 +795,29 @@ Object.assign(UI.ko, {
   catAll: "전체", cats: { myth: "신화", spirit: "전통주", food: "향토음식", place: "장소" }, courseAll: "모든 코스",
   loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
   photo: "사진", map: "지도에서 보기", sourcePublic: "공공데이터", sourceSample: "샘플", count: (n) => `${n}건`,
+  weatherAll: "날씨 상관없이", weatherHint: "오늘 날씨로 바로 고르기",
+  weathers: { rain: "☔ 비 오는 날 (실내 양조장 · 몸국)", wind: "🌬️ 바람 부는 날 (영등할망 · 해안)", clear: "☀️ 맑은 날 (오름 · 바다 전망)" },
+  guides: {
+    transit: ["🚌 대중교통/택시 추천", "시음이 핵심인 곳이라 운전 대신 버스 · 택시로 가세요."],
+    delivery: ["📦 현장 구매·택배 가능", "운전하는 분은 시음 대신 병으로 사서 택배로 받아 보세요."],
+    corkage: ["🍶 콜키지 가능 / 매장 판매", "식당에 가져가 곁들이거나 매장에서 사 마실 수 있어요."],
+  },
+  guideNote: "뱃지는 샘플 값이에요. 방문 전 가게에 꼭 확인하세요.",
+  save: "☆ 담기", saved: "★ 담음", saveLabel: (name) => `${name} 내 여행 리스트에 담기`,
+  more: "함께 보기", pairWith: "함께 즐기기", courseOf: (deity) => `이 항목이 들어 있는 여정: ${deity} 코스 보기 →`,
+  navMyList: "내 리스트", myTitle: "★ 내 탐라 리스트",
+  myLead: "아카이브에서 ‘☆ 담기’를 누른 곳이 모여요. 이 브라우저에만 저장됩니다.",
+  myEmpty: "아직 담은 곳이 없어요. 위 아카이브 카드의 ‘☆ 담기’를 눌러 보세요.",
+  myMaps: (n) => `🗺️ 구글 지도에서 ${n}곳 한 번에 보기`, myMapsSkipped: (n) => `지도 주소에는 10곳까지만 들어가서 ${n}곳은 빠졌어요.`,
+  myMapsNote: "좌표가 없는 술 · 음식은 이름으로 찾아요. 실제 가게 위치는 지도에서 확인하세요. 신화는 지도 대신 코스 카드로 이어져요.",
+  myClear: "리스트 비우기", myRemove: "빼기", myTaxi: "🚕 기사님 카드", myOrder: "🗨️ 주문 카드", myCourse: "📍 코스 · 길찾기 카드",
+  ingLabels: { pork: "🐖 돼지고기", seafood: "🦐 해산물 · 해조류", buckwheat: "🌾 메밀", alcohol: (abv) => `🍶 곁들이는 술 약 ${abv}도`, abv: (n) => `🍶 도수 약 ${n}도` },
+  ingNote: "재료 · 도수는 예시예요. 알레르기나 식이 제한이 있으면 직원에게 꼭 물어보세요.",
+  ingStaff: "※ 알레르기 · 식이 제한이 있어요. 재료를 확인해 주세요.",
+  souvenirBtn: "📜 나의 탐라 주신 기록서 만들기", souvenirTitle: "나의 탐라 주신 기록서",
+  souvenirSave: "이미지로 저장", souvenirLead: "방문한 신화 · 전통주 기록을 세로 카드 한 장으로 저장해 두세요.",
+  souvenirStamps: "찍은 스탬프", souvenirList: "내 탐라 리스트", souvenirNone: "(없음)",
+  coupon: "쿠폰 TAMRA-SPIRIT · 제휴 양조장 시음 10% (학습용 시뮬레이션 · 실제 할인 없음)",
 });
 Object.assign(UI["zh-TW"], {
   navArchive: "資料庫", archiveTitle: "耽羅資料庫：神話・酒・料理・景點",
@@ -730,6 +825,29 @@ Object.assign(UI["zh-TW"], {
   catAll: "全部", cats: { myth: "神話", spirit: "傳統酒", food: "鄉土料理", place: "景點" }, courseAll: "所有路線",
   loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", retry: "重試", empty: "沒有符合條件的項目。",
   photo: "照片", map: "在地圖上查看", sourcePublic: "公共資料", sourceSample: "範例", count: (n) => `${n} 筆`,
+  weatherAll: "不限天氣", weatherHint: "依今天的天氣快速挑選",
+  weathers: { rain: "☔ 下雨天（室內釀酒廠・馬尾藻豬肉湯）", wind: "🌬️ 颳風天（Yeongdeung Halmang・海岸）", clear: "☀️ 晴天（寄生火山・海景）" },
+  guides: {
+    transit: ["🚌 建議搭大眾運輸／計程車", "以品飲為主的地點，請改搭公車或計程車，不要開車。"],
+    delivery: ["📦 可現場購買・宅配", "開車的人可改買整瓶並宅配，不必現場品飲。"],
+    corkage: ["🍶 可自帶酒水／店內販售", "可帶到餐廳搭配，或在店內購買飲用。"],
+  },
+  guideNote: "標籤為範例資料，出發前請向店家確認。",
+  save: "☆ 加入", saved: "★ 已加入", saveLabel: (name) => `將 ${name} 加入我的旅行清單`,
+  more: "延伸探索", pairWith: "一起享用", courseOf: (deity) => `包含此項目的旅程：查看 ${deity} 路線 →`,
+  navMyList: "我的清單", myTitle: "★ 我的耽羅清單",
+  myLead: "在資料庫按下「☆ 加入」的地點會集中在這裡，只儲存在這個瀏覽器。",
+  myEmpty: "還沒有加入任何地點。請按上方資料庫卡片的「☆ 加入」。",
+  myMaps: (n) => `🗺️ 在 Google 地圖一次查看 ${n} 個地點`, myMapsSkipped: (n) => `地圖網址最多放 10 個地點，已略過 ${n} 個。`,
+  myMapsNote: "沒有座標的酒與料理會以名稱搜尋，實際店家位置請在地圖上確認。神話不放進地圖，改以路線卡連結。",
+  myClear: "清空清單", myRemove: "移除", myTaxi: "🚕 司機卡", myOrder: "🗨️ 點餐卡", myCourse: "📍 路線・指引卡",
+  ingLabels: { pork: "🐖 豬肉", seafood: "🦐 海鮮・海藻", buckwheat: "🌾 蕎麥", alcohol: (abv) => `🍶 搭配酒款 約 ${abv} 度`, abv: (n) => `🍶 酒精度 約 ${n} 度` },
+  ingNote: "食材與酒精度僅為範例。若有過敏或飲食限制，請務必詢問店員。",
+  ingStaff: "※ 알레르기 · 식이 제한이 있어요. 재료를 확인해 주세요.",
+  souvenirBtn: "📜 製作我的耽羅酒神紀錄", souvenirTitle: "我的耽羅酒神紀錄",
+  souvenirSave: "儲存圖片", souvenirLead: "把造訪過的神話・傳統酒紀錄存成一張直式卡片。",
+  souvenirStamps: "已蓋印章", souvenirList: "我的耽羅清單", souvenirNone: "（無）",
+  coupon: "優惠券 TAMRA-SPIRIT・合作釀酒廠品飲 9 折（學習用模擬・無實際折扣）",
 });
 Object.assign(UI.en, {
   navArchive: "Archive", archiveTitle: "TAMRA Archive: myths · spirits · food · places",
@@ -737,6 +855,29 @@ Object.assign(UI.en, {
   catAll: "All", cats: { myth: "Myths", spirit: "Spirits", food: "Local food", place: "Places" }, courseAll: "All courses",
   loading: "Loading from the server…", loadError: "Can’t reach the server.", retry: "Try again", empty: "No items match.",
   photo: "Photo", map: "View on map", sourcePublic: "Public data", sourceSample: "Sample", count: (n) => `${n} items`,
+  weatherAll: "Any weather", weatherHint: "Pick by today’s weather",
+  weathers: { rain: "☔ Rainy day (indoor breweries · Mom-guk)", wind: "🌬️ Windy day (Yeongdeung · coast)", clear: "☀️ Clear day (oreum · sea views)" },
+  guides: {
+    transit: ["🚌 Take a bus/taxi", "Tasting is the point here — leave the car and take a bus or taxi."],
+    delivery: ["📦 Buy on site · delivery", "Driving? Buy a bottle instead of tasting and have it shipped."],
+    corkage: ["🍶 Corkage OK / sold in-store", "Bring it to a restaurant for pairing, or buy and drink it in-store."],
+  },
+  guideNote: "Badges are sample values — please check with the shop before you go.",
+  save: "☆ Save", saved: "★ Saved", saveLabel: (name) => `Save ${name} to my trip list`,
+  more: "See also", pairWith: "Goes well with", courseOf: (deity) => `On this journey: see the ${deity} course →`,
+  navMyList: "My List", myTitle: "★ My Tamra List",
+  myLead: "Places you ‘☆ Save’ in the archive gather here. Stored only in this browser.",
+  myEmpty: "Nothing saved yet. Tap ‘☆ Save’ on an archive card above.",
+  myMaps: (n) => `🗺️ Open all ${n} in Google Maps`, myMapsSkipped: (n) => `Map links hold up to 10 places, so ${n} were left out.`,
+  myMapsNote: "Spirits and dishes without coordinates are searched by name — confirm the actual shop on the map. Myths link to their course card instead of the map.",
+  myClear: "Clear list", myRemove: "Remove", myTaxi: "🚕 Driver card", myOrder: "🗨️ Order card", myCourse: "📍 Course & guide card",
+  ingLabels: { pork: "🐖 Pork", seafood: "🦐 Seafood · seaweed", buckwheat: "🌾 Buckwheat", alcohol: (abv) => `🍶 Paired drink ~${abv}% ABV`, abv: (n) => `🍶 ~${n}% ABV` },
+  ingNote: "Ingredients and ABV are examples. If you have allergies or dietary limits, please ask the staff.",
+  ingStaff: "※ 알레르기 · 식이 제한이 있어요. 재료를 확인해 주세요.",
+  souvenirBtn: "📜 Make my Tamra Spirit Record", souvenirTitle: "My Tamra Spirit Record",
+  souvenirSave: "Save as image", souvenirLead: "Keep the myths and spirits you visited as one vertical card.",
+  souvenirStamps: "Stamps collected", souvenirList: "My Tamra List", souvenirNone: "(none)",
+  coupon: "Coupon TAMRA-SPIRIT · 10% off tastings at partner breweries (learning simulation — no real discount)",
 });
 
 // ───────── 상태 ─────────
@@ -755,6 +896,9 @@ let courseId = COURSES[0].id;
 let answers = { flavor: null, scene: null, pace: null };
 let showResult = false;
 let stamps = load("tamra-stamps", {}); // { courseId: [true, false, false] }
+// 내 탐라 리스트: 아카이브에서 담은 항목(이름 · 위치까지 저장해 서버가 꺼져도 보이게). 잘못된 값이면 빈 목록.
+let myList = (() => { const v = load("tamra-mylist", []); return Array.isArray(v) ? v.filter((x) => x && x.id && x.name) : []; })();
+const P = window.TamraPlanner; // 계산은 planner.js (테스트: web/src/lib/tamraPlanner.test.ts)
 
 const $ = (sel) => document.querySelector(sel);
 const t = (key) => UI[lang][key];
@@ -888,7 +1032,10 @@ function renderPassport() {
     </button>`).join("");
   const n = got.filter(Boolean).length;
   $("#count").textContent = `${n} / 3 STAMPS`;
-  $("#prize").innerHTML = n === 3 ? `<p class="prize" role="status">${esc(t("prize"))}</p>` : "";
+  // 세 개를 다 모으면 배지 + 쿠폰 + 여행 뒤에 다시 꺼내 볼 기념 카드
+  $("#prize").innerHTML = n === 3 ? `<div class="prize" role="status"><p style="margin:0">${esc(t("prize"))}</p>
+      <p style="margin:6px 0 0;font-weight:500;font-size:14px">🎟️ ${esc(t("coupon"))}</p></div>
+    <button type="button" class="btn btn-ghost" id="souvenirBtn" style="margin-top:12px">${esc(t("souvenirBtn"))}</button>` : "";
 }
 
 // ───────── 모달 ─────────
@@ -919,13 +1066,24 @@ function openLastMile() {
   openDialog($("#lmDialog"));
 }
 
+// order = { korean: "몸국", unit: "인분" } — 주문 카드일 때만. 큰 글씨는 직원이 읽으므로 한국어.
 let orderDish = null, qty = 1;
-const orderLine = () => `${orderDish.korean} ${qty}인분 주세요.`;
+const orderLine = () => P.orderLine(orderDish.korean, qty, orderDish.unit);
+function orderNotes(korean) {
+  const note = ORDER_NOTES[korean];
+  if (!note) return "";
+  const labels = t("ingLabels");
+  const chips = [...note.ing.map((k) => labels[k]),
+    note.pairAbv ? labels.alcohol(note.pairAbv) : "", note.abv ? labels.abv(note.abv) : ""].filter(Boolean);
+  return `<div class="ing">${chips.map((c) => `<span>${esc(c)}</span>`).join("")}</div>
+    <p class="ing-note" lang="ko">${esc(UI.ko.ingStaff)}</p>${lang === "ko" ? "" : `<p class="ing-note">${esc(t("ingNote"))}</p>`}`;
+}
 function openCard({ forText, big, meaning, order = null }) {
   orderDish = order; qty = 1;
   $("#cardFor").textContent = forText;
   $("#cardBig").textContent = order ? orderLine() : big;
   $("#cardMeaning").textContent = meaning;
+  $("#cardNotes").innerHTML = order ? orderNotes(order.korean) : "";
   $("#cardQty").hidden = !order;
   $("#qtyOut").textContent = qty;
   openDialog($("#showCard"));
@@ -962,7 +1120,7 @@ $("#dishes").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-order]");
   if (!btn) return;
   const d = DISHES[Number(btn.dataset.order)];
-  openCard({ forText: t("orderFor"), order: d, meaning: lang === "ko" ? "" : `${t("orderMeaning")(d)} (${d[lang].proper})` });
+  openCard({ forText: t("orderFor"), order: { korean: d.korean, unit: ORDER_UNIT.food }, meaning: lang === "ko" ? "" : `${t("orderMeaning")(d)} (${d[lang].proper})` });
 });
 $("#stamps").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-stamp]");
@@ -975,12 +1133,13 @@ $("#resetStamps").addEventListener("click", () => { stamps = { ...stamps, [cours
 $("#qtyMinus").addEventListener("click", () => setQty(qty - 1));
 $("#qtyPlus").addEventListener("click", () => setQty(qty + 1));
 $("#cardClose").addEventListener("click", () => closeDialog($("#showCard")));
+$("#passport").addEventListener("click", (e) => { if (e.target.closest("#souvenirBtn")) openSouvenir(); });
 // 어두운 바깥을 눌러도 닫힘
-["#showCard", "#lmDialog"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target === e.currentTarget) closeDialog(e.currentTarget); }));
+["#showCard", "#lmDialog", "#souvenirDialog"].forEach((id) => $(id).addEventListener("click", (e) => { if (e.target === e.currentTarget) closeDialog(e.currentTarget); }));
 
 // ───────── 탐라 아카이브: 서버(/tamra/items)에서 받아 오기 ─────────
 // 서버 주소는 웹 서버가 /tamra/config.json 으로 알려 줍니다(.env 의 NEXT_PUBLIC_API_URL). 못 받으면 내 PC 의 서버.
-const archive = { category: "", course: "", status: "loading", items: [], notice: "", error: "", seq: 0 };
+const archive = { category: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {} };
 let apiBase = null;
 async function getApiBase() {
   if (apiBase) return apiBase;
@@ -990,6 +1149,11 @@ async function getApiBase() {
   } catch (e) { apiBase = "http://localhost:8000"; }
   return apiBase;
 }
+async function fetchItems(query) {
+  const res = await fetch(`${await getApiBase()}/tamra/items?${query}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
 async function loadArchive() {
   const seq = ++archive.seq; // 늦게 온 앞 요청의 답은 버립니다(필터를 빨리 바꿀 때)
   archive.status = "loading"; renderArchive();
@@ -997,9 +1161,14 @@ async function loadArchive() {
     const query = new URLSearchParams();
     if (archive.category) query.set("category", archive.category);
     if (archive.course) query.set("course", archive.course);
-    const res = await fetch(`${await getApiBase()}/tamra/items?${query}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const body = await res.json();
+    if (archive.weather) query.set("weather", archive.weather);
+    const body = await fetchItems(query);
+    // "함께 보기"는 지금 걸러진 목록 밖의 항목도 이름을 알아야 해서, 전체 목록을 한 번 받아 id → 항목 표로 둡니다.
+    if (!query.toString()) archive.index = Object.fromEntries(body.items.map((i) => [i.id, i]));
+    else if (!Object.keys(archive.index).length) {
+      const all = await fetchItems(new URLSearchParams());
+      archive.index = Object.fromEntries(all.items.map((i) => [i.id, i]));
+    }
     if (seq !== archive.seq) return;
     Object.assign(archive, { status: "done", items: body.items, notice: body.notice, error: "" });
   } catch (e) {
@@ -1018,10 +1187,33 @@ function renderArchiveFilters() {
   const courses = [["", t("courseAll")], ...COURSES.map((c) => [c.id, `${c.emoji} ${c[lang].deity}`])];
   $("#archiveCourses").innerHTML = courses.map(([value, label]) =>
     `<button type="button" class="filter" data-arc-course="${value}" aria-pressed="${archive.course === value}">${esc(label)}</button>`).join("");
+  // 날씨 퀵 필터: 당일 날씨를 보고 일정을 바꿀 때 한 번에 고르게
+  const weathers = [["", t("weatherAll")], ...Object.entries(t("weathers"))];
+  $("#archiveWeather").setAttribute("aria-label", t("weatherHint"));
+  $("#archiveWeather").innerHTML = weathers.map(([value, label]) =>
+    `<button type="button" class="filter" data-weather="${value}" aria-pressed="${archive.weather === value}">${esc(label)}</button>`).join("")
+    + `<span class="hint">${esc(t("weatherHint"))}</span>`;
+}
+
+function guideBadges(item) {
+  if (!item.guide || !item.guide.length) return "";
+  const g = t("guides");
+  return `<div class="guides">${item.guide.map((k) => `<span class="guide" title="${esc(g[k][1])}">${esc(g[k][0])}</span>`).join("")}</div>`;
+}
+
+function relatedLinks(item) {
+  const related = P.relatedItems(item, archive.index);
+  const course = byId(item.course);
+  const rows = related.map((r) => `<li><button type="button" data-goto="${esc(r.id)}">${esc(pick(r.name))}</button> <small>· ${esc(t("cats")[r.category])}</small></li>`).join("");
+  const courseRow = course ? `<li><button type="button" data-course-go="${course.id}">${esc(t("courseOf")(course[lang].deity))}</button></li>` : "";
+  if (!rows && !courseRow) return "";
+  return `<details class="links-more"><summary>${esc(t("more"))} (${related.length + (course ? 1 : 0)})</summary>
+    ${rows ? `<small>${esc(t("pairWith"))}</small><ul>${rows}</ul>` : ""}<ul>${courseRow}</ul></details>`;
 }
 
 function archiveCard(item) {
   const course = byId(item.course);
+  const saved = P.isSaved(myList, item.id);
   const img = item.image
     ? `<img src="${esc(item.image.url)}" alt="${esc(pick(item.name))}" loading="lazy" onerror="this.remove()">` : "";
   const photo = item.image
@@ -1031,12 +1223,15 @@ function archiveCard(item) {
   const source = item.source.type === "public-data"
     ? `<a href="${esc(item.source.url)}" target="_blank" rel="noopener noreferrer">🗂 ${esc(t("sourcePublic"))}: ${esc(item.source.name)}</a>`
     : `<span>🗂 ${esc(t("sourceSample"))}</span>`;
-  return `<article class="card a-card">
-    <div class="a-photo">${img}<span class="cat">${esc(t("cats")[item.category])}</span></div>
+  return `<article class="card a-card" id="a-${esc(item.id)}">
+    <div class="a-photo">${img}<span class="cat">${esc(t("cats")[item.category])}</span>
+      <button type="button" class="save" data-save="${esc(item.id)}" aria-pressed="${saved}" aria-label="${esc(t("saveLabel")(pick(item.name)))}">${esc(saved ? t("saved") : t("save"))}</button></div>
     <div class="a-body">
       <span class="course">${course ? `${course.emoji} ${esc(course[lang].deity)}` : ""}</span>
       <h3>${esc(pick(item.name))}</h3>
+      ${guideBadges(item)}
       <p>${esc(pick(item.summary))}</p>
+      ${relatedLinks(item)}
       <div class="a-meta">${photo}${map}${source}</div>
     </div>
   </article>`;
@@ -1044,7 +1239,9 @@ function archiveCard(item) {
 
 function renderArchive() {
   renderArchiveFilters();
-  $("#archiveNotice").textContent = archive.status === "done" && archive.notice ? `ⓘ ${archive.notice} · ${t("count")(archive.items.length)}` : "";
+  const hasGuide = archive.items.some((i) => i.guide && i.guide.length);
+  $("#archiveNotice").textContent = archive.status === "done" && archive.notice
+    ? `ⓘ ${archive.notice} · ${t("count")(archive.items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
   if (archive.status === "loading") {
     $("#archiveState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
     $("#archiveGrid").innerHTML = "";
@@ -1061,15 +1258,138 @@ function renderArchive() {
   }
 }
 
+// 함께 보기의 항목으로 이동: 지금 걸러진 목록에 없으면 필터를 풀고 다시 받은 뒤 그 카드로
+async function gotoItem(id) {
+  if (!archive.items.some((i) => i.id === id)) {
+    Object.assign(archive, { category: "", course: "", weather: "" });
+    await loadArchive();
+  }
+  const card = document.getElementById(`a-${id}`);
+  if (!card) return;
+  card.scrollIntoView({ block: "center" });
+  card.classList.add("flash");
+  setTimeout(() => card.classList.remove("flash"), 1600);
+}
+
 $("#archive").addEventListener("click", (e) => {
   const cat = e.target.closest("[data-cat]");
   const course = e.target.closest("[data-arc-course]");
+  const weather = e.target.closest("[data-weather]");
+  const saveBtn = e.target.closest("[data-save]");
+  const goto = e.target.closest("[data-goto]");
+  const courseGo = e.target.closest("[data-course-go]");
   if (cat) { archive.category = cat.dataset.cat; loadArchive(); }
   else if (course) { archive.course = course.dataset.arcCourse; loadArchive(); }
+  else if (weather) { archive.weather = weather.dataset.weather; loadArchive(); }
+  else if (saveBtn) {
+    const item = archive.items.find((i) => i.id === saveBtn.dataset.save);
+    if (!item) return;
+    myList = P.toggleSaved(myList, item); save("tamra-mylist", myList);
+    renderArchive(); renderMyList();
+    document.querySelector(`[data-save="${item.id}"]`)?.focus(); // 다시 그린 뒤에도 키보드 위치를 지킴
+  }
+  else if (goto) gotoItem(goto.dataset.goto);
+  else if (courseGo) { courseId = courseGo.dataset.courseGo; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
   else if (e.target.closest("#archiveRetry")) loadArchive();
 });
 
-function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); }
+// ───────── 내 탐라 리스트 ─────────
+function renderMyList() {
+  $("#myTitle").textContent = `${t("myTitle")} (${myList.length})`;
+  $("#myLead").textContent = t("myLead");
+  if (!myList.length) { $("#myBody").innerHTML = `<div class="state">${esc(t("myEmpty"))}</div>`; return; }
+  const rows = myList.map((x) => {
+    const course = byId(x.course);
+    const act = x.category === "food" || x.category === "spirit"
+      ? `<button type="button" class="mini" data-my-order="${esc(x.id)}">${esc(t("myOrder"))}</button>`
+      : x.category === "place"
+        ? `<button type="button" class="mini" data-my-taxi="${esc(x.id)}">${esc(t("myTaxi"))}</button>`
+        : `<button type="button" class="mini" data-my-course="${esc(x.id)}">${esc(t("myCourse"))}</button>`;
+    return `<li><div class="what"><b>${esc(pick(x.name))}</b><small>${esc(t("cats")[x.category] || "")}${course ? ` · ${course.emoji} ${esc(course[lang].deity)}` : ""}</small></div>
+      <div class="acts">${act}<button type="button" class="mini x" data-my-remove="${esc(x.id)}" aria-label="${esc(t("myRemove"))}: ${esc(pick(x.name))}">✕ ${esc(t("myRemove"))}</button></div></li>`;
+  }).join("");
+  const maps = P.mapsUrl(myList);
+  const mapsBtn = maps.url ? `<a class="btn btn-grad" href="${esc(maps.url)}" target="_blank" rel="noopener noreferrer">${esc(t("myMaps")(maps.count))} ↗</a>` : "";
+  $("#myBody").innerHTML = `<ol>${rows}</ol>
+    <div class="list-actions">
+      ${mapsBtn}
+      <button type="button" class="btn btn-ghost" id="myClear">${esc(t("myClear"))}</button>
+    </div>
+    <p class="note">${esc(t("myMapsNote"))}${maps.skipped ? ` ${esc(t("myMapsSkipped")(maps.skipped))}` : ""}</p>`;
+}
+
+$("#mylist").addEventListener("click", (e) => {
+  const find = (attr) => { const b = e.target.closest(`[${attr}]`); return b ? myList.find((x) => x.id === b.getAttribute(attr)) : null; };
+  const order = find("data-my-order"), taxi = find("data-my-taxi"), course = find("data-my-course"), remove = find("data-my-remove");
+  if (order) {
+    openCard({ forText: t("orderFor"), order: { korean: order.name.ko, unit: ORDER_UNIT[order.category] },
+      meaning: lang === "ko" ? "" : `${t("orderMeaning")({ korean: order.name.ko })} (${pick(order.name)})` });
+  } else if (taxi) {
+    openCard({ forText: t("taxiFor"), big: P.taxiLine(taxi.name.ko), meaning: lang === "ko" ? "" : `${t("meaningLabel")}: ${pick(taxi.name)}` });
+  } else if (course) {
+    courseId = course.course; renderCourses(); renderPassport(); openLastMile(); // 그 신화의 코스 길찾기 카드
+  } else if (remove) {
+    myList = myList.filter((x) => x.id !== remove.id); save("tamra-mylist", myList); renderMyList(); renderArchive();
+  } else if (e.target.closest("#myClear")) {
+    myList = []; save("tamra-mylist", myList); renderMyList(); renderArchive();
+  }
+});
+
+// ───────── 기념 카드: 스탬프 · 리스트를 세로 이미지 한 장으로 ─────────
+function wrapText(ctx, text, maxWidth) {
+  const lines = []; let line = "";
+  for (const ch of String(text)) {
+    if (ctx.measureText(line + ch).width > maxWidth && line) { lines.push(line); line = ch.trimStart(); } else line += ch;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+async function drawSouvenir() {
+  const W = 1080, H = 1920, PAD = 88;
+  const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  try { await document.fonts.ready; } catch (e) { /* 글꼴을 못 받아도 기본 글꼴로 그림 */ }
+  const css = getComputedStyle(document.documentElement);
+  const gold = css.getPropertyValue("--gold").trim() || "#e6b762";
+  const sans = css.getPropertyValue("--sans").trim() || "sans-serif";
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#111823"); bg.addColorStop(1, "#0d1219");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = gold; ctx.lineWidth = 4; ctx.strokeRect(40, 40, W - 80, H - 80);
+  let y = 170;
+  const text = (s, size, color, weight = 700, gap = 1.45) => {
+    ctx.font = `${weight} ${size}px ${sans}`; ctx.fillStyle = color;
+    for (const line of wrapText(ctx, s, W - PAD * 2)) { ctx.fillText(line, PAD, y); y += size * gap; }
+  };
+  text("TAMRA JEJU : Myth & Spirits", 34, gold, 700);
+  y += 20; text(t("souvenirTitle"), 72, "#eef1f5", 900, 1.25);
+  text(new Date().toLocaleDateString(lang), 30, "#9ba7b8", 500);
+  y += 40; text(`🏮 ${t("souvenirStamps")}`, 40, gold, 700);
+  const record = P.stampRecord(stamps, COURSES, lang);
+  if (!record.rows.length) text(t("souvenirNone"), 34, "#9ba7b8", 500);
+  for (const row of record.rows) { text(`${row.emoji} ${row.deity}`, 40, "#eef1f5", 900); text(row.visited.map((v) => `✓ ${v}`).join("   "), 30, "#c6ceda", 500); y += 10; }
+  y += 30; text(`★ ${t("souvenirList")} (${myList.length})`, 40, gold, 700);
+  if (!myList.length) text(t("souvenirNone"), 34, "#9ba7b8", 500);
+  for (const x of myList.slice(0, 8)) text(`· ${pick(x.name)}  — ${t("cats")[x.category] || ""}`, 32, "#c6ceda", 500);
+  if (myList.length > 8) text(`+ ${myList.length - 8}`, 30, "#9ba7b8", 500);
+  y = Math.max(y + 40, H - 330);
+  ctx.fillStyle = gold; ctx.fillRect(PAD, y - 50, W - PAD * 2, 2);
+  text(`🎟️ ${t("coupon")}`, 28, "#eef1f5", 500);
+  y += 10; text(t("footer1"), 24, "#9ba7b8", 500);
+  return canvas.toDataURL("image/png");
+}
+async function openSouvenir() {
+  $("#souvenirBody").innerHTML = `<h3 id="souvenirTitle">${esc(t("souvenirTitle"))}</h3><p class="muted" style="margin:0 0 12px">${esc(t("souvenirLead"))}</p><div class="state">${esc(t("loading"))}</div>`;
+  openDialog($("#souvenirDialog"));
+  const url = await drawSouvenir();
+  $("#souvenirBody").innerHTML = `<h3 id="souvenirTitle">${esc(t("souvenirTitle"))}</h3><p class="muted" style="margin:0 0 12px">${esc(t("souvenirLead"))}</p>
+    <img src="${url}" alt="${esc(t("souvenirTitle"))}">
+    <div class="row"><a class="btn btn-grad" href="${url}" download="tamra-spirit-record.png">${esc(t("souvenirSave"))}</a>
+      <button type="button" class="btn btn-ghost" id="souvenirClose">${esc(t("close"))}</button></div>`;
+  $("#souvenirClose").addEventListener("click", () => closeDialog($("#souvenirDialog")));
+}
+
+function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); }
 renderAll();
 loadArchive();
 </script>

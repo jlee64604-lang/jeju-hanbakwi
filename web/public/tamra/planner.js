@@ -1,0 +1,95 @@
+/*
+  TAMRA 화면의 계산만 모은 파일 (화면 · 저장소 · 서버를 부르지 않는 순수 함수).
+  왜 따로 두나: index.html 은 빌드 없이 열리는 한 파일 시안이라 그 안의 함수는 테스트하기 어렵습니다.
+  여기 두면 화면은 <script src> 로, 테스트(web/src/lib/tamraPlanner.test.ts)는 import 로 같은 코드를 씁니다.
+  모듈 문법(export)을 쓰지 않고 globalThis.TamraPlanner 에 붙이는 것도 같은 이유입니다(옛 방식 <script> 에서도 읽히게).
+*/
+(function (root) {
+  const MAX_STOPS = 10; // 구글 지도 길찾기 주소에 넣을 수 있는 곳(목적지 1 + 거쳐 가는 곳 9)
+
+  /** 한국어 조사 '로/으로'. 받침이 없거나 ㄹ 받침이면 '로', 다른 받침이면 '으로', 한글이 아니면 '(으)로'. */
+  function ro(word) {
+    const last = String(word).trim().slice(-1);
+    const code = last.charCodeAt(0) - 0xac00;
+    if (!(code >= 0 && code <= 11171)) return "(으)로";
+    const jong = code % 28;
+    return jong === 0 || jong === 8 ? "로" : "으로";
+  }
+
+  /** 기사님께 보여 줄 한 줄. 예: "기사님, 성산일출봉으로 가 주세요." */
+  function taxiLine(name) {
+    return `기사님, ${name}${ro(name)} 가 주세요.`;
+  }
+
+  /** 직원에게 보여 줄 한 줄. 술은 '병', 음식은 '인분'. 수량은 1 ~ 9. */
+  function orderLine(korean, qty, unit) {
+    const n = Math.max(1, Math.min(9, Math.round(Number(qty) || 1)));
+    return `${korean} ${n}${unit} 주세요.`;
+  }
+
+  /** 서버의 항목 → 리스트에 담을 만큼만(서버가 꺼져도 리스트는 보이게 이름 · 위치까지 저장). */
+  function snapshot(item) {
+    return {
+      id: item.id,
+      category: item.category,
+      course: item.course,
+      name: { ko: item.name.ko, en: item.name.en, zh: item.name.zh },
+      location: item.location ? { lat: item.location.lat, lng: item.location.lng } : null,
+    };
+  }
+
+  function isSaved(list, id) {
+    return list.some((x) => x.id === id);
+  }
+
+  /** 담겨 있으면 빼고, 없으면 맨 뒤에 담은 새 목록. (원래 목록은 그대로) */
+  function toggleSaved(list, item) {
+    return isSaved(list, item.id) ? list.filter((x) => x.id !== item.id) : [...list, snapshot(item)];
+  }
+
+  /** 지도에 찍을 글자. 위치가 있으면 좌표, 없으면 "이름 제주"로 찾게 합니다. */
+  function stopOf(item) {
+    return item.location ? `${item.location.lat},${item.location.lng}` : `${item.name.ko} 제주`;
+  }
+
+  /**
+   * 담은 곳들을 구글 지도 한 주소로. 한 곳이면 검색, 두 곳 이상이면 길찾기(지금 위치에서 출발).
+   * 지도 주소에 넣을 수 있는 곳은 10곳이라 넘치는 것은 빼고, 몇 곳을 뺐는지 함께 돌려줍니다. (위치 없는 신화는 처음부터 셈하지 않음)
+   */
+  function mapsUrl(items) {
+    // 위치가 없는 신화는 지도에 찍을 곳이 아니라서 뺍니다(코스 카드로 이어 줌). 술 · 음식은 이름으로 찾게 둡니다.
+    const mappable = items.filter((x) => x.location || x.category !== "myth");
+    if (!mappable.length) return { url: null, count: 0, skipped: 0 };
+    const stops = mappable.slice(0, MAX_STOPS).map(stopOf);
+    const skipped = mappable.length - stops.length;
+    if (stops.length === 1) {
+      return { url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(stops[0]), count: 1, skipped };
+    }
+    const params = new URLSearchParams({ api: "1", destination: stops[stops.length - 1], travelmode: "transit" });
+    params.set("waypoints", stops.slice(0, -1).join("|"));
+    return { url: "https://www.google.com/maps/dir/?" + params.toString(), count: stops.length, skipped };
+  }
+
+  /** item.related 의 id → 항목. 목록(index: id → 항목)에 없는 것은 조용히 뺍니다. */
+  function relatedItems(item, index) {
+    return (item.related || []).map((id) => index[id]).filter(Boolean);
+  }
+
+  /**
+   * 스탬프 기록 → 기념 카드에 적을 줄. stamps 는 { 코스 id: [양조장, 식당, 핫플] } 모양.
+   * courses 는 화면의 COURSES(코스마다 언어별 deity · spirit · food · place).
+   */
+  function stampRecord(stamps, courses, lang) {
+    const rows = [];
+    for (const course of courses) {
+      const got = stamps[course.id] || [];
+      const text = course[lang] || course.ko;
+      const titles = [text.spirit, text.food, text.place];
+      const visited = titles.filter((_, i) => got[i]);
+      if (visited.length) rows.push({ id: course.id, emoji: course.emoji, deity: text.deity, visited });
+    }
+    return { rows, total: rows.reduce((sum, r) => sum + r.visited.length, 0) };
+  }
+
+  root.TamraPlanner = { MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord };
+})(typeof globalThis !== "undefined" ? globalThis : window);
