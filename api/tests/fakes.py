@@ -23,6 +23,24 @@ class FakeRepo:
         self._trip_id = 0
         self.profiles: list[dict] = []       # {"no", "id", "email", "suspended", "created_at"}
         self.ai_usage: list[dict] = []       # ai_usage 표의 줄
+        self.tamra_items: list[dict] = []    # tamra_items 표의 줄 (테스트가 upsert_tamra_items 로 채움)
+
+    # ---------- TAMRA JEJU 샘플 ----------
+    def list_tamra_items(self, category=None, course=None):
+        items = [r for r in self.tamra_items if (not category or r["category"] == category) and (not course or r["course"] == course)]
+        return sorted(items, key=lambda r: r["sort_no"])
+
+    def get_tamra_item(self, item_id):
+        return next((r for r in self.tamra_items if r["id"] == item_id), None)
+
+    def upsert_tamra_items(self, rows):
+        for row in rows:
+            old = self.get_tamra_item(row["id"])
+            if old:
+                old.update(row)
+            else:
+                self.tamra_items.append(dict(row))
+        return len(rows)
 
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,

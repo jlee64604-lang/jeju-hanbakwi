@@ -45,6 +45,7 @@ routers/           주소 — 요청을 받아 넘기고 결과를 돌려주기�
   weather.py         /weather
   agent.py           /agent/plan
   me.py              /me, /me/favorites, /me/trips   (로그인 필요)
+  tamra.py           /tamra/items                    (TAMRA JEJU 샘플)
 services/          일
   planner.py         일정 짜기의 입구 (어떤 방식을 어떤 순서로 시도할지)
   plan_ai.py         AI 방식
@@ -52,6 +53,7 @@ services/          일
   plan_common.py     두 방식이 함께 쓰는 것 (날짜, 날씨 찾기)
   weather.py         날씨 받아 오기
   photos.py          사진 주소 완성하기
+  tamra.py           TAMRA 샘플 모양 바꾸기 (파일 → DB 한 줄 → 주고받는 모양)
 repo.py            DB — 다른 파일은 DB 를 직접 만지지 않음
 auth.py            로그인 확인
 deps.py            주소들이 함께 쓰는 "주입할 것"

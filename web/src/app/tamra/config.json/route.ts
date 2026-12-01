@@ -1,0 +1,11 @@
+// /tamra/config.json — TAMRA 화면(public/tamra/index.html, HTML 한 파일)에 "부를 서버 주소"를 알려 줍니다.
+// 왜: public 폴더의 HTML 에는 .env 값(NEXT_PUBLIC_API_URL)이 들어가지 않아서, 웹 서버가 대신 알려 줍니다.
+// 비밀 값은 없습니다(NEXT_PUBLIC_ 값은 원래 화면에 보이는 값).
+import { resolveApiUrl } from "@/lib/apiUrl";
+
+export function GET() {
+  return Response.json(
+    { apiUrl: resolveApiUrl(process.env.NEXT_PUBLIC_API_URL, null) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}

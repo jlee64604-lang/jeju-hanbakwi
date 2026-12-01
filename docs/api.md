@@ -119,6 +119,8 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
 | GET | `/topics/local` | - | 전통주 · 제철 특산품 · 양조장 — `month` = 1~12 (탐라아라길 · 로컬상품) |
+| GET | `/tamra/items` | - | TAMRA JEJU 샘플 — 신화 · 전통주 · 향토음식 · 장소 (`category` · `course` 로 거르기) |
+| GET | `/tamra/items/{id}` | - | TAMRA 샘플 한 건 (없으면 404) |
 
 ### GET /status
 
@@ -413,3 +415,43 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `flowers` 는 꽃술의 꽃 세 가지입니다. `in_bloom` 은 `month` 에 피는지. 순서는 바뀌지 않습니다.
 - `products` 는 `month` 에 제철인 것(`in_season` = true)이 앞에 옵니다.
 - `breweries` 의 위치는 마을 수준의 대략 값입니다. 화면은 `notice` 를 반드시 함께 보여 줍니다.
+
+## TAMRA JEJU 샘플 (2026-12-01 추가)
+
+TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건입니다. DB 표는 `tamra_items`(supabase/migrations/005_tamra.sql), 넣는 도구는 `python -m tools.sync_tamra`.
+신화 이름만 공공데이터(제주특별자치도_제주신화전설_삽화_정보)에서 가져왔고, 나머지 설명은 샘플입니다. 사진은 위키미디어 커먼즈의 CC0 · 퍼블릭 도메인만 씁니다.
+
+### GET /tamra/items
+
+| 쿼리 | 뜻 |
+|---|---|
+| `category` | `myth` · `spirit` · `food` · `place` 중 하나. 없으면 전부. 다른 값이면 422 |
+| `course` | `seolmundae` · `yeongdeung` · `jacheongbi` 중 하나. 없으면 전부. 다른 값이면 422 |
+
+```json
+{
+  "notice": "학습용 샘플 데이터입니다. ...",
+  "total": 20,
+  "items": [
+    {
+      "id": "myth-seolmundae", "category": "myth", "course": "seolmundae",
+      "name": { "ko": "설문대할망", "en": "Seolmundae Halmang", "zh": "Seolmundae Halmang（創世女神）" },
+      "summary": { "ko": "...", "en": "...", "zh": "..." },
+      "location": null,
+      "image": { "url": "https://upload.wikimedia.org/...", "shows": "설문대할망 조형물", "license": "CC0",
+                 "author": "Bernard Gagnon", "source_url": "https://commons.wikimedia.org/wiki/File:..." },
+      "source": { "type": "public-data", "name": "제주특별자치도_제주신화전설_삽화_정보", "url": "https://www.data.go.kr/data/15051457/fileData.do" }
+    }
+  ]
+}
+```
+
+- 순서는 신화 → 전통주 → 향토음식 → 장소, 그 안에서는 넣은 순서입니다(20건뿐이라 나눠 받지 않음).
+- `location` 은 장소에만 있는 대략 값(`{ "lat", "lng" }`)이고 없으면 null 입니다.
+- `image.shows` 는 사진이 실제로 보여 주는 것입니다(예: 빙떡 자리에 메밀 사진). 화면은 사진 아래에 함께 적어 줍니다.
+- `source.type` 이 `sample` 이면 직접 쓴 예시라는 뜻입니다.
+
+### GET /tamra/items/{id}
+
+위 `items` 의 한 건. 없는 id 면 404 `{ "detail": "TAMRA 항목을 찾을 수 없습니다." }`.
+

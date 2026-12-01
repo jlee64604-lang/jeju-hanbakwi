@@ -1,0 +1,586 @@
+{
+  "notice": "학습용 샘플 데이터입니다. 신화 이름만 공공데이터에서 가져왔고, 설명 · 술 · 음식 · 장소 설명은 직접 쓴 예시입니다.",
+  "image_policy": "위키미디어 커먼즈의 퍼블릭 도메인 · CC0 사진만 사용 (저작권 표시 의무 없음, 출처는 예의로 적음)",
+  "count": 20,
+  "items": [
+    {
+      "id": "myth-seolmundae",
+      "category": "myth",
+      "course": "seolmundae",
+      "name": {
+        "ko": "설문대할망",
+        "en": "Seolmundae Halmang",
+        "zh": "Seolmundae Halmang（創世女神）"
+      },
+      "summary": {
+        "ko": "치마로 흙을 날라 한라산과 오름을 빚었다는 거인 창조 여신.",
+        "en": "The giant creator goddess said to have carried soil in her skirt to shape Hallasan and the oreum.",
+        "zh": "傳說用裙子搬運泥土，堆出漢拏山與寄生火山的巨人創世女神。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Seolmundaehalmang.jpg/1280px-Seolmundaehalmang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "설문대할망 조형물",
+        "license": "CC0",
+        "author": "Bernard Gagnon",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Seolmundaehalmang.jpg"
+      },
+      "source": {
+        "type": "public-data",
+        "name": "제주특별자치도_제주신화전설_삽화_정보",
+        "url": "https://www.data.go.kr/data/15051457/fileData.do",
+        "used": "신화 이름 목록 (설명 글은 샘플)"
+      }
+    },
+    {
+      "id": "myth-yeongdeung",
+      "category": "myth",
+      "course": "yeongdeung",
+      "name": {
+        "ko": "영등할망",
+        "en": "Yeongdeung Halmang",
+        "zh": "Yeongdeung Halmang（風之女神）"
+      },
+      "summary": {
+        "ko": "음력 2월 바람을 타고 와 해녀와 어부에게 바다의 풍요를 주고 떠나는 바람의 여신.",
+        "en": "The wind goddess who arrives in the second lunar month, blessing haenyeo divers and fishers with the sea’s bounty.",
+        "zh": "農曆二月乘風而來，賜給海女與漁夫海洋豐收後離去的風之女神。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Statue_of_Haenyeo.jpg/1280px-Statue_of_Haenyeo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "해녀 동상",
+        "license": "CC0",
+        "author": "Bernard Gagnon",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Statue_of_Haenyeo.jpg"
+      },
+      "source": {
+        "type": "public-data",
+        "name": "제주특별자치도_제주신화전설_삽화_정보",
+        "url": "https://www.data.go.kr/data/15051457/fileData.do",
+        "used": "신화 이름 목록 (설명 글은 샘플)"
+      }
+    },
+    {
+      "id": "myth-jacheongbi",
+      "category": "myth",
+      "course": "jacheongbi",
+      "name": {
+        "ko": "자청비",
+        "en": "Jacheongbi",
+        "zh": "Jacheongbi（農耕女神）"
+      },
+      "summary": {
+        "ko": "하늘에서 오곡과 메밀 씨앗을 가져왔다는 농경의 여신.",
+        "en": "The goddess of farming who brought the five grains and buckwheat seeds down from heaven.",
+        "zh": "從天上帶回五穀與蕎麥種子的農耕女神。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Buckwheat_fields_in_Minamiaso.jpg/1280px-Buckwheat_fields_in_Minamiaso.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "메밀밭 (일본 미나미아소, 메밀 이미지용)",
+        "license": "CC0",
+        "author": "Asset utilitist",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Buckwheat_fields_in_Minamiaso.jpg"
+      },
+      "source": {
+        "type": "public-data",
+        "name": "제주특별자치도_제주신화전설_삽화_정보",
+        "url": "https://www.data.go.kr/data/15051457/fileData.do",
+        "used": "신화 이름 목록 (설명 글은 샘플)"
+      }
+    },
+    {
+      "id": "myth-samseonghyeol",
+      "category": "myth",
+      "course": "seolmundae",
+      "name": {
+        "ko": "삼성혈 신화",
+        "en": "Samseonghyeol myth",
+        "zh": "三姓穴神話"
+      },
+      "summary": {
+        "ko": "땅속 세 구멍에서 솟아난 고·양·부 세 신인이 탐라를 열었다는 건국 신화.",
+        "en": "The founding myth of Tamna: three demigods, Go, Yang and Bu, rose from three holes in the ground.",
+        "zh": "高、梁、夫三位神人從地底三個洞穴湧出、開創耽羅的建國神話。"
+      },
+      "location": {
+        "lat": 33.5048,
+        "lng": 126.5296
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Samseonghyeol_01.JPG/1280px-Samseonghyeol_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "삼성혈",
+        "license": "Public domain",
+        "author": "Abasaa",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Samseonghyeol_01.JPG"
+      },
+      "source": {
+        "type": "public-data",
+        "name": "제주특별자치도_제주신화전설_삽화_정보",
+        "url": "https://www.data.go.kr/data/15051457/fileData.do",
+        "used": "신화 이름 목록 (설명 글은 샘플)"
+      }
+    },
+    {
+      "id": "myth-sanbangdeok",
+      "category": "myth",
+      "course": "jacheongbi",
+      "name": {
+        "ko": "산방덕이",
+        "en": "Sanbangdeogi",
+        "zh": "Sanbangdeogi（山房窟女神）"
+      },
+      "summary": {
+        "ko": "산방산 굴에서 태어나 인간 세상의 슬픔을 겪고 굴로 돌아갔다는 여신. 굴에서 떨어지는 물이 그 눈물이라고 전해집니다.",
+        "en": "A goddess born in the cave of Sanbangsan who returned there after human sorrow; the water dripping in the cave is said to be her tears.",
+        "zh": "誕生於山房山洞窟、歷經人間悲傷後回到洞中的女神，據說洞中滴落的水是她的眼淚。"
+      },
+      "location": {
+        "lat": 33.2366,
+        "lng": 126.3112
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sanbangsan_Mountain_01.jpg/1280px-Sanbangsan_Mountain_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "산방산",
+        "license": "CC0",
+        "author": "Bernard Gagnon",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Sanbangsan_Mountain_01.jpg"
+      },
+      "source": {
+        "type": "public-data",
+        "name": "제주특별자치도_제주신화전설_삽화_정보",
+        "url": "https://www.data.go.kr/data/15051457/fileData.do",
+        "used": "신화 이름 목록 (설명 글은 샘플)"
+      }
+    },
+    {
+      "id": "myth-baengnokdam",
+      "category": "myth",
+      "course": "seolmundae",
+      "name": {
+        "ko": "백록담",
+        "en": "Baengnokdam",
+        "zh": "白鹿潭"
+      },
+      "summary": {
+        "ko": "흰 사슴이 내려와 물을 마셨다는 전설이 깃든 한라산 꼭대기 화구호.",
+        "en": "The crater lake atop Hallasan, named for the legend of white deer that came down to drink.",
+        "zh": "傳說白鹿下山飲水的漢拏山頂火口湖。"
+      },
+      "location": {
+        "lat": 33.3617,
+        "lng": 126.5292
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Hallasan_2.jpg/1280px-Hallasan_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "한라산",
+        "license": "Public domain",
+        "author": "알 수 없음",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Hallasan_2.jpg"
+      },
+      "source": {
+        "type": "public-data",
+        "name": "제주특별자치도_제주신화전설_삽화_정보",
+        "url": "https://www.data.go.kr/data/15051457/fileData.do",
+        "used": "신화 이름 목록 (설명 글은 샘플)"
+      }
+    },
+    {
+      "id": "spirit-omegi",
+      "category": "spirit",
+      "course": "seolmundae",
+      "name": {
+        "ko": "오메기술",
+        "en": "Omegi-sul",
+        "zh": "Omegi 酒"
+      },
+      "summary": {
+        "ko": "제주 차좁쌀로 빚은 맑은 약주. 구수한 곡물 향과 묵직한 끝맛 (샘플 설명).",
+        "en": "A clear rice-wine style yakju brewed from Jeju glutinous millet — nutty grain aroma, weighty finish (sample).",
+        "zh": "以濟州糯小米釀造的清澈藥酒，穀物香氣醇厚、尾韻厚實（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Brewing_makgeolli.jpg/1280px-Brewing_makgeolli.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "양조장에 늘어선 술 항아리 (양조 이미지용)",
+        "license": "CC0",
+        "author": "russik ryoo",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Brewing_makgeolli.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "spirit-gosori",
+      "category": "spirit",
+      "course": "seolmundae",
+      "name": {
+        "ko": "고소리술",
+        "en": "Gosori-sul",
+        "zh": "Gosori 燒酒"
+      },
+      "summary": {
+        "ko": "오메기술을 소줏고리(고소리)로 내린 제주식 증류주. 깔끔하고 강한 여운 (샘플 설명).",
+        "en": "Jeju-style distilled spirit made by running Omegi-sul through a gosori still — clean and bold (sample).",
+        "zh": "以蒸餾器（gosori）蒸餾 Omegi 酒而成的濟州式蒸餾酒，清爽而強勁（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Onggi%2C_Jeonju%2C_South_Korea.jpg/1280px-Onggi%2C_Jeonju%2C_South_Korea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "옹기 항아리 (전주, 술 항아리 이미지용)",
+        "license": "CC0",
+        "author": "Пекту Сан",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Onggi,_Jeonju,_South_Korea.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "spirit-tangerine-wine",
+      "category": "spirit",
+      "course": "yeongdeung",
+      "name": {
+        "ko": "제주 감귤 와인",
+        "en": "Jeju tangerine wine",
+        "zh": "濟州柑橘酒"
+      },
+      "summary": {
+        "ko": "해풍 맞은 감귤로 빚은 과실주. 산뜻한 산미와 시트러스 향 (샘플 설명).",
+        "en": "Fruit wine from sea-breeze tangerines — bright acidity and citrus aroma (sample).",
+        "zh": "以吹拂海風的柑橘釀成的果酒，酸度清爽、柑橘香明亮（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Citrus_unshiu_%C3%97_C._sinensis%27s_tree.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "shows": "감귤 나무",
+        "license": "Public domain",
+        "author": "Imuzak",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Citrus_unshiu_%C3%97_C._sinensis%27s_tree.JPG"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "spirit-barley-makgeolli",
+      "category": "spirit",
+      "course": "jacheongbi",
+      "name": {
+        "ko": "보리 막걸리",
+        "en": "Barley makgeolli",
+        "zh": "大麥馬格利"
+      },
+      "summary": {
+        "ko": "제주 보리로 빚은 막걸리. 은은한 단맛과 고소함 (샘플 설명).",
+        "en": "Makgeolli brewed with Jeju barley — gentle sweetness and nuttiness (sample).",
+        "zh": "以濟州大麥釀造的馬格利，微甜而香醇（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Makgeolli_4.jpg/1280px-Makgeolli_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "사발에 담긴 막걸리",
+        "license": "CC0",
+        "author": "jinho kim",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Makgeolli_4.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "food-heukdwaeji",
+      "category": "food",
+      "course": "jacheongbi",
+      "name": {
+        "ko": "흑돼지 구이",
+        "en": "Grilled black pork",
+        "zh": "烤黑豬肉"
+      },
+      "summary": {
+        "ko": "제주 흑돼지를 숯불에 굽는 대표 향토 음식. 메밀 증류주와 잘 어울립니다 (샘플 설명).",
+        "en": "Jeju black pork grilled over charcoal; pairs well with a buckwheat spirit (sample).",
+        "zh": "以炭火燒烤濟州黑豬的代表料理，適合搭配蕎麥蒸餾酒（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Korean_BBQ.jpg/1280px-Korean_BBQ.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "한국식 고기구이",
+        "license": "CC0",
+        "author": "eommina",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Korean_BBQ.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "food-seongge-miyeokguk",
+      "category": "food",
+      "course": "yeongdeung",
+      "name": {
+        "ko": "성게미역국",
+        "en": "Sea urchin & seaweed soup",
+        "zh": "海膽海帶湯"
+      },
+      "summary": {
+        "ko": "해녀가 건진 성게알과 미역으로 끓인 맑은 국. 감귤 발효주와 페어링 (샘플 설명).",
+        "en": "Clear soup of sea-urchin roe and seaweed gathered by haenyeo; pair with tangerine wine (sample).",
+        "zh": "以海女採集的海膽卵與海帶煮成的清湯，搭配柑橘發酵酒（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Ama_divers%28Jeju-do%29.JPG/1280px-Ama_divers%28Jeju-do%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "제주 해녀 옛 사진",
+        "license": "Public domain",
+        "author": "平凡社(Heibonsha)、日本国で著作権の保護期間が満了",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Ama_divers(Jeju-do).JPG"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "food-bingtteok",
+      "category": "food",
+      "course": "jacheongbi",
+      "name": {
+        "ko": "빙떡",
+        "en": "Bing-tteok",
+        "zh": "蕎麥蘿蔔捲餅"
+      },
+      "summary": {
+        "ko": "얇은 메밀 전병에 무채를 말아 낸 제주 향토 음식 (샘플 설명).",
+        "en": "Thin buckwheat crepe rolled around shredded radish (sample).",
+        "zh": "薄蕎麥煎餅捲入蘿蔔絲的濟州鄉土料理（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Buckwheat-Saddle-Mountains-Washington.JPG/1280px-Buckwheat-Saddle-Mountains-Washington.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "메밀 (메밀 이미지용)",
+        "license": "Public domain",
+        "author": "Williamborg",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Buckwheat-Saddle-Mountains-Washington.JPG"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "food-momguk",
+      "category": "food",
+      "course": "seolmundae",
+      "name": {
+        "ko": "몸국",
+        "en": "Mom-guk",
+        "zh": "馬尾藻豬肉湯"
+      },
+      "summary": {
+        "ko": "돼지 육수에 바다 해조류 모자반(몸)을 넣어 끓인 잔칫날 음식 (샘플 설명).",
+        "en": "Feast-day pork broth simmered with mojaban gulfweed, ‘mom’ in Jeju dialect (sample).",
+        "zh": "在豬骨湯中加入海藻馬尾藻燉煮的宴席料理（範例說明）。"
+      },
+      "location": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Yongduam_in_jeju.jpg/1280px-Yongduam_in_jeju.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "제주 바다 (모자반이 자라는 바다 이미지용)",
+        "license": "CC0",
+        "author": "Jeong seolah",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Yongduam_in_jeju.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "place-seongsan",
+      "category": "place",
+      "course": "yeongdeung",
+      "name": {
+        "ko": "성산일출봉",
+        "en": "Seongsan Ilchulbong",
+        "zh": "城山日出峰"
+      },
+      "summary": {
+        "ko": "바다 위로 솟은 분화구. 동부 바람 코스의 아침 출발점 (샘플 설명).",
+        "en": "A crater rising from the sea — morning start of the east-coast wind course (sample).",
+        "zh": "從海上隆起的火山口，東部風之路線的清晨起點（範例說明）。"
+      },
+      "location": {
+        "lat": 33.4581,
+        "lng": 126.9426
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Seongsan_Ilchulbong_01.jpg/1280px-Seongsan_Ilchulbong_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "성산일출봉",
+        "license": "CC0",
+        "author": "Bernard Gagnon",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "place-udo",
+      "category": "place",
+      "course": "yeongdeung",
+      "name": {
+        "ko": "우도",
+        "en": "Udo Island",
+        "zh": "牛島"
+      },
+      "summary": {
+        "ko": "성산항에서 배로 가는 작은 섬. 땅콩 디저트로 라이트 스톱 (샘플 설명).",
+        "en": "A small island by ferry from Seongsan — a Light stop for peanut desserts (sample).",
+        "zh": "從城山港搭船可達的小島，以花生甜點作為輕量休息站（範例說明）。"
+      },
+      "location": {
+        "lat": 33.5065,
+        "lng": 126.9531
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Udo_Island_01.JPG/1280px-Udo_Island_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "우도",
+        "license": "Public domain",
+        "author": "Abasaa",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Udo_Island_01.JPG"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "place-yongduam",
+      "category": "place",
+      "course": "seolmundae",
+      "name": {
+        "ko": "용두암",
+        "en": "Yongduam Rock",
+        "zh": "龍頭岩"
+      },
+      "summary": {
+        "ko": "용의 머리를 닮은 해안 바위. 제주시 쪽 산책 코스 (샘플 설명).",
+        "en": "A coastal rock shaped like a dragon’s head — a walk near Jeju City (sample).",
+        "zh": "形似龍頭的海岸岩石，濟州市附近的散步路線（範例說明）。"
+      },
+      "location": {
+        "lat": 33.5163,
+        "lng": 126.512
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Yongduam_01.JPG/1280px-Yongduam_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "용두암",
+        "license": "Public domain",
+        "author": "Abasaa",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Yongduam_01.JPG"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "place-cheonjiyeon",
+      "category": "place",
+      "course": "seolmundae",
+      "name": {
+        "ko": "천지연폭포",
+        "en": "Cheonjiyeon Falls",
+        "zh": "天地淵瀑布"
+      },
+      "summary": {
+        "ko": "서귀포 도심 가까운 폭포. 저녁 산책 리프레시 (샘플 설명).",
+        "en": "A waterfall near downtown Seogwipo — an evening refresh walk (sample).",
+        "zh": "靠近西歸浦市區的瀑布，傍晚散步充電（範例說明）。"
+      },
+      "location": {
+        "lat": 33.2447,
+        "lng": 126.5594
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Cheonjiyeon_Waterfall.JPG/1280px-Cheonjiyeon_Waterfall.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "천지연폭포",
+        "license": "Public domain",
+        "author": "Abasaa",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Cheonjiyeon_Waterfall.JPG"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "place-jusangjeolli",
+      "category": "place",
+      "course": "jacheongbi",
+      "name": {
+        "ko": "대포 주상절리",
+        "en": "Daepo Jusangjeolli Cliff",
+        "zh": "大浦柱狀節理"
+      },
+      "summary": {
+        "ko": "용암이 식으며 만든 육각 돌기둥 해안 (샘플 설명).",
+        "en": "Hexagonal basalt columns formed as lava cooled (sample).",
+        "zh": "熔岩冷卻形成的六角形石柱海岸（範例說明）。"
+      },
+      "location": {
+        "lat": 33.2378,
+        "lng": 126.4253
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Daepo_Jusangjeolli_Cliff_01.jpg/1280px-Daepo_Jusangjeolli_Cliff_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "대포 주상절리",
+        "license": "CC0",
+        "author": "Bernard Gagnon",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_01.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    },
+    {
+      "id": "place-stone-park",
+      "category": "place",
+      "course": "seolmundae",
+      "name": {
+        "ko": "제주돌문화공원",
+        "en": "Jeju Stone Park",
+        "zh": "濟州石文化公園"
+      },
+      "summary": {
+        "ko": "설문대할망 이야기를 주제로 한 돌 문화 공원 (샘플 설명).",
+        "en": "A stone-culture park themed on the Seolmundae Halmang story (sample).",
+        "zh": "以設門臺奶奶故事為主題的石文化公園（範例說明）。"
+      },
+      "location": {
+        "lat": 33.4446,
+        "lng": 126.6619
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Dol_Hareubang_in_Jeju_Stone_Park_01.jpg/1280px-Dol_Hareubang_in_Jeju_Stone_Park_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "shows": "제주돌문화공원의 돌하르방",
+        "license": "CC0",
+        "author": "Bernard Gagnon",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Dol_Hareubang_in_Jeju_Stone_Park_01.jpg"
+      },
+      "source": {
+        "type": "sample",
+        "name": "학습용 샘플 (공공데이터 없음)"
+      }
+    }
+  ]
+}
