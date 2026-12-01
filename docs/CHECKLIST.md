@@ -567,3 +567,17 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 웹 | 기존 Vercel 웹 프로젝트에 `NEXT_PUBLIC_API_URL`(서버 주소) 추가 → Redeploy |
 | 확인 | ✅ 서버 `/health` ok · `/status` database ok, spots 68 · `/tamra/items` 20건 · 사진 주소 `https://` · 웹 주소에서 부를 때 CORS 허락 헤더 · 웹의 `/tamra/config.json` 이 새 서버 주소 · 배포 웹 `/tamra` 아카이브에 카드가 사진과 함께 뜸 |
 | ⏳ 확인 못 한 것 | AI 키(`GEMINI_API_KEY`) · `ADMIN_EMAILS` 는 넣지 않음 — 일정은 규칙 방식(`ai: rule`). 구글 로그인(Supabase Redirect URLs, 웹의 `NEXT_PUBLIC_SUPABASE_*`)은 설정 · 확인하지 않음. `python -m tools.check_live` 실측 점검은 돌리지 않음 |
+
+## TAMRA 항목에 날씨 · 음주 여행 안내 · 함께 보기 — 서버 (2026-12-01)
+
+화면의 날씨 퀵 필터 · 양조장/식당 카드 뱃지 · "함께 보기" 링크에 쓸 데이터를 서버에 더했습니다. 화면은 따로 작업합니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 명세 | `docs/api.md` — `GET /tamra/items` 에 `weather` 쿼리(rain · wind · clear), 응답에 `weather` · `guide`(transit · delivery · corkage) · `related`(항목 id) |
+| DB | `supabase/migrations/006_tamra_tags.sql` — text[] 세 칸(기본 빈 목록, 여러 번 실행해도 안전). docker-compose 에 06 으로 붙임 |
+| 데이터 | `tools/build_tamra_samples.py` 의 `TAGS` 표(20건 모두 샘플 값) → `api/data/tamra_samples.json` 에 합침(사진은 다시 받지 않음) |
+| 서버 | `routers/tamra.py`(weather 받기) → `services/tamra.py`(칸이 없는 옛 DB 줄이면 빈 목록) → `repo.py`(`contains` 로 거르기) |
+| 자동 테스트 | ✅ pytest 225건(새 8건: 정해진 값 · 안내는 술·음식만 · 함께 보기는 있는 다른 항목 · 예시(몸국 → 오메기술) · 오가기 · 옛 DB 줄 · 날씨 거르기 · 422) |
+| 로컬 | ✅ Docker DB 에 006 실행 · 20건 다시 넣음 → 이 작업 폴더의 서버(8001): `?weather=rain` 10건 · `?weather=wind&category=myth` 영등할망 1건 · 몸국 `guide` corkage · `?weather=snow` 422 · `/spots` 200 |
+| 클라우드 DB | ✅ Supabase SQL Editor 에서 006 실행 → Success, 20건 다시 넣음. 배포 서버(옛 코드)는 그대로 200 — SQL 을 먼저 실행해 둠 |

@@ -221,13 +221,15 @@ class SupabaseRepo:
 
 
     # ---------- TAMRA JEJU 샘플 ----------
-    def list_tamra_items(self, category=None, course=None) -> list[dict]:
+    def list_tamra_items(self, category=None, course=None, weather=None) -> list[dict]:
         """화면에 보일 순서(sort_no)대로 돌려줍니다. 20건뿐이라 나눠 받지 않습니다."""
         query = self.db.table("tamra_items").select("*")
         if category:
             query = query.eq("category", category)
         if course:
             query = query.eq("course", course)
+        if weather:
+            query = query.contains("weather", [weather])  # weather 목록에 이 값이 들어 있는 것
         return query.order("sort_no").execute().data
 
     def get_tamra_item(self, item_id: str):

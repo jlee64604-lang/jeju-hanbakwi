@@ -489,6 +489,9 @@ class TamraItem(BaseModel):
     location: TamraLocation | None = None
     image: TamraImage | None = None
     source: TamraSource
+    weather: list[Literal["rain", "wind", "clear"]] = []          # 어울리는 날씨
+    guide: list[Literal["transit", "delivery", "corkage"]] = []    # 음주 여행 안내 (전통주 · 음식만)
+    related: list[str] = []                                         # 함께 보기 항목 id
 
 
 class TamraList(BaseModel):

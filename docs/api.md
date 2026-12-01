@@ -427,6 +427,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 |---|---|
 | `category` | `myth` · `spirit` · `food` · `place` 중 하나. 없으면 전부. 다른 값이면 422 |
 | `course` | `seolmundae` · `yeongdeung` · `jacheongbi` 중 하나. 없으면 전부. 다른 값이면 422 |
+| `weather` | `rain`(비 오는 날) · `wind`(바람 부는 날) · `clear`(맑은 날) 중 하나. 그 날씨에 어울리는 것만. 다른 값이면 422 (2026-12-01 추가) |
 
 ```json
 {
@@ -440,11 +441,18 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
       "location": null,
       "image": { "url": "https://upload.wikimedia.org/...", "shows": "설문대할망 조형물", "license": "CC0",
                  "author": "Bernard Gagnon", "source_url": "https://commons.wikimedia.org/wiki/File:..." },
-      "source": { "type": "public-data", "name": "제주특별자치도_제주신화전설_삽화_정보", "url": "https://www.data.go.kr/data/15051457/fileData.do" }
+      "source": { "type": "public-data", "name": "제주특별자치도_제주신화전설_삽화_정보", "url": "https://www.data.go.kr/data/15051457/fileData.do" },
+      "weather": ["clear"],
+      "guide": [],
+      "related": ["spirit-omegi", "food-momguk", "place-yongduam"]
     }
   ]
 }
 ```
+
+- `weather` 는 어울리는 날씨(`rain` · `wind` · `clear`)의 목록입니다. 화면의 날씨 퀵 필터가 씁니다.
+- `guide` 는 술 마시는 여행자를 위한 표시로, 전통주 · 향토음식에만 있습니다(다른 분류는 빈 목록). `transit`(대중교통 · 택시 추천, 시음이 핵심) · `delivery`(현장 구매 · 택배 가능) · `corkage`(콜키지 가능 / 매장 판매). 샘플 값입니다.
+- `related` 는 함께 보면 좋은 다른 항목의 `id` 목록입니다(예: 몸국 → 오메기술). 화면의 "함께 보기" 링크가 씁니다. 목록에 없는 id 는 넣지 않습니다.
 
 - 순서는 신화 → 전통주 → 향토음식 → 장소, 그 안에서는 넣은 순서입니다(20건뿐이라 나눠 받지 않음).
 - `location` 은 장소에만 있는 대략 값(`{ "lat", "lng" }`)이고 없으면 null 입니다.

@@ -15,9 +15,11 @@ router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
 def list_items(
     category: Literal["myth", "spirit", "food", "place"] | None = None,
     course: Literal["seolmundae", "yeongdeung", "jacheongbi"] | None = None,
+    weather: Literal["rain", "wind", "clear"] | None = None,
     repo=Depends(get_repo),
 ):
-    items = [tamra.from_row(row) for row in repo.list_tamra_items(category=category, course=course)]
+    rows = repo.list_tamra_items(category=category, course=course, weather=weather)
+    items = [tamra.from_row(row) for row in rows]
     return {"notice": tamra.NOTICE, "total": len(items), "items": items}
 
 
