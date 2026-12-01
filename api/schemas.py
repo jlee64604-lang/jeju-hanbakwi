@@ -450,3 +450,48 @@ class LocalGuide(BaseModel):
     drinks: list[LocalDrink]
     products: list[LocalProduct]   # 제철인 것이 앞에 옵니다
     breweries: list[Brewery]
+
+
+# ---------- TAMRA JEJU 샘플 (GET /tamra/items) ----------
+class TamraText(BaseModel):
+    """세 언어로 된 글. 화면이 고른 언어만 꺼내 씁니다."""
+    ko: str
+    en: str
+    zh: str
+
+
+class TamraLocation(BaseModel):
+    lat: float
+    lng: float
+
+
+class TamraImage(BaseModel):
+    url: str
+    shows: str           # 사진이 실제로 보여 주는 것 (예: 빙떡 자리에 메밀 사진)
+    license: str         # CC0 · Public domain
+    author: str
+    source_url: str
+
+
+class TamraSource(BaseModel):
+    type: Literal["public-data", "sample"]
+    name: str
+    url: str | None = None
+    used: str | None = None
+
+
+class TamraItem(BaseModel):
+    id: str
+    category: Literal["myth", "spirit", "food", "place"]
+    course: Literal["seolmundae", "yeongdeung", "jacheongbi"]
+    name: TamraText
+    summary: TamraText
+    location: TamraLocation | None = None
+    image: TamraImage | None = None
+    source: TamraSource
+
+
+class TamraList(BaseModel):
+    notice: str
+    total: int
+    items: list[TamraItem]

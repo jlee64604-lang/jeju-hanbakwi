@@ -22,3 +22,7 @@ SIDE_CATEGORIES = PLACE_CATEGORIES + FOOD_CATEGORIES
 
 # 일정의 시간대
 TIMES = ["오전", "점심", "오후", "저녁"]
+
+# TAMRA JEJU 샘플의 분류와 코스 (GET /tamra/items 의 category · course). 순서는 화면에 보일 순서입니다.
+TAMRA_CATEGORIES = ["myth", "spirit", "food", "place"]   # 신화 · 전통주 · 향토음식 · 장소
+TAMRA_COURSES = ["seolmundae", "yeongdeung", "jacheongbi"]  # 설문대할망 · 영등할망 · 자청비

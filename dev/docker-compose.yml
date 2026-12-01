@@ -22,6 +22,7 @@ services:
       - ../supabase/migrations/002_image_credit.sql:/docker-entrypoint-initdb.d/02_image_credit.sql:ro
       - ../supabase/migrations/003_admin.sql:/docker-entrypoint-initdb.d/03_admin.sql:ro
       - ../supabase/migrations/004_ai_usage.sql:/docker-entrypoint-initdb.d/04_ai_usage.sql:ro
+      - ../supabase/migrations/005_tamra.sql:/docker-entrypoint-initdb.d/05_tamra.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

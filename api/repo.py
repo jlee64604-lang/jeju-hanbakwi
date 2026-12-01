@@ -12,6 +12,7 @@
   list_favorites(user_id, before_id, size) → [(찜 번호, 관광지)] / has_favorite / add_favorite / remove_favorite
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
+  list_tamra_items(category, course) / get_tamra_item(item_id) / upsert_tamra_items(rows)   (TAMRA JEJU 샘플)
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
 """
@@ -217,6 +218,27 @@ class SupabaseRepo:
             return {}
         rows = self.db.table("profiles").select("id,email").in_("id", user_ids).execute().data
         return {row["id"]: row["email"] for row in rows}
+
+
+    # ---------- TAMRA JEJU 샘플 ----------
+    def list_tamra_items(self, category=None, course=None) -> list[dict]:
+        """화면에 보일 순서(sort_no)대로 돌려줍니다. 20건뿐이라 나눠 받지 않습니다."""
+        query = self.db.table("tamra_items").select("*")
+        if category:
+            query = query.eq("category", category)
+        if course:
+            query = query.eq("course", course)
+        return query.order("sort_no").execute().data
+
+    def get_tamra_item(self, item_id: str):
+        rows = self.db.table("tamra_items").select("*").eq("id", item_id).limit(1).execute().data
+        return rows[0] if rows else None
+
+    def upsert_tamra_items(self, rows: list[dict]) -> int:
+        """같은 id 가 있으면 고치고, 없으면 새로 넣습니다."""
+        if not rows:
+            return 0
+        return len(self.db.table("tamra_items").upsert(rows, on_conflict="id").execute().data)
 
 
 def get_repo() -> SupabaseRepo:
