@@ -26,8 +26,9 @@ class FakeRepo:
         self.tamra_items: list[dict] = []    # tamra_items 표의 줄 (테스트가 upsert_tamra_items 로 채움)
 
     # ---------- TAMRA JEJU 샘플 ----------
-    def list_tamra_items(self, category=None, course=None):
-        items = [r for r in self.tamra_items if (not category or r["category"] == category) and (not course or r["course"] == course)]
+    def list_tamra_items(self, category=None, course=None, weather=None):
+        items = [r for r in self.tamra_items if (not category or r["category"] == category) and (not course or r["course"] == course)
+                 and (not weather or weather in r.get("weather", []))]
         return sorted(items, key=lambda r: r["sort_no"])
 
     def get_tamra_item(self, item_id):

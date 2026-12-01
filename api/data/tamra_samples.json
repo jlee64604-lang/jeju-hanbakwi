@@ -30,7 +30,16 @@
         "name": "제주특별자치도_제주신화전설_삽화_정보",
         "url": "https://www.data.go.kr/data/15051457/fileData.do",
         "used": "신화 이름 목록 (설명 글은 샘플)"
-      }
+      },
+      "weather": [
+        "clear"
+      ],
+      "guide": [],
+      "related": [
+        "spirit-omegi",
+        "food-momguk",
+        "place-yongduam"
+      ]
     },
     {
       "id": "myth-yeongdeung",
@@ -59,7 +68,16 @@
         "name": "제주특별자치도_제주신화전설_삽화_정보",
         "url": "https://www.data.go.kr/data/15051457/fileData.do",
         "used": "신화 이름 목록 (설명 글은 샘플)"
-      }
+      },
+      "weather": [
+        "wind"
+      ],
+      "guide": [],
+      "related": [
+        "spirit-tangerine-wine",
+        "food-seongge-miyeokguk",
+        "place-seongsan"
+      ]
     },
     {
       "id": "myth-jacheongbi",
@@ -88,7 +106,16 @@
         "name": "제주특별자치도_제주신화전설_삽화_정보",
         "url": "https://www.data.go.kr/data/15051457/fileData.do",
         "used": "신화 이름 목록 (설명 글은 샘플)"
-      }
+      },
+      "weather": [
+        "clear"
+      ],
+      "guide": [],
+      "related": [
+        "spirit-barley-makgeolli",
+        "food-bingtteok",
+        "place-jusangjeolli"
+      ]
     },
     {
       "id": "myth-samseonghyeol",
@@ -120,7 +147,15 @@
         "name": "제주특별자치도_제주신화전설_삽화_정보",
         "url": "https://www.data.go.kr/data/15051457/fileData.do",
         "used": "신화 이름 목록 (설명 글은 샘플)"
-      }
+      },
+      "weather": [
+        "clear"
+      ],
+      "guide": [],
+      "related": [
+        "myth-seolmundae",
+        "place-stone-park"
+      ]
     },
     {
       "id": "myth-sanbangdeok",
@@ -152,7 +187,15 @@
         "name": "제주특별자치도_제주신화전설_삽화_정보",
         "url": "https://www.data.go.kr/data/15051457/fileData.do",
         "used": "신화 이름 목록 (설명 글은 샘플)"
-      }
+      },
+      "weather": [
+        "clear"
+      ],
+      "guide": [],
+      "related": [
+        "place-jusangjeolli",
+        "myth-jacheongbi"
+      ]
     },
     {
       "id": "myth-baengnokdam",
@@ -184,7 +227,15 @@
         "name": "제주특별자치도_제주신화전설_삽화_정보",
         "url": "https://www.data.go.kr/data/15051457/fileData.do",
         "used": "신화 이름 목록 (설명 글은 샘플)"
-      }
+      },
+      "weather": [
+        "clear"
+      ],
+      "guide": [],
+      "related": [
+        "myth-seolmundae",
+        "spirit-omegi"
+      ]
     },
     {
       "id": "spirit-omegi",
@@ -211,7 +262,20 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain"
+      ],
+      "guide": [
+        "transit",
+        "delivery",
+        "corkage"
+      ],
+      "related": [
+        "food-momguk",
+        "spirit-gosori",
+        "myth-seolmundae"
+      ]
     },
     {
       "id": "spirit-gosori",
@@ -238,7 +302,18 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain"
+      ],
+      "guide": [
+        "transit",
+        "delivery"
+      ],
+      "related": [
+        "food-heukdwaeji",
+        "spirit-omegi"
+      ]
     },
     {
       "id": "spirit-tangerine-wine",
@@ -265,7 +340,20 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain",
+        "wind"
+      ],
+      "guide": [
+        "transit",
+        "delivery",
+        "corkage"
+      ],
+      "related": [
+        "food-seongge-miyeokguk",
+        "myth-yeongdeung"
+      ]
     },
     {
       "id": "spirit-barley-makgeolli",
@@ -292,7 +380,19 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain"
+      ],
+      "guide": [
+        "transit",
+        "corkage"
+      ],
+      "related": [
+        "food-bingtteok",
+        "food-heukdwaeji",
+        "myth-jacheongbi"
+      ]
     },
     {
       "id": "food-heukdwaeji",
@@ -319,7 +419,17 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain"
+      ],
+      "guide": [
+        "corkage"
+      ],
+      "related": [
+        "spirit-gosori",
+        "spirit-barley-makgeolli"
+      ]
     },
     {
       "id": "food-seongge-miyeokguk",
@@ -346,7 +456,18 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain",
+        "wind"
+      ],
+      "guide": [
+        "corkage"
+      ],
+      "related": [
+        "spirit-tangerine-wine",
+        "myth-yeongdeung"
+      ]
     },
     {
       "id": "food-bingtteok",
@@ -373,7 +494,17 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain"
+      ],
+      "guide": [
+        "corkage"
+      ],
+      "related": [
+        "spirit-barley-makgeolli",
+        "myth-jacheongbi"
+      ]
     },
     {
       "id": "food-momguk",
@@ -400,7 +531,18 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain",
+        "wind"
+      ],
+      "guide": [
+        "corkage"
+      ],
+      "related": [
+        "spirit-omegi",
+        "myth-seolmundae"
+      ]
     },
     {
       "id": "place-seongsan",
@@ -430,7 +572,15 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "clear"
+      ],
+      "guide": [],
+      "related": [
+        "myth-yeongdeung",
+        "food-seongge-miyeokguk"
+      ]
     },
     {
       "id": "place-udo",
@@ -460,7 +610,15 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "clear"
+      ],
+      "guide": [],
+      "related": [
+        "myth-yeongdeung",
+        "spirit-tangerine-wine"
+      ]
     },
     {
       "id": "place-yongduam",
@@ -490,7 +648,15 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "wind"
+      ],
+      "guide": [],
+      "related": [
+        "myth-seolmundae",
+        "food-momguk"
+      ]
     },
     {
       "id": "place-cheonjiyeon",
@@ -520,7 +686,14 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain"
+      ],
+      "guide": [],
+      "related": [
+        "myth-seolmundae"
+      ]
     },
     {
       "id": "place-jusangjeolli",
@@ -550,7 +723,15 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "wind"
+      ],
+      "guide": [],
+      "related": [
+        "myth-jacheongbi",
+        "myth-sanbangdeok"
+      ]
     },
     {
       "id": "place-stone-park",
@@ -580,7 +761,15 @@
       "source": {
         "type": "sample",
         "name": "학습용 샘플 (공공데이터 없음)"
-      }
+      },
+      "weather": [
+        "rain"
+      ],
+      "guide": [],
+      "related": [
+        "myth-seolmundae",
+        "myth-samseonghyeol"
+      ]
     }
   ]
 }

@@ -1,0 +1,115 @@
+// TAMRA 화면(public/tamra/index.html)이 쓰는 계산 — public/tamra/planner.js 를 화면 없이 확인합니다.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { beforeAll, describe, expect, it } from "vitest";
+
+type Text = { ko: string; en: string; zh: string };
+type Item = { id: string; category: string; course: string; name: Text; location: { lat: number; lng: number } | null; related?: string[] };
+type Course = { id: string; emoji: string; ko: Record<string, string>; en: Record<string, string> };
+type Planner = {
+  MAX_STOPS: number;
+  ro: (word: string) => string;
+  taxiLine: (name: string) => string;
+  orderLine: (korean: string, qty: number, unit: string) => string;
+  snapshot: (item: Item) => Item;
+  isSaved: (list: Item[], id: string) => boolean;
+  toggleSaved: (list: Item[], item: Item) => Item[];
+  mapsUrl: (items: Item[]) => { url: string | null; count: number; skipped: number };
+  relatedItems: (item: Item, index: Record<string, Item>) => Item[];
+  stampRecord: (stamps: Record<string, boolean[]>, courses: Course[], lang: string) => { rows: { id: string; deity: string; visited: string[] }[]; total: number };
+};
+
+let P: Planner;
+beforeAll(() => {
+  // planner.js 는 모듈이 아니라 <script> 로 읽히는 파일이라, 화면과 똑같이 "파일을 그대로 실행"해서 붙은 함수를 꺼냅니다.
+  const source = readFileSync(path.resolve(import.meta.dirname, "../../public/tamra/planner.js"), "utf8");
+  const sandbox: { TamraPlanner?: Planner } = {};
+  vm.runInNewContext(source, { globalThis: sandbox, URLSearchParams, encodeURIComponent });
+  P = sandbox.TamraPlanner!;
+});
+
+const item = (id: string, ko: string, location: Item["location"] = null, extra: Partial<Item> = {}): Item => ({
+  id, category: "place", course: "yeongdeung", name: { ko, en: ko, zh: ko }, location, ...extra,
+});
+
+describe("조사와 카드 문장", () => {
+  it("받침에 따라 로/으로", () => {
+    expect(P.ro("성산일출봉")).toBe("으로");
+    expect(P.ro("우도")).toBe("로");
+    expect(P.ro("제주돌문화공원")).toBe("으로");
+    expect(P.ro("용두암")).toBe("으로");
+    expect(P.ro("서울")).toBe("로"); // ㄹ 받침
+    expect(P.ro("Udo")).toBe("(으)로");
+  });
+  it("기사님 카드와 주문 카드", () => {
+    expect(P.taxiLine("우도")).toBe("기사님, 우도로 가 주세요.");
+    expect(P.orderLine("몸국", 2, "인분")).toBe("몸국 2인분 주세요.");
+    expect(P.orderLine("오메기술", 0, "병")).toBe("오메기술 1병 주세요.");
+    expect(P.orderLine("오메기술", 12, "병")).toBe("오메기술 9병 주세요.");
+  });
+});
+
+describe("내 탐라 리스트", () => {
+  it("담고 다시 누르면 빠지며 원래 목록은 그대로", () => {
+    const udo = item("place-udo", "우도", { lat: 33.5, lng: 126.95 });
+    const empty: Item[] = [];
+    const one = P.toggleSaved(empty, udo);
+    expect(one.map((x) => x.id)).toEqual(["place-udo"]);
+    expect(empty).toEqual([]);
+    expect(P.isSaved(one, "place-udo")).toBe(true);
+    expect(P.toggleSaved(one, udo)).toEqual([]);
+  });
+  it("저장하는 것은 이름 · 위치 등 필요한 것만", () => {
+    const saved = P.snapshot({ ...item("food-momguk", "몸국"), related: ["spirit-omegi"] });
+    expect(saved).toEqual({ id: "food-momguk", category: "place", course: "yeongdeung", name: { ko: "몸국", en: "몸국", zh: "몸국" }, location: null });
+  });
+});
+
+describe("구글 지도 주소", () => {
+  it("비어 있으면 주소 없음", () => {
+    expect(P.mapsUrl([])).toEqual({ url: null, count: 0, skipped: 0 });
+  });
+  it("한 곳이면 검색, 위치가 없으면 이름으로", () => {
+    const { url, count } = P.mapsUrl([item("food-momguk", "몸국")]);
+    expect(count).toBe(1);
+    expect(url).toBe("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("몸국 제주"));
+  });
+  it("여러 곳이면 길찾기: 마지막이 목적지, 나머지는 거쳐 가는 곳", () => {
+    const url = new URL(P.mapsUrl([item("a", "우도", { lat: 33.5, lng: 126.95 }), item("b", "몸국"), item("c", "성산일출봉", { lat: 33.46, lng: 126.94 })]).url!);
+    expect(url.pathname).toBe("/maps/dir/");
+    expect(url.searchParams.get("destination")).toBe("33.46,126.94");
+    expect(url.searchParams.get("waypoints")).toBe("33.5,126.95|몸국 제주");
+  });
+  it("위치가 없는 신화는 지도에서 빼고, 신화만 있으면 주소 없음", () => {
+    const myth = item("myth-seolmundae", "설문대할망", null, { category: "myth" });
+    expect(P.mapsUrl([myth])).toEqual({ url: null, count: 0, skipped: 0 });
+    const { url, count } = P.mapsUrl([myth, item("food-momguk", "몸국", null, { category: "food" })]);
+    expect(count).toBe(1);
+    expect(url).toContain(encodeURIComponent("몸국 제주"));
+  });
+  it("10곳이 넘으면 앞의 10곳만 넣고 뺀 수를 알려 준다", () => {
+    const many = Array.from({ length: 12 }, (_, i) => item(`p${i}`, `곳${i}`));
+    const result = P.mapsUrl(many);
+    expect([result.count, result.skipped]).toEqual([P.MAX_STOPS, 2]);
+  });
+});
+
+describe("함께 보기와 기념 카드", () => {
+  it("함께 보기는 목록에 있는 항목만", () => {
+    const omegi = item("spirit-omegi", "오메기술");
+    const momguk = item("food-momguk", "몸국", null, { related: ["spirit-omegi", "nope"] });
+    expect(P.relatedItems(momguk, { "spirit-omegi": omegi }).map((x) => x.id)).toEqual(["spirit-omegi"]);
+    expect(P.relatedItems(item("x", "x"), {})).toEqual([]);
+  });
+  it("스탬프를 찍은 코스만, 찍은 곳만 적는다", () => {
+    const courses: Course[] = [
+      { id: "seolmundae", emoji: "⛰️", ko: { deity: "설문대할망", spirit: "오메기술", food: "몸국", place: "보롬왓" }, en: { deity: "Seolmundae", spirit: "Omegi", food: "Mom-guk", place: "Boromwat" } },
+      { id: "yeongdeung", emoji: "🌊", ko: { deity: "영등할망", spirit: "감귤 와인", food: "성게미역국", place: "김녕 카페" }, en: { deity: "Yeongdeung", spirit: "Wine", food: "Soup", place: "Cafe" } },
+    ];
+    const record = P.stampRecord({ seolmundae: [true, false, true], yeongdeung: [false, false, false] }, courses, "ko");
+    expect(record.total).toBe(2);
+    expect(record.rows).toEqual([{ id: "seolmundae", emoji: "⛰️", deity: "설문대할망", visited: ["오메기술", "보롬왓"] }]);
+    expect(P.stampRecord({}, courses, "en")).toEqual({ rows: [], total: 0 });
+  });
+});

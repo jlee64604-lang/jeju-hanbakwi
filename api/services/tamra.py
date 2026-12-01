@@ -40,6 +40,9 @@ def to_row(item: dict, index: int) -> dict:
         "lng": location.get("lng"),
         "image": item.get("image"),
         "source": item["source"],
+        "weather": item.get("weather", []),
+        "guide": item.get("guide", []),
+        "related": item.get("related", []),
         "sort_no": sort_no(item, index),
     }
 
@@ -56,4 +59,8 @@ def from_row(row: dict) -> dict:
         "location": {"lat": row["lat"], "lng": row["lng"]} if has_location else None,
         "image": row.get("image"),
         "source": row["source"],
+        # 006 SQL 을 실행하기 전의 DB 에도 서버가 죽지 않게, 칸이 없으면 빈 목록으로 둡니다.
+        "weather": row.get("weather") or [],
+        "guide": row.get("guide") or [],
+        "related": row.get("related") or [],
     }

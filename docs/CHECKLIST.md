@@ -555,3 +555,45 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 확인 | ✅ 로컬 웹 + 로컬 API + Docker DB: 20장 · 전통주 4 · 장소+영등할망 2(성산일출봉 · 우도) · 향토음식+설문대할망 1(몸국) · 영어로 바꾸면 Mom-guk · 서버를 못 부르면 "서버에 연결할 수 없어요" + 다시 시도 → 다시 불러옴 · 휴대폰 폭 375px 옆 넘침 없음. lint · tsc · vitest 148건 · build 통과 |
 | ⏳ 확인 못 한 것 | 배포 웹(Vercel)에는 아직 서버가 없음 — 그대로 배포하면 아카이브 칸은 오류 상태(다시 시도)로 보임. 배포하려면 api 서버 배포 + Supabase 에 005 실행 + Vercel 의 NEXT_PUBLIC_API_URL 설정이 필요 |
 
+
+## 배포 — 클라우드 DB · Vercel 서버 · 웹 연결, 탐라 아카이브 (2026-12-01)
+
+로컬에서만 돌던 서버를 올려, 배포 웹의 `/tamra` 탐라 아카이브가 서버에서 받아 오게 했습니다. 순서는 `docs/deploy.md` 대로 DB → 서버 → 웹. 코드는 바꾸지 않았습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| DB | Supabase 클라우드 프로젝트(서울, public 스키마가 비어 있던 것)의 SQL Editor 에서 001 ~ 005 를 차례로 한 번에 실행 → "Success. No rows returned". 데이터는 `python -m tools.sync_spots --sample`(68건) · `python -m tools.sync_tamra`(20건) — 비밀 키는 git 에 안 올라가는 `api/.env.cloud` 에 사용자가 직접 넣음 |
+| 서버 | Vercel 새 프로젝트(Root Directory `api`, FastAPI). 변수 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY`(사용자가 직접 입력) · `ALLOWED_ORIGINS`(웹 주소 두 개 + localhost:3000) |
+| 웹 | 기존 Vercel 웹 프로젝트에 `NEXT_PUBLIC_API_URL`(서버 주소) 추가 → Redeploy |
+| 확인 | ✅ 서버 `/health` ok · `/status` database ok, spots 68 · `/tamra/items` 20건 · 사진 주소 `https://` · 웹 주소에서 부를 때 CORS 허락 헤더 · 웹의 `/tamra/config.json` 이 새 서버 주소 · 배포 웹 `/tamra` 아카이브에 카드가 사진과 함께 뜸 |
+| ⏳ 확인 못 한 것 | AI 키(`GEMINI_API_KEY`) · `ADMIN_EMAILS` 는 넣지 않음 — 일정은 규칙 방식(`ai: rule`). 구글 로그인(Supabase Redirect URLs, 웹의 `NEXT_PUBLIC_SUPABASE_*`)은 설정 · 확인하지 않음. `python -m tools.check_live` 실측 점검은 돌리지 않음 |
+
+## TAMRA 항목에 날씨 · 음주 여행 안내 · 함께 보기 — 서버 (2026-12-01)
+
+화면의 날씨 퀵 필터 · 양조장/식당 카드 뱃지 · "함께 보기" 링크에 쓸 데이터를 서버에 더했습니다. 화면은 따로 작업합니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 명세 | `docs/api.md` — `GET /tamra/items` 에 `weather` 쿼리(rain · wind · clear), 응답에 `weather` · `guide`(transit · delivery · corkage) · `related`(항목 id) |
+| DB | `supabase/migrations/006_tamra_tags.sql` — text[] 세 칸(기본 빈 목록, 여러 번 실행해도 안전). docker-compose 에 06 으로 붙임 |
+| 데이터 | `tools/build_tamra_samples.py` 의 `TAGS` 표(20건 모두 샘플 값) → `api/data/tamra_samples.json` 에 합침(사진은 다시 받지 않음) |
+| 서버 | `routers/tamra.py`(weather 받기) → `services/tamra.py`(칸이 없는 옛 DB 줄이면 빈 목록) → `repo.py`(`contains` 로 거르기) |
+| 자동 테스트 | ✅ pytest 225건(새 8건: 정해진 값 · 안내는 술·음식만 · 함께 보기는 있는 다른 항목 · 예시(몸국 → 오메기술) · 오가기 · 옛 DB 줄 · 날씨 거르기 · 422) |
+| 로컬 | ✅ Docker DB 에 006 실행 · 20건 다시 넣음 → 이 작업 폴더의 서버(8001): `?weather=rain` 10건 · `?weather=wind&category=myth` 영등할망 1건 · 몸국 `guide` corkage · `?weather=snow` 422 · `/spots` 200 |
+| 클라우드 DB | ✅ Supabase SQL Editor 에서 006 실행 → Success, 20건 다시 넣음. 배포 서버(옛 코드)는 그대로 200 — SQL 을 먼저 실행해 둠 |
+
+## TAMRA 화면 — 내 여정 담기 · 음주 여행 뱃지 · 날씨 필터 · 함께 보기 · 주문 카드 재료 · 기념 카드 (2026-12-01)
+
+아카이브를 읽고 끝나는 백과사전이 아니라 여행 플래너로 쓰게 다듬었습니다. 화면은 `web/public/tamra/index.html`, 계산은 새 파일 `web/public/tamra/planner.js`(순수 함수, 화면 · 테스트가 같은 파일을 씀).
+
+| 무엇 | 내용 |
+|---|---|
+| 내 탐라 리스트 | 아카이브 카드의 `☆ 담기` → 새 칸 "★ 내 탐라 리스트"(이 브라우저에만 저장, 서버가 꺼져도 보임). 한 번에 구글 지도 길찾기(최대 10곳, 위치 없는 신화는 빼고 술 · 음식은 이름으로 찾음), 장소 → 기사님 카드("성산일출봉으로 가 주세요", 받침에 따라 로/으로), 술 · 음식 → 주문 카드(병 · 인분), 신화 → 그 코스의 라스트 마일 카드 |
+| 음주 여행 뱃지 | 전통주 · 향토음식 카드에 서버의 `guide` 로 🚌 대중교통/택시 추천 · 📦 현장 구매·택배 가능 · 🍶 콜키지 가능/매장 판매 (뜻은 마우스를 올리면 보임, "샘플 값" 안내) |
+| 날씨 퀵 필터 | 분류 · 코스 아래 ☔ 비 오는 날 · 🌬️ 바람 부는 날 · ☀️ 맑은 날 → 서버에 `weather` 로 물어봄 |
+| 함께 보기 | 카드마다 접히는 "함께 보기" — 서버의 `related`(예: 몸국 → 오메기술) + "이 항목이 들어 있는 여정: ○○ 코스 보기". 걸러진 목록 밖의 항목이면 필터를 풀고 그 카드로 이동 |
+| 주문 카드 재료 | 메뉴 디코더 · 리스트의 주문 카드에 🐖 돼지고기 · 🦐 해산물 · 🌾 메밀 · 🍶 도수(예시 값) + 직원용 한국어 "알레르기 · 식이 제한" 한 줄 |
+| 기념 카드 | 스탬프 3개를 모으면 쿠폰 문구(학습용 시뮬레이션) + "📜 나의 탐라 주신 기록서" — 찍은 스탬프 · 내 리스트를 세로 이미지(1080×1920) 한 장으로 그려 저장 |
+| 자동 테스트 | ✅ vitest 159건(새 `src/lib/tamraPlanner.test.ts` 11건: 로/으로 · 기사님/주문 문장 · 담기/빼기 · 저장 모양 · 지도 주소(검색 · 길찾기 · 신화 빼기 · 10곳) · 함께 보기 · 스탬프 기록). lint · tsc · build 통과 |
+| 로컬 화면 | ✅ 이 작업 폴더의 웹(3001) + 서버(8001) + Docker DB: 비 오는 날 10건 · 몸국의 함께 보기(오메기술 · 설문대할망 · 코스) · 설문대할망을 누르면 필터가 풀리고 그 카드로 이동 · 4곳 담기 → 새로고침 뒤에도 남음 · 지도 3곳(신화 빠짐) · 영어로 몸국 주문 카드(Pork · Seafood · ~15%) · 오메기술 2병 · 성산일출봉으로 가 주세요 · 신화 → 라스트 마일 카드 · 스탬프 3개 → 기념 카드 이미지 · 세 언어에 빈 글(undefined) 없음 · 휴대폰 폭 375px 옆 넘침 없음 · 서버가 꺼지면 아카이브는 오류(다시 시도), 리스트는 그대로 · 콘솔 오류 없음 |
+| ⏳ 확인 못 한 것 | 구글 지도 길찾기 주소를 실제 휴대폰 지도 앱에서 열어 보지는 않음(주소 모양만 확인). 기념 카드 "이미지로 저장"은 내려받기 링크까지만 확인(파일 저장 창은 열지 않음). 재료 · 도수 · 뱃지는 샘플 값이라 실제 가게와 다를 수 있음. 배포 웹은 이 PR 을 합친 뒤 확인 |

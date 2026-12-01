@@ -159,6 +159,39 @@ def commons_info(titles):
     return {t: pages.get(norm.get(t, t)) for t in titles}
 
 
+# 항목마다 (어울리는 날씨, 음주 여행 안내, 함께 보기 id). 모두 샘플 값입니다.
+#   날씨: rain(실내 양조장 · 따뜻한 국) · wind(영등할망 · 해안) · clear(오름 · 바다 전망)
+#   안내: transit(시음이 핵심이라 운전 대신 대중교통 · 택시) · delivery(운전자는 병으로 사서 택배) · corkage(식당에 가져가거나 매장에서 판매)
+TAGS = {
+    "myth-seolmundae": (["clear"], [], ["spirit-omegi", "food-momguk", "place-yongduam"]),
+    "myth-yeongdeung": (["wind"], [], ["spirit-tangerine-wine", "food-seongge-miyeokguk", "place-seongsan"]),
+    "myth-jacheongbi": (["clear"], [], ["spirit-barley-makgeolli", "food-bingtteok", "place-jusangjeolli"]),
+    "myth-samseonghyeol": (["clear"], [], ["myth-seolmundae", "place-stone-park"]),
+    "myth-sanbangdeok": (["clear"], [], ["place-jusangjeolli", "myth-jacheongbi"]),
+    "myth-baengnokdam": (["clear"], [], ["myth-seolmundae", "spirit-omegi"]),
+    "spirit-omegi": (["rain"], ["transit", "delivery", "corkage"], ["food-momguk", "spirit-gosori", "myth-seolmundae"]),
+    "spirit-gosori": (["rain"], ["transit", "delivery"], ["food-heukdwaeji", "spirit-omegi"]),
+    "spirit-tangerine-wine": (["rain", "wind"], ["transit", "delivery", "corkage"], ["food-seongge-miyeokguk", "myth-yeongdeung"]),
+    "spirit-barley-makgeolli": (["rain"], ["transit", "corkage"], ["food-bingtteok", "food-heukdwaeji", "myth-jacheongbi"]),
+    "food-heukdwaeji": (["rain"], ["corkage"], ["spirit-gosori", "spirit-barley-makgeolli"]),
+    "food-seongge-miyeokguk": (["rain", "wind"], ["corkage"], ["spirit-tangerine-wine", "myth-yeongdeung"]),
+    "food-bingtteok": (["rain"], ["corkage"], ["spirit-barley-makgeolli", "myth-jacheongbi"]),
+    "food-momguk": (["rain", "wind"], ["corkage"], ["spirit-omegi", "myth-seolmundae"]),
+    "place-seongsan": (["clear"], [], ["myth-yeongdeung", "food-seongge-miyeokguk"]),
+    "place-udo": (["clear"], [], ["myth-yeongdeung", "spirit-tangerine-wine"]),
+    "place-yongduam": (["wind"], [], ["myth-seolmundae", "food-momguk"]),
+    "place-cheonjiyeon": (["rain"], [], ["myth-seolmundae"]),
+    "place-jusangjeolli": (["wind"], [], ["myth-jacheongbi", "myth-sanbangdeok"]),
+    "place-stone-park": (["rain"], [], ["myth-seolmundae", "myth-samseonghyeol"]),
+}
+
+
+def tags_of(item_id):
+    """TAGS 를 응답과 같은 이름(weather · guide · related)으로. 없는 항목이면 빈 목록."""
+    weather, guide, related = TAGS.get(item_id, ([], [], []))
+    return {"weather": weather, "guide": guide, "related": related}
+
+
 def plain(html):
     import re
     return re.sub(r"<[^>]+>", "", html or "").strip()
@@ -191,6 +224,7 @@ def main():
                 "source_url": info["descriptionurl"],
             },
             "source": MYTH_SOURCE if category == "myth" else SAMPLE_SOURCE,
+            **tags_of(item_id),
         })
     doc = {
         "notice": "학습용 샘플 데이터입니다. 신화 이름만 공공데이터에서 가져왔고, 설명 · 술 · 음식 · 장소 설명은 직접 쓴 예시입니다.",

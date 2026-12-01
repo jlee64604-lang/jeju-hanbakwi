@@ -26,3 +26,5 @@ TIMES = ["오전", "점심", "오후", "저녁"]
 # TAMRA JEJU 샘플의 분류와 코스 (GET /tamra/items 의 category · course). 순서는 화면에 보일 순서입니다.
 TAMRA_CATEGORIES = ["myth", "spirit", "food", "place"]   # 신화 · 전통주 · 향토음식 · 장소
 TAMRA_COURSES = ["seolmundae", "yeongdeung", "jacheongbi"]  # 설문대할망 · 영등할망 · 자청비
+TAMRA_WEATHER = ["rain", "wind", "clear"]                  # 비 오는 날 · 바람 부는 날 · 맑은 날
+TAMRA_GUIDE = ["transit", "delivery", "corkage"]            # 대중교통·택시 추천 · 현장 구매·택배 · 콜키지/매장 판매
