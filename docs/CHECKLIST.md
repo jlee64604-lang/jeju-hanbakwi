@@ -555,3 +555,15 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 확인 | ✅ 로컬 웹 + 로컬 API + Docker DB: 20장 · 전통주 4 · 장소+영등할망 2(성산일출봉 · 우도) · 향토음식+설문대할망 1(몸국) · 영어로 바꾸면 Mom-guk · 서버를 못 부르면 "서버에 연결할 수 없어요" + 다시 시도 → 다시 불러옴 · 휴대폰 폭 375px 옆 넘침 없음. lint · tsc · vitest 148건 · build 통과 |
 | ⏳ 확인 못 한 것 | 배포 웹(Vercel)에는 아직 서버가 없음 — 그대로 배포하면 아카이브 칸은 오류 상태(다시 시도)로 보임. 배포하려면 api 서버 배포 + Supabase 에 005 실행 + Vercel 의 NEXT_PUBLIC_API_URL 설정이 필요 |
 
+
+## 배포 — 클라우드 DB · Vercel 서버 · 웹 연결, 탐라 아카이브 (2026-12-01)
+
+로컬에서만 돌던 서버를 올려, 배포 웹의 `/tamra` 탐라 아카이브가 서버에서 받아 오게 했습니다. 순서는 `docs/deploy.md` 대로 DB → 서버 → 웹. 코드는 바꾸지 않았습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| DB | Supabase 클라우드 프로젝트(서울, public 스키마가 비어 있던 것)의 SQL Editor 에서 001 ~ 005 를 차례로 한 번에 실행 → "Success. No rows returned". 데이터는 `python -m tools.sync_spots --sample`(68건) · `python -m tools.sync_tamra`(20건) — 비밀 키는 git 에 안 올라가는 `api/.env.cloud` 에 사용자가 직접 넣음 |
+| 서버 | Vercel 새 프로젝트(Root Directory `api`, FastAPI). 변수 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY`(사용자가 직접 입력) · `ALLOWED_ORIGINS`(웹 주소 두 개 + localhost:3000) |
+| 웹 | 기존 Vercel 웹 프로젝트에 `NEXT_PUBLIC_API_URL`(서버 주소) 추가 → Redeploy |
+| 확인 | ✅ 서버 `/health` ok · `/status` database ok, spots 68 · `/tamra/items` 20건 · 사진 주소 `https://` · 웹 주소에서 부를 때 CORS 허락 헤더 · 웹의 `/tamra/config.json` 이 새 서버 주소 · 배포 웹 `/tamra` 아카이브에 카드가 사진과 함께 뜸 |
+| ⏳ 확인 못 한 것 | AI 키(`GEMINI_API_KEY`) · `ADMIN_EMAILS` 는 넣지 않음 — 일정은 규칙 방식(`ai: rule`). 구글 로그인(Supabase Redirect URLs, 웹의 `NEXT_PUBLIC_SUPABASE_*`)은 설정 · 확인하지 않음. `python -m tools.check_live` 실측 점검은 돌리지 않음 |
