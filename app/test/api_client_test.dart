@@ -306,4 +306,41 @@ void main() {
       expect(g.month, 3);
     });
   });
+
+  group('TAMRA', () {
+    test('getTamraItems: 빈 조건은 보내지 않고, 세 언어 이름 · 위치 · 안내 뱃지를 읽는다', () async {
+      final seen = <Uri>[];
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async {
+          seen.add(req.url);
+          return jsonResponse({
+            'notice': '학습용 샘플',
+            'total': 1,
+            'items': [
+              {
+                ...tamraItemJson(id: 'spirit-omegi', ko: '오메기술', category: 'spirit', guide: ['transit'], related: ['food-momguk']),
+                'name': {'ko': '오메기술', 'en': 'Omegi-sul', 'zh': ''},
+                'location': {'lat': 33.4, 'lng': 126.8},
+              },
+            ],
+          });
+        }),
+      );
+
+      final list = await api.getTamraItems(category: 'spirit', course: '', weather: 'rain');
+      expect(seen.single.path, '/tamra/items');
+      expect(seen.single.queryParameters, {'category': 'spirit', 'weather': 'rain'});
+      final item = list.items.single;
+      expect(list.notice, '학습용 샘플');
+      expect(item.name.pick('en'), 'Omegi-sul');
+      expect(item.name.pick('zh'), '오메기술'); // 비어 있으면 한국어로
+      expect(item.location!.lat, 33.4);
+      expect(item.guide, ['transit']);
+      expect(item.related, ['food-momguk']);
+
+      await api.getTamraItems();
+      expect(seen.last.hasQuery, false);
+    });
+  });
 }

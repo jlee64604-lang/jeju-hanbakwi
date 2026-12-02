@@ -9,6 +9,7 @@ import '../config.dart';
 import '../models/cursor_page.dart';
 import '../models/itinerary.dart';
 import '../models/spot.dart';
+import '../models/tamra.dart';
 import '../models/topic.dart';
 import '../models/trip.dart';
 import '../models/usage.dart';
@@ -123,6 +124,19 @@ class ApiClient {
   /// [month] 가 null 이면 서버가 이번 달로 정합니다.
   Future<LocalGuide> getLocalGuide({int? month}) async => LocalGuide.fromJson(
       await _get('/topics/local', query: {if (month != null) 'month': '$month'}) as Map<String, dynamic>);
+
+  // ---- TAMRA JEJU (로그인 없이) ----
+
+  /// TAMRA 샘플(신화 · 전통주 · 향토음식 · 장소). 비어 있는 조건은 보내지 않습니다.
+  /// [category]: myth · spirit · food · place / [course]: 코스 id / [weather]: rain · wind · clear
+  Future<TamraList> getTamraItems({String? category, String? course, String? weather}) async {
+    final query = <String, String>{
+      if (category != null && category.isNotEmpty) 'category': category,
+      if (course != null && course.isNotEmpty) 'course': course,
+      if (weather != null && weather.isNotEmpty) 'weather': weather,
+    };
+    return TamraList.fromJson(await _get('/tamra/items', query: query) as Map<String, dynamic>);
+  }
 
   // ---- 로그인이 필요한 주소 ----
 

@@ -105,3 +105,108 @@ ThemeData buildTheme() {
     ),
   );
 }
+
+/// TAMRA JEJU 화면의 색(웹 web/public/tamra/index.html 의 :root 토큰과 같은 값).
+/// 밤바다 남색 바탕에 술빛 금색 · 감귤 주황. TAMRA 화면만 [buildTamraTheme] 으로 감싸 씁니다.
+class TamraColors {
+  static const bg = Color(0xFF0D1219); // 밤바다 남색
+  static const bg2 = Color(0xFF111823);
+  static const surface = Color(0xFF151D29);
+  static const surface2 = Color(0xFF1A2432);
+  static const line = Color(0xFF273345);
+  static const ink = Color(0xFFEEF1F5);
+  static const muted = Color(0xFF9BA7B8);
+  static const gold = Color(0xFFE6B762); // 술빛 금색 · 코어(Core)
+  static const orange = Color(0xFFE57A43); // 감귤 주황
+  static const light = Color(0xFF6FD3B8); // 라이트(Light) · 내 여정 리스트
+  static const rain = Color(0xFF6EA8FF); // 날씨: 비
+  static const wind = Color(0xFF8FD8E6); // 날씨: 바람
+  static const clear = Color(0xFFFFD257); // 날씨: 맑음
+  static const wrong = Color(0xFFF08C86);
+  static const right = Color(0xFFF0A04B);
+  static const paper = Color(0xFFFFFAF0); // 기사님 · 직원에게 보여 줄 카드(밝아야 잘 읽힘)
+  static const onGold = Color(0xFF1A130B); // 금색 바탕 위 글자
+  static const grad = LinearGradient(colors: [Color(0xFFECBB62), Color(0xFFE2763F)]);
+}
+
+class TamraRadius {
+  static const double card = 20;
+  static const double small = 14;
+}
+
+ThemeData buildTamraTheme() {
+  final base = buildTheme();
+  final scheme = ColorScheme.fromSeed(seedColor: TamraColors.gold, brightness: Brightness.dark).copyWith(
+    primary: TamraColors.gold,
+    onPrimary: TamraColors.onGold,
+    secondary: TamraColors.light,
+    surface: TamraColors.surface,
+    onSurface: TamraColors.ink,
+    outline: TamraColors.line,
+    error: TamraColors.wrong,
+  );
+  return base.copyWith(
+    brightness: Brightness.dark,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: TamraColors.bg,
+    // 밝은 앱 테마의 글자색(현무암 차콜)을 그대로 두면 색을 따로 주지 않은 글자가 어두운 바탕에 묻힙니다.
+    textTheme: base.textTheme.apply(bodyColor: TamraColors.ink, displayColor: TamraColors.ink),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: TamraColors.bg,
+      foregroundColor: TamraColors.ink,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    cardTheme: CardThemeData(
+      color: TamraColors.surface,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(TamraRadius.card),
+        side: const BorderSide(color: TamraColors.line),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(TamraRadius.small))),
+        backgroundColor: const WidgetStatePropertyAll(TamraColors.gold),
+        foregroundColor: const WidgetStatePropertyAll(TamraColors.onGold),
+        textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: 'Pretendard', fontWeight: FontWeight.w700, fontSize: 15)),
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 18, vertical: 14)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(TamraRadius.small))),
+        side: const WidgetStatePropertyAll(BorderSide(color: TamraColors.line)),
+        backgroundColor: const WidgetStatePropertyAll(TamraColors.surface),
+        foregroundColor: const WidgetStatePropertyAll(TamraColors.ink),
+        textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: 'Pretendard', fontWeight: FontWeight.w700, fontSize: 14)),
+        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16, vertical: 12)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(foregroundColor: const WidgetStatePropertyAll(TamraColors.gold)),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      shape: const StadiumBorder(side: BorderSide(color: TamraColors.line)),
+      backgroundColor: TamraColors.surface,
+      selectedColor: TamraColors.gold,
+      labelStyle: const TextStyle(fontFamily: 'Pretendard', fontSize: 13, fontWeight: FontWeight.w700, color: TamraColors.ink),
+      secondaryLabelStyle: const TextStyle(fontFamily: 'Pretendard', fontSize: 13, fontWeight: FontWeight.w700, color: TamraColors.onGold),
+    ),
+    tabBarTheme: const TabBarThemeData(
+      labelColor: TamraColors.gold,
+      unselectedLabelColor: Color(0xFFC9D1DC),
+      indicatorColor: TamraColors.gold,
+      dividerColor: TamraColors.line,
+      tabAlignment: TabAlignment.start,
+      labelStyle: TextStyle(fontFamily: 'Pretendard', fontSize: 15, fontWeight: FontWeight.w700),
+      unselectedLabelStyle: TextStyle(fontFamily: 'Pretendard', fontSize: 15, fontWeight: FontWeight.w400),
+    ),
+    dividerColor: TamraColors.line,
+    dialogTheme: const DialogThemeData(backgroundColor: TamraColors.surface),
+    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: TamraColors.surface),
+  );
+}
