@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
+import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
 import 'package:jeju_hanbakwi/models/trip.dart';
 import 'package:jeju_hanbakwi/models/weather.dart';
@@ -42,8 +43,29 @@ Map<String, dynamic> weatherJson({bool rainy = true}) => {
 
 /// 서버 없이 화면을 시험하기 위한 가짜 ApiClient. 어떤 조건으로 불렸는지 기록합니다.
 class FakeApi extends ApiClient {
-  FakeApi({this.spots = const [], this.total, this.rainy = true, this.failSpots = false})
+  FakeApi({this.spots = const [], this.total, this.rainy = true, this.failSpots = false, this.tamraItems, this.failTamra = false})
     : super(baseUrl: 'http://fake');
+
+  /// TAMRA 아카이브가 받을 항목(json). null 이면 [tamraSampleJson] 세 건.
+  final List<Map<String, dynamic>>? tamraItems;
+  bool failTamra;
+  final List<Map<String, String?>> tamraCalls = [];
+
+  @override
+  Future<TamraList> getTamraItems({String? category, String? course, String? weather}) async {
+    tamraCalls.add({'category': category, 'course': course, 'weather': weather});
+    if (failTamra) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    // 서버처럼 조건에 맞는 것만 돌려줍니다(빈 값은 거르지 않음).
+    final all = tamraItems ?? tamraSampleJson();
+    final items = [
+      for (final j in all)
+        if ((category == null || category.isEmpty || j['category'] == category) &&
+            (course == null || course.isEmpty || j['course'] == course) &&
+            (weather == null || weather.isEmpty || (j['weather'] as List).contains(weather)))
+          TamraItem.fromJson(j),
+    ];
+    return TamraList(notice: '학습용 샘플입니다.', total: items.length, items: items);
+  }
 
   final List<Spot> spots;
   final int? total;
@@ -165,3 +187,34 @@ class PlanApi extends FakeApi {
     return Trip(id: 1, title: title, itinerary: itinerary, createdAt: '');
   }
 }
+
+/// 테스트에서 쓰는 TAMRA 항목 JSON (docs/api.md 의 TamraItem 모양).
+Map<String, dynamic> tamraItemJson({
+  String id = 'food-momguk',
+  String ko = '몸국',
+  String category = 'food',
+  String course = 'yeongdeung',
+  TamraLocation? location,
+  List<String> weather = const [],
+  List<String> guide = const [],
+  List<String> related = const [],
+}) => {
+  'id': id,
+  'category': category,
+  'course': course,
+  'name': {'ko': ko, 'en': ko, 'zh': ko},
+  'summary': {'ko': '$ko 설명', 'en': '$ko summary', 'zh': '$ko 說明'},
+  'location': location?.toJson(),
+  'image': null,
+  'source': {'type': 'sample', 'name': '샘플'},
+  'weather': weather,
+  'guide': guide,
+  'related': related,
+};
+
+/// 아카이브 화면 테스트용 세 건: 음식(함께 보기 → 술) · 술 · 장소.
+List<Map<String, dynamic>> tamraSampleJson() => [
+  tamraItemJson(id: 'food-momguk', ko: '몸국', category: 'food', course: 'seolmundae', weather: ['rain'], guide: ['corkage'], related: ['spirit-omegi']),
+  tamraItemJson(id: 'spirit-omegi', ko: '오메기술', category: 'spirit', course: 'seolmundae', weather: ['rain'], guide: ['transit']),
+  tamraItemJson(id: 'place-gimnyeong', ko: '김녕 해안', category: 'place', course: 'yeongdeung', location: const TamraLocation(33.55, 126.75), weather: ['wind', 'clear']),
+];

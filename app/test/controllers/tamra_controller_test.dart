@@ -1,0 +1,125 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/controllers/tamra_archive_controller.dart';
+import 'package:jeju_hanbakwi/controllers/tamra_controller.dart';
+import 'package:jeju_hanbakwi/models/tamra.dart';
+import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
+import 'package:jeju_hanbakwi/tamra/tamra_storage.dart';
+
+import '../support.dart';
+
+/// 읽기 · 쓰기가 모두 막힌 저장소(웹의 시크릿 창처럼).
+class BrokenStorage implements TamraStorage {
+  @override
+  Future<String?> read(String key) => Future.error(Exception('막힘'));
+
+  @override
+  Future<void> write(String key, String value) => Future.error(Exception('막힘'));
+}
+
+void main() {
+  group('TamraController', () {
+    test('언어 · 스탬프 · 리스트를 저장하고, 새로 켜면 다시 꺼낸다', () async {
+      final storage = MemoryTamraStorage();
+      final c = TamraController(storage: storage);
+      await c.load();
+      c.setLang(TamraLang.en);
+      c.toggleStamp(0);
+      c.toggleSaved(TamraItem.fromJson(tamraItemJson()));
+      await Future<void>.delayed(Duration.zero);
+
+      final again = TamraController(storage: storage);
+      await again.load();
+      expect(again.lang, TamraLang.en);
+      expect(again.stamps[again.courseId], [true, false, false]);
+      expect(again.myList.single.id, 'food-momguk');
+    });
+
+    test('저장된 값이 망가졌거나 저장소가 막혀도 빈 값으로 시작한다', () async {
+      final storage = MemoryTamraStorage()
+        ..values['stamps'] = 'not json'
+        ..values['mylist'] = jsonEncode([{'id': 'ok', 'name': {'ko': '우도'}}, 'bad'])
+        ..values['lang'] = 'xx';
+      final c = TamraController(storage: storage);
+      await c.load();
+      expect(c.stamps, isEmpty);
+      expect(c.myList.map((x) => x.id), ['ok']); // 망가진 줄만 버림
+      expect(c.lang, TamraLang.ko);
+
+      final broken = TamraController(storage: BrokenStorage());
+      await broken.load();
+      broken.toggleStamp(1); // 쓰기가 실패해도 화면 상태는 바뀜
+      expect(broken.currentStamps, [false, true, false]);
+    });
+
+    test('신탁: 셋을 다 골라야 결과, 다시 고르면 처음으로', () {
+      final c = TamraController(storage: MemoryTamraStorage());
+      c.pick('flavor', 'grain');
+      expect(c.reveal(), false);
+      expect(c.needAll, true);
+      c.pick('scene', 'east');
+      c.pick('pace', 'balance');
+      expect(c.reveal(), true);
+      expect(c.oracle!.course.id, 'yeongdeung');
+      expect(c.oracle!.flavorCourse.id, 'seolmundae');
+      c.resetOracle();
+      expect(c.oracle, isNull);
+      expect(c.answers.values.every((v) => v == null), true);
+    });
+
+    test('스탬프는 지금 고른 코스에만 찍히고, 처음부터 누르면 그 코스만 지운다', () {
+      final c = TamraController(storage: MemoryTamraStorage());
+      c.toggleStamp(2);
+      c.selectCourse('jacheongbi');
+      c.toggleStamp(0);
+      c.resetStamps();
+      expect(c.stamps['seolmundae'], [false, false, true]);
+      expect(c.stamps['jacheongbi'], [false, false, false]);
+      c.selectCourse('없는 코스');
+      expect(c.courseId, 'jacheongbi');
+    });
+  });
+
+  group('TamraArchiveController', () {
+    test('처음에는 전체를 받고, 필터를 바꾸면 그 조건으로 다시 받는다', () async {
+      final api = FakeApi();
+      final a = TamraArchiveController(api: api);
+      await a.load();
+      expect(a.status, ArchiveStatus.done);
+      expect(a.items, hasLength(3));
+      expect(a.index.keys, containsAll(['food-momguk', 'spirit-omegi']));
+
+      await a.setWeather('wind');
+      expect(api.tamraCalls.last, {'category': '', 'course': '', 'weather': 'wind'});
+      expect(a.items.map((i) => i.id), ['place-gimnyeong']);
+    });
+
+    test('필터를 건 채로 처음 받으면 함께 보기용 전체 목록도 한 번 받는다', () async {
+      final api = FakeApi();
+      final a = TamraArchiveController(api: api)..category = 'food';
+      await a.load();
+      expect(api.tamraCalls, hasLength(2));
+      expect(a.index, hasLength(3));
+    });
+
+    test('서버가 꺼지면 오류 상태, 다시 켜지면 불러온다', () async {
+      final api = FakeApi(failTamra: true);
+      final a = TamraArchiveController(api: api);
+      await a.load();
+      expect(a.status, ArchiveStatus.error);
+      expect(a.error, contains('서버에 연결할 수 없어요'));
+      api.failTamra = false;
+      await a.load();
+      expect(a.status, ArchiveStatus.done);
+    });
+
+    test('함께 보기로 목록 밖 항목을 찾으면 필터를 풀고 다시 받는다', () async {
+      final a = TamraArchiveController(api: FakeApi());
+      await a.setCategory('food');
+      await a.reveal('spirit-omegi');
+      expect(a.category, '');
+      expect(a.items.map((i) => i.id), contains('spirit-omegi'));
+    });
+  });
+}

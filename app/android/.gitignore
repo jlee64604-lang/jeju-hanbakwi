@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Gradle 9 가 android/ 아래에 만드는 빌드 보고서(결과물이라 올리지 않음)
+/build/
