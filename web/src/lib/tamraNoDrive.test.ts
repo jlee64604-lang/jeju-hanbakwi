@@ -31,6 +31,19 @@ describe("음주운전 금지 안내", () => {
     expect(blocks.en).toMatch(/noDrive: "[^"]*drink and drive/);
   });
 
+  it("AI 신탁 결과(퀴즈 · 내 리스트 모두 같은 그리기)에도 그린다", () => {
+    const plan = html.slice(html.indexOf("function planHtml("), html.indexOf("async function runPlan("));
+    expect(plan).toContain('t("noDrive")');
+    expect(plan).toContain('t("tastingDay")');   // 시음 날 → 대중교통 · 택시
+    expect(plan).toContain('t("soberTitle")');   // 논알코올 대안
+  });
+
+  it("메뉴 이름은 AI 신탁 플래너(세 언어)", () => {
+    expect(blocks.ko).toContain('navOracle: "AI 신탁 플래너"');
+    expect(blocks.zhTw).toContain('navOracle: "AI 神諭規劃"');
+    expect(blocks.en).toContain('navOracle: "AI Oracle Planner"');
+  });
+
   it("투어 코스 상세에서 추천 일정 바로 위에 그린다", () => {
     const detail = html.slice(html.indexOf("function renderDetail()"), html.indexOf("function renderDishes()"));
     const warn = detail.indexOf('t("noDrive")');

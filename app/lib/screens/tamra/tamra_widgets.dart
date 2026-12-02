@@ -263,3 +263,70 @@ Future<void> openExternal(Uri url) async {
     await launchUrl(url, mode: LaunchMode.externalApplication);
   } catch (_) {}
 }
+
+/// 음주운전 금지 안내 상자. 웹 TAMRA 의 `.no-drive` 와 같은 모양(빨간 테두리 · 옅은 바탕).
+class NoDriveNote extends StatelessWidget {
+  const NoDriveNote({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: TamraColors.wrong.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(TamraRadius.small),
+          border: Border.all(color: TamraColors.wrong),
+        ),
+        child: Text('🚫 $text', style: const TextStyle(color: TamraColors.ink, fontSize: 14, fontWeight: FontWeight.w700, height: 1.6)),
+      );
+}
+
+/// 하루 일정의 한 칸. Core(양조장 · 음식)는 금색 실선, Light(장소)는 점선.
+class ItinSlot extends StatelessWidget {
+  const ItinSlot({super.key, required this.core, required this.kind, required this.time, required this.title, required this.body, this.action});
+  final bool core;
+  final String kind;
+  final String time;
+  final String title;
+  final String body;
+
+  /// 칸 아래쪽 단추(예: ☆ 담기). 없으면 비워 둡니다.
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = core ? TamraColors.gold : TamraColors.light;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TamraBox(
+        dashed: !core,
+        borderColor: core ? TamraColors.line : TamraColors.light,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(99)),
+                    child: Text(kind, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+                const Spacer(),
+                Text(time, style: const TextStyle(color: TamraColors.muted, fontSize: 13)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(body, style: const TextStyle(color: TamraColors.muted, fontSize: 14.5)),
+            if (action != null) ...[const SizedBox(height: 10), action!],
+          ],
+        ),
+      ),
+    );
+  }
+}

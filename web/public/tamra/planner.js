@@ -91,5 +91,45 @@
     return { rows, total: rows.reduce((sum, r) => sum + r.visited.length, 0) };
   }
 
-  root.TamraPlanner = { MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord };
+  // ───────── AI 신탁 플래너(POST /tamra/oracle) 요청 만들기 ─────────
+  const NOTE_MAX = 200; // 서버가 받는 자유 입력 길이
+
+  /** 화면 언어 → 서버 언어(ko · en · zh). */
+  function apiLang(lang) {
+    return lang === "zh-TW" ? "zh" : lang === "en" ? "en" : "ko";
+  }
+
+  /** 자유 입력을 한 줄로 다듬고 200자로 자릅니다. */
+  function cleanNote(note) {
+    return String(note || "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
+  }
+
+  /** 예시 칩을 누르면 자유 입력 끝에 붙입니다. 이미 있으면 그대로. */
+  function addNoteChip(note, chip) {
+    const now = cleanNote(note);
+    if (now.includes(chip)) return now;
+    return cleanNote(now ? `${now}, ${chip}` : chip);
+  }
+
+  /** 퀴즈 세 답 + 자유 입력 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요"). */
+  function oracleRequest(answers, note, lang) {
+    if (!answers.flavor || !answers.scene || !answers.pace) return null;
+    return { flavor: answers.flavor, scene: answers.scene, pace: answers.pace, note: cleanNote(note), lang: apiLang(lang) };
+  }
+
+  /** 내 탐라 리스트 → 요청 본문("내 탐라 리스트로 코스 짜기"). 비었으면 null. 서버는 30개까지 받습니다. */
+  function listRequest(list, note, lang) {
+    if (!list.length) return null;
+    return { item_ids: list.slice(0, 30).map((x) => x.id), note: cleanNote(note), lang: apiLang(lang) };
+  }
+
+  /** 신탁 일정의 하루 → 구글 지도 대중교통 길찾기(mapsUrl). items 는 응답의 items 를 id → 항목으로 만든 표. */
+  function dayMaps(day, items) {
+    return mapsUrl(day.slots.map((s) => items[s.item_id]).filter(Boolean).map(snapshot));
+  }
+
+  root.TamraPlanner = {
+    MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
+    apiLang, cleanNote, addNoteChip, oracleRequest, listRequest, dayMaps,
+  };
 })(typeof globalThis !== "undefined" ? globalThis : window);

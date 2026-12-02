@@ -3,7 +3,7 @@
 import datetime as dt  # 필드 이름 date 와 겹치지 않게 dt 로 부릅니다
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Spot(BaseModel):
@@ -498,3 +498,48 @@ class TamraList(BaseModel):
     notice: str
     total: int
     items: list[TamraItem]
+
+
+class TamraOracleRequest(BaseModel):
+    """AI 신탁 플래너 요청. 세 가지 선택(퀴즈) 또는 담은 항목(item_ids) 중 하나는 꼭 있어야 합니다."""
+    flavor: Literal["citrus", "grain", "nutty"] | None = None
+    scene: Literal["east", "halla", "west"] | None = None
+    pace: Literal["deep", "balance"] | None = None
+    note: str = Field(default="", max_length=200)
+    item_ids: list[str] | None = Field(default=None, min_length=1, max_length=30)
+    lang: Literal["ko", "en", "zh"] = "ko"
+
+    @model_validator(mode="after")
+    def need_answers_or_items(self):
+        if not self.item_ids and not (self.flavor and self.scene and self.pace):
+            raise ValueError("flavor · scene · pace 를 모두 고르거나 item_ids 를 보내 주세요.")
+        return self
+
+
+class TamraOracleSlot(BaseModel):
+    time: str                              # "11:00"
+    kind: Literal["core", "light"]         # 전통주 · 음식 = core, 장소 = light
+    item_id: str
+    title: str
+    reason: str = ""
+
+
+class TamraOracleDay(BaseModel):
+    day: int
+    tasting: bool                          # 전통주 시음이 있는 날 → 대중교통 · 택시 동선
+    slots: list[TamraOracleSlot]
+
+
+class TamraSober(BaseModel):
+    item_id: str                           # 어떤 전통주를 대신하는지
+    text: str                              # 운전자를 위한 논알코올 대안
+
+
+class TamraOracle(BaseModel):
+    mode: Literal["ai", "rule"]
+    course: Literal["seolmundae", "yeongdeung", "jacheongbi"]
+    oracle: str
+    days: list[TamraOracleDay]
+    sober: list[TamraSober]
+    items: list[TamraItem]
+    skipped: list[str] = []

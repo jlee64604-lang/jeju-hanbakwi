@@ -53,19 +53,29 @@ void main() {
       expect(broken.currentStamps, [false, true, false]);
     });
 
-    test('신탁: 셋을 다 골라야 결과, 다시 고르면 처음으로', () {
+    test('신탁: 셋을 다 골라야 요청을 만들고, 자유 입력 · 칩 · 언어가 함께 실린다', () {
       final c = TamraController(storage: MemoryTamraStorage());
       c.pick('flavor', 'grain');
-      expect(c.reveal(), false);
+      expect(c.oracleRequest(), isNull);
       expect(c.needAll, true);
       c.pick('scene', 'east');
       c.pick('pace', 'balance');
-      expect(c.reveal(), true);
-      expect(c.oracle!.course.id, 'yeongdeung');
-      expect(c.oracle!.flavorCourse.id, 'seolmundae');
+      c.setNote('  부모님과  ');
+      c.addChip('비 오는 날');
+      c.setLang(TamraLang.zhTw);
+      expect(c.oracleRequest(), {'flavor': 'grain', 'scene': 'east', 'pace': 'balance', 'note': '부모님과, 비 오는 날', 'lang': 'zh'});
+      expect(c.needAll, false);
       c.resetOracle();
-      expect(c.oracle, isNull);
       expect(c.answers.values.every((v) => v == null), true);
+      expect(c.note, '부모님과, 비 오는 날'); // 다시 골라도 적어 둔 조건은 남김
+    });
+
+    test('리스트로 짜기: 담은 것이 없으면 null, 있으면 담은 id 와 자유 입력', () {
+      final c = TamraController(storage: MemoryTamraStorage());
+      expect(c.listRequest(), isNull);
+      c.toggleSaved(TamraItem.fromJson(tamraItemJson(id: 'spirit-omegi', category: 'spirit')));
+      c.setNote('2박 3일');
+      expect(c.listRequest(), {'item_ids': ['spirit-omegi'], 'note': '2박 3일', 'lang': 'ko'});
     });
 
     test('스탬프는 지금 고른 코스에만 찍히고, 처음부터 누르면 그 코스만 지운다', () {

@@ -138,6 +138,10 @@ class ApiClient {
     return TamraList.fromJson(await _get('/tamra/items', query: query) as Map<String, dynamic>);
   }
 
+  /// AI 신탁 플래너. body 는 tamra_planner.oracleRequest / listRequest 가 만든 것(로그인 없이 씀).
+  Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async =>
+      TamraOracle.fromJson(await _send('POST', '/tamra/oracle', body: body) as Map<String, dynamic>);
+
   // ---- 로그인이 필요한 주소 ----
 
   Future<Map<String, dynamic>> getMe() async => await _get('/me') as Map<String, dynamic>;

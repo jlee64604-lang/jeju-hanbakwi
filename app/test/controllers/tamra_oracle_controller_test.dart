@@ -1,0 +1,101 @@
+// AI 신탁 플래너 상태(TamraOracleController)를 가짜 서버로 확인합니다: 받는 중 → 결과 / 오류 → 다시 시도 / 지우기.
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/controllers/tamra_oracle_controller.dart';
+import 'package:jeju_hanbakwi/models/tamra.dart';
+
+import '../support.dart';
+
+/// 답을 손으로 풀어 주는 가짜 서버(늦게 온 답을 버리는지 보려고).
+class SlowApi extends FakeApi {
+  final List<Completer<TamraOracle>> waiting = [];
+
+  @override
+  Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) {
+    oracleCalls.add(body);
+    final done = Completer<TamraOracle>();
+    waiting.add(done);
+    return done.future;
+  }
+}
+
+/// 서버가 422 와 까닭을 돌려주는 가짜.
+class ReasonApi extends FakeApi {
+  @override
+  Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async =>
+      throw const ApiException('일정에 넣을 수 있는 곳(전통주 · 음식 · 장소)이 없어요.', statusCode: 422);
+}
+
+void main() {
+  const quiz = {'flavor': 'grain', 'scene': 'halla', 'pace': 'deep', 'note': '', 'lang': 'ko'};
+
+  test('처음은 비어 있고, 받으면 결과(시음 날 · 논알코올 대안)', () async {
+    final api = FakeApi();
+    final c = TamraOracleController(api: api);
+    expect(c.status, OracleStatus.idle);
+    final run = c.run(quiz);
+    expect(c.status, OracleStatus.loading);
+    await run;
+    expect(c.status, OracleStatus.done);
+    expect(api.oracleCalls.single, quiz);
+    final d = c.data!;
+    expect(d.byRule, true);
+    expect(d.days.single.tasting, true);
+    expect(d.days.single.slots.map((s) => s.kind), ['core', 'core', 'light']);
+    expect(d.sober.single.itemId, 'spirit-omegi');
+    expect(d.itemIndex.keys, containsAll(['food-momguk', 'spirit-omegi', 'place-gimnyeong']));
+  });
+
+  test('서버가 꺼지면 오류, 다시 시도는 같은 요청을 다시 보낸다', () async {
+    final api = FakeApi()..failOracle = true;
+    final c = TamraOracleController(api: api);
+    await c.run({'item_ids': ['spirit-omegi'], 'note': '', 'lang': 'ko'});
+    expect(c.status, OracleStatus.error);
+    expect(c.error, contains('서버에 연결할 수 없어요'));
+    expect(c.offline, true);
+    api.failOracle = false;
+    await c.retry();
+    expect(c.status, OracleStatus.done);
+    expect(api.oracleCalls, hasLength(2));
+    expect(api.oracleCalls.last['item_ids'], ['spirit-omegi']);
+  });
+
+  test('서버가 까닭을 알려 준 오류(422)는 offline 이 아니다', () async {
+    final api = ReasonApi();
+    final c = TamraOracleController(api: api);
+    await c.run({'item_ids': ['myth-seolmundae'], 'note': '', 'lang': 'ko'});
+    expect(c.status, OracleStatus.error);
+    expect(c.offline, false);
+    expect(c.error, contains('일정에 넣을 수 있는 곳'));
+  });
+
+  test('빨리 두 번 누르면 늦게 온 앞 답은 버리고, 지우면 오가는 답도 버린다', () async {
+    final api = SlowApi();
+    final c = TamraOracleController(api: api);
+    final first = c.run(quiz);
+    final second = c.run({'item_ids': ['place-gimnyeong'], 'note': '', 'lang': 'ko'});
+    api.waiting[1].complete(TamraOracle.fromJson(tamraOracleJson(ids: ['place-gimnyeong'])));
+    await second;
+    api.waiting[0].complete(TamraOracle.fromJson(tamraOracleJson()));
+    await first;
+    expect(c.data!.items.single.id, 'place-gimnyeong');
+
+    final third = c.run(quiz);
+    c.clear();
+    api.waiting[2].complete(TamraOracle.fromJson(tamraOracleJson()));
+    await third;
+    expect(c.status, OracleStatus.idle);
+    expect(c.data, isNull);
+  });
+
+  test('닫힌 뒤에 답이 와도 오류 없이 무시', () async {
+    final api = SlowApi();
+    final c = TamraOracleController(api: api);
+    final run = c.run(quiz);
+    c.dispose();
+    api.waiting.single.complete(TamraOracle.fromJson(tamraOracleJson()));
+    await run;
+  });
+}

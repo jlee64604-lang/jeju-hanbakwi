@@ -67,6 +67,17 @@ class FakeApi extends ApiClient {
     return TamraList(notice: '학습용 샘플입니다.', total: items.length, items: items);
   }
 
+  /// AI 신탁 플래너에 보낸 요청 본문들. failOracle 이면 서버가 꺼진 것처럼 실패합니다.
+  final List<Map<String, dynamic>> oracleCalls = [];
+  bool failOracle = false;
+
+  @override
+  Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async {
+    oracleCalls.add(body);
+    if (failOracle) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return TamraOracle.fromJson(tamraOracleJson(ids: (body['item_ids'] as List?)?.cast<String>()));
+  }
+
   final List<Spot> spots;
   final int? total;
   final bool rainy;
@@ -218,3 +229,39 @@ List<Map<String, dynamic>> tamraSampleJson() => [
   tamraItemJson(id: 'spirit-omegi', ko: '오메기술', category: 'spirit', course: 'seolmundae', weather: ['rain'], guide: ['transit']),
   tamraItemJson(id: 'place-gimnyeong', ko: '김녕 해안', category: 'place', course: 'yeongdeung', location: const TamraLocation(33.55, 126.75), weather: ['wind', 'clear']),
 ];
+
+/// POST /tamra/oracle 의 가짜 답(규칙 방식 모양). [ids] 가 있으면 그 항목만(신화 · 없는 id 는 skipped),
+/// 없으면 샘플 세 건으로 하루를 짭니다. 전통주가 있으면 시음 날이고 논알코올 대안이 붙습니다.
+Map<String, dynamic> tamraOracleJson({List<String>? ids}) {
+  final all = {for (final j in tamraSampleJson()) j['id'] as String: j};
+  final wanted = ids ?? all.keys.toList();
+  final used = [for (final id in wanted) if (all[id] != null && all[id]!['category'] != 'myth') all[id]!];
+  const times = ['11:00', '12:30', '14:30', '16:00'];
+  return {
+    'mode': 'rule',
+    'course': 'seolmundae',
+    'oracle': '설문대할망이 당신을 한라의 품으로 이끕니다…',
+    'days': [
+      {
+        'day': 1,
+        'tasting': used.any((j) => j['category'] == 'spirit'),
+        'slots': [
+          for (var i = 0; i < used.length; i++)
+            {
+              'time': times[i],
+              'kind': used[i]['category'] == 'place' ? 'light' : 'core',
+              'item_id': used[i]['id'],
+              'title': (used[i]['name'] as Map)['ko'],
+              'reason': '고른 이유 ${i + 1}',
+            },
+        ],
+      },
+    ],
+    'sober': [
+      for (final j in used)
+        if (j['category'] == 'spirit') {'item_id': j['id'], 'text': '보리 미숫가루 · 오미자차'},
+    ],
+    'items': used,
+    'skipped': [for (final id in wanted) if (!used.any((j) => j['id'] == id)) id],
+  };
+}

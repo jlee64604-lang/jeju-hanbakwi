@@ -148,6 +148,24 @@ abstract class TamraStrings {
   String courseOf(String deity);
   String myMaps(int n);
   String myMapsSkipped(int n);
+
+  // ---- AI 신탁 플래너 ----
+  String get noteLabel;
+  String get notePlaceholder;
+  List<String> get noteChips;
+  String get planLoading;
+  String get planRetry;
+  String get planAgain;
+  String get oracleVoice;
+  String get ruleBadge;
+  String dayLabel(int n);
+  String get tastingDay;
+  String get transitMaps;
+  String get soberTitle;
+  String skippedNote(int n);
+  String get seeOracleCourse;
+  String get myPlanBtn;
+  String get myPlanNote;
   String ingLabel(String key);
   String ingAlcohol(int abv);
   String ingAbv(int n);
@@ -164,7 +182,7 @@ class _Ko extends TamraStrings {
   String get navBrand => '브랜드 유래';
 
   @override
-  String get navOracle => '신탁 퀴즈';
+  String get navOracle => 'AI 신탁 플래너';
 
   @override
   String get navTour => '신화×핫플 투어';
@@ -200,10 +218,10 @@ class _Ko extends TamraStrings {
   String get oracleTitle => '오늘의 신탁 : 나만의 수호신 & 인생 전통주';
 
   @override
-  String get oracleLead => '3가지 취향을 고르면 여행을 인도할 제주 수호신과 테이스팅 노트를 알려 드려요.';
+  String get oracleLead => '3가지 취향과 바라는 조건을 알려 주면, 제주 수호신의 신탁과 함께 탐라 아카이브 안에서 코스를 짜 드려요.';
 
   @override
-  String get oracleBtn => '나의 수호신 & 전통주 신탁 받기';
+  String get oracleBtn => 'AI 신탁으로 코스 받기';
 
   @override
   String get need => '세 가지를 모두 골라 주세요.';
@@ -581,6 +599,54 @@ class _Ko extends TamraStrings {
   String myMapsSkipped(int n) => '지도 주소에는 10곳까지만 들어가서 $n곳은 빠졌어요.';
 
   @override
+  String get noteLabel => 'STEP 4. 바라는 조건이 있나요? (선택)';
+
+  @override
+  String get notePlaceholder => '예) 운전 못 해요 · 술은 한두 잔만 · 부모님과 · 비 오는 날 · 2박 3일';
+
+  @override
+  List<String> get noteChips => const ['운전 못 해요', '술은 한두 잔만', '부모님과', '비 오는 날', '2박 3일'];
+
+  @override
+  String get planLoading => '신탁을 받는 중… 수호신이 아카이브를 살피고 있어요.';
+
+  @override
+  String get planRetry => '다시 시도';
+
+  @override
+  String get planAgain => '다시 고르기';
+
+  @override
+  String get oracleVoice => '오늘의 신탁';
+
+  @override
+  String get ruleBadge => '간단 신탁 · AI 없이 규칙으로 짠 코스예요';
+
+  @override
+  String dayLabel(int n) => 'DAY $n · 시간표 (CORE × LIGHT)';
+
+  @override
+  String get tastingDay => '시음이 있는 날 — 차는 두고 버스 · 택시로 이동해요.';
+
+  @override
+  String get transitMaps => '🚌 이날 대중교통 길찾기';
+
+  @override
+  String get soberTitle => '🧃 운전자를 위한 논알코올 대안';
+
+  @override
+  String skippedNote(int n) => '담은 곳 중 $n곳은 일정에 넣지 못했어요(신화 · 칸 부족).';
+
+  @override
+  String get seeOracleCourse => '수호신 코스 · 패스포트 보기';
+
+  @override
+  String get myPlanBtn => '✨ 내 탐라 리스트로 코스 짜기';
+
+  @override
+  String get myPlanNote => '☆ 로 담은 곳만으로 동선을 짜요. AI 신탁 플래너 탭 STEP 4 의 조건도 함께 반영해요.';
+
+  @override
   String ingLabel(String key) => switch (key) {
     'pork' => '🐖 돼지고기',
     'seafood' => '🦐 해산물 · 해조류',
@@ -605,7 +671,7 @@ class _ZhTw extends TamraStrings {
   String get navBrand => '品牌由來';
 
   @override
-  String get navOracle => '神諭測驗';
+  String get navOracle => 'AI 神諭規劃';
 
   @override
   String get navTour => '神話×熱點之旅';
@@ -641,10 +707,10 @@ class _ZhTw extends TamraStrings {
   String get oracleTitle => '今日神諭：我的守護神與命定之酒';
 
   @override
-  String get oracleLead => '選擇三項喜好，為你揭曉引領旅程的濟州守護神與品飲筆記。';
+  String get oracleLead => '選擇三項喜好並寫下你的條件，濟州守護神將降下神諭，並從耽羅資料庫中為你排出行程。';
 
   @override
-  String get oracleBtn => '領取我的守護神與傳統酒神諭';
+  String get oracleBtn => '領取 AI 神諭行程';
 
   @override
   String get need => '請完成三個選擇。';
@@ -1002,6 +1068,54 @@ class _ZhTw extends TamraStrings {
   String myMapsSkipped(int n) => '地圖網址最多放 10 個地點，已略過 $n 個。';
 
   @override
+  String get noteLabel => 'STEP 4. 有什麼條件嗎？（選填）';
+
+  @override
+  String get notePlaceholder => '例）不能開車・只喝一兩杯・和父母同行・下雨天・3 天 2 夜';
+
+  @override
+  List<String> get noteChips => const ['不能開車', '只喝一兩杯', '和父母同行', '下雨天', '3 天 2 夜'];
+
+  @override
+  String get planLoading => '正在領取神諭… 守護神正在翻閱資料庫。';
+
+  @override
+  String get planRetry => '重試';
+
+  @override
+  String get planAgain => '重新選擇';
+
+  @override
+  String get oracleVoice => '今日神諭';
+
+  @override
+  String get ruleBadge => '簡易神諭・未使用 AI，以規則排出的行程';
+
+  @override
+  String dayLabel(int n) => 'DAY $n・時間表（CORE × LIGHT）';
+
+  @override
+  String get tastingDay => '有品飲的日子 — 請把車留下，改搭公車或計程車。';
+
+  @override
+  String get transitMaps => '🚌 查看當天大眾運輸路線';
+
+  @override
+  String get soberTitle => '🧃 給駕駛人的無酒精選擇';
+
+  @override
+  String skippedNote(int n) => '收藏中有 $n 個地點未排入行程（神話或時段不足）。';
+
+  @override
+  String get seeOracleCourse => '查看守護神路線與護照';
+
+  @override
+  String get myPlanBtn => '✨ 用我的耽羅清單排行程';
+
+  @override
+  String get myPlanNote => '只用你 ☆ 收藏的地點排路線，也會參考 AI 神諭規劃分頁 STEP 4 的條件。';
+
+  @override
   String ingLabel(String key) => switch (key) {
     'pork' => '🐖 豬肉',
     'seafood' => '🦐 海鮮・海藻',
@@ -1027,7 +1141,7 @@ class _En extends TamraStrings {
   String get navBrand => 'Our Story';
 
   @override
-  String get navOracle => 'Oracle Quiz';
+  String get navOracle => 'AI Oracle Planner';
 
   @override
   String get navTour => 'Myth × Hot-spot Tours';
@@ -1065,10 +1179,10 @@ class _En extends TamraStrings {
 
   @override
   String get oracleLead =>
-      'Pick three preferences and we’ll reveal the Jeju deity to guide your trip, with tasting notes.';
+      'Pick three preferences and tell us what you need — a Jeju deity speaks an oracle and plans a course from the Tamra archive.';
 
   @override
-  String get oracleBtn => 'Reveal my deity & spirit';
+  String get oracleBtn => 'Get my AI oracle course';
 
   @override
   String get need => 'Please choose all three.';
@@ -1493,6 +1607,54 @@ class _En extends TamraStrings {
   @override
   String myMapsSkipped(int n) =>
       'Map links hold up to 10 places, so $n were left out.';
+
+  @override
+  String get noteLabel => 'STEP 4. Anything we should know? (optional)';
+
+  @override
+  String get notePlaceholder => 'e.g. I can’t drive · only a glass or two · with my parents · rainy day · 3 days';
+
+  @override
+  List<String> get noteChips => const ['I can’t drive', 'only a glass or two', 'with my parents', 'rainy day', '3 days'];
+
+  @override
+  String get planLoading => 'Receiving the oracle… the deity is searching the archive.';
+
+  @override
+  String get planRetry => 'Try again';
+
+  @override
+  String get planAgain => 'Choose again';
+
+  @override
+  String get oracleVoice => 'Today’s oracle';
+
+  @override
+  String get ruleBadge => 'Simple oracle · planned by rules, without AI';
+
+  @override
+  String dayLabel(int n) => 'DAY $n · TIMETABLE (CORE × LIGHT)';
+
+  @override
+  String get tastingDay => 'Tasting day — leave the car and take a bus or taxi.';
+
+  @override
+  String get transitMaps => '🚌 Public transit route for this day';
+
+  @override
+  String get soberTitle => '🧃 Alcohol-free options for drivers';
+
+  @override
+  String skippedNote(int n) => '$n saved place(s) couldn’t fit into the plan (myths or no free slot).';
+
+  @override
+  String get seeOracleCourse => 'See the deity’s course & passport';
+
+  @override
+  String get myPlanBtn => '✨ Plan a course from My Tamra List';
+
+  @override
+  String get myPlanNote => 'Uses only the places you ☆ saved, plus the STEP 4 notes in the AI Oracle Planner tab.';
 
   @override
   String ingLabel(String key) => switch (key) {

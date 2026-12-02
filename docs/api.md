@@ -463,3 +463,61 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 
 위 `items` 의 한 건. 없는 id 면 404 `{ "detail": "TAMRA 항목을 찾을 수 없습니다." }`.
 
+
+### POST /tamra/oracle — AI 신탁 플래너 (2026-12-02 추가)
+
+신탁 퀴즈의 세 가지 선택과 자유 입력으로 TAMRA 코스를 짜 줍니다. 누구나 쓸 수 있습니다(로그인 없음).
+**후보는 `tamra_items` 의 항목뿐**이고, AI 가 목록에 없는 id 를 내면 버립니다. AI 를 쓸 수 없거나 답이 이상하면 규칙으로 대신 짭니다.
+
+요청 — 두 가지 방식:
+
+```json
+{ "flavor": "citrus", "scene": "east", "pace": "deep", "note": "운전 못 해요, 비 오는 날, 2박 3일", "lang": "ko" }
+```
+
+```json
+{ "item_ids": ["spirit-omegi", "food-momguk", "place-udo"], "note": "부모님과", "lang": "en" }
+```
+
+| 칸 | 뜻 |
+|---|---|
+| `flavor` | `citrus` · `grain` · `nutty` (STEP 1 풍미) |
+| `scene` | `east` · `halla` · `west` (STEP 2 풍경) |
+| `pace` | `deep` · `balance` (STEP 3 여행 속도) |
+| `note` | 자유 입력(선택, 200자까지). 예: "운전 못 해요", "술은 한두 잔만", "부모님과", "비 오는 날", "2박 3일" |
+| `item_ids` | "내 탐라 리스트로 코스 짜기": ☆ 로 담은 항목 id(1~30개). 있으면 **이 항목들 안에서만** 짜고, 세 가지 선택은 없어도 됩니다 |
+| `lang` | `ko`(기본) · `en` · `zh`. 신탁 글 · 이유 · 이름을 이 언어로 |
+
+- `item_ids` 가 없으면 `flavor` · `scene` · `pace` 셋 다 있어야 합니다(없으면 422). 다른 값도 422.
+- 며칠짜리인지는 `note` 에서 읽습니다: "2박 3일" → 3일, "2일" → 2일, 없으면 1일. 최대 3일.
+
+응답:
+
+```json
+{
+  "mode": "ai",
+  "course": "yeongdeung",
+  "oracle": "영등할망이 당신을 동쪽 바람길로 이끕니다…",
+  "days": [
+    {
+      "day": 1,
+      "tasting": true,
+      "slots": [
+        { "time": "11:00", "kind": "core", "item_id": "spirit-tangerine-wine", "title": "제주 감귤 와인", "reason": "..." },
+        { "time": "12:30", "kind": "core", "item_id": "food-seongge-miyeokguk", "title": "성게미역국", "reason": "..." },
+        { "time": "14:30", "kind": "light", "item_id": "place-udo", "title": "우도", "reason": "..." }
+      ]
+    }
+  ],
+  "sober": [ { "item_id": "spirit-tangerine-wine", "text": "감귤 착즙 주스 · 감귤 에이드 ..." } ],
+  "items": [ TamraItem, ... ],
+  "skipped": []
+}
+```
+
+- `mode`: `ai`(AI 가 짬) 또는 `rule`(규칙으로 짬). `course` 는 이 여행을 이끄는 수호신의 코스(패스포트 스탬프 코스와 같은 id).
+- `slots` 는 시간 순. `kind` 는 서버가 분류로 정합니다: 전통주 · 음식 = `core`, 장소 = `light`. 신화는 칸에 넣지 않고 `oracle` 글에만 씁니다. 하루 4칸까지.
+- **안전 규칙(서버가 항상 지킴, AI 에 맡기지 않음)**: 그날 칸에 전통주가 있으면 `tasting: true` — 화면은 그날을 대중교통 · 택시 동선으로 보여 주고 음주운전 금지 안내를 붙입니다. 일정에 들어간 전통주마다 운전자를 위한 논알코올 대안을 `sober` 에 담습니다(샘플 글).
+- `items` 는 일정에 나온 항목 전체(`GET /tamra/items` 의 모양). 화면은 이것으로 카드 · ☆ 담기를 바로 그립니다. 일정의 `item_id` 는 항상 `items` 안에 있습니다.
+- `skipped`: `item_ids` 중 일정에 넣지 못한 id(없는 id · 신화 · 칸이 모자람).
+- 부를 때마다 AI 사용량 표(`ai_usage`)에 한 줄 적습니다(요청 글은 적지 않음).

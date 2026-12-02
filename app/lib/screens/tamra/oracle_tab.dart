@@ -1,26 +1,63 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/tamra_controller.dart';
+import '../../controllers/tamra_oracle_controller.dart';
 import '../../tamra/tamra_content.dart';
+import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'oracle_plan_view.dart';
 import 'tamra_widgets.dart';
 
-/// 신탁 퀴즈: 풍미 · 풍경 · 페이스 세 가지를 고르면 수호신(코스)과 술을 알려 줍니다(AI 없이 규칙으로).
-class OracleTab extends StatelessWidget {
-  const OracleTab({super.key, required this.c, required this.goTab});
+/// AI 신탁 플래너: 풍미 · 풍경 · 페이스 세 가지 + 바라는 조건(자유 입력)을 보내면
+/// 서버(POST /tamra/oracle)가 탐라 아카이브 항목 안에서만 신탁 글과 시간표를 짜 줍니다.
+/// 서버에 AI 키가 없거나 AI 가 실패하면 서버가 규칙으로 대신 짜고, 화면은 "간단 신탁" 표시를 붙입니다.
+class OracleTab extends StatefulWidget {
+  const OracleTab({super.key, required this.c, required this.plan, required this.goTab});
   final TamraController c;
+  final TamraOracleController plan;
   final ValueChanged<int> goTab;
 
   @override
+  State<OracleTab> createState() => _OracleTabState();
+}
+
+class _OracleTabState extends State<OracleTab> {
+  late final TextEditingController _note = TextEditingController(text: widget.c.note);
+
+  @override
+  void didUpdateWidget(OracleTab old) {
+    super.didUpdateWidget(old);
+    // 칩을 눌러 컨트롤러의 글이 바뀌었으면 입력칸도 맞춥니다(직접 친 글은 이미 같음).
+    if (_note.text != widget.c.note) _note.text = widget.c.note;
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _ask() {
+    final body = widget.c.oracleRequest();
+    if (body != null) widget.plan.run(body);
+  }
+
+  void _again() {
+    widget.c.resetOracle();
+    widget.plan.clear();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final c = widget.c;
     final s = TamraStrings.of(c.lang);
     final steps = s.steps;
     return TamraPage(
       children: [
         TamraHeader(eyebrow: 'Myth & Tasting Oracle', title: s.oracleTitle, lead: s.oracleLead),
         for (var i = 0; i < steps.length; i++) ...[
-          Text(steps[i].title, style: const TextStyle(color: TamraColors.gold, fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(steps[i].title, style: _stepStyle),
           const SizedBox(height: 10),
           for (final o in steps[i].options)
             Padding(
@@ -35,17 +72,44 @@ class OracleTab extends StatelessWidget {
             ),
           const SizedBox(height: 16),
         ],
-        GradButton(label: '✦ ${s.oracleBtn}', onPressed: c.reveal, expand: true),
+        Text(s.noteLabel, style: _stepStyle),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _note,
+          onChanged: c.setNote,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: planner.noteMax,
+          decoration: InputDecoration(hintText: s.notePlaceholder),
+        ),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final chip in s.noteChips)
+            ActionChip(label: Text('+ $chip'), onPressed: () => c.addChip(chip)),
+        ]),
+        const SizedBox(height: 20),
+        // 받는 중에 또 눌러도 컨트롤러가 늦게 온 앞 답을 버리므로 단추를 막지 않습니다.
+        GradButton(label: '✦ ${s.oracleBtn}', onPressed: _ask, expand: true),
         if (c.needAll)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(s.need, textAlign: TextAlign.center, style: const TextStyle(color: TamraColors.wrong)),
           ),
-        if (c.oracle != null) ...[const SizedBox(height: 24), _Result(c: c, s: s, goTab: goTab)],
+        const SizedBox(height: 24),
+        OraclePlanView(
+          plan: widget.plan,
+          c: c,
+          onAgain: _again,
+          onGoCourse: (id) {
+            c.selectCourse(id);
+            widget.goTab(2);
+          },
+        ),
       ],
     );
   }
 }
+
+const _stepStyle = TextStyle(color: TamraColors.gold, fontSize: 16, fontWeight: FontWeight.w700);
 
 class _OptionCard extends StatelessWidget {
   const _OptionCard({required this.emoji, required this.name, required this.sub, required this.selected, required this.onTap});
@@ -89,69 +153,6 @@ class _OptionCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Result extends StatelessWidget {
-  const _Result({required this.c, required this.s, required this.goTab});
-  final TamraController c;
-  final TamraStrings s;
-  final ValueChanged<int> goTab;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = c.oracle!;
-    final x = r.course.text(c.lang);
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: TamraColors.surface2,
-        borderRadius: BorderRadius.circular(TamraRadius.card),
-        border: Border.all(color: TamraColors.gold),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(r.course.emoji, style: const TextStyle(fontSize: 40)),
-          const SizedBox(height: 8),
-          Eyebrow(s.resultDeity),
-          Text('${x.deity} · ${x.theme}', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 6),
-          Text(x.myth),
-          const SizedBox(height: 8),
-          Text(r.deep ? s.paceDeep : s.paceBalance, style: const TextStyle(color: TamraColors.muted)),
-          const SizedBox(height: 20),
-          Eyebrow(s.resultSpirit),
-          const SizedBox(height: 4),
-          Text(x.spirit, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-          TasteMeters(tasting: r.course.tasting, s: s),
-          const SizedBox(height: 8),
-          Text('“${x.flavor}”', style: const TextStyle(fontStyle: FontStyle.italic)),
-          if (r.flavorCourse.id != r.course.id)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(s.alsoTry(r.flavorCourse.text(c.lang).spirit), style: const TextStyle(color: TamraColors.muted)),
-            ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              GradButton(
-                label: '${s.seeCourse} →',
-                onPressed: () {
-                  c.selectCourse(r.course.id);
-                  goTab(2);
-                },
-              ),
-              OutlinedButton(onPressed: c.resetOracle, child: Text(s.retry)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(s.resultNote, style: const TextStyle(color: TamraColors.muted, fontSize: 12.5)),
-        ],
       ),
     );
   }

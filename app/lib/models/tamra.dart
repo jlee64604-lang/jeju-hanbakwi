@@ -145,3 +145,83 @@ class TamraSaved {
         'location': location?.toJson(),
       };
 }
+
+// ---- AI 신탁 플래너(POST /tamra/oracle) 응답 — docs/api.md 와 같은 모양 ----
+
+/// 시간표의 한 칸. kind 는 서버가 정합니다(전통주 · 음식 = core, 장소 = light).
+class TamraOracleSlot {
+  const TamraOracleSlot({required this.time, required this.kind, required this.itemId, required this.title, required this.reason});
+  final String time;
+  final String kind;
+  final String itemId;
+  final String title;
+  final String reason;
+
+  bool get core => kind == 'core';
+
+  factory TamraOracleSlot.fromJson(Map<String, dynamic> j) => TamraOracleSlot(
+        time: (j['time'] ?? '') as String,
+        kind: (j['kind'] ?? 'light') as String,
+        itemId: j['item_id'] as String,
+        title: (j['title'] ?? '') as String,
+        reason: (j['reason'] ?? '') as String,
+      );
+}
+
+/// 하루. tasting 이면 그날은 술 시음이 있어 대중교통 · 택시로 움직입니다.
+class TamraOracleDay {
+  const TamraOracleDay({required this.day, required this.tasting, required this.slots});
+  final int day;
+  final bool tasting;
+  final List<TamraOracleSlot> slots;
+
+  factory TamraOracleDay.fromJson(Map<String, dynamic> j) => TamraOracleDay(
+        day: (j['day'] ?? 1) as int,
+        tasting: j['tasting'] == true,
+        slots: [for (final s in (j['slots'] ?? const []) as List) TamraOracleSlot.fromJson(s as Map<String, dynamic>)],
+      );
+}
+
+/// 일정에 든 전통주 하나에 붙는 운전자용 논알코올 대안.
+class TamraSober {
+  const TamraSober({required this.itemId, required this.text});
+  final String itemId;
+  final String text;
+
+  factory TamraSober.fromJson(Map<String, dynamic> j) =>
+      TamraSober(itemId: j['item_id'] as String, text: (j['text'] ?? '') as String);
+}
+
+class TamraOracle {
+  const TamraOracle({
+    required this.mode,
+    required this.course,
+    required this.oracle,
+    required this.days,
+    required this.sober,
+    required this.items,
+    required this.skipped,
+  });
+  final String mode; // ai · rule
+  final String course;
+  final String oracle;
+  final List<TamraOracleDay> days;
+  final List<TamraSober> sober;
+  final List<TamraItem> items;
+  final List<String> skipped;
+
+  bool get byRule => mode == 'rule';
+
+  /// id → 항목 표(칸의 ☆ 담기 · 지도 주소에 씀).
+  Map<String, TamraItem> get itemIndex => {for (final i in items) i.id: i};
+
+  factory TamraOracle.fromJson(Map<String, dynamic> j) => TamraOracle(
+        mode: (j['mode'] ?? 'rule') as String,
+        course: (j['course'] ?? '') as String,
+        oracle: (j['oracle'] ?? '') as String,
+        days: [for (final d in (j['days'] ?? const []) as List) TamraOracleDay.fromJson(d as Map<String, dynamic>)],
+        sober: [for (final s in (j['sober'] ?? const []) as List) TamraSober.fromJson(s as Map<String, dynamic>)],
+        items: [for (final i in (j['items'] ?? const []) as List) TamraItem.fromJson(i as Map<String, dynamic>)],
+        skipped: _strings(j['skipped']),
+      );
+}

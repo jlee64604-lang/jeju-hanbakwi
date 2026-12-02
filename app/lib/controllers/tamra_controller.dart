@@ -8,7 +8,8 @@ import '../tamra/tamra_planner.dart' as planner;
 import '../tamra/tamra_storage.dart';
 import 'safe_notifier.dart';
 
-/// TAMRA 화면에서 서버와 상관없는 상태: 언어 · 신탁 퀴즈 · 고른 코스 · 스탬프 · 내 탐라 리스트.
+/// TAMRA 화면에서 서버와 상관없는 상태: 언어 · 신탁 퀴즈 답과 자유 입력 · 고른 코스 · 스탬프 · 내 탐라 리스트.
+/// (신탁 결과를 서버에서 받아 오는 일은 TamraOracleController 가 맡습니다.)
 /// 언어 · 스탬프 · 리스트는 기기에 저장해 앱을 다시 켜도 남습니다.
 /// 저장소를 쓸 수 없어도 화면은 그대로 돌아가야 해서 읽기 · 쓰기 실패는 조용히 넘깁니다.
 class TamraController extends ChangeNotifier with SafeNotifier {
@@ -19,8 +20,10 @@ class TamraController extends ChangeNotifier with SafeNotifier {
   TamraLang lang;
   String courseId = tamraCourses.first.id;
   Map<String, String?> answers = {for (final k in stepKeys) k: null};
-  bool showResult = false;
   bool needAll = false; // 세 가지를 다 고르지 않고 결과를 누른 경우
+
+  /// 자유 입력(STEP 4). 퀴즈로 짤 때도, 내 탐라 리스트로 짤 때도 함께 보냅니다.
+  String note = '';
   Map<String, List<bool>> stamps = {};
   List<TamraSaved> myList = [];
 
@@ -51,23 +54,31 @@ class TamraController extends ChangeNotifier with SafeNotifier {
     notifyListeners();
   }
 
-  /// 결과 보기. 세 가지를 다 골랐으면 true.
-  bool reveal() {
-    final ok = stepKeys.every((k) => answers[k] != null);
-    showResult = ok;
-    needAll = !ok;
+  /// 입력칸에 친 글. 입력칸이 이미 그 글을 보여 주므로 다시 그리지 않습니다.
+  void setNote(String value) => note = value;
+
+  /// 예시 칩을 눌러 자유 입력 끝에 붙입니다.
+  void addChip(String chip) {
+    note = planner.addNoteChip(note, chip);
     notifyListeners();
-    return ok;
   }
+
+  /// "신탁 받기"에 보낼 요청 본문. 세 가지를 다 고르지 않았으면 안내를 띄우고 null.
+  Map<String, dynamic>? oracleRequest() {
+    final body = planner.oracleRequest(answers, note, lang);
+    needAll = body == null;
+    notifyListeners();
+    return body;
+  }
+
+  /// "내 탐라 리스트로 코스 짜기"에 보낼 요청 본문. 리스트가 비었으면 null.
+  Map<String, dynamic>? listRequest() => planner.listRequest(myList, note, lang);
 
   void resetOracle() {
     answers = {for (final k in stepKeys) k: null};
-    showResult = false;
     needAll = false;
     notifyListeners();
   }
-
-  planner.OracleResult? get oracle => showResult ? planner.oracleResult(answers) : null;
 
   // ---- 코스 · 스탬프 ----
 
