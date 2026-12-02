@@ -18,6 +18,12 @@ type Planner = {
   mapsUrl: (items: Item[]) => { url: string | null; count: number; skipped: number };
   relatedItems: (item: Item, index: Record<string, Item>) => Item[];
   stampRecord: (stamps: Record<string, boolean[]>, courses: Course[], lang: string) => { rows: { id: string; deity: string; visited: string[] }[]; total: number };
+  apiLang: (lang: string) => string;
+  cleanNote: (note: string) => string;
+  addNoteChip: (note: string, chip: string) => string;
+  oracleRequest: (answers: Record<string, string | null>, note: string, lang: string) => Record<string, unknown> | null;
+  listRequest: (list: Item[], note: string, lang: string) => { item_ids: string[]; note: string; lang: string } | null;
+  dayMaps: (day: { slots: { item_id: string }[] }, items: Record<string, Item>) => { url: string | null; count: number; skipped: number };
 };
 
 let P: Planner;
@@ -111,5 +117,40 @@ describe("함께 보기와 기념 카드", () => {
     expect(record.total).toBe(2);
     expect(record.rows).toEqual([{ id: "seolmundae", emoji: "⛰️", deity: "설문대할망", visited: ["오메기술", "보롬왓"] }]);
     expect(P.stampRecord({}, courses, "en")).toEqual({ rows: [], total: 0 });
+  });
+});
+
+describe("AI 신탁 플래너 요청 만들기", () => {
+  it("화면 언어를 서버 언어로", () => {
+    expect([P.apiLang("ko"), P.apiLang("zh-TW"), P.apiLang("en"), P.apiLang("xx")]).toEqual(["ko", "zh", "en", "ko"]);
+  });
+  it("자유 입력은 한 줄로 다듬고 200자까지", () => {
+    expect(P.cleanNote("  운전 못 해요\n\n 비 오는 날 ")).toBe("운전 못 해요 비 오는 날");
+    expect(P.cleanNote("가".repeat(250))).toHaveLength(200);
+  });
+  it("예시 칩은 끝에 쉼표로 붙이고, 이미 있으면 그대로", () => {
+    expect(P.addNoteChip("", "부모님과")).toBe("부모님과");
+    expect(P.addNoteChip("부모님과", "2박 3일")).toBe("부모님과, 2박 3일");
+    expect(P.addNoteChip("부모님과, 2박 3일", "2박 3일")).toBe("부모님과, 2박 3일");
+  });
+  it("퀴즈 셋을 다 골라야 요청, 하나라도 비면 null", () => {
+    expect(P.oracleRequest({ flavor: "citrus", scene: "east", pace: null }, "", "ko")).toBeNull();
+    expect(P.oracleRequest({ flavor: "citrus", scene: "east", pace: "deep" }, " 비 오는 날 ", "zh-TW")).toEqual({
+      flavor: "citrus", scene: "east", pace: "deep", note: "비 오는 날", lang: "zh",
+    });
+  });
+  it("내 탐라 리스트는 담은 id 만 30개까지, 비었으면 null", () => {
+    expect(P.listRequest([], "", "ko")).toBeNull();
+    const many = Array.from({ length: 35 }, (_, i) => item(`p${i}`, `곳${i}`));
+    const body = P.listRequest(many, "부모님과", "en")!;
+    expect(body.item_ids).toHaveLength(30);
+    expect(body).toMatchObject({ note: "부모님과", lang: "en" });
+  });
+  it("하루 일정 → 대중교통 길찾기(목록에 없는 id 는 뺌)", () => {
+    const udo = item("place-udo", "우도", { lat: 33.5, lng: 126.95 });
+    const momguk = item("food-momguk", "몸국", null, { category: "food" });
+    const r = P.dayMaps({ slots: [{ item_id: "food-momguk" }, { item_id: "nope" }, { item_id: "place-udo" }] }, { "place-udo": udo, "food-momguk": momguk });
+    expect(r.count).toBe(2);
+    expect(r.url).toContain("travelmode=transit");
   });
 });

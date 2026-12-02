@@ -138,6 +138,21 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .opt .em { font-size: 20px; }
 .opt b { display: block; margin-top: 6px; }
 .opt small { color: var(--muted); }
+.note-step textarea { width: 100%; box-sizing: border-box; resize: vertical; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; font: inherit; font-size: 15px; }
+.note-step textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.note-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.note-chips button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--pill); padding: 5px 12px; font-size: 13px; cursor: pointer; }
+/* AI 신탁 결과: 신탁 글 → 날짜별 시간표 → 논알코올 대안 → 음주운전 금지 */
+.plan { margin-top: 24px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--gold); background: radial-gradient(500px 200px at 100% 0, rgb(230 183 98 / .15), transparent 70%), var(--surface-2); }
+.plan .voice { font-size: clamp(17px, 2.2vw, 21px); font-weight: 700; font-style: italic; line-height: 1.7; margin: 8px 0 0; }
+.plan .badge-rule { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--pill); padding: 2px 10px; }
+.plan .move { margin: 0 0 10px; padding: 10px 14px; border-radius: var(--radius-sm); background: rgb(110 168 255 / .1); border: 1px solid rgb(110 168 255 / .35); font-size: 14px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.plan .move a { color: var(--rain); }
+.plan .slot .save { margin-top: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--pill); padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.plan .slot .save[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a130b; }
+.plan .sober { margin-top: 18px; padding: 14px 16px; border-radius: var(--radius-sm); background: rgb(111 211 184 / .08); border: 1px solid rgb(111 211 184 / .35); }
+.plan .sober ul { margin: 6px 0 0; padding-left: 18px; }
+.plan .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .oracle-go { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .need { color: var(--wrong); font-size: 14px; min-height: 1.4em; margin: 0; }
 .result { margin-top: 24px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--gold); background: radial-gradient(500px 200px at 100% 0, rgb(230 183 98 / .15), transparent 70%), var(--surface-2); display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
@@ -380,6 +395,11 @@ footer p { margin: 2px 0; }
       </div>
       <div class="card oracle">
         <div id="steps"></div>
+        <div class="step note-step">
+          <h3><label for="oracleNote" data-t="noteLabel"></label></h3>
+          <textarea id="oracleNote" rows="2" maxlength="200"></textarea>
+          <div class="note-chips" id="noteChips"></div>
+        </div>
         <div class="oracle-go">
           <button type="button" class="btn btn-grad" id="oracleBtn"><span aria-hidden="true">✦</span> <span data-t="oracleBtn"></span></button>
           <p class="need" id="need" role="status"></p>
@@ -439,6 +459,7 @@ footer p { margin: 2px 0; }
         <h2 id="myTitle" style="font-size:clamp(22px,3vw,30px);margin:8px 0 6px"></h2>
         <p class="muted" style="margin:0" id="myLead"></p>
         <div id="myBody"></div>
+        <div id="myPlan" aria-live="polite"></div>
       </article>
     </div>
   </section>
@@ -501,13 +522,13 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-01"></script>
+<script src="/tamra/planner.js?v=2026-12-02"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
   ko: {
     notice: "학습용 결과물입니다. 공식 안내가 아닙니다. 길 안내·가게 정보는 예시이니 방문 전 꼭 확인하세요.",
-    navBrand: "브랜드 유래", navOracle: "신탁 퀴즈", navTour: "신화×핫플 투어", navDecoder: "메뉴 디코더", navPassport: "주신 패스포트",
+    navBrand: "브랜드 유래", navOracle: "AI 신탁 플래너", navTour: "신화×핫플 투어", navDecoder: "메뉴 디코더", navPassport: "주신 패스포트",
     heroBadge: "유럽 와이너리 떼루아 감성 × 제주 1만 8천 신화 미식 큐레이션",
     heroTitle1: "신의 술을 마시고,", heroTitle2: "전설을 걷다",
     heroLead: "우리는 술에 무언가를 섞어 ‘타서’ 마시는 것이 아니라, 고대 해상왕국 <b>탐라(TAMRA)</b>의 신화와 화산섬의 바람, 사람들의 이야기를 한 잔의 전통주에 오롯이 <b>‘담아’</b> 빚습니다.",
@@ -519,13 +540,13 @@ const UI = {
       ["여행자 3대 병목 해결 (스토리 · 길찾기 · 메뉴)", "구글 지도가 끊기는 곳을 잇는 라스트 마일 길 안내와, ‘Body Soup’ 같은 오역을 바로잡는 스토리 메뉴 디코더를 제공합니다."],
     ],
     oracleTitle: "오늘의 신탁 : 나만의 수호신 & 인생 전통주",
-    oracleLead: "3가지 취향을 고르면 여행을 인도할 제주 수호신과 테이스팅 노트를 알려 드려요.",
+    oracleLead: "3가지 취향과 바라는 조건을 알려 주면, 제주 수호신의 신탁과 함께 탐라 아카이브 안에서 코스를 짜 드려요.",
     steps: [
       ["STEP 1. 어떤 풍미의 술에 마음이 끌리나요?", { citrus: ["상큼한 감귤·과실향", "화사한 산미와 부드러운 목넘김"], grain: ["구수하고 깔끔한 곡물·청주", "좁쌀과 누룩의 깊은 감칠맛"], nutty: ["고소하고 드라이한 증류주", "메밀·보리의 고소함과 긴 여운"] }],
       ["STEP 2. 지금 걷고 싶은 제주의 풍경은 어디인가요?", { east: ["에메랄드빛 동부 바다와 바람", "구좌 · 김녕 · 성산 해안"], halla: ["웅장한 한라산 자락과 중산간", "서귀포 · 표선 · 성읍"], west: ["감각적인 서부 해안과 오름", "애월 · 한림 · 새별오름"] }],
       ["STEP 3. 선호하는 여행 페이스를 골라 주세요.", { deep: ["깊이 있는 양조장 & 로컬 미식 중심 (Core)", "양조장 해설 투어와 향토 음식 마리아주에 집중"], balance: ["신화 투어 + 요즘 핫플 카페 균형 (Core × Light)", "깊은 이야기와 트렌디한 디저트·포토스폿의 조화"] }],
     ],
-    oracleBtn: "나의 수호신 & 전통주 신탁 받기", need: "세 가지를 모두 골라 주세요.",
+    oracleBtn: "AI 신탁으로 코스 받기", need: "세 가지를 모두 골라 주세요.",
     resultDeity: "당신의 수호신", resultSpirit: "인생 전통주",
     alsoTry: (spirit) => `오늘 고른 풍미라면 ${spirit}도 꼭 맛보세요.`,
     paceDeep: "추천 페이스: 양조장 해설과 향토 페어링에 시간을 넉넉히 두세요.",
@@ -560,7 +581,7 @@ const UI = {
   },
   "zh-TW": {
     notice: "本頁為學習用作品，並非官方資訊。路線與店家資訊僅為範例，出發前請再次確認。",
-    navBrand: "品牌由來", navOracle: "神諭測驗", navTour: "神話×熱點之旅", navDecoder: "菜單解碼", navPassport: "酒神護照",
+    navBrand: "品牌由來", navOracle: "AI 神諭規劃", navTour: "神話×熱點之旅", navDecoder: "菜單解碼", navPassport: "酒神護照",
     heroBadge: "歐洲酒莊風土感性 × 濟州一萬八千神話美食策展",
     heroTitle1: "飲眾神之酒，", heroTitle2: "行傳說之路",
     heroLead: "我們不是把東西「摻」進酒裡，而是將古代海上王國<b>耽羅（TAMRA）</b>的神話、火山島的風與人們的故事，完整<b>「釀」</b>進一杯傳統酒。",
@@ -572,13 +593,13 @@ const UI = {
       ["解決旅人的三大難題（故事・找路・菜單）", "以最後一哩步行指引補足 Google 地圖的中斷，並用故事菜單解碼修正「Body Soup」之類的誤譯。"],
     ],
     oracleTitle: "今日神諭：我的守護神與命定之酒",
-    oracleLead: "選擇三項喜好，為你揭曉引領旅程的濟州守護神與品飲筆記。",
+    oracleLead: "選擇三項喜好並寫下你的條件，濟州守護神將降下神諭，並從耽羅資料庫中為你排出行程。",
     steps: [
       ["STEP 1. 你被哪種風味的酒吸引？", { citrus: ["清爽柑橘・果香", "明亮酸度與滑順口感"], grain: ["香醇俐落的穀物・清酒", "小米與酒麴的深厚鮮味"], nutty: ["香濃而乾爽的蒸餾酒", "蕎麥・大麥的香氣與悠長餘韻"] }],
       ["STEP 2. 現在最想漫步的濟州風景？", { east: ["翡翠色的東部海與風", "舊左・金寧・城山海岸"], halla: ["雄偉的漢拏山麓與中山間", "西歸浦・表善・城邑"], west: ["時尚的西部海岸與寄生火山", "涯月・翰林・曉星岳"] }],
       ["STEP 3. 選擇你喜歡的旅行節奏。", { deep: ["深度釀酒廠與在地美食（Core）", "專注釀酒廠導覽與鄉土料理搭配"], balance: ["神話之旅＋時下熱門咖啡廳（Core × Light）", "深度故事與時尚甜點・拍照點的平衡"] }],
     ],
-    oracleBtn: "領取我的守護神與傳統酒神諭", need: "請完成三個選擇。",
+    oracleBtn: "領取 AI 神諭行程", need: "請完成三個選擇。",
     resultDeity: "你的守護神", resultSpirit: "命定之酒",
     alsoTry: (spirit) => `依你選的風味，也別錯過 ${spirit}。`,
     paceDeep: "建議節奏：多留些時間給釀酒廠導覽與鄉土搭配。",
@@ -613,7 +634,7 @@ const UI = {
   },
   en: {
     notice: "A learning project — not an official guide. Directions and shop details are examples; please check before you go.",
-    navBrand: "Our Story", navOracle: "Oracle Quiz", navTour: "Myth × Hot-spot Tours", navDecoder: "Menu Decoder", navPassport: "Spirit Passport",
+    navBrand: "Our Story", navOracle: "AI Oracle Planner", navTour: "Myth × Hot-spot Tours", navDecoder: "Menu Decoder", navPassport: "Spirit Passport",
     heroBadge: "European winery terroir × Jeju’s 18,000 myths — a gastronomy curation",
     heroTitle1: "Drink the Spirits of Gods,", heroTitle2: "Walk the Legends",
     heroLead: "We don’t just mix something into a drink. We <b>infuse</b> the myths of <b>TAMRA</b>, the ancient sea kingdom, the winds of a volcanic island and its people’s stories into a single glass of traditional spirit.",
@@ -625,13 +646,13 @@ const UI = {
       ["Fixing travelers’ three bottlenecks (story · wayfinding · menu)", "Last-mile directions where Google Maps breaks off, and a story-driven Menu Decoder that corrects mistranslations like ‘Body Soup’."],
     ],
     oracleTitle: "Today’s Oracle: your guardian deity & spirit",
-    oracleLead: "Pick three preferences and we’ll reveal the Jeju deity to guide your trip, with tasting notes.",
+    oracleLead: "Pick three preferences and tell us what you need — a Jeju deity speaks an oracle and plans a course from the Tamra archive.",
     steps: [
       ["STEP 1. Which flavor draws you in?", { citrus: ["Bright citrus & fruit", "Lively acidity, smooth finish"], grain: ["Nutty, clean grain & cheongju", "Deep savoriness of millet and nuruk"], nutty: ["Nutty, dry distilled spirit", "Buckwheat & barley with a long finish"] }],
       ["STEP 2. Which Jeju landscape calls you now?", { east: ["Emerald east coast & wind", "Gujwa · Gimnyeong · Seongsan"], halla: ["Hallasan foothills & mid-mountains", "Seogwipo · Pyoseon · Seongeup"], west: ["Stylish west coast & oreum", "Aewol · Hallim · Saebyeol Oreum"] }],
       ["STEP 3. Choose your travel pace.", { deep: ["Deep brewery & local food (Core)", "Focus on brewery tours and food pairing"], balance: ["Myth tour + trendy cafés (Core × Light)", "Deep stories balanced with desserts and photo spots"] }],
     ],
-    oracleBtn: "Reveal my deity & spirit", need: "Please choose all three.",
+    oracleBtn: "Get my AI oracle course", need: "Please choose all three.",
     resultDeity: "Your guardian deity", resultSpirit: "Your spirit",
     alsoTry: (spirit) => `For the flavor you picked, don’t miss ${spirit} too.`,
     paceDeep: "Suggested pace: give the brewery tour and local pairing plenty of time.",
@@ -912,6 +933,44 @@ Object.assign(UI.en, {
   coupon: "Coupon TAMRA-SPIRIT · 10% off tastings at partner breweries (learning simulation — no real discount)",
 });
 
+// AI 신탁 플래너 문구 (세 언어). 신탁 글 · 일정 이유는 서버(POST /tamra/oracle)가 그 언어로 보내 줍니다.
+Object.assign(UI.ko, {
+  noteLabel: "STEP 4. 바라는 조건이 있나요? (선택)",
+  notePlaceholder: "예) 운전 못 해요 · 술은 한두 잔만 · 부모님과 · 비 오는 날 · 2박 3일",
+  noteChips: ["운전 못 해요", "술은 한두 잔만", "부모님과", "비 오는 날", "2박 3일"],
+  planLoading: "신탁을 받는 중… 수호신이 아카이브를 살피고 있어요.", planRetry: "다시 시도", planAgain: "다시 고르기",
+  oracleVoice: "오늘의 신탁", ruleBadge: "간단 신탁 · AI 없이 규칙으로 짠 코스예요",
+  dayLabel: (n) => `DAY ${n} · 시간표 (CORE × LIGHT)`,
+  tastingDay: "시음이 있는 날 — 차는 두고 버스 · 택시로 이동해요.", transitMaps: "🚌 이날 대중교통 길찾기",
+  soberTitle: "🧃 운전자를 위한 논알코올 대안", skippedNote: (n) => `담은 곳 중 ${n}곳은 일정에 넣지 못했어요(신화 · 칸 부족).`,
+  seeOracleCourse: "수호신 코스 · 패스포트 보기",
+  myPlanBtn: "✨ 내 탐라 리스트로 코스 짜기", myPlanNote: "☆ 로 담은 곳만으로 동선을 짜요. 위 STEP 4 의 조건도 함께 반영해요.",
+});
+Object.assign(UI["zh-TW"], {
+  noteLabel: "STEP 4. 有什麼條件嗎？（選填）",
+  notePlaceholder: "例）不能開車・只喝一兩杯・和父母同行・下雨天・3 天 2 夜",
+  noteChips: ["不能開車", "只喝一兩杯", "和父母同行", "下雨天", "3 天 2 夜"],
+  planLoading: "正在領取神諭… 守護神正在翻閱資料庫。", planRetry: "重試", planAgain: "重新選擇",
+  oracleVoice: "今日神諭", ruleBadge: "簡易神諭・未使用 AI，以規則排出的行程",
+  dayLabel: (n) => `DAY ${n}・時間表（CORE × LIGHT）`,
+  tastingDay: "有品飲的日子 — 請把車留下，改搭公車或計程車。", transitMaps: "🚌 查看當天大眾運輸路線",
+  soberTitle: "🧃 給駕駛人的無酒精選擇", skippedNote: (n) => `收藏中有 ${n} 個地點未排入行程（神話或時段不足）。`,
+  seeOracleCourse: "查看守護神路線與護照",
+  myPlanBtn: "✨ 用我的耽羅清單排行程", myPlanNote: "只用你 ☆ 收藏的地點排路線，也會參考上方 STEP 4 的條件。",
+});
+Object.assign(UI.en, {
+  noteLabel: "STEP 4. Anything we should know? (optional)",
+  notePlaceholder: "e.g. I can’t drive · only a glass or two · with my parents · rainy day · 3 days",
+  noteChips: ["I can’t drive", "only a glass or two", "with my parents", "rainy day", "3 days"],
+  planLoading: "Receiving the oracle… the deity is searching the archive.", planRetry: "Try again", planAgain: "Choose again",
+  oracleVoice: "Today’s oracle", ruleBadge: "Simple oracle · planned by rules, without AI",
+  dayLabel: (n) => `DAY ${n} · TIMETABLE (CORE × LIGHT)`,
+  tastingDay: "Tasting day — leave the car and take a bus or taxi.", transitMaps: "🚌 Public transit route for this day",
+  soberTitle: "🧃 Alcohol-free options for drivers", skippedNote: (n) => `${n} saved place(s) couldn’t fit into the plan (myths or no free slot).`,
+  seeOracleCourse: "See the deity’s course & passport",
+  myPlanBtn: "✨ Plan a course from My Tamra List", myPlanNote: "Uses only the places you ☆ saved, plus the STEP 4 notes above.",
+});
+
 // ───────── 상태 ─────────
 // 언어 · 스탬프는 이 브라우저에만 기억합니다(저장이 막힌 환경에서도 화면은 그대로 돌아가게 try/catch).
 const LANGS = ["ko", "zh-TW", "en"];
@@ -926,7 +985,9 @@ function initialLang() {
 let lang = initialLang();
 let courseId = COURSES[0].id;
 let answers = { flavor: null, scene: null, pace: null };
-let showResult = false;
+// AI 신탁 결과. quiz: 퀴즈로 받은 것(신탁 칸), list: 내 탐라 리스트로 받은 것(리스트 칸). seq 로 늦게 온 앞 답을 버립니다.
+const plans = { quiz: { status: "idle", data: null, error: "", seq: 0 }, list: { status: "idle", data: null, error: "", seq: 0 } };
+const PLAN_BOX = { quiz: "#result", list: "#myPlan" };
 let stamps = load("tamra-stamps", {}); // { courseId: [true, false, false] }
 // 내 탐라 리스트: 아카이브에서 담은 항목(이름 · 위치까지 저장해 서버가 꺼져도 보이게). 잘못된 값이면 빈 목록.
 let myList = (() => { const v = load("tamra-mylist", []); return Array.isArray(v) ? v.filter((x) => x && x.id && x.name) : []; })();
@@ -938,13 +999,6 @@ const byId = (id) => COURSES.find((c) => c.id === id);
 // 고정 글이지만 나중에 서버 글을 넣을 때를 대비해 HTML 로 해석되지 않게 바꿔 둡니다.
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const textOf = (c) => ({ ...c[lang], taxi: c.ko.taxi, stepsKo: c.ko.steps });
-
-// 신탁: 고른 풍경 → 코스, 고른 풍미 → 술. 둘이 다르면 풍미 쪽 술을 함께 권합니다.
-function oracle() {
-  const course = COURSES.find((c) => c.scene === answers.scene);
-  const flavorCourse = COURSES.find((c) => c.flavor === answers.flavor);
-  return { course, flavorCourse, deep: answers.pace === "deep" };
-}
 
 function meter(label, value) {
   const dots = [1, 2, 3, 4, 5].map((n) => `<i class="${n <= value ? "on" : ""}"></i>`).join("");
@@ -971,35 +1025,79 @@ function renderOracle() {
         <span class="em" aria-hidden="true">${STEP_EMOJI[value]}</span><b>${esc(name)}</b><small>${esc(sub)}</small></button>`).join("");
     return `<div class="step" role="group" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="opts ${Object.keys(opts).length === 2 ? "two" : ""}">${buttons}</div></div>`;
   }).join("");
+  $("#oracleNote").placeholder = t("notePlaceholder");
+  $("#noteChips").innerHTML = t("noteChips").map((c) => `<button type="button" data-chip="${esc(c)}">+ ${esc(c)}</button>`).join("");
   renderResult();
 }
 
-function renderResult() {
-  if (!showResult) { $("#result").innerHTML = ""; return; }
-  const { course, flavorCourse, deep } = oracle();
-  const x = course[lang];
-  const also = flavorCourse.id !== course.id ? `<p class="muted" style="margin:8px 0 0">${esc(t("alsoTry")(flavorCourse[lang].spirit))}</p>` : "";
-  $("#result").innerHTML = `<div class="result">
-    <div>
-      <div class="glyph" aria-hidden="true">${course.emoji}</div>
-      <div class="eyebrow" style="margin-top:10px">${esc(t("resultDeity"))}</div>
-      <p class="deity">${esc(x.deity)} · ${esc(x.theme)}</p>
-      <p style="margin:0">${esc(x.myth)}</p>
-      <p class="muted" style="margin:10px 0 0">${esc(deep ? t("paceDeep") : t("paceBalance"))}</p>
-      <div class="actions">
-        <button type="button" class="btn btn-grad" data-go="${course.id}">${esc(t("seeCourse"))} →</button>
-        <button type="button" class="btn btn-ghost" id="retry">${esc(t("retry"))}</button>
-      </div>
-    </div>
-    <div>
-      <div class="eyebrow">${esc(t("resultSpirit"))}</div>
-      <p style="font-size:20px;font-weight:900;margin:6px 0 4px">${esc(x.spirit)}</p>
-      ${meters(course)}
-      <p style="font-style:italic;margin:10px 0 0">“${esc(x.flavor)}”</p>
-      ${also}
-      <p class="note">${esc(t("resultNote"))}</p>
+// ───────── AI 신탁 결과 그리기 ─────────
+function renderResult() { renderPlan("quiz"); renderPlan("list"); }
+
+function renderPlan(where) {
+  const box = $(PLAN_BOX[where]), plan = plans[where];
+  if (plan.status === "idle") { box.innerHTML = ""; return; }
+  if (plan.status === "loading") { box.innerHTML = `<div class="state" role="status">${esc(t("planLoading"))}</div>`; return; }
+  if (plan.status === "error") {
+    box.innerHTML = `<div class="state error" role="alert"><span>${esc(t("loadError"))} (${esc(plan.error)})</span>
+      <button type="button" class="btn btn-ghost" data-plan-retry="${where}">${esc(t("planRetry"))}</button></div>`;
+    return;
+  }
+  box.innerHTML = planHtml(plan.data, where);
+}
+
+function planHtml(d, where) {
+  const course = byId(d.course), x = course[lang];
+  const items = Object.fromEntries(d.items.map((i) => [i.id, i]));
+  const days = d.days.map((day) => {
+    const maps = day.tasting ? P.dayMaps(day, items) : { url: null };
+    const move = day.tasting ? `<p class="move"><span>🍶 ${esc(t("tastingDay"))}</span>${maps.url
+      ? `<a href="${esc(maps.url)}" target="_blank" rel="noopener noreferrer">${esc(t("transitMaps"))} ↗</a>` : ""}</p>` : "";
+    const slots = day.slots.map((s) => {
+      const saved = P.isSaved(myList, s.item_id);
+      return `<div class="slot ${s.kind}"><div class="row"><span class="kind ${s.kind}">${esc(t(s.kind + "Kind"))}</span><time>${esc(s.time)}</time></div>
+        <h4>${esc(s.title)}</h4><p>${esc(s.reason)}</p>
+        <button type="button" class="save" data-plan-save="${esc(s.item_id)}" aria-pressed="${saved}" aria-label="${esc(t("saveLabel")(s.title))}">${esc(saved ? t("saved") : t("save"))}</button></div>`;
+    }).join("");
+    return `<p class="itin-title">${esc(t("dayLabel")(day.day))}</p>${move}<div class="itin">${slots}</div>`;
+  }).join("");
+  const sober = d.sober.length ? `<div class="sober"><b>${esc(t("soberTitle"))}</b><ul>${d.sober.map((s) =>
+    `<li><b>${esc(items[s.item_id] ? pick(items[s.item_id].name) : s.item_id)}</b> → ${esc(s.text)}</li>`).join("")}</ul></div>` : "";
+  const skipped = d.skipped.length ? `<p class="note">${esc(t("skippedNote")(d.skipped.length))}</p>` : "";
+  const again = where === "quiz" ? `<button type="button" class="btn btn-ghost" data-plan-again>${esc(t("planAgain"))}</button>` : "";
+  return `<div class="plan">
+    <div class="glyph" aria-hidden="true" style="font-size:40px;line-height:1">${course.emoji}</div>
+    <div class="eyebrow" style="margin-top:10px">${esc(t("oracleVoice"))} · ${esc(x.deity)}</div>
+    <p class="voice">“${esc(d.oracle)}”</p>
+    ${d.mode === "rule" ? `<span class="badge-rule">${esc(t("ruleBadge"))}</span>` : ""}
+    ${skipped}
+    ${days}
+    ${sober}
+    <p class="no-drive" role="note"><span aria-hidden="true">🚫</span> ${esc(t("noDrive"))}</p>
+    <div class="actions">
+      <button type="button" class="btn btn-grad" data-go="${course.id}">${esc(t("seeOracleCourse"))} →</button>
+      ${again}
     </div>
   </div>`;
+}
+
+// 서버에 신탁을 받아 옵니다. 실패하면 오류 상태(다시 시도)로 — 화면은 멈추지 않습니다.
+async function runPlan(where, body) {
+  const plan = plans[where], seq = ++plan.seq;
+  Object.assign(plan, { status: "loading", data: null, error: "", body });
+  renderPlan(where);
+  try {
+    const res = await fetch(`${await getApiBase()}/tamra/oracle`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(json && typeof json.detail === "string" ? json.detail : `HTTP ${res.status}`);
+    if (seq !== plan.seq) return;
+    Object.assign(plan, { status: "done", data: json });
+  } catch (e) {
+    if (seq !== plan.seq) return;
+    Object.assign(plan, { status: "error", error: String(e.message || e) });
+  }
+  renderPlan(where);
 }
 
 function renderCourses() {
@@ -1134,16 +1232,35 @@ $("#steps").addEventListener("click", (e) => {
   $("#need").textContent = "";
   renderOracle();
 });
+$("#noteChips").addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-chip]");
+  if (chip) $("#oracleNote").value = P.addNoteChip($("#oracleNote").value, chip.dataset.chip);
+});
 $("#oracleBtn").addEventListener("click", () => {
-  if (STEP_KEYS.some((k) => !answers[k])) { $("#need").textContent = t("need"); showResult = false; renderResult(); return; }
-  showResult = true; renderResult();
+  const body = P.oracleRequest(answers, $("#oracleNote").value, lang);
+  if (!body) { $("#need").textContent = t("need"); return; }
+  runPlan("quiz", body);
   $("#result").scrollIntoView({ block: "nearest" });
 });
-$("#result").addEventListener("click", (e) => {
+// 신탁 결과 안의 단추(두 곳 모두): 코스 · 패스포트로, ☆ 담기, 다시 시도, 다시 고르기
+function onPlanClick(where, e) {
   const go = e.target.closest("[data-go]");
-  if (go) { courseId = go.dataset.go; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); return; }
-  if (e.target.closest("#retry")) { answers = { flavor: null, scene: null, pace: null }; showResult = false; renderOracle(); $("#oracle").scrollIntoView(); }
-});
+  const saveBtn = e.target.closest("[data-plan-save]");
+  if (go) { courseId = go.dataset.go; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
+  else if (saveBtn) {
+    const item = plans[where].data?.items.find((i) => i.id === saveBtn.dataset.planSave);
+    if (!item) return;
+    myList = P.toggleSaved(myList, item); save("tamra-mylist", myList);
+    renderArchive(); renderMyList(); renderResult();
+    document.querySelector(`${PLAN_BOX[where]} [data-plan-save="${item.id}"]`)?.focus();
+  }
+  else if (e.target.closest("[data-plan-retry]")) runPlan(where, plans[where].body);
+  else if (e.target.closest("[data-plan-again]")) {
+    answers = { flavor: null, scene: null, pace: null }; plans.quiz.status = "idle"; renderOracle(); $("#oracle").scrollIntoView();
+  }
+}
+$("#result").addEventListener("click", (e) => onPlanClick("quiz", e));
+$("#myPlan").addEventListener("click", (e) => onPlanClick("list", e));
 $("#courses").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-course]");
   if (!btn) return;
@@ -1347,10 +1464,11 @@ function renderMyList() {
   const mapsBtn = maps.url ? `<a class="btn btn-grad" href="${esc(maps.url)}" target="_blank" rel="noopener noreferrer">${esc(t("myMaps")(maps.count))} ↗</a>` : "";
   $("#myBody").innerHTML = `<ol>${rows}</ol>
     <div class="list-actions">
+      <button type="button" class="btn btn-grad" id="myPlanBtn">${esc(t("myPlanBtn"))}</button>
       ${mapsBtn}
       <button type="button" class="btn btn-ghost" id="myClear">${esc(t("myClear"))}</button>
     </div>
-    <p class="note">${esc(t("myMapsNote"))}${maps.skipped ? ` ${esc(t("myMapsSkipped")(maps.skipped))}` : ""}</p>`;
+    <p class="note">${esc(t("myPlanNote"))} ${esc(t("myMapsNote"))}${maps.skipped ? ` ${esc(t("myMapsSkipped")(maps.skipped))}` : ""}</p>`;
 }
 
 $("#mylist").addEventListener("click", (e) => {
@@ -1365,6 +1483,9 @@ $("#mylist").addEventListener("click", (e) => {
     courseId = course.course; renderCourses(); renderPassport(); openLastMile(); // 그 신화의 코스 길찾기 카드
   } else if (remove) {
     myList = myList.filter((x) => x.id !== remove.id); save("tamra-mylist", myList); renderMyList(); renderArchive();
+  } else if (e.target.closest("#myPlanBtn")) {
+    const body = P.listRequest(myList, $("#oracleNote").value, lang);
+    if (body) runPlan("list", body);
   } else if (e.target.closest("#myClear")) {
     myList = []; save("tamra-mylist", myList); renderMyList(); renderArchive();
   }
