@@ -69,6 +69,8 @@ class TourTab extends StatelessWidget {
                   ),
                 ),
                 GradButton(label: '📍 ${s.lmBtn}', onPressed: () => showLastMile(context, c), expand: true),
+                const SizedBox(height: 18),
+                _NoDrive(text: s.noDrive),
                 const SizedBox(height: 24),
                 Text(s.itinTitle, style: const TextStyle(color: TamraColors.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                 const SizedBox(height: 12),
@@ -82,6 +84,25 @@ class TourTab extends StatelessWidget {
       ],
     );
   }
+}
+
+/// 음주운전 금지 안내 상자. 웹 TAMRA 의 `.no-drive` 와 같은 모양(빨간 테두리 · 옅은 바탕).
+class _NoDrive extends StatelessWidget {
+  const _NoDrive({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: TamraColors.wrong.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(TamraRadius.small),
+          border: Border.all(color: TamraColors.wrong),
+        ),
+        child: Text('🚫 $text', style: const TextStyle(color: TamraColors.ink, fontSize: 14, fontWeight: FontWeight.w700, height: 1.6)),
+      );
 }
 
 class _Legend extends StatelessWidget {

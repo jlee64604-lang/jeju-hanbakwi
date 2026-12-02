@@ -131,6 +131,21 @@ void main() {
     expect(find.text('김녕 해안'), findsOneWidget);
   });
 
+  testWidgets('투어: 추천 일정 바로 위에 음주운전 금지 안내, 언어를 바꾸면 그 언어로', (tester) async {
+    await pumpTamra(tester, FakeApi());
+    await openTab(tester, '신화×핫플 투어');
+    final warn = find.textContaining('음주운전은 절대 안 됩니다');
+    await scrollTo(tester, warn);
+    final itin = find.text('RECOMMENDED DAY ITINERARY (CORE × LIGHT)');
+    expect(tester.getTopLeft(warn).dy, lessThan(tester.getTopLeft(itin).dy));
+
+    await tester.tap(find.text('한국어'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CheckedPopupMenuItem<TamraLang>, 'EN'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Never drink and drive.'), findsOneWidget);
+  });
+
   testWidgets('패스포트: 세 곳을 다 찍으면 배지와 기록서', (tester) async {
     await pumpTamra(tester, FakeApi());
     await openTab(tester, '주신 패스포트');

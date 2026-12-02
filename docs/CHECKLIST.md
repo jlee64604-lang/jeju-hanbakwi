@@ -652,3 +652,15 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 이 PC 설정(저장소 밖) | `brew install openjdk@17`, `flutter config --jdk-dir=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home` |
 | 확인 | ✅ `flutter build apk --debug` 성공 · 에뮬레이터 `Medium_Phone_API_37.0`(Android, 1080×2400)에서 `flutter run`: 홈(날씨 · 추천 관광지 사진) · 탐라 탭(브랜드 · 투어 · 디코더 · 아카이브 · 패스포트) 화면, 아카이브는 로컬 서버(Docker DB)의 사진 · 함께 보기 · 출처까지 나옴 / `flutter test` 193건 그대로 통과 |
 | ⏳ | 실제 폰 · iOS 시뮬레이터는 돌려 보지 않음. 에뮬레이터에서 담기 · 주문 카드는 누르지 않음(크롬 빌드와 위젯 테스트로 확인한 것과 같은 코드) |
+
+## 앱 — 탐라 투어 코스에 음주운전 금지 안내 (2026-12-02)
+
+웹 TAMRA(브랜치 `claude/tamra-no-drive`)에 넣은 안내를 앱 탐라 탭의 투어 칸에도 같은 자리 · 같은 문구로 옮겼습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 바꾼 곳 | `lib/tamra/tamra_strings.dart` — `noDrive`(한국어 · 繁體中文 · EN, 웹과 같은 글) / `lib/screens/tamra/tour_tab.dart` — 지도 카드 단추와 추천 일정 제목 사이에 `_NoDrive` 상자(`TamraColors.wrong` 테두리 · `TamraRadius.small`, 토큰만 씀) |
+| 테스트 | `test/tamra_screen_test.dart` 에 1건 — 안내가 일정 제목보다 위에 있고, EN 으로 바꾸면 영어 문구. `flutter test` 194건 통과 · `flutter analyze` 오류 · 경고 0(info 49건은 전과 같음) |
+| 에뮬레이터 | ✅ `Medium_Phone_API_37.0` 에서 탐라 탭 → 신화×핫플 투어: 지도 카드 단추 아래 빨간 테두리 상자, 줄바꿈 · 넘침 없음(배포 서버 설정 `env.json`) |
+| 함께 | 아래 탭 이름을 `탐라` → `타무라` 로(`lib/brand.dart`, 사용자가 고친 것을 함께 올림). 에뮬레이터 아래 탭에 "타무라" 확인 |
+| ⏳ | 繁體中文 · EN 은 위젯 테스트로만 확인(EN). 繁體中文 화면은 보지 않음. 실제 폰은 돌려 보지 않음 |

@@ -10,5 +10,5 @@ class Brand {
   static const String loginNotReady = '로그인 설정이 아직 없어요';
 
   /// TAMRA JEJU(신화 · 전통주 · 미식 투어) 탭 이름. 그 안의 문구는 세 언어라 lib/tamra/tamra_strings.dart 에 둡니다.
-  static const String tamraTab = '탐라';
+  static const String tamraTab = '타무라';
 }

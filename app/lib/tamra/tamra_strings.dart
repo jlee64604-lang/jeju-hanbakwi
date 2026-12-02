@@ -63,6 +63,9 @@ abstract class TamraStrings {
   String get body;
   String get lmBtn;
   String get itinTitle;
+
+  /// 음주운전 금지 안내(술이 중심인 서비스라 일정 바로 위에 둡니다).
+  String get noDrive;
   String get coreKind;
   String get lightKind;
   String get itin1;
@@ -263,6 +266,9 @@ class _Ko extends TamraStrings {
 
   @override
   String get itinTitle => 'RECOMMENDED DAY ITINERARY (CORE × LIGHT)';
+
+  @override
+  String get noDrive => '음주운전은 절대 안 됩니다. 시음이 있는 날은 차를 두고 버스 · 택시로 이동하세요. 한 잔이라도 마셨다면 운전대를 잡지 마세요.';
 
   @override
   String get coreKind => 'CORE · 신화 & 미식';
@@ -701,6 +707,9 @@ class _ZhTw extends TamraStrings {
   String get itinTitle => 'RECOMMENDED DAY ITINERARY (CORE × LIGHT)';
 
   @override
+  String get noDrive => '酒後絕對不可開車。有品飲行程的日子，請把車留下，改搭公車或計程車。即使只喝一杯，也請不要開車。';
+
+  @override
   String get coreKind => 'CORE · 神話與美食';
 
   @override
@@ -1124,6 +1133,9 @@ class _En extends TamraStrings {
 
   @override
   String get itinTitle => 'RECOMMENDED DAY ITINERARY (CORE × LIGHT)';
+
+  @override
+  String get noDrive => 'Never drink and drive. On tasting days, leave the car behind and take a bus or taxi. Even after one glass, don’t get behind the wheel.';
 
   @override
   String get coreKind => 'CORE · Myth & Food';
