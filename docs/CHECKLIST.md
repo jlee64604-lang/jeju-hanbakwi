@@ -631,3 +631,17 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 테스트 | `web/src/lib/tamraNoDrive.test.ts` 새로 — 세 언어 문구가 있고 각 언어에 맞는 말인지, 투어 상세에서 일정 제목보다 먼저 그리는지. `npm test` 164건(새 5건) · `npm run lint` · `npx tsc --noEmit` · `npm run build` 통과 |
 | 로컬 화면 | ✅ `next start`(빌드 결과)로 `/tamra/index.html#tour` 를 1280px · 375px 폭 Chrome 에서: 지도 단추와 일정 사이에 빨간 테두리 상자, 375px 에서 줄바꿈 · 넘침 없음 / EN · 繁體中文 으로 바꾸면 그 언어 문구 |
 | ⏳ | AI 플래너 일정 결과(`/planner`) 에는 아직 넣지 않음 — 다른 화면이라 다음 작업으로 나눔. 앱 탐라 탭에도 아직 안 옮김. 중국어 · 영어 문구는 원어민 검수 전 |
+
+## 서버 — AI 신탁 플래너 `POST /tamra/oracle` (2026-12-02)
+
+신탁 퀴즈 세 가지 선택 + 자유 입력(또는 ☆ 로 담은 항목)으로 TAMRA 코스를 짜는 주소. 화면(웹 · 앱)은 다음 작업.
+
+| 무엇 | 내용 |
+|---|---|
+| 문서 | `docs/api.md` 에 요청 · 응답 모양을 먼저 적음 |
+| 층 | `routers/tamra.py`(받아 넘기기) → `services/tamra_oracle.py`(공통 규칙 · 규칙 방식 · 입구) · `services/tamra_oracle_ai.py`(AI 방식) → `repo.list_tamra_items`. AI 묻는 함수는 `deps.get_tamra_oracle_asker` 로 주입(테스트에서 가짜) |
+| AI 는 후보 안에서만 | 후보 = DB 의 TAMRA 항목(담은 항목으로 짤 때는 그것만). 목록 밖 id · 겹침 · 신화 · 하루 4칸 초과는 버림. 쓸 칸이 없거나 신탁 글이 없으면 규칙으로 |
+| 안전 규칙 | AI 에 맡기지 않고 `finish()` 가 항상: 전통주가 있는 날 `tasting: true`, 일정의 전통주마다 논알코올 대안(`sober`, 샘플 글 세 언어). 칸 종류(Core/Light)도 분류로 서버가 정함 |
+| 테스트 | `tests/test_tamra_oracle.py` 18건(규칙 · 비 오는 날 · 영어 · 담은 항목 · 422 · AI 답 검사 · AI 실패 → 규칙). 전체 `pytest` 243건 통과 |
+| 로컬 실행 | ✅ Docker DB + 이 브랜치 서버(8001)에서 실제 호출: 퀴즈 동쪽 + "운전 못 해요, 비 오는 날, 2박 3일" → 규칙 3일 9칸, 날마다 tasting, 논알코올 3건 / 담은 4건(신화 포함) + EN → 3칸, 신화는 skipped / `ai_usage` 에 rule · none 두 줄 |
+| ⏳ | **진짜 AI(Gemini) 답은 확인 못 함** — 이 PC 의 `api/.env` 에 AI 키가 없음. 배포 서버(키 있음)에 올린 뒤 확인 예정. 논알코올 대안 글은 샘플 |
