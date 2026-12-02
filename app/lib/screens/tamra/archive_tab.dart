@@ -1,0 +1,334 @@
+import 'package:flutter/material.dart';
+
+import '../../controllers/tamra_archive_controller.dart';
+import '../../controllers/tamra_controller.dart';
+import '../../models/tamra.dart';
+import '../../tamra/tamra_content.dart';
+import '../../tamra/tamra_planner.dart' as planner;
+import '../../tamra/tamra_strings.dart';
+import '../../theme.dart';
+import 'tamra_widgets.dart';
+
+/// 탐라 아카이브: 서버(GET /tamra/items)의 신화 · 술 · 음식 · 장소를 분류 · 코스 · 날씨로 골라 봅니다.
+/// 카드의 "☆ 담기"는 내 탐라 리스트(기기에 저장)로 갑니다.
+class ArchiveTab extends StatefulWidget {
+  const ArchiveTab({super.key, required this.c, required this.archive, required this.goTab});
+  final TamraController c;
+  final TamraArchiveController archive;
+  final ValueChanged<int> goTab;
+
+  @override
+  State<ArchiveTab> createState() => _ArchiveTabState();
+}
+
+class _ArchiveTabState extends State<ArchiveTab> {
+  final Map<String, GlobalKey> _cardKeys = {};
+  String? _flashId; // 함께 보기로 옮겨 온 카드를 잠깐 금색 테두리로
+
+  GlobalKey _keyOf(String id) => _cardKeys.putIfAbsent(id, GlobalKey.new);
+
+  Future<void> _goto(String id) async {
+    await widget.archive.reveal(id);
+    if (!mounted) return;
+    setState(() => _flashId = id);
+    // 다시 그린 다음 프레임에 그 카드가 보이게 옮깁니다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _cardKeys[id]?.currentContext;
+      if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.3, duration: const Duration(milliseconds: 300));
+    });
+    Future.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted && _flashId == id) setState(() => _flashId = null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final a = widget.archive;
+    final s = TamraStrings.of(c.lang);
+    final weatherTone = {'rain': TamraColors.rain, 'wind': TamraColors.wind, 'clear': TamraColors.clear};
+    return TamraPage(
+      children: [
+        TamraHeader(eyebrow: 'TAMRA Archive · Live from API', title: s.archiveTitle, lead: s.archiveLead),
+        _FilterRow(children: [
+          TamraFilter(label: s.catAll, selected: a.category.isEmpty, onTap: () => a.setCategory('')),
+          for (final e in s.cats.entries) TamraFilter(label: e.value, selected: a.category == e.key, onTap: () => a.setCategory(e.key)),
+        ]),
+        _FilterRow(children: [
+          TamraFilter(label: s.courseAll, selected: a.course.isEmpty, onTap: () => a.setCourse('')),
+          for (final course in tamraCourses)
+            TamraFilter(
+              label: '${course.emoji} ${course.text(c.lang).deity}',
+              selected: a.course == course.id,
+              onTap: () => a.setCourse(course.id),
+            ),
+        ]),
+        Text(s.weatherHint, style: const TextStyle(color: TamraColors.muted, fontSize: 12)),
+        const SizedBox(height: 6),
+        _FilterRow(children: [
+          TamraFilter(label: s.weatherAll, selected: a.weather.isEmpty, onTap: () => a.setWeather('')),
+          for (final e in s.weathers.entries)
+            TamraFilter(label: e.value, selected: a.weather == e.key, tone: weatherTone[e.key], onTap: () => a.setWeather(e.key)),
+        ]),
+        if (a.status == ArchiveStatus.done && a.notice.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'ⓘ ${a.notice} · ${s.count(a.items.length)}${a.hasGuide ? ' · ${s.guideNote}' : ''}',
+              style: const TextStyle(color: TamraColors.muted, fontSize: 12.5),
+            ),
+          ),
+        const SizedBox(height: 8),
+        ..._body(a, c, s),
+      ],
+    );
+  }
+
+  List<Widget> _body(TamraArchiveController a, TamraController c, TamraStrings s) {
+    switch (a.status) {
+      case ArchiveStatus.loading:
+        return [TamraStateBox(message: s.loading)];
+      case ArchiveStatus.error:
+        return [
+          TamraStateBox(
+            message: '${s.loadError} (${a.error})',
+            error: true,
+            action: OutlinedButton(onPressed: a.load, child: Text(s.retryLoad)),
+          ),
+        ];
+      case ArchiveStatus.done:
+        if (a.items.isEmpty) return [TamraStateBox(message: s.empty)];
+        return [
+          for (final item in a.items)
+            Padding(
+              key: _keyOf(item.id),
+              padding: const EdgeInsets.only(bottom: 14),
+              child: _ArchiveCard(
+                item: item,
+                c: c,
+                s: s,
+                index: a.index,
+                flash: _flashId == item.id,
+                onGoto: _goto,
+                onCourse: (id) {
+                  c.selectCourse(id);
+                  widget.goTab(2);
+                },
+              ),
+            ),
+        ];
+    }
+  }
+}
+
+/// 가로로 넘겨 보는 단추 줄(좁은 화면에서 줄바꿈하면 단추가 너무 많아 보여서).
+class _FilterRow extends StatelessWidget {
+  const _FilterRow({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [for (final w in children) Padding(padding: const EdgeInsets.only(right: 8), child: w)]),
+        ),
+      );
+}
+
+class _ArchiveCard extends StatelessWidget {
+  const _ArchiveCard({
+    required this.item,
+    required this.c,
+    required this.s,
+    required this.index,
+    required this.flash,
+    required this.onGoto,
+    required this.onCourse,
+  });
+  final TamraItem item;
+  final TamraController c;
+  final TamraStrings s;
+  final Map<String, TamraItem> index;
+  final bool flash;
+  final ValueChanged<String> onGoto;
+  final ValueChanged<String> onCourse;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = c.lang.serverKey;
+    final name = item.name.pick(key);
+    final course = courseById(item.course);
+    final saved = c.isSaved(item.id);
+    final related = planner.relatedItems(item, index);
+    const metaStyle = TextStyle(color: TamraColors.muted, fontSize: 11.5);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(TamraRadius.card + 3),
+        border: Border.all(color: flash ? TamraColors.gold : Colors.transparent, width: 3),
+      ),
+      child: Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF2A3546), Color(0xFF1A2230)]))),
+                  if (item.image != null)
+                    Image.network(item.image!.url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                  Positioned(left: 10, top: 10, child: _Pill(text: s.cats[item.category] ?? item.category)),
+                  Positioned(
+                    right: 10,
+                    top: 10,
+                    child: Semantics(
+                      label: s.saveLabel(name),
+                      button: true,
+                      selected: saved,
+                      excludeSemantics: true,
+                      child: Material(
+                        color: saved ? TamraColors.gold : const Color(0xC70D1219),
+                        shape: StadiumBorder(side: BorderSide(color: saved ? TamraColors.gold : const Color(0x40FFFFFF))),
+                        child: InkWell(
+                          customBorder: const StadiumBorder(),
+                          onTap: () => c.toggleSaved(item),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            child: Text(
+                              saved ? s.saved : s.save,
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: saved ? TamraColors.onGold : TamraColors.ink),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (course != null)
+                    Text('${course.emoji} ${course.text(c.lang).deity}', style: const TextStyle(color: TamraColors.orange, fontSize: 12, fontWeight: FontWeight.w700)),
+                  Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  if (item.guide.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 5, runSpacing: 5, children: [
+                      for (final g in item.guide)
+                        if (s.guides[g] != null) _GuideBadge(label: s.guides[g]!.$1, tip: s.guides[g]!.$2),
+                    ]),
+                  ],
+                  const SizedBox(height: 6),
+                  Text(item.summary.pick(key), style: const TextStyle(color: Color(0xFFC3CBD6), fontSize: 13.5)),
+                  if (related.isNotEmpty || course != null)
+                    Theme(
+                      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                      child: ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        childrenPadding: const EdgeInsets.only(bottom: 6),
+                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                        title: Text(
+                          '${s.more} (${related.length + (course != null ? 1 : 0)})',
+                          style: const TextStyle(color: TamraColors.gold, fontWeight: FontWeight.w700, fontSize: 13),
+                        ),
+                        children: [
+                          if (related.isNotEmpty) Text(s.pairWith, style: metaStyle),
+                          for (final r in related)
+                            _LinkText(text: '${r.name.pick(key)} · ${s.cats[r.category] ?? ''}', onTap: () => onGoto(r.id)),
+                          if (course != null) _LinkText(text: s.courseOf(course.text(c.lang).deity), onTap: () => onCourse(course.id)),
+                        ],
+                      ),
+                    ),
+                  const Divider(height: 16),
+                  if (item.image != null)
+                    _LinkText(
+                      text: '📷 ${item.image!.shows} · ${item.image!.license} · ${item.image!.author}',
+                      small: true,
+                      onTap: () => openExternal(Uri.parse(item.image!.sourceUrl)),
+                    ),
+                  if (item.location != null)
+                    _LinkText(
+                      text: '📍 ${s.map} ↗',
+                      small: true,
+                      onTap: () => openExternal(planner.searchUrl('${item.location!.lat},${item.location!.lng}')),
+                    ),
+                  if (item.source.isPublic && item.source.url != null)
+                    _LinkText(
+                      text: '🗂 ${s.sourcePublic}: ${item.source.name}',
+                      small: true,
+                      onTap: () => openExternal(Uri.parse(item.source.url!)),
+                    )
+                  else
+                    Text('🗂 ${s.sourceSample}', style: metaStyle),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(color: const Color(0xC70D1219), borderRadius: BorderRadius.circular(99)),
+        child: Text(text, style: const TextStyle(color: TamraColors.gold, fontSize: 11.5, fontWeight: FontWeight.w700)),
+      );
+}
+
+class _GuideBadge extends StatelessWidget {
+  const _GuideBadge({required this.label, required this.tip});
+  final String label;
+  final String tip;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tip,
+        triggerMode: TooltipTriggerMode.tap, // 휴대폰에는 마우스를 올릴 수 없어 눌러서 설명을 봅니다.
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: TamraColors.light.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: TamraColors.light.withValues(alpha: 0.3)),
+          ),
+          child: Text(label, style: const TextStyle(color: TamraColors.light, fontSize: 11, fontWeight: FontWeight.w700)),
+        ),
+      );
+}
+
+class _LinkText extends StatelessWidget {
+  const _LinkText({required this.text, required this.onTap, this.small = false});
+  final String text;
+  final VoidCallback onTap;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: small ? 11.5 : 13,
+              color: small ? TamraColors.muted : const Color(0xFFD7DDE6),
+              decoration: TextDecoration.underline,
+              decorationColor: small ? TamraColors.muted : const Color(0xFFD7DDE6),
+            ),
+          ),
+        ),
+      );
+}

@@ -1,0 +1,142 @@
+// TAMRA 계산(lib/tamra/tamra_planner.dart)을 화면 없이 확인합니다.
+// 웹 web/src/lib/tamraPlanner.test.ts 와 같은 경우를 옮겨, 웹과 앱이 같은 답을 내는지 봅니다.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/models/tamra.dart';
+import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
+import 'package:jeju_hanbakwi/tamra/tamra_planner.dart';
+
+import 'support.dart';
+
+TamraItem item(String id, String ko, {TamraLocation? location, String category = 'place', List<String> related = const []}) =>
+    TamraItem.fromJson(tamraItemJson(id: id, ko: ko, category: category, location: location, related: related));
+
+TamraSaved saved(String id, String ko, {TamraLocation? location, String category = 'place'}) =>
+    TamraSaved.of(item(id, ko, location: location, category: category));
+
+void main() {
+  group('조사와 카드 문장', () {
+    test('받침에 따라 로/으로', () {
+      expect(ro('성산일출봉'), '으로');
+      expect(ro('우도'), '로');
+      expect(ro('제주돌문화공원'), '으로');
+      expect(ro('용두암'), '으로');
+      expect(ro('서울'), '로'); // ㄹ 받침
+      expect(ro('Udo'), '(으)로');
+      expect(ro(''), '(으)로');
+    });
+
+    test('기사님 카드와 주문 카드', () {
+      expect(taxiLine('우도'), '기사님, 우도로 가 주세요.');
+      expect(orderLine('몸국', 2, '인분'), '몸국 2인분 주세요.');
+      expect(orderLine('오메기술', 0, '병'), '오메기술 1병 주세요.');
+      expect(orderLine('오메기술', 12, '병'), '오메기술 9병 주세요.');
+    });
+  });
+
+  group('내 탐라 리스트', () {
+    test('담고 다시 누르면 빠지며 원래 목록은 그대로', () {
+      final udo = item('place-udo', '우도', location: const TamraLocation(33.5, 126.95));
+      final empty = <TamraSaved>[];
+      final one = toggleSaved(empty, udo);
+      expect(one.map((x) => x.id), ['place-udo']);
+      expect(empty, isEmpty);
+      expect(isSaved(one, 'place-udo'), true);
+      expect(toggleSaved(one, udo), isEmpty);
+    });
+
+    test('저장하는 것은 이름 · 위치 등 필요한 것만(JSON 으로 저장 · 복원)', () {
+      final x = TamraSaved.of(item('food-momguk', '몸국', related: ['spirit-omegi']));
+      expect(x.toJson(), {
+        'id': 'food-momguk',
+        'category': 'place',
+        'course': 'yeongdeung',
+        'name': {'ko': '몸국', 'en': '몸국', 'zh': '몸국'},
+        'location': null,
+      });
+      expect(TamraSaved.fromJson(x.toJson()).name.ko, '몸국');
+    });
+  });
+
+  group('구글 지도 주소', () {
+    test('비어 있으면 주소 없음', () {
+      final r = mapsUrl([]);
+      expect([r.url, r.count, r.skipped], [null, 0, 0]);
+    });
+
+    test('한 곳이면 검색, 위치가 없으면 이름으로', () {
+      final r = mapsUrl([saved('food-momguk', '몸국')]);
+      expect(r.count, 1);
+      expect(r.url!.path, '/maps/search/');
+      expect(r.url!.queryParameters['query'], '몸국 제주');
+    });
+
+    test('여러 곳이면 길찾기: 마지막이 목적지, 나머지는 거쳐 가는 곳', () {
+      final r = mapsUrl([
+        saved('a', '우도', location: const TamraLocation(33.5, 126.95)),
+        saved('b', '몸국'),
+        saved('c', '성산일출봉', location: const TamraLocation(33.46, 126.94)),
+      ]);
+      expect(r.url!.path, '/maps/dir/');
+      expect(r.url!.queryParameters['destination'], '33.46,126.94');
+      expect(r.url!.queryParameters['waypoints'], '33.5,126.95|몸국 제주');
+      expect(r.url!.queryParameters['travelmode'], 'transit');
+    });
+
+    test('위치가 없는 신화는 지도에서 빼고, 신화만 있으면 주소 없음', () {
+      final myth = saved('myth-seolmundae', '설문대할망', category: 'myth');
+      expect(mapsUrl([myth]).url, isNull);
+      final r = mapsUrl([myth, saved('food-momguk', '몸국', category: 'food')]);
+      expect(r.count, 1);
+      expect(r.url!.queryParameters['query'], '몸국 제주');
+    });
+
+    test('10곳이 넘으면 앞의 10곳만 넣고 뺀 수를 알려 준다', () {
+      final r = mapsUrl([for (var i = 0; i < 12; i++) saved('p$i', '곳$i')]);
+      expect([r.count, r.skipped], [maxMapStops, 2]);
+    });
+  });
+
+  group('함께 보기 · 기념 카드 · 신탁', () {
+    test('함께 보기는 목록에 있는 항목만', () {
+      final omegi = item('spirit-omegi', '오메기술');
+      final momguk = item('food-momguk', '몸국', related: ['spirit-omegi', 'nope']);
+      expect(relatedItems(momguk, {'spirit-omegi': omegi}).map((x) => x.id), ['spirit-omegi']);
+      expect(relatedItems(item('x', 'x'), {}), isEmpty);
+    });
+
+    test('스탬프를 찍은 코스만, 찍은 곳만 적는다', () {
+      final record = stampRecord(
+        {'seolmundae': [true, false, true], 'yeongdeung': [false, false, false]},
+        tamraCourses,
+        TamraLang.ko,
+      );
+      final seol = courseById('seolmundae')!.text(TamraLang.ko);
+      expect(record.total, 2);
+      expect(record.rows.single.deity, '설문대할망');
+      expect(record.rows.single.visited, [seol.spirit, seol.place]);
+      expect(stampRecord({}, tamraCourses, TamraLang.en).rows, isEmpty);
+    });
+
+    test('신탁: 풍경 → 코스, 풍미 → 함께 권할 술, 셋을 다 골라야 결과', () {
+      expect(oracleResult({'flavor': 'citrus', 'scene': 'west', 'pace': null}), isNull);
+      final r = oracleResult({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'})!;
+      expect(r.course.id, 'jacheongbi'); // 서부 풍경
+      expect(r.flavorCourse.id, 'yeongdeung'); // 감귤 풍미
+      expect(r.deep, true);
+    });
+  });
+
+  test('세 코스 · 네 음식 모두 세 언어 글이 있다', () {
+    for (final c in tamraCourses) {
+      for (final lang in TamraLang.values) {
+        expect(c.texts[lang], isNotNull, reason: '${c.id} ${lang.code}');
+        expect(c.text(lang).steps, hasLength(3));
+      }
+    }
+    for (final d in tamraDishes) {
+      for (final lang in TamraLang.values) {
+        expect(d.texts[lang], isNotNull, reason: '${d.korean} ${lang.code}');
+      }
+    }
+  });
+}

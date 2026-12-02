@@ -8,4 +8,7 @@ class Brand {
   static const String loginNeedTitle = '로그인이 필요해요';
   static const String loginNeedBody = '찜하기와 일정 저장은 로그인 후에 쓸 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
   static const String loginNotReady = '로그인 설정이 아직 없어요';
+
+  /// TAMRA JEJU(신화 · 전통주 · 미식 투어) 탭 이름. 그 안의 문구는 세 언어라 lib/tamra/tamra_strings.dart 에 둡니다.
+  static const String tamraTab = '탐라';
 }
