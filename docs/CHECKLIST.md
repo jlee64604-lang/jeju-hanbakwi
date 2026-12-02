@@ -637,3 +637,18 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 로컬 화면 | ✅ Docker DB + 이 브랜치 서버(8001) + 앱 웹 빌드(`--dart-define=API_URL=http://localhost:8001`)를 390px 폭 Chrome 에서: 탐라 탭 → 브랜드 · 신탁 · 투어 · 디코더 · 아카이브 화면 / 아카이브 20건 사진과 함께 · 비 오는 날 10건 / 담기 → ★ 1 · "★ 담음" / 새로고침 뒤에도 리스트 남음 / 신화는 "코스 · 길찾기 카드" 단추 / 몸국 주문 카드(돼지고기 · 해산물 · 약 15도 · 알레르기 안내) |
 | 찾아서 고친 것 | 실제 화면에서 색을 따로 주지 않은 큰 제목 · 뱃지 글자가 밝은 앱 테마의 어두운 글자색을 물려받아 안 보임 → `buildTamraTheme` 에 글자색을 다시 지정. 위젯 테스트로는 잡히지 않아 화면으로 확인 |
 | ⏳ 확인 못 한 것 | 안드로이드 에뮬레이터 · 실제 폰에서는 돌려 보지 않음(크롬 웹 빌드로만 확인). 구글 지도 · 사진 출처 링크를 바깥 앱으로 여는 것은 누르지 않음(주소 모양은 테스트로 확인). 서버가 꺼진 화면 · 신탁 결과 · 패스포트 3개 · 기록서 · 언어 바꾸기 · 360px 넘침은 위젯 테스트로만 확인. 중국어 · 영어 문구는 웹과 같이 원어민 검수 전 |
+
+## 앱 — 안드로이드 빌드 설정을 Flutter 3.50 에 맞춤 · 에뮬레이터 실행 확인 (2026-12-02)
+
+이 PC 의 Flutter 가 3.50.1 로 올라가면서 앱 안드로이드 빌드가 멈춰 있었습니다(`Gradle 8.12 is lower than Flutter's minimum supported version of 9.3.1`). Android Studio 에 든 JDK 도 25 라 옛 Gradle 로는 돌지 않았습니다. 같은 Flutter 로 `flutter create` 한 새 프로젝트의 설정을 기준으로 맞췄습니다.
+
+| 무엇 | 바꾼 것 |
+|---|---|
+| Gradle | 8.12 → 9.5.0 (`android/gradle/wrapper/gradle-wrapper.properties`) |
+| Android Gradle Plugin · Kotlin | 8.9.1 → 9.3.1 · 2.1.0 → 2.4.20 (`android/settings.gradle.kts`) |
+| `android/app/build.gradle.kts` | Java 11 → 17, `kotlinOptions` → `kotlin { compilerOptions }`, `kotlin-android` 플러그인 줄 뺌(새 템플릿과 같게) |
+| `android/gradle.properties` | Flutter 가 자동으로 더한 `android.builtInKotlin=false` · `android.newDsl=false` |
+| `android/.gitignore` | Gradle 9 가 만드는 `android/build/` 보고서 폴더 |
+| 이 PC 설정(저장소 밖) | `brew install openjdk@17`, `flutter config --jdk-dir=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home` |
+| 확인 | ✅ `flutter build apk --debug` 성공 · 에뮬레이터 `Medium_Phone_API_37.0`(Android, 1080×2400)에서 `flutter run`: 홈(날씨 · 추천 관광지 사진) · 탐라 탭(브랜드 · 투어 · 디코더 · 아카이브 · 패스포트) 화면, 아카이브는 로컬 서버(Docker DB)의 사진 · 함께 보기 · 출처까지 나옴 / `flutter test` 193건 그대로 통과 |
+| ⏳ | 실제 폰 · iOS 시뮬레이터는 돌려 보지 않음. 에뮬레이터에서 담기 · 주문 카드는 누르지 않음(크롬 빌드와 위젯 테스트로 확인한 것과 같은 코드) |
