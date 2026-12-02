@@ -1,4 +1,4 @@
-// TAMRA 화면을 가짜 서버로 띄워 눌러 봅니다(신탁 · 언어 · 아카이브 담기 · 리스트 · 주문 카드 · 오류 상태).
+// TAMRA 화면을 가짜 서버로 띄워 눌러 봅니다(AI 신탁 플래너 · 언어 · 아카이브 담기 · 리스트 · 주문 카드 · 오류 상태).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
@@ -57,24 +57,85 @@ void main() {
     expect(find.text('STEP 1. 어떤 풍미의 술에 마음이 끌리나요?'), findsOneWidget);
   });
 
-  testWidgets('신탁: 다 고르지 않으면 안내, 셋을 고르면 수호신과 술', (tester) async {
-    await pumpTamra(tester, FakeApi());
-    await openTab(tester, '신탁 퀴즈');
-    final reveal = find.textContaining('나의 수호신 & 전통주 신탁 받기');
-    await scrollTo(tester, reveal);
-    await tester.tap(reveal);
+  testWidgets('AI 신탁 플래너: 다 고르지 않으면 안내, 셋 + 조건을 보내면 신탁 글 · 시간표 · 시음 날 · 논알코올 · 음주운전 안내', (tester) async {
+    final api = FakeApi();
+    await pumpTamra(tester, api);
+    await openTab(tester, 'AI 신탁 플래너');
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
     await tester.pump();
     expect(find.text('세 가지를 모두 골라 주세요.'), findsOneWidget);
+    expect(api.oracleCalls, isEmpty);
 
     for (final label in ['상큼한 감귤·과실향', '에메랄드빛 동부 바다와 바람', '깊이 있는 양조장 & 로컬 미식 중심 (Core)']) {
       await scrollTo(tester, find.text(label));
       await tester.tap(find.text(label));
       await tester.pump();
     }
-    await scrollTo(tester, reveal);
-    await tester.tap(reveal);
+    final field = find.byType(TextField);
+    await scrollTo(tester, field);
+    await tester.enterText(field, '부모님과');
+    await tester.tap(find.text('+ 비 오는 날'));
+    await tester.pump();
+    expect(find.text('부모님과, 비 오는 날'), findsOneWidget); // 칩이 입력칸 끝에 붙음
+
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
     await tester.pumpAndSettle();
-    expect(find.textContaining('영등할망 · 바람과 바다'), findsOneWidget);
+    expect(api.oracleCalls.single, {'flavor': 'citrus', 'scene': 'east', 'pace': 'deep', 'note': '부모님과, 비 오는 날', 'lang': 'ko'});
+
+    for (final text in [
+      '“설문대할망이 당신을 한라의 품으로 이끕니다…”',
+      '간단 신탁 · AI 없이 규칙으로 짠 코스예요',
+      'DAY 1 · 시간표 (CORE × LIGHT)',
+      '🍶 시음이 있는 날 — 차는 두고 버스 · 택시로 이동해요.',
+      '🧃 운전자를 위한 논알코올 대안',
+    ]) {
+      await scrollTo(tester, find.text(text));
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    final warn = find.textContaining('음주운전은 절대 안 됩니다');
+    await scrollTo(tester, warn);
+    expect(warn, findsOneWidget);
+
+    // 시간표 칸의 ☆ 담기 → 머리말 ★ 수가 늘어남
+    final save = find.text('☆ 담기').first;
+    await scrollTo(tester, save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text('★ 담음'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+
+    final again = find.text('다시 고르기');
+    await scrollTo(tester, again);
+    await tester.tap(again);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('설문대할망이 당신을'), findsNothing);
+  });
+
+  testWidgets('AI 신탁 플래너: 서버가 꺼지면 오류와 다시 시도', (tester) async {
+    final api = FakeApi()..failOracle = true;
+    await pumpTamra(tester, api);
+    await openTab(tester, 'AI 신탁 플래너');
+    for (final label in ['구수하고 깔끔한 곡물·청주', '한라산 자락과 중산간', '신화 투어 + 요즘 핫플 카페 균형']) {
+      await scrollTo(tester, find.textContaining(label));
+      await tester.tap(find.textContaining(label));
+      await tester.pump();
+    }
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    final retry = find.text('다시 시도');
+    await scrollTo(tester, retry);
+    expect(find.textContaining('서버에 연결할 수 없어요'), findsOneWidget);
+    api.failOracle = false;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(api.oracleCalls, hasLength(2));
+    await scrollTo(tester, find.text('DAY 1 · 시간표 (CORE × LIGHT)'));
+    expect(find.text('DAY 1 · 시간표 (CORE × LIGHT)'), findsOneWidget);
   });
 
   testWidgets('언어를 바꾸면 탭 이름이 그 언어로', (tester) async {
@@ -83,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CheckedPopupMenuItem<TamraLang>, 'EN'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(Tab, 'Oracle Quiz'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'AI Oracle Planner'), findsOneWidget);
     expect(find.text('Drink the Spirits of Gods,\nWalk the Legends'), findsOneWidget);
   });
 
@@ -108,6 +169,40 @@ void main() {
     await tester.pump();
     expect(find.text('몸국 2인분 주세요.'), findsOneWidget);
     expect(find.text('🐖 돼지고기'), findsOneWidget);
+  });
+
+  testWidgets('내 탐라 리스트: 담은 것만으로 코스 짜기 → 그 id 만 보내고 결과 아래 음주운전 안내', (tester) async {
+    final api = FakeApi();
+    await pumpTamra(tester, api);
+    await openTab(tester, '아카이브');
+    final omegi = find.text('☆ 담기').at(1); // 오메기술
+    await scrollTo(tester, omegi);
+    await tester.tap(omegi);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('★'), -200, scrollable: pageScroll());
+    await tester.tap(find.text('★'));
+    await tester.pumpAndSettle();
+
+    final plan = find.text('✨ 내 탐라 리스트로 코스 짜기');
+    await scrollTo(tester, plan);
+    await tester.tap(plan);
+    await tester.pumpAndSettle();
+    expect(api.oracleCalls.single, {'item_ids': ['spirit-omegi'], 'note': '', 'lang': 'ko'});
+    final sober = find.text('🧃 운전자를 위한 논알코올 대안');
+    await scrollTo(tester, sober);
+    expect(find.textContaining('보리 미숫가루'), findsOneWidget);
+    final warn = find.textContaining('음주운전은 절대 안 됩니다');
+    await scrollTo(tester, warn);
+    expect(find.text('다시 고르기'), findsNothing); // 리스트에서는 "다시 고르기" 없음
+
+    // 수호신 코스 보기 → 리스트를 닫고 투어 탭으로
+    final go = find.text('수호신 코스 · 패스포트 보기 →');
+    await scrollTo(tester, go);
+    await tester.tap(go);
+    await tester.pumpAndSettle();
+    expect(find.text('✨ 내 탐라 리스트로 코스 짜기'), findsNothing); // 리스트 화면은 닫힘
+    final tabs = tester.widget<TabBar>(find.byType(TabBar));
+    expect(tabs.controller!.index, 2); // 투어 탭
   });
 
   testWidgets('아카이브: 날씨로 거르고, 서버가 꺼지면 오류와 다시 시도', (tester) async {
@@ -165,9 +260,23 @@ void main() {
 
   testWidgets('휴대폰 폭(360px)에서도 넘침 없이 그려진다', (tester) async {
     await pumpTamra(tester, FakeApi(), size: const Size(360, 740));
-    for (final tab in ['신탁 퀴즈', '신화×핫플 투어', '메뉴 디코더', '아카이브', '주신 패스포트']) {
+    for (final tab in ['AI 신탁 플래너', '신화×핫플 투어', '메뉴 디코더', '아카이브', '주신 패스포트']) {
       await openTab(tester, tab);
     }
+    expect(tester.takeException(), isNull);
+
+    // 신탁 결과(시간표 · 논알코올 · 안내)도 좁은 폭에서 넘치지 않는지
+    await openTab(tester, 'AI 신탁 플래너');
+    for (final label in ['상큼한 감귤·과실향', '에메랄드빛 동부 바다와 바람', '깊이 있는 양조장 & 로컬 미식 중심 (Core)']) {
+      await scrollTo(tester, find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('다시 고르기'));
     expect(tester.takeException(), isNull);
   });
 }

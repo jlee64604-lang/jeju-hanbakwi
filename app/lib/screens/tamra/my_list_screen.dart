@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/tamra_controller.dart';
+import '../../controllers/tamra_oracle_controller.dart';
 import '../../models/tamra.dart';
 import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'oracle_plan_view.dart';
 import 'tamra_dialogs.dart';
 import 'tamra_widgets.dart';
 
 /// ★ 내 탐라 리스트: 아카이브에서 담은 곳. 한 줄마다 주문 카드 · 기사님 카드 · 코스 길찾기,
-/// 아래에는 담은 곳을 구글 지도 한 주소로 여는 단추.
+/// 아래에는 "내 탐라 리스트로 코스 짜기"(담은 곳만으로 AI 신탁 플래너)와 구글 지도 한 주소로 여는 단추.
 /// 머리말의 ★ 단추로 여는 새 화면이라 TAMRA 테마를 여기서 다시 씌웁니다(새 화면은 앞 화면의 Theme 을 물려받지 않음).
 class MyListScreen extends StatelessWidget {
-  const MyListScreen({super.key, required this.c});
+  const MyListScreen({super.key, required this.c, required this.plan, required this.goTab});
   final TamraController c;
+
+  /// 담은 것으로 짠 신탁 결과(TAMRA 화면이 들고 있어서 리스트를 닫았다 열어도 남음).
+  final TamraOracleController plan;
+
+  /// 결과의 "수호신 코스 보기" → 이 화면을 닫고 TAMRA 화면의 투어 탭으로.
+  final ValueChanged<int> goTab;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +45,17 @@ class MyListScreen extends StatelessWidget {
                 else ...[
                   for (final x in c.myList) _Row(x: x, c: c, s: s),
                   const SizedBox(height: 8),
-                  _Actions(c: c, s: s),
+                  _Actions(c: c, s: s, plan: plan),
+                  const SizedBox(height: 20),
+                  OraclePlanView(
+                    plan: plan,
+                    c: c,
+                    onGoCourse: (id) {
+                      c.selectCourse(id);
+                      Navigator.of(context).pop();
+                      goTab(2);
+                    },
+                  ),
                 ],
               ],
             ),
@@ -154,9 +172,15 @@ class _Mini extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.c, required this.s});
+  const _Actions({required this.c, required this.s, required this.plan});
   final TamraController c;
   final TamraStrings s;
+  final TamraOracleController plan;
+
+  void _plan() {
+    final body = c.listRequest();
+    if (body != null) plan.run(body);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,12 +189,13 @@ class _Actions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(spacing: 10, runSpacing: 10, children: [
+          GradButton(label: s.myPlanBtn, onPressed: _plan),
           if (maps.url != null) GradButton(label: '${s.myMaps(maps.count)} ↗', onPressed: () => openExternal(maps.url!)),
           OutlinedButton(onPressed: c.clearList, child: Text(s.myClear)),
         ]),
         const SizedBox(height: 10),
         Text(
-          '${s.myMapsNote}${maps.skipped > 0 ? ' ${s.myMapsSkipped(maps.skipped)}' : ''}',
+          '${s.myPlanNote} ${s.myMapsNote}${maps.skipped > 0 ? ' ${s.myMapsSkipped(maps.skipped)}' : ''}',
           style: const TextStyle(color: TamraColors.muted, fontSize: 12.5),
         ),
       ],

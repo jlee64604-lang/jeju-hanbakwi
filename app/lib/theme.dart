@@ -189,6 +189,27 @@ ThemeData buildTamraTheme() {
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(foregroundColor: const WidgetStatePropertyAll(TamraColors.gold)),
     ),
+    // 앱 기본 입력칸(흰 바탕 알약)을 그대로 두면 밝은 TAMRA 글자가 흰 바탕에 묻혀 안 보입니다.
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: TamraColors.surface,
+      hintStyle: const TextStyle(color: TamraColors.muted),
+      counterStyle: const TextStyle(color: TamraColors.muted, fontSize: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(TamraRadius.small),
+        borderSide: const BorderSide(color: TamraColors.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(TamraRadius.small),
+        borderSide: const BorderSide(color: TamraColors.line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(TamraRadius.small),
+        borderSide: const BorderSide(color: TamraColors.gold, width: 2),
+      ),
+    ),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: TamraColors.gold, selectionHandleColor: TamraColors.gold),
     chipTheme: base.chipTheme.copyWith(
       shape: const StadiumBorder(side: BorderSide(color: TamraColors.line)),
       backgroundColor: TamraColors.surface,

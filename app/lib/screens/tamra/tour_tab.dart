@@ -70,13 +70,13 @@ class TourTab extends StatelessWidget {
                 ),
                 GradButton(label: '📍 ${s.lmBtn}', onPressed: () => showLastMile(context, c), expand: true),
                 const SizedBox(height: 18),
-                _NoDrive(text: s.noDrive),
+                NoDriveNote(text: s.noDrive),
                 const SizedBox(height: 24),
                 Text(s.itinTitle, style: const TextStyle(color: TamraColors.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                 const SizedBox(height: 12),
-                _Slot(core: true, kind: s.coreKind, time: '11:00', title: '1. ${s.itin1} · ${x.spirit}', body: x.flavor),
-                _Slot(core: true, kind: s.coreKind, time: '12:30', title: '2. ${s.itin2}: ${x.food}', body: x.pairing),
-                _Slot(core: false, kind: s.lightKind, time: '14:30', title: '3. ${s.itin3}: ${x.place}', body: x.activity),
+                ItinSlot(core: true, kind: s.coreKind, time: '11:00', title: '1. ${s.itin1} · ${x.spirit}', body: x.flavor),
+                ItinSlot(core: true, kind: s.coreKind, time: '12:30', title: '2. ${s.itin2}: ${x.food}', body: x.pairing),
+                ItinSlot(core: false, kind: s.lightKind, time: '14:30', title: '3. ${s.itin3}: ${x.place}', body: x.activity),
               ],
             ),
           ),
@@ -84,25 +84,6 @@ class TourTab extends StatelessWidget {
       ],
     );
   }
-}
-
-/// 음주운전 금지 안내 상자. 웹 TAMRA 의 `.no-drive` 와 같은 모양(빨간 테두리 · 옅은 바탕).
-class _NoDrive extends StatelessWidget {
-  const _NoDrive({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: TamraColors.wrong.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(TamraRadius.small),
-          border: Border.all(color: TamraColors.wrong),
-        ),
-        child: Text('🚫 $text', style: const TextStyle(color: TamraColors.ink, fontSize: 14, fontWeight: FontWeight.w700, height: 1.6)),
-      );
 }
 
 class _Legend extends StatelessWidget {
@@ -157,49 +138,6 @@ class _CourseButton extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Slot extends StatelessWidget {
-  const _Slot({required this.core, required this.kind, required this.time, required this.title, required this.body});
-  final bool core;
-  final String kind;
-  final String time;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = core ? TamraColors.gold : TamraColors.light;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TamraBox(
-        dashed: !core,
-        borderColor: core ? TamraColors.line : TamraColors.light,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(99)),
-                    child: Text(kind, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                  ),
-                ),
-                const Spacer(),
-                Text(time, style: const TextStyle(color: TamraColors.muted, fontSize: 13)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(body, style: const TextStyle(color: TamraColors.muted, fontSize: 14.5)),
-          ],
         ),
       ),
     );

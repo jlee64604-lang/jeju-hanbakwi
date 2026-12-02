@@ -96,7 +96,7 @@ void main() {
     });
   });
 
-  group('함께 보기 · 기념 카드 · 신탁', () {
+  group('함께 보기 · 기념 카드', () {
     test('함께 보기는 목록에 있는 항목만', () {
       final omegi = item('spirit-omegi', '오메기술');
       final momguk = item('food-momguk', '몸국', related: ['spirit-omegi', 'nope']);
@@ -117,12 +117,53 @@ void main() {
       expect(stampRecord({}, tamraCourses, TamraLang.en).rows, isEmpty);
     });
 
-    test('신탁: 풍경 → 코스, 풍미 → 함께 권할 술, 셋을 다 골라야 결과', () {
-      expect(oracleResult({'flavor': 'citrus', 'scene': 'west', 'pace': null}), isNull);
-      final r = oracleResult({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'})!;
-      expect(r.course.id, 'jacheongbi'); // 서부 풍경
-      expect(r.flavorCourse.id, 'yeongdeung'); // 감귤 풍미
-      expect(r.deep, true);
+  });
+
+  group('AI 신탁 플래너 요청 (웹 planner.js 와 같은 규칙)', () {
+    test('자유 입력은 한 줄로 다듬고 200자까지', () {
+      expect(cleanNote('  운전   못\n해요 '), '운전 못 해요');
+      expect(cleanNote(null), '');
+      expect(cleanNote('가' * 250).length, noteMax);
+    });
+
+    test('칩은 끝에 쉼표로 붙이고, 이미 있으면 그대로', () {
+      expect(addNoteChip('', '부모님과'), '부모님과');
+      expect(addNoteChip('운전 못 해요', '부모님과'), '운전 못 해요, 부모님과');
+      expect(addNoteChip('운전 못 해요, 부모님과', '부모님과'), '운전 못 해요, 부모님과');
+    });
+
+    test('퀴즈 요청: 셋을 다 골라야 하고 언어는 서버 언어(ko · zh · en)로', () {
+      expect(oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': null}, '', TamraLang.ko), isNull);
+      expect(
+        oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'}, ' 2박 3일 ', TamraLang.zhTw),
+        {'flavor': 'citrus', 'scene': 'west', 'pace': 'deep', 'note': '2박 3일', 'lang': 'zh'},
+      );
+    });
+
+    test('리스트 요청: 비었으면 null, 30개까지만', () {
+      expect(listRequest([], '', TamraLang.en), isNull);
+      final many = [for (var i = 0; i < 35; i++) saved('place-$i', '곳$i')];
+      final body = listRequest(many, '', TamraLang.en)!;
+      expect((body['item_ids'] as List).length, maxListIds);
+      expect(body['lang'], 'en');
+    });
+
+    test('하루 대중교통 길찾기: 그날 칸의 항목만, 목록에 없는 id 는 뺀다', () {
+      final udo = item('place-udo', '우도', location: const TamraLocation(33.5, 126.95));
+      final omegi = item('spirit-omegi', '오메기술', category: 'spirit');
+      final day = TamraOracleDay.fromJson({
+        'day': 1,
+        'tasting': true,
+        'slots': [
+          {'time': '11:00', 'kind': 'core', 'item_id': 'spirit-omegi', 'title': '오메기술', 'reason': ''},
+          {'time': '14:30', 'kind': 'light', 'item_id': 'place-udo', 'title': '우도', 'reason': ''},
+          {'time': '16:00', 'kind': 'light', 'item_id': '없는-id', 'title': '?', 'reason': ''},
+        ],
+      });
+      final link = dayMaps(day, {'place-udo': udo, 'spirit-omegi': omegi});
+      expect(link.count, 2);
+      expect(link.url!.queryParameters['travelmode'], 'transit');
+      expect(link.url!.queryParameters['destination'], '33.5,126.95');
     });
   });
 

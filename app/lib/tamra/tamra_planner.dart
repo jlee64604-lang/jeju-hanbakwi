@@ -126,33 +126,47 @@ class StampRow {
   return (rows: rows, total: rows.fold(0, (sum, r) => sum + r.visited.length));
 }
 
-/// 신탁 결과 한 묶음.
-typedef OracleResult = ({
-  TamraCourse course,
-  TamraCourse flavorCourse,
-  bool deep,
-});
+// ---- AI 신탁 플래너(POST /tamra/oracle) 요청 만들기 — 웹 planner.js 와 같은 규칙 ----
 
-/// 신탁 결과: 고른 풍경 → 코스, 고른 풍미 → 술. 둘이 다르면 풍미 쪽 술을 함께 권합니다.
-OracleResult? oracleResult(Map<String, String?> answers) {
-  final course = _firstWhere(tamraCourses, (c) => c.scene == answers['scene']);
-  final flavorCourse = _firstWhere(
-    tamraCourses,
-    (c) => c.flavor == answers['flavor'],
-  );
-  if (course == null || flavorCourse == null || answers['pace'] == null) {
-    return null;
-  }
-  return (
-    course: course,
-    flavorCourse: flavorCourse,
-    deep: answers['pace'] == 'deep',
-  );
+/// 서버가 받는 자유 입력 길이.
+const int noteMax = 200;
+
+/// 서버가 한 번에 받는 담은 항목 수.
+const int maxListIds = 30;
+
+/// 자유 입력을 한 줄로 다듬고 200자로 자릅니다.
+String cleanNote(String? note) {
+  final one = (note ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final chars = one.runes.toList();
+  return chars.length <= noteMax ? one : String.fromCharCodes(chars.take(noteMax));
 }
 
-T? _firstWhere<T>(Iterable<T> list, bool Function(T) test) {
-  for (final x in list) {
-    if (test(x)) return x;
-  }
-  return null;
+/// 예시 칩을 누르면 자유 입력 끝에 붙입니다. 이미 있으면 그대로.
+String addNoteChip(String? note, String chip) {
+  final now = cleanNote(note);
+  if (now.contains(chip)) return now;
+  return cleanNote(now.isEmpty ? chip : '$now, $chip');
 }
+
+/// 퀴즈 세 답 + 자유 입력 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요").
+Map<String, dynamic>? oracleRequest(Map<String, String?> answers, String? note, TamraLang lang) {
+  final flavor = answers['flavor'], scene = answers['scene'], pace = answers['pace'];
+  if (flavor == null || scene == null || pace == null) return null;
+  return {'flavor': flavor, 'scene': scene, 'pace': pace, 'note': cleanNote(note), 'lang': lang.serverKey};
+}
+
+/// 내 탐라 리스트 → 요청 본문("내 탐라 리스트로 코스 짜기"). 비었으면 null.
+Map<String, dynamic>? listRequest(List<TamraSaved> list, String? note, TamraLang lang) {
+  if (list.isEmpty) return null;
+  return {
+    'item_ids': [for (final x in list.take(maxListIds)) x.id],
+    'note': cleanNote(note),
+    'lang': lang.serverKey,
+  };
+}
+
+/// 신탁 일정의 하루 → 구글 지도 대중교통 길찾기. [index] 는 응답의 items 를 id → 항목으로 만든 표.
+MapsLink dayMaps(TamraOracleDay day, Map<String, TamraItem> index) => mapsUrl([
+  for (final s in day.slots)
+    if (index[s.itemId] != null) TamraSaved.of(index[s.itemId]!),
+]);
