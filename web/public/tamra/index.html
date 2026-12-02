@@ -295,6 +295,8 @@ dialog::backdrop { background: rgb(0 0 0 / .72); }
 .shot { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 26px; color: #1d1206; background: var(--grad); position: relative; }
 .shot small { position: absolute; bottom: 4px; font-size: 9px; font-weight: 500; color: rgb(0 0 0 / .6); }
 .steps .ko { display: block; font-size: 12.5px; color: var(--muted); }
+/* 술이 중심인 서비스라, 일정 바로 위에 음주운전 금지를 눈에 띄게 둡니다 */
+.no-drive { margin: 18px 0 0; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--wrong); background: rgba(240, 140, 134, .08); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.6; }
 .taxi { background: var(--surface-2); border-radius: var(--radius-sm); padding: 14px 16px; }
 .taxi .ko-big { font-size: 18px; font-weight: 700; margin: 4px 0; }
 .modal .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
@@ -538,6 +540,7 @@ const UI = {
     lmBtn: "구글 지도 핀 & 라스트 마일 길찾기 카드", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · 신화 & 미식", lightKind: "LIGHT · 핫플 리프레시",
     itin1: "양조장 투어 & 테이스팅", itin2: "향토 페어링 식사", itin3: "리프레시",
+    noDrive: "음주운전은 절대 안 됩니다. 시음이 있는 날은 차를 두고 버스 · 택시로 이동하세요. 한 잔이라도 마셨다면 운전대를 잡지 마세요.",
     lmTitle: "라스트 마일 길찾기 카드", walk: "버스 하차 후 걷는 길", photoSoon: "사진 준비 중",
     taxiTitle: "택시 기사님께 보여 주세요", taxiBtn: "기사님용 카드 크게 보기", mapBtn: "구글 지도에서 보기",
     taxiFor: "기사님께 이 화면을 보여 주세요", meaningLabel: "뜻", close: "닫기",
@@ -590,6 +593,7 @@ const UI = {
     lmBtn: "Google 地圖定位與最後一哩指引卡", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · 神話與美食", lightKind: "LIGHT · 熱門充電",
     itin1: "釀酒廠導覽與品飲", itin2: "鄉土餐酒搭配", itin3: "充電站",
+    noDrive: "酒後絕對不可開車。有品飲行程的日子，請把車留下，改搭公車或計程車。即使只喝一杯，也請不要開車。",
     lmTitle: "最後一哩指引卡", walk: "公車下車後的步行路線", photoSoon: "照片準備中",
     taxiTitle: "請出示給計程車司機", taxiBtn: "放大司機用韓文卡", mapBtn: "在 Google 地圖查看",
     taxiFor: "請將此畫面出示給司機", meaningLabel: "意思", close: "關閉",
@@ -642,6 +646,7 @@ const UI = {
     lmBtn: "Google Maps pin & last-mile guide card", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · Myth & Food", lightKind: "LIGHT · Hot-spot refresh",
     itin1: "Brewery tour & tasting", itin2: "Local pairing meal", itin3: "Refresh",
+    noDrive: "Never drink and drive. On tasting days, leave the car behind and take a bus or taxi. Even after one glass, don’t get behind the wheel.",
     lmTitle: "Last-mile guide card", walk: "Walking from the bus stop", photoSoon: "Photo coming",
     taxiTitle: "Show this to your taxi driver", taxiBtn: "Open the driver card", mapBtn: "Open in Google Maps",
     taxiFor: "Please show this screen to the driver", meaningLabel: "Meaning", close: "Close",
@@ -1025,6 +1030,7 @@ function renderDetail() {
       </div>
     </div>
     <button type="button" class="btn btn-grad btn-wide" id="lmBtn">📍 ${esc(t("lmBtn"))}</button>
+    <p class="no-drive" role="note"><span aria-hidden="true">🚫</span> ${esc(t("noDrive"))}</p>
     <p class="itin-title">${esc(t("itinTitle"))}</p>
     <div class="itin">
       ${slot("core", "11:00", `1. ${t("itin1")} · ${x.spirit}`, x.flavor)}
