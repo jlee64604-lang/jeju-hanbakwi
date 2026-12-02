@@ -219,9 +219,10 @@ class RuleOracle:
         left = sorted((i for i in pool.values() if i["category"] in SLOT_CATEGORIES), key=rank)
         n_days = trip_days(request.note)
         if request.item_ids:
-            # 담은 항목은 다 쓰는 것이 목적이라, 며칠을 말하지 않았으면 담은 수에 맞춰 늘립니다(최대 3일).
-            if days_in_note(request.note) is None:
-                n_days = max(1, min(MAX_DAYS, -(-len(left) // MAX_SLOTS)))
+            # 담은 항목은 하루 3곳 정도로 묶습니다. 말한 기간(없으면 최대 3일)보다 길게 늘리지 않고,
+            # 담은 것이 적으면 날을 줄입니다(3곳을 "2박 3일"로 하루 한 곳씩 흩지 않게).
+            wanted = days_in_note(request.note) or MAX_DAYS
+            n_days = max(1, min(wanted, -(-len(left) // 3)))
             per_day = -(-len(left) // n_days)
             chunks = [left[i * per_day:(i + 1) * per_day] for i in range(n_days)]
             return [[{"item_id": item["id"]} for item in sorted(chunk[:MAX_SLOTS], key=category_order)] for chunk in chunks]

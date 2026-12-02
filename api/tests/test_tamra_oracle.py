@@ -118,6 +118,15 @@ def test_담은_항목이_많으면_날을_늘리고_하루_4칸까지(client, l
     assert len(slot_ids(body)) + len(body["skipped"]) == len(saved)
 
 
+def test_담은_것이_적으면_말한_기간보다_날을_줄인다(client, loaded):
+    saved = ["place-udo", "food-momguk", "spirit-omegi"]
+    body = client.post("/tamra/oracle", json={"item_ids": saved, "note": "2박 3일"}).json()
+    assert len(body["days"]) == 1                       # 3곳을 하루 한 곳씩 흩지 않음
+    many = [i["id"] for i in tamra.load_samples() if i["category"] != "myth"]
+    one_day = client.post("/tamra/oracle", json={"item_ids": many, "note": "1일"}).json()
+    assert len(one_day["days"]) == 1 and len(one_day["days"][0]["slots"]) == 4   # 말한 기간은 넘지 않음
+
+
 def test_담은_것이_신화뿐이면_422(client, loaded):
     r = client.post("/tamra/oracle", json={"item_ids": ["myth-seolmundae"]})
     assert r.status_code == 422
