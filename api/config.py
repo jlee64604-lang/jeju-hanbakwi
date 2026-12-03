@@ -34,6 +34,8 @@ class Settings:
     # AI (없으면 규칙으로 일정을 짭니다)
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+    # 기본 모델이 몰려서(503) · 늦어서(504) 답을 못 줄 때 한 번 더 물어볼 가벼운 모델. 비우면 다시 묻지 않습니다.
+    gemini_fallback_model = _env("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
     # 메뉴판 사진 읽기(POST /tamra/menu-decode)도 위의 Gemini 키 · 모델을 씁니다. 키가 없으면 그 기능만 503.
     # 1 이면 메뉴판 읽기를 가상 모드로(AI 를 부르지 않고 샘플 메뉴, 비용 0원). 테스트용.

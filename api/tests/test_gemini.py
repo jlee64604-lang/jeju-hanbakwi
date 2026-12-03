@@ -57,6 +57,64 @@ def test_실패는_GeminiError_하나로(monkeypatch):
     assert caught.value.__cause__ is None  # 원래 오류(키가 섞일 수 있음)를 붙이지 않음
 
 
+def busy_then_ok(monkeypatch, tried, error):
+    """처음 부른 모델은 error 로 실패, 그다음 모델은 성공하는 가짜 클라이언트."""
+    from google import genai
+
+    class Models:
+        def generate_content(self, **kwargs):
+            tried.append(kwargs["model"])
+            if len(tried) == 1:
+                raise error
+            return SimpleNamespace(text='{"ok": 2}', usage_metadata=None)
+
+    monkeypatch.setattr(genai, "Client", lambda **kw: SimpleNamespace(models=Models()))
+
+
+def server_error(code):
+    from google.genai import errors
+
+    return errors.ServerError(code, {"error": {"code": code, "message": "busy", "status": "UNAVAILABLE"}})
+
+
+@pytest.mark.parametrize("code", [503, 504])
+def test_기본_모델이_바쁘면_대체_모델로(monkeypatch, code):
+    tried = []
+    monkeypatch.setattr(settings, "gemini_model", "main-model")
+    monkeypatch.setattr(settings, "gemini_fallback_model", "lite-model")
+    busy_then_ok(monkeypatch, tried, server_error(code))
+    text, used = gemini.ask_json(system="규칙", contents="질문")
+    assert tried == ["main-model", "lite-model"] and text == '{"ok": 2}' and used["ai_calls"] == 1
+
+
+def test_키_오류_무료_한도는_대체_모델로_다시_묻지_않는다(monkeypatch):
+    from google.genai import errors
+
+    tried = []
+    monkeypatch.setattr(settings, "gemini_fallback_model", "lite-model")
+    busy_then_ok(monkeypatch, tried, errors.ClientError(429, {"error": {"code": 429, "message": "q", "status": "RESOURCE_EXHAUSTED"}}))
+    with pytest.raises(gemini.GeminiError):
+        gemini.ask_json(system="규칙", contents="질문")
+    assert len(tried) == 1
+
+
+def test_대체_모델도_바쁘면_GeminiError(monkeypatch):
+    sent = {}
+    monkeypatch.setattr(settings, "gemini_fallback_model", "lite-model")
+    fake_client(monkeypatch, sent, error=server_error(503))
+    with pytest.raises(gemini.GeminiError):
+        gemini.ask_json(system="규칙", contents="질문")
+    assert sent["model"] == "lite-model"  # 마지막으로 대체 모델까지 물어봄
+
+
+def test_대체_모델이_비었거나_같으면_기본_하나만(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_model", "main-model")
+    monkeypatch.setattr(settings, "gemini_fallback_model", "")
+    assert gemini.models_to_try() == ["main-model"]
+    monkeypatch.setattr(settings, "gemini_fallback_model", "main-model")
+    assert gemini.models_to_try() == ["main-model"]
+
+
 def test_빈_답은_빈_글(monkeypatch):
     fake_client(monkeypatch, {}, text=None)
     assert gemini.ask_json(system="규칙", contents="질문")[0] == ""
