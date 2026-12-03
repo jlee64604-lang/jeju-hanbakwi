@@ -229,6 +229,17 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .menu-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
 .menu-list .price { color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .menu-list .price.none { color: var(--muted); }
+/* 메뉴판 읽기 3가지 결과: 성공(청록) · 확인 필요(금색) · 실패(빨강) 왼쪽 띠로 구분 */
+.scan-lines { display: grid; gap: 10px; margin-top: 10px; }
+.scan-line { background: var(--surface-2); border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius-sm); padding: 12px 14px; display: grid; gap: 6px; }
+.scan-line.matched { border-left-color: var(--light); }
+.scan-line.confirm { border-left-color: var(--gold); }
+.scan-line.unknown { border-left-color: var(--wrong); }
+.scan-line .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.scan-line .price { color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scan-line p { margin: 0; font-size: 14px; color: #c3cbd6; }
+.scan-line small { color: var(--muted); font-size: 12.5px; }
+.scan-line .acts { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* 디지털 패스포트 */
 .passport { padding: 30px; border: 1px solid rgb(230 183 98 / .45); background: radial-gradient(600px 240px at 100% 0, rgb(230 183 98 / .12), transparent 70%), var(--surface); }
@@ -539,7 +550,7 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-03"></script>
+<script src="/tamra/planner.js?v=2026-12-03b"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -979,6 +990,10 @@ Object.assign(UI["zh-TW"], {
 Object.assign(UI.ko, {
   scanHint: "식당 메뉴판을 찍으면 AI 가 메뉴 이름과 가격을 읽어 드려요. (사진은 저장하지 않아요)",
   scanBtn: "메뉴판 찍기", scanLoading: "신탁을 해독하는 중…", scanCount: (n) => `메뉴 ${n}개를 읽었어요`,
+  scanSummary: (c) => `✅ 성공 ${c.matched} · 🤔 확인 필요 ${c.confirm} · ❌ 사전에 없음 ${c.unknown}`,
+  scanFood: "음식 사진이라 무엇인지 추측했어요. 맞는 메뉴를 골라 주세요.", scanMaybe: (name) => `혹시 ${name}인가요?`,
+  scanNotThis: "아니에요", scanUnknown: "아직 타무라 사전에 없는 메뉴예요", scanOriginal: "인식된 원문",
+  scanGuess: "사진 속 음식 추측", scanOnMenu: "메뉴판 표기", scanOrder: "🗨️ 주문 카드",
   scanMock: "가상 결과 · AI 를 부르지 않은 샘플 메뉴예요", scanNoPrice: "가격 없음",
   scanRetake: "메뉴판을 다시 찍어 주세요", scanTooLarge: "사진이 너무 커요. 다시 찍어 주세요.",
   scanNotReady: "메뉴판 해독이 아직 준비되지 않았어요.", scanAiDown: "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
@@ -987,6 +1002,10 @@ Object.assign(UI.ko, {
 Object.assign(UI["zh-TW"], {
   scanHint: "拍下餐廳菜單，AI 會幫你讀出菜名與價格。（照片不會被儲存）",
   scanBtn: "拍攝菜單", scanLoading: "正在解讀神諭…", scanCount: (n) => `已讀出 ${n} 道菜`,
+  scanSummary: (c) => `✅ 成功 ${c.matched} · 🤔 需確認 ${c.confirm} · ❌ 辭典中沒有 ${c.unknown}`,
+  scanFood: "這是料理照片，我們推測了菜名，請選出正確的菜。", scanMaybe: (name) => `是「${name}」嗎？`,
+  scanNotThis: "都不是", scanUnknown: "這道菜還不在 TAMRA 辭典中", scanOriginal: "辨識出的原文",
+  scanGuess: "照片中的料理推測", scanOnMenu: "菜單上的寫法", scanOrder: "🗨️ 點餐卡",
   scanMock: "模擬結果・未使用 AI 的範例菜單", scanNoPrice: "未標價",
   scanRetake: "請重新拍攝菜單", scanTooLarge: "照片太大，請重新拍攝。",
   scanNotReady: "菜單解讀尚未準備好。", scanAiDown: "無法連線到 AI 伺服器，請稍後再試。",
@@ -995,6 +1014,10 @@ Object.assign(UI["zh-TW"], {
 Object.assign(UI.en, {
   scanHint: "Snap a restaurant menu and AI reads the dish names and prices for you. (Photos are not stored)",
   scanBtn: "Snap a menu", scanLoading: "Decoding the oracle…", scanCount: (n) => `Read ${n} dishes`,
+  scanSummary: (c) => `✅ Matched ${c.matched} · 🤔 Check ${c.confirm} · ❌ Not in dictionary ${c.unknown}`,
+  scanFood: "This looks like a food photo, so we guessed the dish. Please pick the right one.", scanMaybe: (name) => `Is it ${name}?`,
+  scanNotThis: "None of these", scanUnknown: "This dish isn’t in the TAMRA dictionary yet", scanOriginal: "Recognized text",
+  scanGuess: "Guessed from the photo", scanOnMenu: "As written on the menu", scanOrder: "🗨️ Order card",
   scanMock: "Mock result · sample menu, no AI used", scanNoPrice: "no price",
   scanRetake: "Please retake the menu photo", scanTooLarge: "The photo is too large. Please retake it.",
   scanNotReady: "Menu decoding isn’t ready yet.", scanAiDown: "Couldn’t reach the AI server. Please try again shortly.",
@@ -1647,7 +1670,7 @@ async function decodeMenuPhoto(file) {
   }
   if (seq !== menuScan.seq) return;
   if (!body) Object.assign(menuScan, { status: "error", errorKey: "scanBadPhoto" });
-  else if (status === 200 && json && Array.isArray(json.items)) Object.assign(menuScan, { status: "done", items: json.items, mode: json.mode === "mock" ? "mock" : "ai" });
+  else if (status === 200 && json && Array.isArray(json.items)) Object.assign(menuScan, { status: "done", items: json.items, kind: json.kind, mode: json.mode === "mock" ? "mock" : "ai" });
   else Object.assign(menuScan, { status: "error", errorKey: P.menuErrorKey(status) });
   renderMenuScan();
 }
@@ -1657,12 +1680,41 @@ function renderMenuScan() {
   if (menuScan.status === "idle") { box.innerHTML = ""; return; }
   if (menuScan.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("scanLoading"))}</p>`; return; }
   if (menuScan.status === "error") { box.innerHTML = `<div class="state error" style="margin:0"><span>${esc(t(menuScan.errorKey))}</span></div>`; return; }
-  const rows = menuScan.items.map((x) => `<li><span lang="ko">${esc(x.original)}</span>${x.price
-    ? `<span class="price">${esc(x.price)}</span>` : `<span class="price none">${esc(t("scanNoPrice"))}</span>`}</li>`).join("");
+  const food = menuScan.kind === "food";
+  const price = (x) => (x.price ? `<span class="price">${esc(x.price)}</span>` : "");
+  const raw = (x) => `<small>${esc(food ? t("scanGuess") : t("scanOriginal"))}: <span lang="ko">${esc(x.original)}</span></small>`;
+  const line = (x, i) => {
+    if (x.status === "matched") { // ✅ 성공: 메뉴 카드를 바로
+      return `<div class="scan-line matched"><div class="top"><b>✅ ${esc(pick(x.menu.name))}</b>${price(x)}</div>
+        <p>${esc(pick(x.menu.summary))}</p>
+        <small>${esc(food ? t("scanGuess") : t("scanOnMenu"))}: <span lang="ko">${esc(x.original)}</span></small>
+        <div class="acts"><button type="button" class="mini" data-scan-order="${i}">${esc(t("scanOrder"))}</button></div></div>`;
+    }
+    if (x.status === "confirm") { // 🤔 확인 필요: "혹시 ○○인가요?" 후보 최대 3개
+      const buttons = x.candidates.map((c) => `<button type="button" class="mini" data-scan-pick="${i}" data-menu="${esc(c.id)}">${esc(t("scanMaybe")(pick(c.name)))}</button>`).join("");
+      return `<div class="scan-line confirm"><div class="top"><b>🤔 <span lang="ko">${esc(x.original)}</span></b>${price(x)}</div>
+        <div class="acts">${buttons}<button type="button" class="mini x" data-scan-no="${i}">${esc(t("scanNotThis"))}</button></div></div>`;
+    }
+    return `<div class="scan-line unknown"><div class="top"><b>❌ ${esc(t("scanUnknown"))}</b>${price(x)}</div>${raw(x)}</div>`; // ❌ 실패 + 원문
+  };
   box.innerHTML = `${menuScan.mode === "mock" ? `<p class="note" style="margin:0">🧪 ${esc(t("scanMock"))}</p>` : ""}
-    <p style="margin:4px 0 0;font-weight:700">${esc(t("scanCount")(menuScan.items.length))}</p>
-    <ol class="menu-list">${rows}</ol>`;
+    ${food ? `<p class="note" style="margin:4px 0 0">📷 ${esc(t("scanFood"))}</p>` : ""}
+    <p style="margin:4px 0 0;font-weight:700">${esc(t("scanSummary")(P.scanCounts(menuScan.items)))}</p>
+    <div class="scan-lines">${menuScan.items.map(line).join("")}</div>`;
 }
+// 결과 칸의 버튼: 후보 고르기 · 아니에요 · 주문 카드
+$("#menuResult").addEventListener("click", (e) => {
+  const chosen = e.target.closest("[data-scan-pick]"), no = e.target.closest("[data-scan-no]"), order = e.target.closest("[data-scan-order]");
+  if (chosen) { menuScan.items = P.chooseCandidate(menuScan.items, Number(chosen.dataset.scanPick), chosen.dataset.menu); renderMenuScan(); }
+  else if (no) { menuScan.items = P.rejectCandidates(menuScan.items, Number(no.dataset.scanNo)); renderMenuScan(); }
+  else if (order) {
+    const x = menuScan.items[Number(order.dataset.scanOrder)];
+    if (!x || !x.menu) return;
+    const korean = x.menu.name.ko;
+    openCard({ forText: t("orderFor"), order: { korean, unit: x.menu.group === "drink" ? ORDER_UNIT.spirit : ORDER_UNIT.food },
+      meaning: lang === "ko" ? "" : `${t("orderMeaning")({ korean })} (${pick(x.menu.name)})` });
+  }
+});
 $("#menuShot").addEventListener("click", () => $("#menuPhoto").click());
 $("#menuPhoto").addEventListener("change", (e) => {
   const file = e.target.files && e.target.files[0];

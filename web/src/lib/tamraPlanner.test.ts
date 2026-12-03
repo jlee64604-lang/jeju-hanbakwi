@@ -28,7 +28,12 @@ type Planner = {
   fitSize: (width: number, height: number, max?: number) => { width: number; height: number };
   menuDecodeRequest: (dataUrl: string) => { image: string; media_type: string } | null;
   menuErrorKey: (status: number) => string;
+  scanCounts: (items: ScanLine[]) => { matched: number; confirm: number; unknown: number };
+  chooseCandidate: (items: ScanLine[], index: number, menuId: string) => ScanLine[];
+  rejectCandidates: (items: ScanLine[], index: number) => ScanLine[];
 };
+type ScanMenu = { id: string };
+type ScanLine = { original: string; status: string; menu: ScanMenu | null; candidates: ScanMenu[]; chosen?: boolean };
 
 let P: Planner;
 beforeAll(() => {
@@ -187,5 +192,35 @@ describe("메뉴판 사진 읽기", () => {
     expect(P.menuErrorKey(502)).toBe("scanAiDown");
     expect(P.menuErrorKey(0)).toBe("scanOffline");
     expect(P.menuErrorKey(500)).toBe("scanOffline");
+  });
+});
+
+describe("메뉴판 읽기 결과 3가지", () => {
+  const lines = (): ScanLine[] => [
+    { original: "몸국", status: "matched", menu: { id: "momguk" }, candidates: [] },
+    { original: "전복밥", status: "confirm", menu: null, candidates: [{ id: "jeonbok-juk" }, { id: "jeonbok-gui" }] },
+    { original: "한라산 짜장면", status: "unknown", menu: null, candidates: [] },
+  ];
+  it("결과별로 센다", () => {
+    expect(P.scanCounts(lines())).toEqual({ matched: 1, confirm: 1, unknown: 1 });
+    expect(P.scanCounts([])).toEqual({ matched: 0, confirm: 0, unknown: 0 });
+  });
+  it("후보를 고르면 그 줄만 성공으로, 원래 목록은 그대로", () => {
+    const before = lines();
+    const after = P.chooseCandidate(before, 1, "jeonbok-gui");
+    expect(after[1]).toMatchObject({ status: "matched", menu: { id: "jeonbok-gui" }, candidates: [], chosen: true });
+    expect(after[0]).toBe(before[0]);
+    expect(before[1].status).toBe("confirm");
+    expect(P.scanCounts(after)).toEqual({ matched: 2, confirm: 0, unknown: 1 });
+  });
+  it("후보에 없는 id 나 없는 줄이면 그대로", () => {
+    const before = lines();
+    expect(P.chooseCandidate(before, 1, "momguk")).toBe(before);
+    expect(P.chooseCandidate(before, 9, "jeonbok-juk")).toBe(before);
+  });
+  it("아니에요 → 실패로", () => {
+    const after = P.rejectCandidates(lines(), 1);
+    expect(after[1]).toMatchObject({ status: "unknown", menu: null, candidates: [] });
+    expect(P.scanCounts(after)).toEqual({ matched: 1, confirm: 0, unknown: 2 });
   });
 });

@@ -153,9 +153,32 @@
     return "scanOffline";
   }
 
+  // ───────── 메뉴판 읽기 결과(3가지): matched 성공 · confirm 확인 필요 · unknown 실패 ─────────
+
+  /** 결과 줄들 → 결과별 개수. 화면 위쪽 "✅ 3 · 🤔 1 · ❌ 1" 에 씀. */
+  function scanCounts(items) {
+    const counts = { matched: 0, confirm: 0, unknown: 0 };
+    for (const x of items || []) if (x.status in counts) counts[x.status] += 1;
+    return counts;
+  }
+
+  /** "혹시 ○○인가요?" 에서 후보를 고르면 그 줄을 성공으로. 후보에 없는 id 면 그대로. (원래 목록은 그대로) */
+  function chooseCandidate(items, index, menuId) {
+    const line = items[index];
+    const menu = line && (line.candidates || []).find((c) => c.id === menuId);
+    if (!menu) return items;
+    return items.map((x, i) => (i === index ? { ...x, status: "matched", menu, candidates: [], chosen: true } : x));
+  }
+
+  /** "아니에요"를 누르면 그 줄을 실패(사전에 없는 메뉴)로. */
+  function rejectCandidates(items, index) {
+    if (!items[index]) return items;
+    return items.map((x, i) => (i === index ? { ...x, status: "unknown", menu: null, candidates: [] } : x));
+  }
+
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, listRequest, dayMaps,
-    PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey,
+    PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
