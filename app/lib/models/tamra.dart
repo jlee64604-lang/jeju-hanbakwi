@@ -225,3 +225,24 @@ class TamraOracle {
         skipped: _strings(j['skipped']),
       );
 }
+
+/// 메뉴판 사진 읽기 결과(POST /tamra/menu-decode). [mock] 이면 가상 모드(AI 를 부르지 않은 샘플 메뉴).
+class MenuDecodeResult {
+  const MenuDecodeResult({required this.mock, required this.items});
+  final bool mock;
+  final List<MenuLine> items;
+
+  factory MenuDecodeResult.fromJson(Map<String, dynamic> j) => MenuDecodeResult(
+        mock: j['mode'] == 'mock',
+        items: [for (final e in (j['items'] ?? const []) as List) MenuLine.fromJson(e as Map<String, dynamic>)],
+      );
+}
+
+/// 메뉴판의 한 줄. 이름 · 가격은 메뉴판에 적힌 그대로(가격이 없으면 null).
+class MenuLine {
+  const MenuLine({required this.original, this.price});
+  final String original;
+  final String? price;
+
+  factory MenuLine.fromJson(Map<String, dynamic> j) => MenuLine(original: (j['original'] ?? '') as String, price: j['price'] as String?);
+}

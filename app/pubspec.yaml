@@ -44,6 +44,8 @@ dependencies:
   url_launcher: ^6.3.2
   webview_flutter: ^4.13.1
   webview_flutter_web: ^0.2.3+4
+  # 메뉴 디코더의 📷 메뉴판 찍기: 카메라 · 사진첩에서 사진을 가져오고 긴 변 1500px JPEG 로 줄입니다.
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

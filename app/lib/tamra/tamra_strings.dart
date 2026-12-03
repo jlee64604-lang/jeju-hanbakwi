@@ -155,6 +155,22 @@ abstract class TamraStrings {
   List<String> get noteChips;
   String get planLoading;
   String get planRetry;
+
+  // ---- 메뉴 디코더: 📷 메뉴판 찍기(POST /tamra/menu-decode) ----
+  String get scanHint;
+  String get scanBtn;
+  String get scanGallery;
+  String get scanLoading;
+  String get scanMock;
+  String get scanNoPrice;
+  String get scanRetake;
+  String get scanTooLarge;
+  String get scanNotReady;
+  String get scanAiDown;
+  String get scanOffline;
+  String get scanBadPhoto;
+  String get scanNoCamera;
+  String scanCount(int n);
   String get planAgain;
   String get oracleVoice;
   String get ruleBadge;
@@ -612,6 +628,48 @@ class _Ko extends TamraStrings {
 
   @override
   String get planRetry => '다시 시도';
+
+  @override
+  String get scanHint => '식당 메뉴판을 찍으면 AI 가 메뉴 이름과 가격을 읽어 드려요. (사진은 저장하지 않아요)';
+
+  @override
+  String get scanBtn => '📷 메뉴판 찍기';
+
+  @override
+  String get scanGallery => '사진에서 고르기';
+
+  @override
+  String get scanLoading => '신탁을 해독하는 중…';
+
+  @override
+  String get scanMock => '🧪 가상 결과 · AI 를 부르지 않은 샘플 메뉴예요';
+
+  @override
+  String get scanNoPrice => '가격 없음';
+
+  @override
+  String get scanRetake => '메뉴판을 다시 찍어 주세요';
+
+  @override
+  String get scanTooLarge => '사진이 너무 커요. 다시 찍어 주세요.';
+
+  @override
+  String get scanNotReady => '메뉴판 해독이 아직 준비되지 않았어요.';
+
+  @override
+  String get scanAiDown => 'AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+
+  @override
+  String get scanOffline => '서버에 연결할 수 없어요.';
+
+  @override
+  String get scanBadPhoto => '이 사진을 열 수 없어요. 다른 사진으로 해 주세요.';
+
+  @override
+  String get scanNoCamera => '카메라를 쓸 수 없어요. 사진에서 골라 주세요.';
+
+  @override
+  String scanCount(int n) => '메뉴 $n개를 읽었어요';
 
   @override
   String get planAgain => '다시 고르기';
@@ -1081,6 +1139,48 @@ class _ZhTw extends TamraStrings {
 
   @override
   String get planRetry => '重試';
+
+  @override
+  String get scanHint => '拍下餐廳菜單，AI 會幫你讀出菜名與價格。（照片不會被儲存）';
+
+  @override
+  String get scanBtn => '📷 拍攝菜單';
+
+  @override
+  String get scanGallery => '從相簿選擇';
+
+  @override
+  String get scanLoading => '正在解讀神諭…';
+
+  @override
+  String get scanMock => '🧪 模擬結果・未使用 AI 的範例菜單';
+
+  @override
+  String get scanNoPrice => '未標價';
+
+  @override
+  String get scanRetake => '請重新拍攝菜單';
+
+  @override
+  String get scanTooLarge => '照片太大，請重新拍攝。';
+
+  @override
+  String get scanNotReady => '菜單解讀尚未準備好。';
+
+  @override
+  String get scanAiDown => '無法連線到 AI 伺服器，請稍後再試。';
+
+  @override
+  String get scanOffline => '無法連線到伺服器。';
+
+  @override
+  String get scanBadPhoto => '無法開啟這張照片，請換一張試試。';
+
+  @override
+  String get scanNoCamera => '無法使用相機，請從相簿選擇。';
+
+  @override
+  String scanCount(int n) => '已讀出 $n 道菜';
 
   @override
   String get planAgain => '重新選擇';
@@ -1622,6 +1722,48 @@ class _En extends TamraStrings {
 
   @override
   String get planRetry => 'Try again';
+
+  @override
+  String get scanHint => 'Snap a restaurant menu and AI reads the dish names and prices for you. (Photos are not stored)';
+
+  @override
+  String get scanBtn => '📷 Snap a menu';
+
+  @override
+  String get scanGallery => 'Choose a photo';
+
+  @override
+  String get scanLoading => 'Decoding the oracle…';
+
+  @override
+  String get scanMock => '🧪 Mock result · sample menu, no AI used';
+
+  @override
+  String get scanNoPrice => 'no price';
+
+  @override
+  String get scanRetake => 'Please retake the menu photo';
+
+  @override
+  String get scanTooLarge => 'The photo is too large. Please retake it.';
+
+  @override
+  String get scanNotReady => 'Menu decoding isn’t ready yet.';
+
+  @override
+  String get scanAiDown => 'Couldn’t reach the AI server. Please try again shortly.';
+
+  @override
+  String get scanOffline => 'Can’t reach the server.';
+
+  @override
+  String get scanBadPhoto => 'Can’t open this photo. Please try another one.';
+
+  @override
+  String get scanNoCamera => 'The camera isn’t available. Please choose a photo.';
+
+  @override
+  String scanCount(int n) => 'Read $n dishes';
 
   @override
   String get planAgain => 'Choose again';

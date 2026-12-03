@@ -723,3 +723,16 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 에뮬레이터 | ✅ Android 에뮬레이터 + Docker DB + 이 브랜치 서버(8001, `API_URL=http://10.0.2.2:8001`): 탭 이름 / 감귤 · 동부 · 양조장 + 칩 "2박 3일, 운전 못 해요" → 3일 시간표 · 시음 날 안내 · 대중교통 링크 · 논알코올 3건 · 음주운전 안내 · "간단 신탁" 표시 / 칸의 ☆ 담기 → ★ 1 · "★ 담음" / 리스트에서 코스 짜기 → 담은 용두암만으로 하루 / 수호신 코스 보기 → 리스트 닫힘 · 투어 탭 설문대할망 코스 / 서버 끔 → "서버에 연결할 수 없어요." + 다시 시도 |
 | ⏳ | 진짜 AI 답(배포 서버 키)으로 그린 화면은 아직 — 로컬 서버는 규칙 방식만. 繁體中文 · EN 앱 화면은 위젯 테스트(탭 이름)로만. 대중교통 링크를 눌러 구글 지도를 여는 것은 누르지 않음(주소는 테스트로 확인). 배포 서버에는 아직 `/tamra/oracle` 이 없어 main 에 합쳐 배포한 뒤에 다시 확인 |
 
+
+## 메뉴 디코더 — 메뉴판 사진 읽기 1단계: 앱 (2026-12-03)
+
+앱 TAMRA → 메뉴 디코더 탭에 웹과 같은 "📷 메뉴판 찍기"를 더했습니다(브랜치 `claude/tamra-app`). 서버(`POST /tamra/menu-decode`)는 브랜치 `claude/tamra-api` 에 있습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 화면 | 카드 4개 아래 안내 + `📷 메뉴판 찍기`(카메라) · `사진에서 고르기`(사진첩) + 결과 칸, 세 언어. 처리 중 버튼 잠김 + "⏳ 신탁을 해독하는 중…", 결과(메뉴 수 · 이름 / 가격 · 가상 결과 표시), 실패 다섯 가지 + 깨진 사진 + 카메라 없음 |
+| 층 | 화면 `screens/tamra/decoder_tab.dart` → 상태 `controllers/menu_scan_controller.dart` → 서버 `api/api_client.dart` 의 `postMenuDecode`, 계산 `tamra/tamra_planner.dart` 의 `imageMediaType` · `menuScanError`, 모델 `MenuDecodeResult` |
+| 패키지 | `image_picker ^1.2.4` (사용자 확인 뒤 설치) — 사진 가져오기 + 긴 변 1500px · JPEG 품질 85 로 줄이기. `flutter pub add` 가 함께 고친 `analysis_options.yaml` 은 되돌림 |
+| 자동 테스트 | ✅ flutter test 216건(새 10건: 사진 종류 · 응답 코드 → 까닭 · 상태 네 가지 · API 두 가지 · 화면 두 가지), flutter analyze 새 경고 없음 |
+| 에뮬레이터 | ✅ Android 에뮬레이터(Medium Phone API 37) + 8001 가상 모드 서버: 사진첩에서 고르기 → 처리 중 화면(버튼 잠김 · 문구) → 성공(가상 결과 · 메뉴 4개) / 다음 차례 실패(메뉴판을 다시 찍어 주세요), 서버 기록 200 · 422. Android 사진 선택 창이라 권한 요청 없음 |
+| ⏳ 확인 못 한 것 | 에뮬레이터 카메라로 직접 찍기(사진첩으로 대신). iPhone — 앱에 `ios` 폴더가 없어 실행 불가. 진짜 Claude(가상 모드) |

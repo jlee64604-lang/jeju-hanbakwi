@@ -170,3 +170,36 @@ MapsLink dayMaps(TamraOracleDay day, Map<String, TamraItem> index) => mapsUrl([
   for (final s in day.slots)
     if (index[s.itemId] != null) TamraSaved.of(index[s.itemId]!),
 ]);
+
+// ---- 메뉴판 사진 읽기(POST /tamra/menu-decode) — 웹 planner.js 의 fitSize · menuErrorKey 와 같은 규칙 ----
+
+/// 사진의 긴 변 상한(px). 앱은 image_picker 의 maxWidth · maxHeight 로 이만큼 줄입니다(Vercel 요청 크기 4.5MB 대비).
+const int photoMaxSide = 1500;
+
+/// 사진 파일 앞부분(매직 넘버)으로 종류를 알아냅니다. 서버가 받는 jpeg · png · webp 가 아니면 null.
+String? imageMediaType(List<int> bytes) {
+  bool hasAt(int offset, List<int> sig) {
+    if (bytes.length < offset + sig.length) return false;
+    for (var i = 0; i < sig.length; i++) {
+      if (bytes[offset + i] != sig[i]) return false;
+    }
+    return true;
+  }
+
+  if (hasAt(0, [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (hasAt(0, [0x89, 0x50, 0x4E, 0x47])) return 'image/png';
+  if (hasAt(0, [0x52, 0x49, 0x46, 0x46]) && hasAt(8, [0x57, 0x45, 0x42, 0x50])) return 'image/webp'; // RIFF....WEBP
+  return null;
+}
+
+/// 메뉴판 읽기가 안 된 까닭(화면 문구를 고르는 데 씀).
+enum MenuScanError { retake, tooLarge, notReady, aiDown, offline, badPhoto, noCamera }
+
+/// 서버 응답 코드 → 까닭. null 은 서버에 닿지 못함(꺼짐 · 네트워크).
+MenuScanError menuScanError(int? status) => switch (status) {
+      422 => MenuScanError.retake, // 메뉴판을 다시 찍어 주세요(못 읽음 · 사진이 아님)
+      413 => MenuScanError.tooLarge,
+      503 => MenuScanError.notReady, // 서버에 AI 키가 없음
+      502 => MenuScanError.aiDown,
+      _ => MenuScanError.offline,
+    };

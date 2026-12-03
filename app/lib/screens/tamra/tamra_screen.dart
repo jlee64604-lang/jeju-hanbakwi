@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../controllers/menu_scan_controller.dart';
 import '../../controllers/tamra_archive_controller.dart';
 import '../../controllers/tamra_controller.dart';
 import '../../controllers/tamra_oracle_controller.dart';
@@ -20,10 +21,13 @@ import 'tour_tab.dart';
 /// 웹은 한 페이지를 아래로 내려 보지만, 휴대폰에서는 칸이 길어 위쪽 탭(브랜드 · 신탁 · 투어 · 디코더 · 아카이브 · 패스포트)으로 나눴습니다.
 /// 머리말에는 언어(한국어 · 繁體中文 · EN)와 ★ 내 탐라 리스트(담은 수) 단추.
 class TamraScreen extends StatefulWidget {
-  const TamraScreen({super.key, this.storage});
+  const TamraScreen({super.key, this.storage, this.pickPhoto = pickMenuPhoto});
 
   /// 언어 · 스탬프 · 리스트를 둘 곳. 주지 않으면 기기 저장소(테스트는 메모리 저장소를 넣음).
   final TamraStorage? storage;
+
+  /// 메뉴판 사진을 가져오는 함수(카메라 · 사진첩). 테스트는 가짜 사진을 넣습니다.
+  final PhotoPicker pickPhoto;
 
   @override
   State<TamraScreen> createState() => _TamraScreenState();
@@ -37,6 +41,9 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
   // AI 신탁 플래너 결과: 퀴즈로 짠 것(신탁 탭)과 담은 것으로 짠 것(내 탐라 리스트)을 따로 둡니다.
   TamraOracleController? _quizPlan;
   TamraOracleController? _listPlan;
+
+  // 메뉴 디코더의 📷 메뉴판 찍기(POST /tamra/menu-decode)
+  MenuScanController? _menuScan;
 
   @override
   void initState() {
@@ -54,6 +61,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
       _archive!.load();
       _quizPlan = TamraOracleController(api: api);
       _listPlan = TamraOracleController(api: api);
+      _menuScan = MenuScanController(api: api);
     }
   }
 
@@ -64,6 +72,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
     _archive?.dispose();
     _quizPlan?.dispose();
     _listPlan?.dispose();
+    _menuScan?.dispose();
     super.dispose();
   }
 
@@ -109,7 +118,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
                       BrandTab(s: s, goTab: _goTab),
                       OracleTab(c: _c, plan: _quizPlan!, goTab: _goTab),
                       TourTab(c: _c),
-                      DecoderTab(c: _c),
+                      DecoderTab(c: _c, scan: _menuScan!, pickPhoto: widget.pickPhoto),
                       ArchiveTab(c: _c, archive: archive, goTab: _goTab),
                       PassportTab(c: _c),
                     ],

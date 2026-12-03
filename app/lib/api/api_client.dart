@@ -142,6 +142,12 @@ class ApiClient {
   Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async =>
       TamraOracle.fromJson(await _send('POST', '/tamra/oracle', body: body) as Map<String, dynamic>);
 
+  /// 메뉴판 사진 읽기. [image] 는 base64 로 바꾼 사진, [mediaType] 은 image/jpeg · png · webp.
+  /// 사진은 서버가 저장하지 않습니다(docs/api.md).
+  Future<MenuDecodeResult> postMenuDecode({required String image, required String mediaType}) async => MenuDecodeResult.fromJson(
+        await _send('POST', '/tamra/menu-decode', body: {'image': image, 'media_type': mediaType}) as Map<String, dynamic>,
+      );
+
   // ---- 로그인이 필요한 주소 ----
 
   Future<Map<String, dynamic>> getMe() async => await _get('/me') as Map<String, dynamic>;

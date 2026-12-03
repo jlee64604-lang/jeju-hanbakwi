@@ -78,6 +78,28 @@ class FakeApi extends ApiClient {
     return TamraOracle.fromJson(tamraOracleJson(ids: (body['item_ids'] as List?)?.cast<String>()));
   }
 
+  /// 메뉴판 읽기에 보낸 사진 종류들. menuFailStatus 가 있으면 그 응답 코드로 실패(0 = 서버 꺼짐).
+  final List<String> menuCalls = [];
+  int? menuFailStatus;
+
+  /// 있으면 이것이 풀릴 때까지 답하지 않습니다(처리 중 화면을 보려고).
+  Completer<void>? menuGate;
+
+  @override
+  Future<MenuDecodeResult> postMenuDecode({required String image, required String mediaType}) async {
+    menuCalls.add(mediaType);
+    await menuGate?.future;
+    final fail = menuFailStatus;
+    if (fail != null) throw ApiException('실패', statusCode: fail == 0 ? null : fail);
+    return MenuDecodeResult.fromJson({
+      'mode': 'mock',
+      'items': [
+        {'original': '몸국', 'price': '10,000원'},
+        {'original': '빙떡', 'price': null},
+      ],
+    });
+  }
+
   final List<Spot> spots;
   final int? total;
   final bool rainy;

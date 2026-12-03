@@ -1,18 +1,23 @@
 // TAMRA 화면을 가짜 서버로 띄워 눌러 봅니다(AI 신탁 플래너 · 언어 · 아카이브 담기 · 리스트 · 주문 카드 · 오류 상태).
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/app_scope.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/favorites_store.dart';
+import 'package:jeju_hanbakwi/screens/tamra/decoder_tab.dart';
 import 'package:jeju_hanbakwi/screens/tamra/tamra_screen.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_storage.dart';
 
 import 'support.dart';
 
-Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900)}) async {
+Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900), PhotoPicker? pickPhoto}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -24,7 +29,7 @@ Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size s
     favorites: FavoritesStore(api: api, auth: auth),
     shell: ShellController(),
     aiKey: AiKeyStore(MemoryKeyVault()),
-    child: MaterialApp(home: TamraScreen(storage: storage)),
+    child: MaterialApp(home: TamraScreen(storage: storage, pickPhoto: pickPhoto ?? (_) async => null)),
   ));
   await tester.pumpAndSettle();
   return storage;
@@ -278,5 +283,52 @@ void main() {
     await tester.pumpAndSettle();
     await scrollTo(tester, find.text('다시 고르기'));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('메뉴 디코더: 📷 메뉴판 찍기 → 신탁을 해독하는 중… → 메뉴 이름 · 가격, 처리 중에는 사진에서 고르기 잠김', (tester) async {
+    final api = FakeApi()..menuGate = Completer<void>();
+    final sources = <ImageSource>[];
+    await pumpTamra(tester, api, pickPhoto: (source) async {
+      sources.add(source);
+      return Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2]);
+    });
+    await openTab(tester, '메뉴 디코더');
+    final shot = find.text('📷 메뉴판 찍기');
+    await scrollTo(tester, shot);
+    await tester.tap(shot);
+    await tester.pump(); // 사진을 받고 서버에 보내는 중
+    await tester.pump();
+    expect(find.textContaining('신탁을 해독하는 중…'), findsOneWidget);
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '사진에서 고르기')).onPressed, isNull);
+    api.menuGate!.complete(); // 서버가 답함
+    await tester.pumpAndSettle();
+    expect(sources, [ImageSource.camera]);
+    expect(api.menuCalls, ['image/jpeg']);
+    expect(find.text('🧪 가상 결과 · AI 를 부르지 않은 샘플 메뉴예요'), findsOneWidget);
+    expect(find.text('메뉴 2개를 읽었어요'), findsOneWidget);
+    expect(find.text('10,000원'), findsOneWidget);
+    expect(find.text('가격 없음'), findsOneWidget);
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '사진에서 고르기')).onPressed, isNotNull);
+  });
+
+  testWidgets('메뉴 디코더: 못 읽으면 "메뉴판을 다시 찍어 주세요", 카메라가 없으면 사진에서 고르라는 안내', (tester) async {
+    final api = FakeApi()..menuFailStatus = 422;
+    var cameraWorks = true;
+    await pumpTamra(tester, api, pickPhoto: (source) async {
+      if (!cameraWorks) throw Exception('no camera');
+      return Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1]);
+    });
+    await openTab(tester, '메뉴 디코더');
+    final gallery = find.text('사진에서 고르기');
+    await scrollTo(tester, gallery);
+    await tester.tap(gallery);
+    await tester.pumpAndSettle();
+    expect(api.menuCalls, ['image/png']);
+    expect(find.text('메뉴판을 다시 찍어 주세요'), findsOneWidget);
+    cameraWorks = false;
+    await tester.tap(find.text('📷 메뉴판 찍기'));
+    await tester.pumpAndSettle();
+    expect(find.text('카메라를 쓸 수 없어요. 사진에서 골라 주세요.'), findsOneWidget);
+    expect(api.menuCalls, hasLength(1)); // 카메라가 안 되면 서버에 보내지 않음
   });
 }

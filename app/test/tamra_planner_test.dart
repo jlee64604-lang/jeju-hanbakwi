@@ -180,4 +180,26 @@ void main() {
       }
     }
   });
+
+  group('메뉴판 사진 읽기', () {
+    test('사진 종류는 파일 앞부분으로 알아낸다(jpeg · png · webp 만)', () {
+      expect(imageMediaType([0xFF, 0xD8, 0xFF, 0xE0, 1, 2]), 'image/jpeg');
+      expect(imageMediaType([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A]), 'image/png');
+      expect(imageMediaType([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WEBP'.codeUnits]), 'image/webp');
+      expect(imageMediaType([...'RIFF'.codeUnits, 0, 0, 0, 0, ...'WAVE'.codeUnits]), isNull);
+      expect(imageMediaType('GIF89a'.codeUnits), isNull);
+      expect(imageMediaType([0xFF]), isNull);
+      expect(imageMediaType([]), isNull);
+    });
+
+    test('서버 응답 코드 → 까닭', () {
+      expect(menuScanError(422), MenuScanError.retake);
+      expect(menuScanError(413), MenuScanError.tooLarge);
+      expect(menuScanError(503), MenuScanError.notReady);
+      expect(menuScanError(502), MenuScanError.aiDown);
+      expect(menuScanError(null), MenuScanError.offline);
+      expect(menuScanError(500), MenuScanError.offline);
+      expect(photoMaxSide, 1500);
+    });
+  });
 }

@@ -343,4 +343,40 @@ void main() {
       expect(seen.last.hasQuery, false);
     });
   });
+
+  group('메뉴판 사진 읽기', () {
+    test('POST /tamra/menu-decode 로 사진(base64)과 종류를 보내고 결과를 읽는다', () async {
+      late http.Request seen;
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async {
+          seen = req;
+          return jsonResponse({
+            'mode': 'ai',
+            'items': [
+              {'original': '고기국수', 'price': '9,000원'},
+            ],
+          });
+        }),
+      );
+      final r = await api.postMenuDecode(image: 'AAAA', mediaType: 'image/jpeg');
+      expect(seen.method, 'POST');
+      expect(seen.url.path, '/tamra/menu-decode');
+      expect(jsonDecode(seen.body), {'image': 'AAAA', 'media_type': 'image/jpeg'});
+      expect(r.mock, false);
+      expect(r.items.single.original, '고기국수');
+      expect(r.items.single.price, '9,000원');
+    });
+
+    test('422 는 응답 코드와 서버 문구를 담은 오류로', () async {
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async => jsonResponse({'detail': '메뉴판을 다시 찍어 주세요'}, 422)),
+      );
+      await expectLater(
+        api.postMenuDecode(image: 'AAAA', mediaType: 'image/jpeg'),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 422).having((e) => e.message, 'message', '메뉴판을 다시 찍어 주세요')),
+      );
+    });
+  });
 }
