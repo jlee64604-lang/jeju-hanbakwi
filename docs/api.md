@@ -122,18 +122,20 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/tamra/items` | - | TAMRA JEJU 샘플 — 신화 · 전통주 · 향토음식 · 장소 (`category` · `course` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 샘플 한 건 (없으면 404) |
 | POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
+| GET | `/tamra/ai-quota` | 로그인 | 오늘 남은 무료 AI 이용 횟수(AI 신탁 · 메뉴판 읽기 합산) |
 
 ### GET /status
 
 배포한 뒤 문제가 생기면 가장 먼저 여는 주소입니다. 키 값은 나오지 않고 "있다/없다"만 나옵니다.
 
 ```json
-{ "database": "ok", "spots": 68, "ai": "ai", "login": "on", "photos": 55 }
+{ "database": "ok", "spots": 68, "ai": "ai", "login": "on", "bot_check": "on", "photos": 55 }
 ```
 
 - `database`: `ok` 또는 `error`(DB 주소·키가 틀렸거나 테이블이 없음). `error` 면 `spots` 는 `null`.
 - `spots`: 관광지 수. `0` 이면 데이터를 아직 넣지 않은 것.
 - `ai`: `ai`(AI 키가 있어 AI 로 일정을 짬) 또는 `rule`(키가 없어 규칙으로만 짬).
+- `bot_check`: AI 기능(AI 신탁 · 메뉴판 읽기)의 Turnstile 봇 확인을 하는지. `off` 면 `TURNSTILE_SECRET_KEY` 가 없는 것(배포 서버에서는 `on` 이어야 함).
 - `login`: `on` 또는 `off`(Supabase 설정이 비어 있음).
 - `photos`: 서버에 들어 있는 사진 수.
 
@@ -586,3 +588,51 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 | 413 | `사진이 너무 커요. 4MB 이하로 줄여 주세요.` | 4MB 초과 |
 | 503 | `메뉴판 해독이 아직 준비되지 않았어요.` | 서버에 `GEMINI_API_KEY` 가 없고 가상 모드도 꺼져 있음 |
 | 502 | `AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.` | AI 쪽 오류 · 시간 초과 · 무료 사용량 초과 |
+
+## AI 기능 공통 규칙 — AI 신탁 플래너 · 메뉴판 읽기 (2026-12-03 추가)
+
+`POST /tamra/oracle`(AI 신탁) 과 `POST /tamra/menu-decode`(메뉴판 읽기)는 Gemini 를 쓰므로 **같은 규칙**을 지납니다. 규칙의 숫자는 `api/services/ai_guard.py` 맨 위 상수입니다.
+
+| 상수 | 기본값 | 뜻 |
+|---|---|---|
+| `FREE_DAILY_LIMIT` | 5 | 로그인한 사용자 1명당 하루 무료 이용 횟수(두 기능 합산, 한국 시간 자정에 다시 채움) |
+| `USER_PER_MINUTE` | 5 | 사용자 1명이 1분에 부를 수 있는 횟수(개인 키 사용 중에도 적용) |
+| `IP_PER_MINUTE` | 10 | 같은 IP 에서 1분에 부를 수 있는 횟수 |
+| `MAX_CHAT_CHARS` | 500 | AI 신탁의 자유 입력(`note`) 글자 수 |
+| 사진 크기 | 4MB | 메뉴판 사진(`menu_decode.MAX_IMAGE_BYTES`) |
+
+**요청에 붙이는 것**
+
+| 헤더 | 필수 | 뜻 |
+|---|---|---|
+| `Authorization: Bearer <Supabase 토큰>` | 예 | 구글 로그인. 없으면 401 `로그인이 필요합니다.` |
+| `X-Turnstile-Token` | 브라우저는 예 | Cloudflare Turnstile 봇 확인 토큰(한 번 쓰면 끝 — AI 를 부를 때마다 새로 받음). 서버에 `TURNSTILE_SECRET_KEY` 가 없으면 확인을 건너뜀(로컬 개발용) |
+| `X-Gemini-Key` | 아니요 | 사용자 개인 Gemini 키. 있으면 그 키로 부르고 **무료 횟수를 차감하지 않음**. 서버는 이 요청에만 쓰고 저장 · 출력하지 않음 |
+| `Origin` | 브라우저가 자동으로 붙임 | `ALLOWED_ORIGINS`(또는 로컬 주소)가 아니면 403. 앱(Flutter)처럼 Origin 이 없는 요청은 로그인 · 분당 제한으로만 막음 |
+
+**차감**: AI 가 성공해 200 을 돌려줄 때만 1회 차감합니다(가상 모드의 성공도 차감 — 횟수 흐름을 시험하려고). AI 호출 실패 · 사진을 읽지 못함(422) · 규칙 방식으로 넘어간 신탁 · 개인 키 사용은 차감하지 않습니다.
+
+**저장하는 것(개인정보 최소)**: `ai_quota_daily`(사용자 id · 날짜 · 쓴 횟수), `ai_rate_events`(1분 제한용 — 사용자 id 또는 IP 를 되돌릴 수 없게 바꾼 값(해시) · 시각, 10분이 지나면 지움). 사진 · 질문 글 · 개인 키는 저장하지 않습니다.
+
+**한도 · 거절 응답** — 화면이 다음 행동을 고를 수 있게 `code` 와 `retry_after`(초)를 함께 줍니다:
+
+```json
+{ "detail": "오늘 무료 이용 5회를 모두 썼어요. 내 Gemini API 키로 계속 이용하거나 내일 다시 와 주세요.", "code": "quota_exhausted", "retry_after": 41230 }
+```
+
+| 코드 | `code` | 언제 | 화면 |
+|---|---|---|---|
+| 401 | (없음) | 로그인하지 않음 | 로그인 안내 |
+| 403 | `bad_origin` | 우리 사이트가 아닌 곳에서 온 요청 | — |
+| 403 | `bot_check_failed` | Turnstile 확인 실패 · 토큰 없음 | "사람인지 확인을 다시 해 주세요" |
+| 429 | `rate_limited` | 1분 제한(사용자 · IP) | "n초 뒤에 다시 시도해 주세요" |
+| 429 | `quota_exhausted` | 오늘 무료 횟수를 다 씀(개인 키 없음) | "내 Gemini API 키로 계속 이용하기" 안내 |
+
+### GET /tamra/ai-quota
+
+로그인한 사용자의 오늘 무료 이용 현황. 화면의 "무료 이용 2/5회 남음" 에 씁니다.
+
+```json
+{ "limit": 5, "used": 3, "remaining": 2, "resets_at": "2026-12-04T00:00:00+09:00" }
+```
+

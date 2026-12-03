@@ -19,6 +19,13 @@ def menu_answer(*items, kind="menu", guess=""):
     return json.dumps({"kind": kind, "food_guess": guess, "items": [{"original": o, "price": p} for o, p in items]}, ensure_ascii=False)
 
 
+
+@pytest.fixture(autouse=True)
+def logged_in(login):
+    """AI 기능은 로그인해야 쓸 수 있어서, 이 파일의 요청은 모두 ALICE 로 로그인한 것으로 칩니다."""
+    from tests.conftest import ALICE
+    login(ALICE)
+
 @pytest.fixture
 def with_key(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "test-key")
@@ -138,7 +145,7 @@ class FakeModels:
         self.sent.update(kwargs)
         if self.error:
             raise self.error
-        return SimpleNamespace(text=self.answer)
+        return SimpleNamespace(text=self.answer, usage_metadata=None)  # 공통 모듈이 사용량을 셈
 
 
 def fake_genai(monkeypatch, sent, answer=menu_answer(("몸국", None)), error=None):

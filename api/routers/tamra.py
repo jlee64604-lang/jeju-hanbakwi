@@ -6,15 +6,17 @@ POST /tamra/menu-decode(메뉴판 사진 읽기)도 같습니다. 읽는 일은 
 """
 
 import time
+from functools import partial
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 
 from config import settings
-from deps import get_menu_reader, get_tamra_oracle_asker
+from auth import get_current_user
+from deps import AiTicket, get_menu_reader, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
-from schemas import MenuDecodeRequest, MenuDecodeResult, TamraItem, TamraList, TamraOracle, TamraOracleRequest
-from services import menu_decode, tamra, tamra_oracle
+from schemas import AiQuota, MenuDecodeRequest, MenuDecodeResult, TamraItem, TamraList, TamraOracle, TamraOracleRequest, User
+from services import ai_guard, menu_decode, tamra, tamra_oracle
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
 
@@ -39,25 +41,48 @@ def get_item(item_id: str, repo=Depends(get_repo)):
     return tamra.from_row(row)
 
 
+@router.get("/ai-quota", response_model=AiQuota)
+def ai_quota(user: User = Depends(get_current_user), repo=Depends(get_repo)):
+    """오늘 남은 무료 AI 이용 횟수(AI 신탁 · 메뉴판 읽기 합산)."""
+    return ai_guard.quota_status(repo, user.id, ai_guard.now_utc())
+
+
 @router.post("/oracle", response_model=TamraOracle)
-def oracle(body: TamraOracleRequest, repo=Depends(get_repo), ask_ai=Depends(get_tamra_oracle_asker)):
+def oracle(body: TamraOracleRequest, ticket: AiTicket = Depends(guard_ai), repo=Depends(get_repo),
+           ask_ai=Depends(get_tamra_oracle_asker)):
     started = time.monotonic()
+    server_ai = ticket.free and bool(settings.gemini_api_key)   # 서버 공통 키로 AI 를 부르는가
+    if server_ai:
+        ai_guard.check_quota(repo, ticket.user.id, ticket.now)   # 오늘 무료 횟수를 다 썼으면 429
+    ask = partial(ask_ai, api_key=ticket.user_key) if ticket.user_key else ask_ai
     try:
-        result = tamra_oracle.make_oracle(body, repo, ask_ai=ask_ai, has_key=bool(settings.gemini_api_key))
+        result = tamra_oracle.make_oracle(
+            body, repo, ask_ai=ask, has_key=bool(ticket.user_key or settings.gemini_api_key),
+            key_source="user" if ticket.user_key else "server",
+        )
     except tamra_oracle.NothingToPlan:
         raise HTTPException(status_code=422, detail="일정에 넣을 수 있는 곳(전통주 · 음식 · 장소)이 없어요.") from None
-    tamra_oracle.record_usage(repo, result, int((time.monotonic() - started) * 1000))
+    if server_ai and result["mode"] == "ai":   # AI 가 성공했을 때만 차감(실패해 규칙으로 넘어가면 차감 안 함)
+        ai_guard.consume(repo, ticket.user.id, ticket.now)
+    tamra_oracle.record_usage(repo, result, int((time.monotonic() - started) * 1000), user_id=ticket.user.id)
     return result
 
 
 @router.post("/menu-decode", response_model=MenuDecodeResult)
-def decode_menu(body: MenuDecodeRequest, read_menu=Depends(get_menu_reader)):
+def decode_menu(body: MenuDecodeRequest, ticket: AiTicket = Depends(guard_ai), repo=Depends(get_repo),
+                read_menu=Depends(get_menu_reader)):
     # 사진(body.image)은 이 요청 안에서만 쓰고 저장 · 로그하지 않습니다.
     mock = settings.menu_decode_mock
-    if not mock and not settings.gemini_api_key:
+    if not mock and ticket.free and not settings.gemini_api_key:
         raise HTTPException(status_code=503, detail="메뉴판 해독이 아직 준비되지 않았어요.")
+    if ticket.free:
+        ai_guard.check_quota(repo, ticket.user.id, ticket.now)   # 오늘 무료 횟수를 다 썼으면 429
+    reader = partial(read_menu, api_key=ticket.user_key) if ticket.user_key else read_menu
     try:
-        return {"mode": "mock" if mock else "ai", **menu_decode.decode_menu(body.image, body.media_type, read_menu)}
+        result = {"mode": "mock" if mock else "ai", **menu_decode.decode_menu(body.image, body.media_type, reader)}
+        if ticket.free:   # 성공했을 때만 차감(가상 모드의 성공도 — 횟수 흐름을 시험하려고)
+            ai_guard.consume(repo, ticket.user.id, ticket.now)
+        return result
     except menu_decode.BadImage:
         raise HTTPException(status_code=422, detail="사진을 읽을 수 없어요.") from None
     except menu_decode.ImageTooLarge:

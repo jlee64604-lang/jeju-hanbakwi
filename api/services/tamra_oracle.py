@@ -259,7 +259,7 @@ def choose_oracles(repo, ask_ai=None, has_key: bool = False) -> list:
     return oracles
 
 
-def make_oracle(request: TamraOracleRequest, repo, ask_ai=None, has_key: bool = False) -> dict:
+def make_oracle(request: TamraOracleRequest, repo, ask_ai=None, has_key: bool = False, key_source: str = "server") -> dict:
     """앞 방식부터 시도하고 처음 성공한 결과를 돌려줍니다. 결과의 usage 는 사용량 기록용(응답에는 싣지 않음)."""
     oracles = choose_oracles(repo, ask_ai, has_key)
     tried = []
@@ -267,12 +267,12 @@ def make_oracle(request: TamraOracleRequest, repo, ask_ai=None, has_key: bool = 
         tried.append(oracle)
         try:
             result = oracle.plan(request)
-            result["usage"] = usage_of(tried, "server")
+            result["usage"] = usage_of(tried, key_source)
             return result
         except Exception as error:  # 키 · 한도 · 시간 초과 · 이상한 답 — 무엇이든 규칙으로 넘깁니다
             log.warning("%s 방식 실패, 규칙으로 넘어갑니다: %s", oracle.name, error)
     result = oracles[-1].plan(request)
-    result["usage"] = usage_of(tried, "server" if tried else "none")
+    result["usage"] = usage_of(tried, key_source if tried else "none")
     return result
 
 
@@ -282,13 +282,13 @@ def usage_of(tried: list, key_source: str) -> dict:
     return {"key_source": key_source, **total}
 
 
-def record_usage(repo, result: dict, duration_ms: int) -> None:
+def record_usage(repo, result: dict, duration_ms: int, user_id: str | None = None) -> None:
     """이번 요청의 사용량을 ai_usage 표에 한 줄 적습니다(/agent/plan 과 같은 표). 적지 못해도 결과는 그대로 돌려줍니다.
 
-    요청 글(note)은 적지 않습니다. 로그인 없이 쓰는 주소라 user_id 는 비웁니다.
+    요청 글(note) · 키는 적지 않습니다. 로그인한 사람의 id 와 어떤 키로 불렀는지(user · server · none)만 적습니다.
     """
     used = result.pop("usage")   # 응답에는 싣지 않습니다
-    row = {"user_id": None, "mode": result["mode"], "days": len(result["days"]), "duration_ms": duration_ms, **used}
+    row = {"user_id": user_id, "mode": result["mode"], "days": len(result["days"]), "duration_ms": duration_ms, **used}
     try:
         repo.add_ai_usage(row)
     except Exception as error:

@@ -30,7 +30,7 @@
 |---|---|---|---|
 | 바깥에서 들어오는 곳 | `routers/` 주소 | `app/` 화면 | `screens/` 화면 |
 | 일을 하는 곳 | `services/` | `hooks/` | `controllers/` |
-| 바깥으로 나가는 곳 | `repo.py`(DB), `services/weather.py`, `services/plan_ai.py` | `lib/api.ts`(서버) | `api/api_client.dart`(서버) |
+| 바깥으로 나가는 곳 | `repo.py`(DB), `services/weather.py`, `services/gemini.py`(Gemini 공통 — 메뉴 디코더 · AI 신탁 플래너), `services/plan_ai.py`(AI 일정, 도구 주고받기) | `lib/api.ts`(서버) | `api/api_client.dart`(서버) |
 | 여러 곳이 함께 쓰는 것 | `schemas.py`, `constants.py`, `config.py`, `deps.py` | `lib/types.ts`, `lib/format.ts`, `lib/brand.ts`, `components/` | `models/`, `format.dart`, `brand.dart`, `theme.dart`, `widgets/` |
 
 규칙은 "위에서 아래로만 부른다"입니다. 화면이 훅을 부르고 훅이 `api.ts` 를 부릅니다. `api.ts` 가 화면을 부르는 일은 없습니다.

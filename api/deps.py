@@ -7,12 +7,24 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
   로그인 확인  → auth.get_current_user
   날씨         → 아래 get_weather_service
   AI 에게 묻기 → 아래 get_ai_asker · get_key_checker · get_tamra_oracle_asker · get_menu_reader
+  AI 기능의 문 → 아래 guard_ai (AI 신탁 · 메뉴판 읽기가 함께 지나는 로그인 · 출처 · 봇 확인 · 1분 제한)
 """
 
+from dataclasses import dataclass
+from datetime import datetime
 from functools import partial
+from typing import Annotated
 
+from fastapi import Depends, Header, Request
+
+from auth import get_active_user
 from config import settings
-from services import menu_decode, menu_decode_ai, plan_ai, tamra_oracle_ai, weather
+from repo import get_repo
+from schemas import User
+from services import ai_guard, menu_decode, menu_decode_ai, plan_ai, tamra_oracle_ai, weather
+
+# 사용자 개인 Gemini 키의 모양(영문 · 숫자 · _ · - · . 20~200자). 맞는 키인지는 Gemini 가 판단합니다.
+USER_KEY_PATTERN = r"^[A-Za-z0-9_.\-]{20,200}$"
 
 
 def get_weather_service():
@@ -41,3 +53,42 @@ def get_menu_reader():
     if settings.menu_decode_mock:
         return partial(menu_decode.ask_mock, delay=settings.menu_decode_mock_delay)
     return menu_decode_ai.ask_gemini_menu
+
+
+@dataclass
+class AiTicket:
+    """AI 기능의 문을 통과한 요청 — 누가(user) · 어떤 키로(user_key, 없으면 서버 공통 키) · 언제(now)."""
+    user: User
+    user_key: str | None
+    now: datetime
+
+    @property
+    def free(self) -> bool:
+        """서버 공통 키로 부르는가(그러면 무료 횟수를 검사 · 차감)."""
+        return not self.user_key
+
+
+def client_ip(request: Request) -> str | None:
+    """요청한 사람의 IP. Vercel 은 앞단에서 X-Forwarded-For 첫 칸에 적어 줍니다."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip() or None
+    return request.client.host if request.client else None
+
+
+def guard_ai(
+    request: Request,
+    user: User = Depends(get_active_user),  # 로그인(없으면 401) · 이용 정지(403)
+    repo=Depends(get_repo),
+    user_key: Annotated[str | None, Header(alias="X-Gemini-Key", pattern=USER_KEY_PATTERN)] = None,
+    turnstile: Annotated[str | None, Header(alias="X-Turnstile-Token", max_length=4096)] = None,
+) -> AiTicket:
+    """AI 신탁 · 메뉴판 읽기가 Gemini 를 부르기 전에 함께 지나는 문. 막히면 ai_guard.AiLimitError(code · retry_after).
+    무료 횟수는 서버 공통 키를 쓸 때만 각 주소가 ai_guard.check_quota 로 검사하고, 성공한 뒤 consume 으로 차감합니다."""
+    origin = request.headers.get("origin")
+    ip = client_ip(request)
+    ai_guard.check_origin(origin)
+    ai_guard.verify_turnstile(turnstile, ip, origin)
+    now = ai_guard.now_utc()
+    ai_guard.check_rate(repo, user.id, ip, now)
+    return AiTicket(user=user, user_key=user_key, now=now)

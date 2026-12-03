@@ -10,13 +10,15 @@
   deps.py    주소들이 함께 쓰는 "주입할 것"
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from config import settings
 from deps import get_weather_service  # noqa: F401  (테스트에서 main.get_weather_service 로 바꿔 끼웁니다)
 from routers import admin, agent, me, spots, system, tamra, topics, weather
+from services.ai_guard import AiLimitError
 from services.photos import PHOTO_DIR
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.2.0")
@@ -31,6 +33,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# AI 기능의 한도 · 거절(로그인은 401 로 따로). 화면이 다음 행동을 고르도록 code 와 retry_after(초)를 함께 줍니다.
+@app.exception_handler(AiLimitError)
+async def ai_limit(request: Request, error: AiLimitError):
+    headers = {"Retry-After": str(error.retry_after)} if error.retry_after else None
+    return JSONResponse(
+        status_code=error.status,
+        content={"detail": error.message, "code": error.code, "retry_after": error.retry_after},
+        headers=headers,
+    )
+
 
 # 샘플 사진은 우리 서버가 직접 내줍니다. (api/static/photos/S001.jpg → /photos/S001.jpg)
 app.mount("/photos", StaticFiles(directory=PHOTO_DIR), name="photos")

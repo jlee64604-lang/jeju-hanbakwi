@@ -41,6 +41,11 @@ class Settings:
     # 가상 모드에서 답하기 전에 기다리는 초(AI 가 읽는 시간 흉내). 0 ~ 10, 기본 1.5
     menu_decode_mock_delay = _seconds("MENU_DECODE_MOCK_DELAY", 1.5)
 
+    # AI 기능 남용 방지 — Cloudflare Turnstile(무료 봇 확인)의 비밀 키. 비워 두면 확인을 건너뜁니다(로컬 개발용).
+    turnstile_secret_key = _env("TURNSTILE_SECRET_KEY")
+    # 1분 제한에 IP 를 그대로 적지 않고 되돌릴 수 없게 바꿀(해시) 때 섞는 값. 아무 긴 글자면 됩니다.
+    rate_limit_salt = _env("RATE_LIMIT_SALT", "jeju-hanbakwi")
+
     # 한국관광공사 TourAPI (데이터 가져오기 도구에서만 씁니다)
     tour_api_key = _env("TOUR_API_KEY")
     tour_api_base = _env("TOUR_API_BASE", "https://apis.data.go.kr/B551011/KorService2").rstrip("/")

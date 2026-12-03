@@ -112,7 +112,7 @@ class MockReader:
         self._lock = threading.Lock()
         self._sleep = sleep
 
-    def __call__(self, image_b64: str, media_type: str, delay: float = 0.0) -> str:
+    def __call__(self, image_b64: str, media_type: str, delay: float = 0.0, api_key: str | None = None) -> str:
         with self._lock:
             self.calls += 1
             turn = self.calls

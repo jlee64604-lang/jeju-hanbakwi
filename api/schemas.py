@@ -256,6 +256,7 @@ class Status(BaseModel):
     spots: int | None = None
     ai: Literal["ai", "rule"]
     login: Literal["on", "off"]
+    bot_check: Literal["on", "off"] = "off"   # AI 기능의 Turnstile 봇 확인을 하는지
     photos: int
 
 
@@ -505,7 +506,7 @@ class TamraOracleRequest(BaseModel):
     flavor: Literal["citrus", "grain", "nutty"] | None = None
     scene: Literal["east", "halla", "west"] | None = None
     pace: Literal["deep", "balance"] | None = None
-    note: str = Field(default="", max_length=200)
+    note: str = Field(default="", max_length=500)   # services/ai_guard.MAX_CHAT_CHARS 와 같게
     item_ids: list[str] | None = Field(default=None, min_length=1, max_length=30)
     lang: Literal["ko", "en", "zh"] = "ko"
 
@@ -575,3 +576,11 @@ class MenuDecodeResult(BaseModel):
     mode: Literal["ai", "mock"] = "ai"   # mock = 가상 모드(AI 를 부르지 않은 샘플 결과)
     kind: Literal["menu", "food"]        # 메뉴판 · 음식 사진
     items: list[MenuLine]
+
+
+class AiQuota(BaseModel):
+    """오늘 무료 AI 이용 현황(GET /tamra/ai-quota)."""
+    limit: int
+    used: int
+    remaining: int
+    resets_at: str    # 다시 채워지는 때(한국 자정, ISO 시각)

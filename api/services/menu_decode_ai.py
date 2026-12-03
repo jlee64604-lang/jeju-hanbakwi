@@ -1,14 +1,12 @@
 """메뉴판 사진 읽기의 AI 부분 — Google Gemini(무료 키)에게 사진을 한 번 보여 주고 묻습니다.
 
-- 키는 서버 환경변수 GEMINI_API_KEY 에서만 읽습니다(config.settings). 화면으로는 절대 보내지 않습니다.
+- Gemini 를 부르는 일은 공통 모듈(services/gemini.py)이 합니다. 여기는 무엇을 · 어떤 모양으로 물을지만 적습니다.
 - 답은 JSON 모양(READ_SCHEMA)으로만 받게 하고, 모양 검사는 services/menu_decode.parse_read 가 한 번 더 합니다.
 - 메뉴가 사전에 있는지는 AI 에게 묻지 않습니다. AI 는 읽기만 하고, 비교는 서버(services/menu_match.py)가 합니다.
 - 사진은 이 요청에만 쓰고 저장하지도, 로그에 남기지도 않습니다.
 """
 
-import base64
-
-from config import settings
+from services import gemini
 from services.menu_decode import AIUnavailable
 
 TIMEOUT_MS = 30_000  # 배포 서버(Vercel)의 함수 시간 안에 끝나게
@@ -39,24 +37,18 @@ READ_SCHEMA = {
 }
 
 
-def ask_gemini_menu(image_b64: str, media_type: str) -> str:
-    """Gemini 에게 사진을 보여 주고 읽은 결과(JSON 글)를 돌려받습니다. 연결 · 키 · 한도 문제는 AIUnavailable."""
-    from google import genai
-    from google.genai import types
-
-    client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=TIMEOUT_MS))
-    config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
-        response_mime_type="application/json",
-        response_json_schema=READ_SCHEMA,
-        temperature=0,  # 옮겨 적기라 매번 같은 답이 나오게
-        thinking_config=types.ThinkingConfig(thinking_level="low"),  # 글자 읽기라 깊이 생각할 일이 적음(빠르고 쌈)
-    )
-    photo = types.Part.from_bytes(data=base64.b64decode(image_b64), mime_type=media_type)
+def ask_gemini_menu(image_b64: str, media_type: str, api_key: str | None = None) -> str:
+    """Gemini 에게 사진을 보여 주고 읽은 결과(JSON 글)를 돌려받습니다. 연결 · 키 · 한도 문제는 AIUnavailable.
+    api_key 는 사용자 개인 키(없으면 서버 공통 키)."""
     try:
-        response = client.models.generate_content(
-            model=settings.gemini_model, contents=[photo, "이 사진을 규칙대로 옮겨 적어 주세요."], config=config,
+        text, _usage = gemini.ask_json(
+            system=SYSTEM_PROMPT,
+            contents=[gemini.image_part(image_b64, media_type), "이 사진을 규칙대로 옮겨 적어 주세요."],  # 사진이 먼저
+            schema=READ_SCHEMA,
+            temperature=0,  # 옮겨 적기라 매번 같은 답이 나오게
+            timeout_ms=TIMEOUT_MS,
+            api_key=api_key,
         )
-    except Exception as error:  # 키 · 무료 한도(429) · AI 서버 · 시간 초과 — 어떤 실패든 화면은 "잠시 뒤 다시"(502)
+    except gemini.GeminiError as error:
         raise AIUnavailable() from error
-    return response.text or ""
+    return text

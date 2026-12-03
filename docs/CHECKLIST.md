@@ -767,3 +767,18 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 자동 테스트 | ✅ pytest 296건(비교 18건: 이름 · 별칭 · 괄호 · 띄어쓰기 · 품은 이름 · 후보 순서 · 최대 3개 · 추측 · 실패 · 기준값 바꾸기 / 메뉴판 읽기 28건: 3가지 결과 · 음식 · 422 일곱 경우 · 502 · 사진 검사 · Gemini 요청 모양 · 가상 모드) |
 | 로컬 | ✅ 8001 가상 모드: 세 장면이 차례로 — 몸국 · 궤기국수 · 돔베고기 (중) ✅, 전복밥 🤔(전복죽 · 전복구이), 한라산 짜장면 ❌ / 음식 🤔(고기국수) / 422 |
 | ⏳ 확인 못 한 것 | 진짜 Gemini 로 실제 사진 읽기 — `GEMINI_API_KEY` 가 비어 있음. 화면 표시는 ③ · ④ |
+
+## AI 기능 공통 규칙 — 서버: 로그인 · 무료 횟수 · 개인 키 · 남용 방지 (2026-12-03)
+
+AI 신탁 플래너 · 메뉴판 읽기가 같은 규칙을 지나게 했습니다(브랜치 `claude/tamra-api`). Gemini 부르기는 공통 모듈 `services/gemini.py` 하나로 모았습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 공통 모듈 | `services/gemini.py` — `ask_json`(JSON 글 + 사용량) · `image_part` · `GeminiError`(어떤 실패든 하나로, 원래 오류는 붙이지 않아 키가 로그에 남지 않음) · 개인 키 `api_key`. 메뉴 디코더 · AI 신탁이 이것으로 부름, AI 일정은 토큰 세기만 함께 씀 |
+| 규칙 상수 | `services/ai_guard.py` 맨 위 — `FREE_DAILY_LIMIT` 5(두 기능 합산, 한국 자정에 다시 채움) · `USER_PER_MINUTE` 5 · `IP_PER_MINUTE` 10 · `MAX_CHAT_CHARS` 500 |
+| 공통 문 | `deps.guard_ai`: 로그인(401) → 이용 정지(403) → Origin(403 `bad_origin`, Origin 없는 앱 요청은 통과) → Turnstile(403 `bot_check_failed`, `TURNSTILE_SECRET_KEY` 없으면 건너뜀) → 1분 제한(429 `rate_limited`). 한도 응답에 `code` · `retry_after` |
+| 무료 횟수 | 서버 공통 키로 부를 때만 검사(429 `quota_exhausted` + 개인 키 안내), 200 일 때만 차감. AI 실패 · 422 · 규칙으로 넘어간 신탁 · 개인 키는 차감 안 함. `GET /tamra/ai-quota` |
+| DB | `007_ai_quota.sql` — `ai_quota_daily`(사용자 id · 날짜 · 횟수), `ai_rate_events`(사용자 id 또는 IP 해시 · 시각, 10분 뒤 지움), `ai_quota_add` 함수 |
+| 자동 테스트 | ✅ pytest 323건(새: 공통 모듈 8 · 규칙 19 — 로그인 · 합산 5회 · 사람마다 · 상수 3 → 4회째 차단 · 자정 · 실패 시 차감 안 함 · 개인 키 · 1분 제한 · IP 해시 · Origin · Turnstile · 500자) |
+| 로컬 | ✅ Docker DB 에 007 실행 → 실제 DB 함수로 횟수 더하기 · 1분 기록 · 현황(시험 기록은 지움). 서버 8001: 로그인 없으면 세 주소 401, `/status` 에 `bot_check`, 아카이브는 로그인 없이 200 |
+| ⏳ 확인 못 한 것 | 로그인한 상태의 실제 흐름(로컬 웹에 Supabase 로그인 설정 없음 — 웹 단계에서), 진짜 Gemini(키 없음), 클라우드 DB 에 007 실행(코드를 올리기 전에) |
