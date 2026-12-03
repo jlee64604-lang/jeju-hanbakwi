@@ -24,6 +24,10 @@ type Planner = {
   oracleRequest: (answers: Record<string, string | null>, note: string, lang: string) => Record<string, unknown> | null;
   listRequest: (list: Item[], note: string, lang: string) => { item_ids: string[]; note: string; lang: string } | null;
   dayMaps: (day: { slots: { item_id: string }[] }, items: Record<string, Item>) => { url: string | null; count: number; skipped: number };
+  PHOTO_MAX_SIDE: number;
+  fitSize: (width: number, height: number, max?: number) => { width: number; height: number };
+  menuDecodeRequest: (dataUrl: string) => { image: string; media_type: string } | null;
+  menuErrorKey: (status: number) => string;
 };
 
 let P: Planner;
@@ -152,5 +156,36 @@ describe("AI 신탁 플래너 요청 만들기", () => {
     const r = P.dayMaps({ slots: [{ item_id: "food-momguk" }, { item_id: "nope" }, { item_id: "place-udo" }] }, { "place-udo": udo, "food-momguk": momguk });
     expect(r.count).toBe(2);
     expect(r.url).toContain("travelmode=transit");
+  });
+});
+
+
+describe("메뉴판 사진 읽기", () => {
+  it("긴 변을 1500px 로 같은 비율로 줄인다", () => {
+    expect(P.PHOTO_MAX_SIDE).toBe(1500);
+    expect(P.fitSize(4032, 3024)).toEqual({ width: 1500, height: 1125 }); // 가로 사진
+    expect(P.fitSize(3024, 4032)).toEqual({ width: 1125, height: 1500 }); // 세로 사진
+  });
+  it("작은 사진은 키우지 않는다", () => {
+    expect(P.fitSize(800, 600)).toEqual({ width: 800, height: 600 });
+    expect(P.fitSize(1500, 20)).toEqual({ width: 1500, height: 20 });
+  });
+  it("이상한 크기도 1px 아래로는 안 내려간다", () => {
+    expect(P.fitSize(0, 0)).toEqual({ width: 1, height: 1 });
+    expect(P.fitSize(30000, 10)).toEqual({ width: 1500, height: 1 });
+  });
+  it("JPEG data URL 만 요청 본문으로 바꾼다", () => {
+    expect(P.menuDecodeRequest("data:image/jpeg;base64,/9j/AAAA")).toEqual({ image: "/9j/AAAA", media_type: "image/jpeg" });
+    expect(P.menuDecodeRequest("data:image/png;base64,iVBOR")).toBeNull();
+    expect(P.menuDecodeRequest("data:,")).toBeNull();
+    expect(P.menuDecodeRequest("")).toBeNull();
+  });
+  it("서버 응답 코드 → 화면 문구", () => {
+    expect(P.menuErrorKey(422)).toBe("scanRetake");
+    expect(P.menuErrorKey(413)).toBe("scanTooLarge");
+    expect(P.menuErrorKey(503)).toBe("scanNotReady");
+    expect(P.menuErrorKey(502)).toBe("scanAiDown");
+    expect(P.menuErrorKey(0)).toBe("scanOffline");
+    expect(P.menuErrorKey(500)).toBe("scanOffline");
   });
 });

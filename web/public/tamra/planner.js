@@ -128,8 +128,34 @@
     return mapsUrl(day.slots.map((s) => items[s.item_id]).filter(Boolean).map(snapshot));
   }
 
+  // ───────── 메뉴판 사진 읽기 (POST /tamra/menu-decode) ─────────
+  const PHOTO_MAX_SIDE = 1500; // 긴 변 1500px 이하로 줄여 보냄 (Vercel 요청 크기 4.5MB 제한 대비)
+
+  /** 사진 크기 → 줄인 크기. 긴 변이 max 이하가 되게 같은 비율로 줄이고, 원래 작으면 그대로(키우지 않음). */
+  function fitSize(width, height, max = PHOTO_MAX_SIDE) {
+    const w = Math.max(1, Math.round(Number(width) || 1)), h = Math.max(1, Math.round(Number(height) || 1));
+    const scale = Math.min(1, max / Math.max(w, h));
+    return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+  }
+
+  /** canvas.toDataURL("image/jpeg") 의 결과 → 서버 요청 본문. JPEG data URL 이 아니면 null. */
+  function menuDecodeRequest(dataUrl) {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+    return m ? { image: m[1], media_type: "image/jpeg" } : null;
+  }
+
+  /** 서버의 응답 코드 → 화면에 보일 문구 이름. 0 은 서버에 닿지 못함(꺼짐 · 네트워크). */
+  function menuErrorKey(status) {
+    if (status === 422) return "scanRetake";   // 메뉴판을 다시 찍어 주세요 (못 읽음 · 사진이 아님)
+    if (status === 413) return "scanTooLarge";
+    if (status === 503) return "scanNotReady"; // 서버에 AI 키가 없음
+    if (status === 502) return "scanAiDown";
+    return "scanOffline";
+  }
+
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, listRequest, dayMaps,
+    PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

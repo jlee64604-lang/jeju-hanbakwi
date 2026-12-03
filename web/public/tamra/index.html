@@ -219,6 +219,16 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .dish p b { color: var(--gold); }
 .dish .pair { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
 .dish .btn { margin-top: auto; }
+/* 메뉴판 사진 읽기 — 디자인은 최소한으로 */
+.menu-scan { margin-top: 20px; padding: 22px; display: grid; gap: 12px; justify-items: start; }
+.menu-scan .hint { margin: 0; color: var(--muted); font-size: 14px; }
+.menu-scan input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; } /* 버튼이 대신 눌러 줌 */
+.menu-scan .btn[disabled] { opacity: .6; cursor: wait; }
+#menuResult { width: 100%; }
+.menu-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.menu-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.menu-list .price { color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.menu-list .price.none { color: var(--muted); }
 
 /* 디지털 패스포트 */
 .passport { padding: 30px; border: 1px solid rgb(230 183 98 / .45); background: radial-gradient(600px 240px at 100% 0, rgb(230 183 98 / .12), transparent 70%), var(--surface); }
@@ -435,6 +445,13 @@ footer p { margin: 2px 0; }
         <p class="lead" data-t="decLead"></p>
       </div>
       <div class="dishes" id="dishes"></div>
+      <div class="card menu-scan" id="menuScan">
+        <p class="hint" data-t="scanHint"></p>
+        <button type="button" class="btn btn-grad" id="menuShot"><span aria-hidden="true">📷</span> <span data-t="scanBtn"></span></button>
+        <!-- 휴대폰에서는 카메라가 바로 열림(capture). 고른 사진은 브라우저에서 줄여 보내고 어디에도 저장하지 않음 -->
+        <input type="file" id="menuPhoto" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+        <div id="menuResult" role="status" aria-live="polite"></div>
+      </div>
     </div>
   </section>
 
@@ -522,7 +539,7 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-02"></script>
+<script src="/tamra/planner.js?v=2026-12-03"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -957,6 +974,31 @@ Object.assign(UI["zh-TW"], {
   soberTitle: "🧃 給駕駛人的無酒精選擇", skippedNote: (n) => `收藏中有 ${n} 個地點未排入行程（神話或時段不足）。`,
   seeOracleCourse: "查看守護神路線與護照",
   myPlanBtn: "✨ 用我的耽羅清單排行程", myPlanNote: "只用你 ☆ 收藏的地點排路線，也會參考上方 STEP 4 的條件。",
+});
+// 메뉴판 사진 읽기 문구 (세 언어). 메뉴 이름은 메뉴판에 적힌 글자 그대로 보여 줍니다.
+Object.assign(UI.ko, {
+  scanHint: "식당 메뉴판을 찍으면 AI 가 메뉴 이름과 가격을 읽어 드려요. (사진은 저장하지 않아요)",
+  scanBtn: "메뉴판 찍기", scanLoading: "신탁을 해독하는 중…", scanCount: (n) => `메뉴 ${n}개를 읽었어요`,
+  scanMock: "가상 결과 · AI 를 부르지 않은 샘플 메뉴예요", scanNoPrice: "가격 없음",
+  scanRetake: "메뉴판을 다시 찍어 주세요", scanTooLarge: "사진이 너무 커요. 다시 찍어 주세요.",
+  scanNotReady: "메뉴판 해독이 아직 준비되지 않았어요.", scanAiDown: "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+  scanOffline: "서버에 연결할 수 없어요.", scanBadPhoto: "이 사진을 열 수 없어요. 다른 사진으로 해 주세요.",
+});
+Object.assign(UI["zh-TW"], {
+  scanHint: "拍下餐廳菜單，AI 會幫你讀出菜名與價格。（照片不會被儲存）",
+  scanBtn: "拍攝菜單", scanLoading: "正在解讀神諭…", scanCount: (n) => `已讀出 ${n} 道菜`,
+  scanMock: "模擬結果・未使用 AI 的範例菜單", scanNoPrice: "未標價",
+  scanRetake: "請重新拍攝菜單", scanTooLarge: "照片太大，請重新拍攝。",
+  scanNotReady: "菜單解讀尚未準備好。", scanAiDown: "無法連線到 AI 伺服器，請稍後再試。",
+  scanOffline: "無法連線到伺服器。", scanBadPhoto: "無法開啟這張照片，請換一張試試。",
+});
+Object.assign(UI.en, {
+  scanHint: "Snap a restaurant menu and AI reads the dish names and prices for you. (Photos are not stored)",
+  scanBtn: "Snap a menu", scanLoading: "Decoding the oracle…", scanCount: (n) => `Read ${n} dishes`,
+  scanMock: "Mock result · sample menu, no AI used", scanNoPrice: "no price",
+  scanRetake: "Please retake the menu photo", scanTooLarge: "The photo is too large. Please retake it.",
+  scanNotReady: "Menu decoding isn’t ready yet.", scanAiDown: "Couldn’t reach the AI server. Please try again shortly.",
+  scanOffline: "Can’t reach the server.", scanBadPhoto: "Can’t open this photo. Please try another one.",
 });
 Object.assign(UI.en, {
   noteLabel: "STEP 4. Anything we should know? (optional)",
@@ -1568,7 +1610,67 @@ window.addEventListener("scrollend", updateCurrentNav); // 화면 그리기가 �
 window.addEventListener("resize", updateCurrentNav);
 document.querySelector("nav.links").addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) setCurrentNav(a.getAttribute("href").slice(1)); });
 
-function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); }
+// ───────── 메뉴판 사진 읽기: 사진 → 브라우저에서 줄이기 → 서버(POST /tamra/menu-decode) → 메뉴 이름 · 가격 ─────────
+// 사진은 줄이는 동안만 이 화면에 있고 저장하지 않습니다. 계산(크기 · 요청 · 오류 문구)은 planner.js.
+const menuScan = { status: "idle", items: [], mode: "ai", errorKey: "", seq: 0 };
+
+function loadPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad photo")); };
+    img.src = url;
+  });
+}
+async function shrinkPhoto(file) {
+  const img = await loadPhoto(file);
+  const { width, height } = P.fitSize(img.naturalWidth, img.naturalHeight); // 긴 변 1500px 이하
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+async function decodeMenuPhoto(file) {
+  const seq = ++menuScan.seq; // 늦게 온 앞 요청의 답은 버림(연달아 찍을 때)
+  Object.assign(menuScan, { status: "loading", items: [], errorKey: "" });
+  renderMenuScan();
+  let body = null;
+  try { body = P.menuDecodeRequest(await shrinkPhoto(file)); } catch (e) { body = null; }
+  let status = 0, json = null;
+  if (body) {
+    try {
+      const res = await fetch(`${await getApiBase()}/tamra/menu-decode`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      status = res.status;
+      json = await res.json().catch(() => null);
+    } catch (e) { status = 0; } // 서버가 꺼졌거나 네트워크 오류 — 화면은 멈추지 않음
+  }
+  if (seq !== menuScan.seq) return;
+  if (!body) Object.assign(menuScan, { status: "error", errorKey: "scanBadPhoto" });
+  else if (status === 200 && json && Array.isArray(json.items)) Object.assign(menuScan, { status: "done", items: json.items, mode: json.mode === "mock" ? "mock" : "ai" });
+  else Object.assign(menuScan, { status: "error", errorKey: P.menuErrorKey(status) });
+  renderMenuScan();
+}
+function renderMenuScan() {
+  $("#menuShot").disabled = menuScan.status === "loading";
+  const box = $("#menuResult");
+  if (menuScan.status === "idle") { box.innerHTML = ""; return; }
+  if (menuScan.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("scanLoading"))}</p>`; return; }
+  if (menuScan.status === "error") { box.innerHTML = `<div class="state error" style="margin:0"><span>${esc(t(menuScan.errorKey))}</span></div>`; return; }
+  const rows = menuScan.items.map((x) => `<li><span lang="ko">${esc(x.original)}</span>${x.price
+    ? `<span class="price">${esc(x.price)}</span>` : `<span class="price none">${esc(t("scanNoPrice"))}</span>`}</li>`).join("");
+  box.innerHTML = `${menuScan.mode === "mock" ? `<p class="note" style="margin:0">🧪 ${esc(t("scanMock"))}</p>` : ""}
+    <p style="margin:4px 0 0;font-weight:700">${esc(t("scanCount")(menuScan.items.length))}</p>
+    <ol class="menu-list">${rows}</ol>`;
+}
+$("#menuShot").addEventListener("click", () => $("#menuPhoto").click());
+$("#menuPhoto").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ""; // 같은 사진을 다시 골라도 change 가 다시 일어나게
+  if (file) decodeMenuPhoto(file);
+});
+
+function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); }
 renderAll();
 loadArchive();
 updateCurrentNav();
