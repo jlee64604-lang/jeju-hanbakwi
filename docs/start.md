@@ -23,8 +23,8 @@
 
 | 조각 | 로컬 주소 | 배포 주소 |
 |---|---|---|
-| 서버 (`api/`) | `http://localhost:8000` (눌러 보는 문서: `/docs`, 상태: `/status`) | `https://jeju-hanbakwi-api.vercel.app` |
-| 웹 (`web/`) | `http://localhost:3000` | `https://jeju-hanbakwi-web.vercel.app` |
+| 서버 (`api/`) | `http://localhost:8000` (눌러 보는 문서: `/docs`, 상태: `/status`) | `https://jeju-hanbakwi-api-jlee.vercel.app` |
+| 웹 (`web/`) | `http://localhost:3000` | `https://jeju-hanbakwi-jlee64604-5451.vercel.app` |
 | 앱 (`app/`) | 에뮬레이터 안에서 서버는 `http://10.0.2.2:8000` | 설치 파일을 직접 만들어 설치 |
 | DB | Docker `http://localhost:54321` | Supabase 프로젝트 |
 
@@ -36,7 +36,7 @@
 
 ### 웹
 
-브라우저에서 `https://jeju-hanbakwi-web.vercel.app` 을 엽니다. 설치할 것이 없습니다.
+브라우저에서 `https://jeju-hanbakwi-jlee64604-5451.vercel.app` 을 엽니다. 설치할 것이 없습니다.
 
 - 홈 · 탐색 · 상세 · AI 플래너는 로그인 없이 됩니다.
 - 찜 · 일정 저장은 "내 여행"에서 **구글로 로그인**한 뒤에 됩니다. 구글 동의 화면이 "테스트 중"인 동안에는 테스트 사용자로 넣어 둔 계정만 로그인됩니다([배포 안내](deploy.md) 4-2).
@@ -49,7 +49,7 @@
 
 ```bash
 cd app
-flutter build apk --debug --dart-define=API_URL=https://jeju-hanbakwi-api.vercel.app --dart-define=SUPABASE_URL=https://<프로젝트>.supabase.co --dart-define=SUPABASE_ANON_KEY=<공개 키>
+flutter build apk --debug --dart-define=API_URL=https://jeju-hanbakwi-api-jlee.vercel.app --dart-define=SUPABASE_URL=https://<프로젝트>.supabase.co --dart-define=SUPABASE_ANON_KEY=<공개 키>
 ```
 
 ```bash
