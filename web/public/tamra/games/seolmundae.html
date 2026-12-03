@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>설문대할망 타워 디펜스 · 탐라 수호전</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif KR', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(217, 119, 6, 0.12), transparent 46%),
+        radial-gradient(circle at 84% 88%, rgba(14, 165, 233, 0.12), transparent 46%),
+        #111518;
+      color: #f1f5f9;
+    }
+
+    .font-myth {
+      font-family: var(--font-serif);
+    }
+
+    .panel-stone {
+      background: linear-gradient(180deg, rgba(28, 33, 39, 0.96) 0%, rgba(20, 24, 29, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 40px rgba(0, 0, 0, 0.48);
+    }
+
+    .tower-card {
+      background: linear-gradient(165deg, #242b33 0%, #191e24 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tower-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .tower-card.selected {
+      background: linear-gradient(165deg, rgba(217, 119, 6, 0.28) 0%, rgba(120, 53, 15, 0.35) 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 8px 18px rgba(245, 158, 11, 0.25);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      touch-action: manipulation;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       1. 시작 화면 (설문대할망 타워 디펜스 타이틀 & 스테이지 진입)
+       ===================================================================== -->
+  <section id="startScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-xl rounded-3xl panel-stone p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold">
+        <span>탐라 신화 미니게임</span>
+        <span>·</span>
+        <span>거신 창세 설화</span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-stone-700 via-stone-800 to-amber-900 border border-amber-400/40 shadow-lg flex flex-col items-center justify-center text-amber-100">
+          <span class="text-[10px] font-bold text-amber-300">창세</span>
+          <span class="text-2xl leading-none my-0.5">🌋</span>
+          <span class="text-[10px] font-extrabold">설문대</span>
+        </div>
+        <h1 class="font-myth text-2xl sm:text-3xl font-black text-white tracking-tight pt-1">
+          설문대할망 · 탐라 수호전
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300/90 max-w-md mx-auto leading-relaxed">
+          치마폭에 흙과 현무암을 날라 섬을 빚어낸 거신 설문대할망과 함께
+          <strong class="text-amber-300">현무암·오름·갯돌·거신 타워</strong>를 세워 거친 해풍과 재앙의 무리로부터 한라 성소를 지켜내세요!
+        </p>
+      </div>
+
+      <!-- 현재 진행 요약 -->
+      <div class="grid grid-cols-3 gap-2.5 bg-black/35 p-3.5 rounded-2xl border border-white/10 text-xs">
+        <div>
+          <div class="text-slate-400">해금 전장</div>
+          <div id="startUnlockedText" class="text-base font-extrabold text-amber-300 mt-0.5">1 / 10단계</div>
+        </div>
+        <div>
+          <div class="text-slate-400">누적 수호점</div>
+          <div id="startTotalScoreText" class="text-base font-extrabold text-emerald-300 mt-0.5">0점</div>
+        </div>
+        <div>
+          <div class="text-slate-400">주신 여권</div>
+          <div id="startStampText" class="text-base font-extrabold text-slate-300 mt-0.5">미획득</div>
+        </div>
+      </div>
+
+      <!-- 메인 액션 버튼 -->
+      <div class="space-y-2.5 pt-1">
+        <button
+          id="btnStartContinue"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-amber-950/60 transition"
+        >
+          이어서 출진하기 (1단계 시작)
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="btnStartSelectStage"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-slate-100 transition"
+          >
+            1~10단계 전장 선택
+          </button>
+          <button
+            id="btnStartPassport"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs sm:text-sm font-bold text-amber-200 transition"
+          >
+            주신 여권 확인
+          </button>
+        </div>
+      </div>
+
+      <!-- 사운드 설정 미리보기 -->
+      <div class="flex items-center justify-center gap-4 pt-1 text-xs text-slate-400">
+        <button id="btnStartToggleBgm" type="button" class="inline-flex items-center gap-1.5 hover:text-amber-300 transition">
+          <span id="startBgmIcon">🎵</span>
+          <span id="startBgmLabel">배경음악: 켜짐</span>
+        </button>
+        <span>|</span>
+        <button id="btnStartToggleSfx" type="button" class="inline-flex items-center gap-1.5 hover:text-amber-300 transition">
+          <span id="startSfxIcon">🔊</span>
+          <span id="startSfxLabel">효과음: 켜짐</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. 인게임 화면 (상단 바 + HUD + 전장 캔버스 + 타워 건설 패널)
+       ===================================================================== -->
+  <div id="gameScreen" class="hidden flex-1 flex-col">
+    <!-- 상단 내비게이션 바 -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0e1216]/85 border-b border-white/10 px-3 py-2 sm:px-6">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <!-- 좌측: 시작화면 복귀 & 타이틀 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="btnGoHome"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-xs font-bold text-slate-100 transition"
+            title="시작 화면으로 돌아가기"
+          >
+            <span>🏠</span>
+            <span>시작화면</span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 font-myth font-bold text-xs">
+              할망
+            </span>
+            <h2 class="font-myth text-sm font-bold text-white">
+              설문대할망 · 탐라 수호전
+            </h2>
+          </div>
+        </div>
+
+        <!-- 우측: 배속 / BGM / 효과음 / 일시정지 버튼 -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="btnSpeed"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-xs font-extrabold text-sky-200 transition"
+            title="전투 속도 전환 (1배속 / 2배속)"
+          >
+            ⏩ 1x
+          </button>
+
+          <button
+            id="btnToggleBgm"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-200 transition flex items-center gap-1"
+            title="배경음악 켜기/끄기"
+          >
+            <span id="bgmIcon">🎵</span>
+            <span class="hidden sm:inline" id="bgmLabel">BGM ON</span>
+          </button>
+
+          <button
+            id="btnToggleSfx"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs font-bold text-amber-200 transition flex items-center gap-1"
+            title="효과음 켜기/끄기"
+          >
+            <span id="sfxIcon">🔊</span>
+            <span class="hidden sm:inline" id="sfxLabel">효과음 ON</span>
+          </button>
+
+          <button
+            id="btnPause"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 border border-rose-400/40 text-xs font-extrabold text-rose-200 transition flex items-center gap-1"
+          >
+            <span>⏸</span>
+            <span>일시정지</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 메인 플레이 영역 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-2.5 sm:px-6 sm:py-3.5 flex flex-col gap-2.5">
+      <!-- 상단 HUD 5칸 -->
+      <section class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <!-- 전장 단계 -->
+        <button
+          id="btnStageSelect"
+          type="button"
+          class="col-span-2 sm:col-span-1 flex items-center justify-between px-3 py-2 rounded-xl bg-black/35 hover:bg-black/50 border border-white/15 text-left transition"
+        >
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">전장 단계</div>
+            <div id="hudStage" class="font-myth text-sm sm:text-base font-bold text-amber-300">1단계 · 성산의 해안</div>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-md bg-white/10 text-white font-medium">선택 ▾</span>
+        </button>
+
+        <!-- 웨이브 진행 -->
+        <div class="px-3 py-2 rounded-xl bg-black/35 border border-white/15 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">시련 웨이브</div>
+            <div id="hudWave" class="text-sm sm:text-base font-extrabold text-white tabular-nums">1 / 5 파</div>
+          </div>
+          <button
+            id="btnNextWave"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-[11px] font-extrabold text-white shadow transition"
+          >
+            출격 ▶
+          </button>
+        </div>
+
+        <!-- 흙·돌 자원 -->
+        <div class="px-3 py-2 rounded-xl bg-black/35 border border-white/15">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">흙 · 돌 (건설 자원)</div>
+          <div class="flex items-baseline justify-between">
+            <span id="hudStone" class="text-sm sm:text-base font-extrabold text-amber-300 tabular-nums">🪨 160</span>
+            <span id="hudScore" class="text-[11px] text-slate-300 tabular-nums">0점</span>
+          </div>
+        </div>
+
+        <!-- 성소 내구도 (생명력) -->
+        <div class="px-3 py-2 rounded-xl bg-black/35 border border-white/15">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">한라 성소 결계</div>
+          <div class="flex items-center justify-between">
+            <span id="hudLives" class="text-sm sm:text-base font-extrabold text-rose-400 tabular-nums">❤️ 15 / 15</span>
+            <span id="hudEnemiesLeft" class="text-[11px] text-sky-300 tabular-nums">남은 적: 0</span>
+          </div>
+        </div>
+
+        <!-- 설문대할망 권능 (치마폭 흙비 광역 스킬) -->
+        <button
+          id="btnGrandSkill"
+          type="button"
+          class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-600/35 to-orange-600/35 hover:from-amber-500/45 hover:to-orange-500/45 active:scale-95 border border-amber-400/50 text-left transition flex items-center justify-between"
+        >
+          <div>
+            <div class="text-[10px] font-bold text-amber-200">할망의 권능 · 치마폭 흙비</div>
+            <div id="hudSkillStatus" class="text-xs font-extrabold text-white">발동 준비 완료!</div>
+          </div>
+          <span class="text-xl">🌋</span>
+        </button>
+      </section>
+
+      <!-- 상태 안내 배너 -->
+      <div class="min-h-[26px] flex items-center justify-between px-3 py-1 rounded-lg bg-black/30 border border-white/10 text-xs">
+        <span id="bannerMessage" class="font-medium text-slate-200">아래에서 타워를 선택한 뒤, 전장의 풀밭·오름 타일을 눌러 배치하세요!</span>
+        <span class="text-[11px] text-amber-300/90 font-semibold shrink-0 ml-2 hidden sm:inline">✨ 오름 지형 배치 시 사거리 +20%</span>
+      </div>
+
+      <!-- 전장 캔버스 + 선택 타워 정보 오버레이 -->
+      <section class="relative flex items-center justify-center min-h-[270px] sm:min-h-[340px]">
+        <div id="canvasWrapper" class="panel-stone relative w-full h-[310px] sm:h-[380px] md:h-[420px] rounded-2xl p-1.5 sm:p-2 overflow-hidden">
+          <canvas id="battleCanvas"></canvas>
+
+          <!-- 배치된 타워 클릭 시 뜨는 강화/철거 플로팅 패널 -->
+          <div
+            id="towerActionPanel"
+            class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md rounded-2xl bg-slate-950/95 border border-amber-400/45 shadow-2xl p-3 flex items-center justify-between gap-2"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="inspectIcon" class="text-lg">🪨</span>
+                <span id="inspectTitle" class="font-bold text-xs sm:text-sm text-white truncate">현무암 투석기 Lv.1</span>
+              </div>
+              <div id="inspectStats" class="text-[11px] text-slate-300 mt-0.5 truncate">
+                공격력 28 · 사거리 2.6칸
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="btnUpgradeTower"
+                type="button"
+                class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition"
+              >
+                강화 (🪨 75)
+              </button>
+              <button
+                id="btnSellTower"
+                type="button"
+                class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold transition"
+              >
+                회수 (+40)
+              </button>
+              <button
+                id="btnCloseInspect"
+                type="button"
+                class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-300"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 하단 타워 건설 팔레트 (4종) -->
+      <section id="towerPalette" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <!-- JS에서 4종 타워 카드 동적 렌더링 -->
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       3. 일시정지 모달
+       ===================================================================== -->
+  <div id="pauseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl panel-stone p-6 text-center space-y-4">
+      <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+        PAUSED
+      </div>
+      <h2 class="font-myth text-2xl font-bold text-white">전투 일시정지</h2>
+      <p id="pauseStageInfo" class="text-xs text-slate-300">
+        1단계 진행 중 · 1 / 5 웨이브
+      </p>
+
+      <div class="space-y-2 pt-2">
+        <button
+          id="btnResume"
+          type="button"
+          class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs sm:text-sm font-extrabold text-white shadow-lg transition"
+        >
+          ▶ 전투 계속하기
+        </button>
+        <button
+          id="btnPauseRestart"
+          type="button"
+          class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-100 transition"
+        >
+          ↺ 현재 전장 처음부터 다시 하기
+        </button>
+        <button
+          id="btnPauseGoHome"
+          type="button"
+          class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-bold text-rose-200 transition"
+        >
+          🏠 시작 화면으로 돌아가기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. 스테이지 선택 모달 (1~10단계)
+       ===================================================================== -->
+  <div id="stageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="font-myth text-lg font-bold text-amber-300">탐라 수호 전장 · 1~10단계 선택</h2>
+          <p class="text-xs text-slate-400">해안에서 한라산 정상까지 10개의 시련 전장을 돌파하세요.</p>
+        </div>
+        <button id="btnCloseStageModal" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+          닫기 ✕
+        </button>
+      </div>
+
+      <div id="stageGrid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. 주신 여권 모달
+       ===================================================================== -->
+  <div id="passportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/30 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 class="font-myth text-lg font-bold text-amber-300">탐라 주신 여권 · 설문대할망 장</h2>
+        <button id="btnClosePassportModal" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">
+          닫기 ✕
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-gradient-to-br from-amber-500/15 via-stone-500/15 to-sky-500/15 border border-amber-400/30 flex items-center gap-4">
+        <div id="passportStampCircle" class="w-20 h-20 rounded-full border-2 border-dashed border-slate-500 flex flex-col items-center justify-center text-center shrink-0 bg-slate-950/60">
+          <span class="text-[10px] text-slate-400">STAMP</span>
+          <span id="passportStampText" class="font-myth text-xs font-bold text-slate-400 mt-0.5">미획득</span>
+        </div>
+        <div class="space-y-1">
+          <div class="text-sm font-bold text-white">탐라의 창세 거신 설문대할망</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            돌과 흙으로 섬을 빚어내고 거친 파도와 재앙을 막아낸 수호전 10단계를 완주하면 여권 스탬프가 각인됩니다.
+          </p>
+          <div id="passportProgressText" class="text-[11px] font-semibold text-amber-300 pt-1">
+            최고 도달: 1단계 / 10단계
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+        <span id="passportTotalScore">누적 수호점 합계: 0점</span>
+        <button id="btnResetSave" type="button" class="text-rose-300 hover:text-rose-200 underline">
+          저장 기록 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. 전투 결과 모달 (승리 / 패배)
+       ===================================================================== -->
+  <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-white/15 shadow-2xl p-6 text-center space-y-4">
+      <div id="resultBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+        VICTORY
+      </div>
+      <h2 id="resultTitle" class="font-myth text-2xl font-bold text-white">1단계 수호 성공!</h2>
+      <p id="resultDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+
+      <div id="resultStars" class="text-2xl tracking-widest text-amber-400">★★★</div>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-black/35 p-3 rounded-xl border border-white/10 text-xs">
+        <div>
+          <div class="text-slate-400">전장 수호 점수</div>
+          <div id="resultScore" class="text-base font-extrabold text-amber-300 mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-slate-400">잔여 결계 보너스</div>
+          <div id="resultBonus" class="text-base font-extrabold text-emerald-300 mt-0.5">+0</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="btnResultHome" type="button" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
+          시작화면
+        </button>
+        <button id="btnResultRetry" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+          다시 도전
+        </button>
+        <button id="btnResultNext" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-xs font-extrabold text-slate-950 shadow-lg transition">
+          다음 전장 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       게임 엔진 · 사운드 신디사이저(Web Audio API) · 타워 디펜스 로직
+       ===================================================================== -->
+  <!-- TAMRA 연결: 돌아가기 줄 · 학습용 안내 · 패스포트 스탬프 (games/tamra-link.js) -->
+  <script src="tamra-link.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------------------
+      // 1. Web Audio API 기반 웅장한 탐라 장구·대금풍 BGM & 타격 효과음 엔진
+      // -------------------------------------------------------------------
+      class GiantMythAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.bgmEnabled = true;
+          this.sfxEnabled = true;
+          this.bgmTimer = null;
+          this.bgmStep = 0;
+          this.isBgmPlaying = false;
+
+          // 웅장하고 결의에 찬 5음계 전장 멜로디 (D4, F4, G4, A4, C5, D5)
+          this.melodyPattern = [
+            { freq: 293.66, dur: 0.40 }, // D4
+            { freq: 293.66, dur: 0.20 }, // D4
+            { freq: 440.00, dur: 0.40 }, // A4
+            { freq: 392.00, dur: 0.40 }, // G4
+            { freq: 349.23, dur: 0.40 }, // F4
+            { freq: 293.66, dur: 0.40 }, // D4
+            { freq: 261.63, dur: 0.40 }, // C4
+            { freq: 293.66, dur: 0.60 }, // D4
+            { freq: 440.00, dur: 0.30 }, // A4
+            { freq: 523.25, dur: 0.30 }, // C5
+            { freq: 587.33, dur: 0.60 }, // D5
+            { freq: 523.25, dur: 0.30 }, // C5
+            { freq: 440.00, dur: 0.30 }, // A4
+            { freq: 392.00, dur: 0.60 }, // G4
+            { freq: 349.23, dur: 0.40 }, // F4
+            { freq: 293.66, dur: 0.60 }  // D4
+          ];
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        playDrumHit(freq = 110, dur = 0.28, vol = 0.08) {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + dur);
+
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        playWindNote(freq, dur, vol = 0.05) {
+          if (!this.ctx || !freq) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1150, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.18);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.22);
+        }
+
+        startBgm() {
+          if (!this.bgmEnabled) return;
+          this.ensureContext();
+          if (this.isBgmPlaying) return;
+
+          this.isBgmPlaying = true;
+          const tick = () => {
+            if (!this.isBgmPlaying || !this.bgmEnabled) return;
+            const note = this.melodyPattern[this.bgmStep % this.melodyPattern.length];
+            this.playWindNote(note.freq, note.dur * 1.1, 0.048);
+            if (this.bgmStep % 2 === 0) {
+              this.playDrumHit(this.bgmStep % 4 === 0 ? 118 : 88, 0.24, 0.065);
+            }
+            this.bgmStep += 1;
+            this.bgmTimer = setTimeout(tick, note.dur * 1000);
+          };
+          tick();
+        }
+
+        stopBgm() {
+          this.isBgmPlaying = false;
+          if (this.bgmTimer) {
+            clearTimeout(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+        }
+
+        // 효과음: 타워 건설/강화 (묵직한 돌 쌓는 소리)
+        playBuild() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+          this.playDrumHit(170, 0.16, 0.14);
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, now + 0.03);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.13);
+          gain.gain.setValueAtTime(0.09, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + 0.03);
+          osc.stop(now + 0.16);
+        }
+
+        // 효과음: 투사체 발사 (가볍고 빠른 바람/돌소리)
+        playShoot(type = 'stone') {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          if (type === 'wave') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(480, now);
+            osc.frequency.exponentialRampToValueAtTime(260, now + 0.08);
+          } else if (type === 'quake') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(55, now + 0.16);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.07);
+          }
+
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        // 효과음: 적 처치 (자원 획득 맑은 울림)
+        playKill() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(990, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+
+        // 효과음: 할망 권능 (치마폭 흙비 천둥/지진)
+        playGrandSkill() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+          this.playDrumHit(150, 0.45, 0.22);
+          setTimeout(() => this.playDrumHit(110, 0.5, 0.2), 110);
+          setTimeout(() => this.playDrumHit(85, 0.55, 0.18), 220);
+        }
+
+        // 효과음: 승리 팡파르
+        playVictory() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          [440, 523.25, 659.25, 880].forEach((freq, i) => {
+            const t = now + i * 0.09;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.13, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          });
+        }
+
+        // 효과음: 경고/결계 피격
+        playAlert() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(135, now + 0.18);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+      }
+
+      const audio = new GiantMythAudioEngine();
+
+      // -------------------------------------------------------------------
+      // 2. 타워 4종 데이터 정의 (설문대할망 신화 모티브)
+      // -------------------------------------------------------------------
+      const TOWER_TYPES = {
+        basalt: {
+          id: 'basalt',
+          name: '현무암 투석기',
+          short: '현무암',
+          icon: '🪨',
+          cost: 50,
+          range: 2.5,
+          damage: 28,
+          cooldown: 0.78,
+          color: '#a8a29e',
+          projectileColor: '#e7e5e4',
+          desc: '빠르게 현무암 돌덩이를 투척하는 기본 수호탑'
+        },
+        wave: {
+          id: 'wave',
+          name: '갯돌 파도막이',
+          short: '파도막이',
+          icon: '🌊',
+          cost: 70,
+          range: 2.35,
+          damage: 16,
+          cooldown: 0.9,
+          slowFactor: 0.52,
+          slowDuration: 2.1,
+          color: '#38bdf8',
+          projectileColor: '#7dd3fc',
+          desc: '물보라로 적의 이동 속도를 48% 둔화시킴'
+        },
+        oreum: {
+          id: 'oreum',
+          name: '오름 봉화대',
+          short: '봉화대',
+          icon: '🔥',
+          cost: 95,
+          range: 2.2,
+          damage: 22,
+          cooldown: 1.15,
+          splashRadius: 1.15,
+          buffAura: 0.18,
+          color: '#fb923c',
+          projectileColor: '#fdba74',
+          desc: '광역 불길 투척 + 주변 아군 공격력 18% 증폭'
+        },
+        giant: {
+          id: 'giant',
+          name: '거신의 발걸음',
+          short: '거신탑',
+          icon: '🗿',
+          cost: 130,
+          range: 2.0,
+          damage: 68,
+          cooldown: 1.75,
+          splashRadius: 1.45,
+          color: '#f59e0b',
+          projectileColor: '#fcd34d',
+          desc: '주변 전장에 묵직한 대지 충격파로 큰 광역 피해'
+        }
+      };
+
+      const TOWER_ORDER = ['basalt', 'wave', 'oreum', 'giant'];
+
+      // -------------------------------------------------------------------
+      // 3. 10개 전장(맵 그리드: 12열 × 7행) 정의
+      //    0: 건설 가능 풀밭 / 1: 적 이동 경로 / 2: 오름 고지대(사거리+20%) / 3: 시작점 / 4: 한라 성소(목표)
+      // -------------------------------------------------------------------
+      const COLS = 12;
+      const ROWS = 7;
+
+      const STAGE_MAPS = [
+        {
+          stage: 1,
+          title: '성산의 해안',
+          startStone: 160,
+          waves: 5,
+          grid: [
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [3,1,1,1,0,2,0,1,1,1,1,4],
+            [0,0,2,1,0,0,0,1,0,2,0,0],
+            [0,0,0,1,1,1,1,1,0,0,0,0],
+            [0,2,0,0,0,2,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 2,
+          title: '섭지코지 바람길',
+          startStone: 170,
+          waves: 5,
+          grid: [
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [3,1,1,0,0,1,1,1,1,0,0,0],
+            [0,0,1,0,2,1,0,2,1,0,0,0],
+            [0,0,1,1,1,1,0,0,1,1,1,4],
+            [0,2,0,0,0,0,0,0,0,2,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 3,
+          title: '우도 갯돌밭',
+          startStone: 180,
+          waves: 6,
+          grid: [
+            [3,1,1,1,1,0,0,0,0,0,0,0],
+            [0,0,2,0,1,0,2,1,1,1,1,0],
+            [0,0,0,0,1,0,0,1,0,2,1,0],
+            [0,0,0,0,1,1,1,1,0,0,1,0],
+            [0,0,2,0,0,0,0,0,0,0,1,4],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 4,
+          title: '거문오름 용암길',
+          startStone: 190,
+          waves: 6,
+          grid: [
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,1,1,1,1,0,0,1,1,1,4],
+            [0,0,1,2,0,1,0,2,1,0,0,0],
+            [3,1,1,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,2,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 5,
+          title: '비자림 숲길',
+          startStone: 200,
+          waves: 7,
+          grid: [
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [3,1,1,1,1,1,0,0,0,0,0,0],
+            [0,2,0,0,2,1,0,0,0,0,0,0],
+            [0,0,1,1,1,1,0,2,1,1,1,4],
+            [0,0,1,0,0,0,0,0,1,0,2,0],
+            [0,0,1,1,1,1,1,1,1,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 6,
+          title: '산방산 절벽',
+          startStone: 210,
+          waves: 7,
+          grid: [
+            [0,0,0,0,1,1,1,1,0,0,0,0],
+            [0,0,2,0,1,2,0,1,0,2,0,0],
+            [3,1,1,1,1,0,0,1,1,1,1,4],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,2,0,0,0,2,0,0,0,2,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 7,
+          title: '용머리 해안 협곡',
+          startStone: 220,
+          waves: 8,
+          grid: [
+            [3,1,1,0,0,0,0,0,0,1,1,4],
+            [0,2,1,0,0,2,0,0,0,1,2,0],
+            [0,0,1,1,1,1,1,1,1,1,0,0],
+            [0,0,0,0,2,0,0,2,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 8,
+          title: '중문 주상절리',
+          startStone: 230,
+          waves: 8,
+          grid: [
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,1,1,1,0,0,1,1,1,1,0,0],
+            [3,1,2,1,0,2,1,0,2,1,0,0],
+            [0,0,0,1,1,1,1,0,0,1,1,4],
+            [0,0,0,0,2,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 9,
+          title: '영실 기암괴석',
+          startStone: 245,
+          waves: 9,
+          grid: [
+            [0,0,1,1,1,0,0,1,1,1,0,0],
+            [0,0,1,2,1,0,2,1,2,1,0,0],
+            [3,1,1,0,1,1,1,1,0,1,1,4],
+            [0,0,0,0,0,2,0,0,0,0,0,0],
+            [0,2,0,0,0,0,0,0,0,2,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        },
+        {
+          stage: 10,
+          title: '한라산 백록담 성소',
+          startStone: 260,
+          waves: 10,
+          grid: [
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [3,1,1,0,0,1,1,1,0,0,0,0],
+            [0,2,1,0,2,1,2,1,0,2,0,0],
+            [0,0,1,1,1,1,0,1,1,1,1,4],
+            [0,0,0,2,0,0,0,0,0,2,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0,0,0]
+          ]
+        }
+      ];
+
+      // -------------------------------------------------------------------
+      // 4. 저장 데이터 관리 (localStorage)
+      // -------------------------------------------------------------------
+      const STORAGE_KEY = 'seolmundae_td_save_v1';
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return {
+              unlockedStage: 1,
+              bestScores: {},
+              bestStars: {},
+              stampUnlocked: false,
+              bgmEnabled: true,
+              sfxEnabled: true
+            };
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            unlockedStage: Math.min(10, Math.max(1, Number(parsed.unlockedStage) || 1)),
+            bestScores: parsed.bestScores || {},
+            bestStars: parsed.bestStars || {},
+            stampUnlocked: Boolean(parsed.stampUnlocked),
+            bgmEnabled: parsed.bgmEnabled !== false,
+            sfxEnabled: parsed.sfxEnabled !== false
+          };
+        } catch (err) {
+          return {
+            unlockedStage: 1,
+            bestScores: {},
+            bestStars: {},
+            stampUnlocked: false,
+            bgmEnabled: true,
+            sfxEnabled: true
+          };
+        }
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        } catch (err) {
+          // 무시
+        }
+      }
+
+      let saveData = loadSave();
+      audio.bgmEnabled = saveData.bgmEnabled;
+      audio.sfxEnabled = saveData.sfxEnabled;
+
+      // -------------------------------------------------------------------
+      // 5. 게임 상태 변수
+      // -------------------------------------------------------------------
+      const state = {
+        screen: 'start', // 'start' | 'game'
+        currentStage: saveData.unlockedStage,
+        mapGrid: [],
+        waypoints: [],
+        towers: [],
+        enemies: [],
+        projectiles: [],
+        particles: [],
+        selectedBuildType: 'basalt',
+        inspectedTower: null,
+        stone: 160,
+        lives: 15,
+        maxLives: 15,
+        score: 0,
+        wave: 0,
+        maxWaves: 5,
+        waveSpawning: false,
+        spawnQueue: [],
+        spawnTimer: 0,
+        skillCooldown: 0,
+        skillMaxCooldown: 22,
+        gameSpeed: 1,
+        isRunning: false,
+        isPaused: false,
+        lastFrameTime: 0,
+        animId: null
+      };
+
+      // -------------------------------------------------------------------
+      // 6. DOM 요소 참조
+      // -------------------------------------------------------------------
+      const dom = {
+        startScreen: document.getElementById('startScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        startUnlockedText: document.getElementById('startUnlockedText'),
+        startTotalScoreText: document.getElementById('startTotalScoreText'),
+        startStampText: document.getElementById('startStampText'),
+        btnStartContinue: document.getElementById('btnStartContinue'),
+        btnStartSelectStage: document.getElementById('btnStartSelectStage'),
+        btnStartPassport: document.getElementById('btnStartPassport'),
+        btnStartToggleBgm: document.getElementById('btnStartToggleBgm'),
+        startBgmIcon: document.getElementById('startBgmIcon'),
+        startBgmLabel: document.getElementById('startBgmLabel'),
+        btnStartToggleSfx: document.getElementById('btnStartToggleSfx'),
+        startSfxIcon: document.getElementById('startSfxIcon'),
+        startSfxLabel: document.getElementById('startSfxLabel'),
+
+        btnGoHome: document.getElementById('btnGoHome'),
+        btnSpeed: document.getElementById('btnSpeed'),
+        btnToggleBgm: document.getElementById('btnToggleBgm'),
+        bgmIcon: document.getElementById('bgmIcon'),
+        bgmLabel: document.getElementById('bgmLabel'),
+        btnToggleSfx: document.getElementById('btnToggleSfx'),
+        sfxIcon: document.getElementById('sfxIcon'),
+        sfxLabel: document.getElementById('sfxLabel'),
+        btnPause: document.getElementById('btnPause'),
+
+        pauseModal: document.getElementById('pauseModal'),
+        pauseStageInfo: document.getElementById('pauseStageInfo'),
+        btnResume: document.getElementById('btnResume'),
+        btnPauseRestart: document.getElementById('btnPauseRestart'),
+        btnPauseGoHome: document.getElementById('btnPauseGoHome'),
+
+        btnStageSelect: document.getElementById('btnStageSelect'),
+        hudStage: document.getElementById('hudStage'),
+        hudWave: document.getElementById('hudWave'),
+        btnNextWave: document.getElementById('btnNextWave'),
+        hudStone: document.getElementById('hudStone'),
+        hudScore: document.getElementById('hudScore'),
+        hudLives: document.getElementById('hudLives'),
+        hudEnemiesLeft: document.getElementById('hudEnemiesLeft'),
+        btnGrandSkill: document.getElementById('btnGrandSkill'),
+        hudSkillStatus: document.getElementById('hudSkillStatus'),
+        bannerMessage: document.getElementById('bannerMessage'),
+
+        canvasWrapper: document.getElementById('canvasWrapper'),
+        battleCanvas: document.getElementById('battleCanvas'),
+        towerPalette: document.getElementById('towerPalette'),
+
+        towerActionPanel: document.getElementById('towerActionPanel'),
+        inspectIcon: document.getElementById('inspectIcon'),
+        inspectTitle: document.getElementById('inspectTitle'),
+        inspectStats: document.getElementById('inspectStats'),
+        btnUpgradeTower: document.getElementById('btnUpgradeTower'),
+        btnSellTower: document.getElementById('btnSellTower'),
+        btnCloseInspect: document.getElementById('btnCloseInspect'),
+
+        stageModal: document.getElementById('stageModal'),
+        stageGrid: document.getElementById('stageGrid'),
+        btnCloseStageModal: document.getElementById('btnCloseStageModal'),
+
+        passportModal: document.getElementById('passportModal'),
+        btnClosePassportModal: document.getElementById('btnClosePassportModal'),
+        passportStampCircle: document.getElementById('passportStampCircle'),
+        passportStampText: document.getElementById('passportStampText'),
+        passportProgressText: document.getElementById('passportProgressText'),
+        passportTotalScore: document.getElementById('passportTotalScore'),
+        btnResetSave: document.getElementById('btnResetSave'),
+
+        resultModal: document.getElementById('resultModal'),
+        resultBadge: document.getElementById('resultBadge'),
+        resultTitle: document.getElementById('resultTitle'),
+        resultDesc: document.getElementById('resultDesc'),
+        resultStars: document.getElementById('resultStars'),
+        resultScore: document.getElementById('resultScore'),
+        resultBonus: document.getElementById('resultBonus'),
+        btnResultHome: document.getElementById('btnResultHome'),
+        btnResultRetry: document.getElementById('btnResultRetry'),
+        btnResultNext: document.getElementById('btnResultNext')
+      };
+
+      const ctx = dom.battleCanvas.getContext('2d');
+
+      // -------------------------------------------------------------------
+      // 7. 화면 전환 · 일시정지 · 사운드 UI 제어
+      // -------------------------------------------------------------------
+      function showStartScreen() {
+        stopGameLoop();
+        state.isRunning = false;
+        state.isPaused = false;
+        state.screen = 'start';
+        closePauseModal();
+        closeResultModal();
+        closeInspectPanel();
+        audio.stopBgm();
+
+        dom.gameScreen.classList.add('hidden');
+        dom.gameScreen.classList.remove('flex');
+        dom.startScreen.classList.remove('hidden');
+        dom.startScreen.classList.add('flex');
+
+        updateStartScreenSummary();
+      }
+
+      function enterBattleStage(stageNum) {
+        dom.startScreen.classList.add('hidden');
+        dom.startScreen.classList.remove('flex');
+        dom.gameScreen.classList.remove('hidden');
+        dom.gameScreen.classList.add('flex');
+
+        state.screen = 'game';
+        state.isPaused = false;
+        closePauseModal();
+        closeResultModal();
+        closeInspectPanel();
+
+        if (audio.bgmEnabled) {
+          audio.startBgm();
+        }
+        setupBattleStage(stageNum);
+      }
+
+      function pauseGame() {
+        if (!state.isRunning || state.isPaused) return;
+        state.isPaused = true;
+        audio.stopBgm();
+
+        const cfg = STAGE_MAPS[state.currentStage - 1];
+        dom.pauseStageInfo.textContent = `${cfg.stage}단계 (${cfg.title}) 진행 중 · ${state.wave} / ${state.maxWaves} 웨이브`;
+        dom.pauseModal.classList.remove('hidden');
+        dom.pauseModal.classList.add('flex');
+      }
+
+      function resumeGame() {
+        if (!state.isPaused) return;
+        state.isPaused = false;
+        state.lastFrameTime = performance.now();
+        closePauseModal();
+        if (audio.bgmEnabled && state.isRunning) {
+          audio.startBgm();
+        }
+      }
+
+      function closePauseModal() {
+        dom.pauseModal.classList.add('hidden');
+        dom.pauseModal.classList.remove('flex');
+      }
+
+      function updateStartScreenSummary() {
+        const totalBest = Object.values(saveData.bestScores).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        dom.startUnlockedText.textContent = `${saveData.unlockedStage} / 10단계`;
+        dom.startTotalScoreText.textContent = `${totalBest.toLocaleString()}점`;
+        dom.startStampText.textContent = saveData.stampUnlocked ? '획득 완료' : '미획득';
+        dom.startStampText.className = saveData.stampUnlocked
+          ? 'text-base font-extrabold text-amber-300 mt-0.5'
+          : 'text-base font-extrabold text-slate-300 mt-0.5';
+        dom.btnStartContinue.textContent = `이어서 출진하기 (${saveData.unlockedStage}단계 시작)`;
+      }
+
+      function syncAudioButtonsUI() {
+        dom.bgmIcon.textContent = audio.bgmEnabled ? '🎵' : '🔇';
+        dom.bgmLabel.textContent = audio.bgmEnabled ? 'BGM ON' : 'BGM OFF';
+        dom.btnToggleBgm.className = audio.bgmEnabled
+          ? 'px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-400 transition flex items-center gap-1';
+
+        dom.sfxIcon.textContent = audio.sfxEnabled ? '🔊' : '🔈';
+        dom.sfxLabel.textContent = audio.sfxEnabled ? '효과음 ON' : '효과음 OFF';
+        dom.btnToggleSfx.className = audio.sfxEnabled
+          ? 'px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-400 transition flex items-center gap-1';
+
+        dom.startBgmIcon.textContent = audio.bgmEnabled ? '🎵' : '🔇';
+        dom.startBgmLabel.textContent = audio.bgmEnabled ? '배경음악: 켜짐' : '배경음악: 꺼짐';
+        dom.startSfxIcon.textContent = audio.sfxEnabled ? '🔊' : '🔈';
+        dom.startSfxLabel.textContent = audio.sfxEnabled ? '효과음: 켜짐' : '효과음: 꺼짐';
+      }
+
+      function toggleBgmSetting() {
+        audio.bgmEnabled = !audio.bgmEnabled;
+        saveData.bgmEnabled = audio.bgmEnabled;
+        persistSave();
+        syncAudioButtonsUI();
+
+        if (audio.bgmEnabled) {
+          audio.ensureContext();
+          if (state.screen === 'game' && state.isRunning && !state.isPaused) {
+            audio.startBgm();
+          }
+        } else {
+          audio.stopBgm();
+        }
+      }
+
+      function toggleSfxSetting() {
+        audio.sfxEnabled = !audio.sfxEnabled;
+        saveData.sfxEnabled = audio.sfxEnabled;
+        persistSave();
+        syncAudioButtonsUI();
+        if (audio.sfxEnabled) {
+          audio.playBuild();
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 8. 전장 경로 추출 (시작점 3 -> 길 1 -> 성소 4 BFS 경로 추적)
+      // -------------------------------------------------------------------
+      function extractWaypoints(grid) {
+        let start = null;
+        let end = null;
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] === 3) start = { r, c };
+            if (grid[r][c] === 4) end = { r, c };
+          }
+        }
+
+        if (!start || !end) return [];
+
+        const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+        const parent = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        const queue = [start];
+        visited[start.r][start.c] = true;
+
+        const dirs = [
+          { dr: -1, dc: 0 },
+          { dr: 1, dc: 0 },
+          { dr: 0, dc: -1 },
+          { dr: 0, dc: 1 }
+        ];
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          if (curr.r === end.r && curr.c === end.c) break;
+
+          for (const d of dirs) {
+            const nr = curr.r + d.dr;
+            const nc = curr.c + d.dc;
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+            if (visited[nr][nc]) continue;
+            const cell = grid[nr][nc];
+            if (cell === 1 || cell === 4) {
+              visited[nr][nc] = true;
+              parent[nr][nc] = curr;
+              queue.push({ r: nr, c: nc });
+            }
+          }
+        }
+
+        const path = [];
+        let trace = end;
+        while (trace) {
+          path.unshift({ c: trace.c + 0.5, r: trace.r + 0.5 });
+          trace = parent[trace.r][trace.c];
+        }
+        return path;
+      }
+
+      // -------------------------------------------------------------------
+      // 9. 스테이지 초기화 및 웨이브 생성
+      // -------------------------------------------------------------------
+      function setupBattleStage(stageNum) {
+        const cfg = STAGE_MAPS[stageNum - 1];
+        state.currentStage = stageNum;
+        state.mapGrid = cfg.grid.map((row) => [...row]);
+        state.waypoints = extractWaypoints(state.mapGrid);
+        state.towers = [];
+        state.enemies = [];
+        state.projectiles = [];
+        state.particles = [];
+        state.inspectedTower = null;
+        state.stone = cfg.startStone;
+        state.lives = 15;
+        state.maxLives = 15;
+        state.score = 0;
+        state.wave = 0;
+        state.maxWaves = cfg.waves;
+        state.waveSpawning = false;
+        state.spawnQueue = [];
+        state.spawnTimer = 0;
+        state.skillCooldown = 0;
+        state.isRunning = true;
+        state.isPaused = false;
+
+        resizeCanvas();
+        renderTowerPalette();
+        closeInspectPanel();
+        updateHud();
+        setBanner(`${cfg.stage}단계 [${cfg.title}] 준비 완료! 타워를 배치한 뒤 [출격 ▶] 버튼을 누르세요.`);
+        startGameLoop();
+      }
+
+      function startNextWave() {
+        if (!state.isRunning || state.isPaused) return;
+        if (state.waveSpawning || state.enemies.length > 0) {
+          setBanner('현재 웨이브의 적들을 모두 물리친 뒤 다음 파도를 부를 수 있습니다!', 'amber');
+          return;
+        }
+        if (state.wave >= state.maxWaves) return;
+
+        state.wave += 1;
+        const stageScale = 1 + (state.currentStage - 1) * 0.24;
+        const waveScale = 1 + (state.wave - 1) * 0.22;
+        const count = 6 + state.wave * 2 + Math.floor(state.currentStage * 0.6);
+
+        const queue = [];
+        for (let i = 0; i < count; i++) {
+          let kind = 'wind'; // 해풍 정령 (기본)
+          if (state.wave >= 2 && i % 4 === 2) kind = 'swift'; // 돌개바람 (빠름)
+          if (state.wave >= 3 && i % 5 === 4) kind = 'golem'; // 현무암 거괴 (고체력)
+          if (state.wave === state.maxWaves && i === count - 1) kind = 'boss'; // 재앙의 거신 보스
+
+          let baseHp = 65;
+          let baseSpeed = 1.15;
+          let reward = 14;
+          let icon = '🌪️';
+          let color = '#38bdf8';
+          let radius = 0.26;
+
+          if (kind === 'swift') {
+            baseHp = 48;
+            baseSpeed = 1.75;
+            reward = 15;
+            icon = '💨';
+            color = '#a7f3d0';
+            radius = 0.22;
+          } else if (kind === 'golem') {
+            baseHp = 165;
+            baseSpeed = 0.78;
+            reward = 24;
+            icon = '👹';
+            color = '#f97316';
+            radius = 0.32;
+          } else if (kind === 'boss') {
+            baseHp = 520;
+            baseSpeed = 0.68;
+            reward = 65;
+            icon = '🐉';
+            color = '#f43f5e';
+            radius = 0.38;
+          }
+
+          const maxHp = Math.round(baseHp * stageScale * waveScale);
+          queue.push({
+            kind,
+            icon,
+            color,
+            radius,
+            hp: maxHp,
+            maxHp,
+            baseSpeed,
+            reward,
+            slowTimer: 0,
+            slowFactor: 1,
+            waypointIdx: 0,
+            x: state.waypoints[0].c,
+            y: state.waypoints[0].r
+          });
+        }
+
+        state.spawnQueue = queue;
+        state.waveSpawning = true;
+        state.spawnTimer = 0.1;
+        audio.playBuild();
+        updateHud();
+        setBanner(`제 ${state.wave}파 시련 시작! (총 ${count}기 출현)`, 'amber');
+      }
+
+      // -------------------------------------------------------------------
+      // 10. 타워 건설 · 강화 · 회수 & 설문대할망 권능 스킬
+      // -------------------------------------------------------------------
+      function renderTowerPalette() {
+        dom.towerPalette.innerHTML = '';
+        TOWER_ORDER.forEach((key) => {
+          const t = TOWER_TYPES[key];
+          const isSelected = state.selectedBuildType === key;
+          const canAfford = state.stone >= t.cost;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `tower-card rounded-xl p-2.5 text-left flex flex-col justify-between ${
+            isSelected ? 'selected' : ''
+          } ${!canAfford ? 'opacity-65' : ''}`;
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-lg sm:text-xl leading-none">${t.icon}</span>
+                <span class="font-bold text-xs sm:text-sm text-white truncate">${t.name}</span>
+              </div>
+              <span class="text-xs font-extrabold text-amber-300 shrink-0">🪨 ${t.cost}</span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-slate-300/85 mt-1 line-clamp-1">${t.desc}</p>
+          `;
+
+          btn.addEventListener('click', () => {
+            state.selectedBuildType = key;
+            closeInspectPanel();
+            renderTowerPalette();
+            setBanner(`[${t.name}] 선택됨 — 전장의 풀밭이나 오름 타일을 눌러 건설하세요.`);
+          });
+
+          dom.towerPalette.appendChild(btn);
+        });
+      }
+
+      function handleCanvasTap(clientX, clientY) {
+        if (!state.isRunning || state.isPaused) return;
+        const rect = dom.battleCanvas.getBoundingClientRect();
+        const cellW = rect.width / COLS;
+        const cellH = rect.height / ROWS;
+
+        const c = Math.floor((clientX - rect.left) / cellW);
+        const r = Math.floor((clientY - rect.top) / cellH);
+
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+
+        // 이미 타워가 있는 칸이면 선택하여 강화/회수 패널 열기
+        const existingTower = state.towers.find((tw) => tw.r === r && tw.c === c);
+        if (existingTower) {
+          openInspectPanel(existingTower);
+          return;
+        }
+
+        closeInspectPanel();
+
+        const tileType = state.mapGrid[r][c];
+        if (tileType !== 0 && tileType !== 2) {
+          audio.playAlert();
+          setBanner('적의 이동 길이나 성소 위에는 타워를 세울 수 없습니다!', 'amber');
+          return;
+        }
+
+        const spec = TOWER_TYPES[state.selectedBuildType];
+        if (!spec) return;
+
+        if (state.stone < spec.cost) {
+          audio.playAlert();
+          setBanner(`흙·돌 자원이 부족합니다! (필요: 🪨 ${spec.cost})`, 'amber');
+          return;
+        }
+
+        state.stone -= spec.cost;
+        const isHighland = tileType === 2; // 오름 고지대 보너스
+        const tower = {
+          id: `${r}_${c}_${Date.now()}`,
+          type: spec.id,
+          r,
+          c,
+          x: c + 0.5,
+          y: r + 0.5,
+          level: 1,
+          totalSpent: spec.cost,
+          damage: spec.damage,
+          range: isHighland ? +(spec.range * 1.2).toFixed(2) : spec.range,
+          cooldown: spec.cooldown,
+          timer: 0,
+          isHighland
+        };
+
+        state.towers.push(tower);
+        audio.playBuild();
+        spawnBurstParticles(tower.x, tower.y, '#fbbf24', 10);
+        renderTowerPalette();
+        updateHud();
+        setBanner(
+          isHighland
+            ? `오름 고지대에 [${spec.name}] 건설! 사거리 +20% 보너스가 적용됩니다.`
+            : `[${spec.name}] 건설 완료!`,
+          'emerald'
+        );
+      }
+
+      function openInspectPanel(tower) {
+        state.inspectedTower = tower;
+        const spec = TOWER_TYPES[tower.type];
+        const upgradeCost = Math.round(spec.cost * (0.75 + tower.level * 0.45));
+        const sellRefund = Math.round(tower.totalSpent * 0.65);
+
+        dom.inspectIcon.textContent = spec.icon;
+        dom.inspectTitle.textContent = `${spec.name} Lv.${tower.level}${tower.isHighland ? ' (오름)' : ''}`;
+        dom.inspectStats.textContent = `공격력 ${Math.round(tower.damage)} · 사거리 ${tower.range.toFixed(1)}칸`;
+
+        if (tower.level >= 4) {
+          dom.btnUpgradeTower.textContent = '최고 단계';
+          dom.btnUpgradeTower.disabled = true;
+          dom.btnUpgradeTower.classList.add('opacity-50');
+        } else {
+          dom.btnUpgradeTower.textContent = `강화 (🪨 ${upgradeCost})`;
+          dom.btnUpgradeTower.disabled = false;
+          dom.btnUpgradeTower.classList.remove('opacity-50');
+        }
+
+        dom.btnSellTower.textContent = `회수 (+${sellRefund})`;
+        dom.towerActionPanel.classList.remove('hidden');
+      }
+
+      function closeInspectPanel() {
+        state.inspectedTower = null;
+        dom.towerActionPanel.classList.add('hidden');
+      }
+
+      function upgradeInspectedTower() {
+        const tower = state.inspectedTower;
+        if (!tower || tower.level >= 4) return;
+        const spec = TOWER_TYPES[tower.type];
+        const upgradeCost = Math.round(spec.cost * (0.75 + tower.level * 0.45));
+
+        if (state.stone < upgradeCost) {
+          audio.playAlert();
+          setBanner(`강화에 필요한 흙·돌이 부족합니다! (필요: 🪨 ${upgradeCost})`, 'amber');
+          return;
+        }
+
+        state.stone -= upgradeCost;
+        tower.level += 1;
+        tower.totalSpent += upgradeCost;
+        tower.damage = Math.round(tower.damage * 1.38);
+        tower.range = +(tower.range + 0.18).toFixed(2);
+        tower.cooldown = Math.max(0.32, +(tower.cooldown * 0.92).toFixed(2));
+
+        audio.playBuild();
+        spawnBurstParticles(tower.x, tower.y, '#34d399', 14);
+        openInspectPanel(tower);
+        renderTowerPalette();
+        updateHud();
+        setBanner(`${spec.name} Lv.${tower.level} 강화 성공!`, 'emerald');
+      }
+
+      function sellInspectedTower() {
+        const tower = state.inspectedTower;
+        if (!tower) return;
+        const sellRefund = Math.round(tower.totalSpent * 0.65);
+        state.stone += sellRefund;
+        state.towers = state.towers.filter((t) => t.id !== tower.id);
+
+        audio.playBuild();
+        spawnBurstParticles(tower.x, tower.y, '#94a3b8', 8);
+        closeInspectPanel();
+        renderTowerPalette();
+        updateHud();
+        setBanner(`타워를 회수하여 🪨 ${sellRefund}을 돌려받았습니다.`);
+      }
+
+      function activateGrandSkill() {
+        if (!state.isRunning || state.isPaused) return;
+        if (state.skillCooldown > 0) {
+          audio.playAlert();
+          setBanner(`할망의 권능 재충전 중입니다 (${Math.ceil(state.skillCooldown)}초 남음).`, 'amber');
+          return;
+        }
+        if (state.enemies.length === 0) {
+          setBanner('전장에 적이 있을 때 치마폭 흙비를 내릴 수 있습니다.', 'amber');
+          return;
+        }
+
+        state.skillCooldown = state.skillMaxCooldown;
+        audio.playGrandSkill();
+
+        const skillDamage = 75 + state.currentStage * 22;
+        state.enemies.forEach((enemy) => {
+          enemy.hp -= skillDamage;
+          enemy.slowTimer = Math.max(enemy.slowTimer, 2.5);
+          enemy.slowFactor = 0.5;
+          spawnBurstParticles(enemy.x, enemy.y, '#f59e0b', 10);
+        });
+
+        cleanupDefeatedEnemies();
+        updateHud();
+        setBanner(`설문대할망의 권능 [치마폭 흙비] 발동! 전장의 모든 적에게 ${skillDamage} 피해 + 둔화!`, 'emerald');
+      }
+
+      // -------------------------------------------------------------------
+      // 11. 프레임 업데이트 (적 이동, 타워 사격, 투사체, 파티클)
+      // -------------------------------------------------------------------
+      function spawnBurstParticles(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 0.8 + Math.random() * 1.8;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.38 + Math.random() * 0.2,
+            maxLife: 0.55,
+            color,
+            size: 2.5 + Math.random() * 2.5
+          });
+        }
+      }
+
+      function cleanupDefeatedEnemies() {
+        const survivors = [];
+        for (const enemy of state.enemies) {
+          if (enemy.hp <= 0) {
+            state.stone += enemy.reward;
+            state.score += enemy.reward * 10;
+            audio.playKill();
+            spawnBurstParticles(enemy.x, enemy.y, enemy.color, 12);
+          } else {
+            survivors.push(enemy);
+          }
+        }
+        state.enemies = survivors;
+        renderTowerPalette();
+      }
+
+      function updateSimulation(dt) {
+        // 권능 쿨타임 감소
+        if (state.skillCooldown > 0) {
+          state.skillCooldown = Math.max(0, state.skillCooldown - dt);
+        }
+
+        // 적 스폰 큐 처리
+        if (state.waveSpawning) {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0 && state.spawnQueue.length > 0) {
+            const nextEnemy = state.spawnQueue.shift();
+            state.enemies.push(nextEnemy);
+            state.spawnTimer = 0.78;
+            if (state.spawnQueue.length === 0) {
+              state.waveSpawning = false;
+            }
+          }
+        }
+
+        // 적 이동 처리
+        const reachedEnd = [];
+        for (const enemy of state.enemies) {
+          if (enemy.slowTimer > 0) {
+            enemy.slowTimer -= dt;
+            if (enemy.slowTimer <= 0) enemy.slowFactor = 1;
+          }
+
+          const targetPt = state.waypoints[enemy.waypointIdx + 1];
+          if (!targetPt) {
+            reachedEnd.push(enemy);
+            continue;
+          }
+
+          const dx = targetPt.c - enemy.x;
+          const dy = targetPt.r - enemy.y;
+          const dist = Math.hypot(dx, dy);
+          const moveStep = enemy.baseSpeed * enemy.slowFactor * dt;
+
+          if (dist <= moveStep) {
+            enemy.x = targetPt.c;
+            enemy.y = targetPt.r;
+            enemy.waypointIdx += 1;
+            if (enemy.waypointIdx >= state.waypoints.length - 1) {
+              reachedEnd.push(enemy);
+            }
+          } else {
+            enemy.x += (dx / dist) * moveStep;
+            enemy.y += (dy / dist) * moveStep;
+          }
+        }
+
+        // 성소 도달한 적 처리
+        if (reachedEnd.length > 0) {
+          const reachedSet = new Set(reachedEnd);
+          state.enemies = state.enemies.filter((e) => !reachedSet.has(e));
+          state.lives = Math.max(0, state.lives - reachedEnd.length);
+          audio.playAlert();
+          setBanner(`경고! 재앙의 무리가 한라 성소 결계에 닿았습니다! (남은 결계: ${state.lives})`, 'amber');
+
+          if (state.lives <= 0) {
+            handleStageEnd(false);
+            return;
+          }
+        }
+
+        // 타워 공격 로직
+        for (const tower of state.towers) {
+          if (tower.timer > 0) {
+            tower.timer -= dt;
+            continue;
+          }
+
+          // 오름 봉화대 인접 버프 계산
+          let dmgMultiplier = 1;
+          for (const other of state.towers) {
+            if (other.id !== tower.id && other.type === 'oreum') {
+              if (Math.hypot(other.x - tower.x, other.y - tower.y) <= 1.6) {
+                dmgMultiplier += TOWER_TYPES.oreum.buffAura;
+              }
+            }
+          }
+
+          // 사거리 내 가장 앞에 나아간 적 탐색
+          let target = null;
+          let bestProgress = -1;
+          for (const enemy of state.enemies) {
+            const d = Math.hypot(enemy.x - tower.x, enemy.y - tower.y);
+            if (d <= tower.range) {
+              const progress = enemy.waypointIdx + (1 - Math.min(1, d / 10));
+              if (progress > bestProgress) {
+                bestProgress = progress;
+                target = enemy;
+              }
+            }
+          }
+
+          if (target) {
+            tower.timer = tower.cooldown;
+            const spec = TOWER_TYPES[tower.type];
+            audio.playShoot(tower.type);
+
+            state.projectiles.push({
+              x: tower.x,
+              y: tower.y,
+              target,
+              speed: 7.5,
+              damage: tower.damage * dmgMultiplier,
+              type: tower.type,
+              color: spec.projectileColor,
+              splashRadius: spec.splashRadius || 0,
+              slowFactor: spec.slowFactor || 1,
+              slowDuration: spec.slowDuration || 0
+            });
+          }
+        }
+
+        // 투사체 이동 및 명중 처리
+        const activeProjectiles = [];
+        for (const proj of state.projectiles) {
+          if (!proj.target || proj.target.hp <= 0) continue;
+
+          const dx = proj.target.x - proj.x;
+          const dy = proj.target.y - proj.y;
+          const dist = Math.hypot(dx, dy);
+          const step = proj.speed * dt;
+
+          if (dist <= step + 0.12) {
+            // 명중!
+            if (proj.splashRadius > 0) {
+              for (const enemy of state.enemies) {
+                if (Math.hypot(enemy.x - proj.target.x, enemy.y - proj.target.y) <= proj.splashRadius) {
+                  enemy.hp -= proj.damage;
+                }
+              }
+              spawnBurstParticles(proj.target.x, proj.target.y, proj.color, 9);
+            } else {
+              proj.target.hp -= proj.damage;
+              if (proj.slowDuration > 0) {
+                proj.target.slowTimer = Math.max(proj.target.slowTimer, proj.slowDuration);
+                proj.target.slowFactor = proj.slowFactor;
+              }
+              spawnBurstParticles(proj.target.x, proj.target.y, proj.color, 5);
+            }
+          } else {
+            proj.x += (dx / dist) * step;
+            proj.y += (dy / dist) * step;
+            activeProjectiles.push(proj);
+          }
+        }
+        state.projectiles = activeProjectiles;
+
+        cleanupDefeatedEnemies();
+
+        // 파티클 업데이트
+        const aliveParticles = [];
+        for (const p of state.particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life > 0) aliveParticles.push(p);
+        }
+        state.particles = aliveParticles;
+
+        // 웨이브 클리어 및 스테이지 승리 판정
+        if (state.wave > 0 && !state.waveSpawning && state.enemies.length === 0) {
+          if (state.wave >= state.maxWaves) {
+            handleStageEnd(true);
+            return;
+          }
+        }
+
+        updateHud();
+      }
+
+      // -------------------------------------------------------------------
+      // 12. 캔버스 렌더링 (지형, 경로, 타워, 적, 투사체, 이펙트)
+      // -------------------------------------------------------------------
+      function resizeCanvas() {
+        const rect = dom.canvasWrapper.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        dom.battleCanvas.width = Math.max(300, Math.floor((rect.width - 12) * dpr));
+        dom.battleCanvas.height = Math.max(240, Math.floor((rect.height - 12) * dpr));
+      }
+
+      function renderCanvas() {
+        const w = dom.battleCanvas.width;
+        const h = dom.battleCanvas.height;
+        const cellW = w / COLS;
+        const cellH = h / ROWS;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1) 지형 그리드 그리기
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = state.mapGrid[r][c];
+            const x = c * cellW;
+            const y = r * cellH;
+
+            if (cell === 1 || cell === 3 || cell === 4) {
+              // 화산토 이동 경로
+              ctx.fillStyle = '#332b24';
+              ctx.fillRect(x, y, cellW, cellH);
+              ctx.strokeStyle = 'rgba(217, 119, 6, 0.14)';
+              ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+            } else if (cell === 2) {
+              // 오름 고지대 타일 (사거리 +20%)
+              ctx.fillStyle = '#243b2c';
+              ctx.fillRect(x, y, cellW, cellH);
+              ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+              ctx.strokeRect(x + 1, y + 1, cellW - 2, cellH - 2);
+
+              ctx.fillStyle = 'rgba(110, 231, 183, 0.25)';
+              ctx.font = `bold ${Math.max(10, Math.floor(cellH * 0.22))}px sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('▲오름', x + cellW / 2, y + cellH / 2);
+            } else {
+              // 일반 풀밭 건설 가능 지형
+              ctx.fillStyle = (r + c) % 2 === 0 ? '#1c2621' : '#19221d';
+              ctx.fillRect(x, y, cellW, cellH);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+              ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+            }
+          }
+        }
+
+        // 2) 경로 안내 점선
+        if (state.waypoints.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          state.waypoints.forEach((pt, i) => {
+            const px = pt.c * cellW;
+            const py = pt.r * cellH;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.26)';
+          ctx.lineWidth = Math.max(2, cellW * 0.06);
+          ctx.setLineDash([6, 6]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3) 시작점 & 한라 성소 아이콘 표시
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = state.mapGrid[r][c];
+            if (cell === 3 || cell === 4) {
+              const cx = (c + 0.5) * cellW;
+              const cy = (r + 0.5) * cellH;
+              ctx.font = `${Math.floor(Math.min(cellW, cellH) * 0.54)}px sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(cell === 3 ? '🌊' : '⛩️', cx, cy);
+            }
+          }
+        }
+
+        // 4) 선택된 타워 사거리 원 표시
+        if (state.inspectedTower) {
+          const tw = state.inspectedTower;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(tw.x * cellW, tw.y * cellH, tw.range * cellW, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5) 배치된 타워 그리기
+        for (const tower of state.towers) {
+          const spec = TOWER_TYPES[tower.type];
+          const cx = tower.x * cellW;
+          const cy = tower.y * cellH;
+          const baseRadius = Math.min(cellW, cellH) * 0.36;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = spec.color;
+          ctx.stroke();
+
+          ctx.font = `${Math.floor(baseRadius * 1.25)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(spec.icon, cx, cy);
+
+          // 레벨 배지
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = `bold ${Math.max(9, Math.floor(baseRadius * 0.52))}px sans-serif`;
+          ctx.fillText(`Lv.${tower.level}`, cx, cy + baseRadius + 6);
+          ctx.restore();
+        }
+
+        // 6) 적 유닛 및 체력바 그리기
+        for (const enemy of state.enemies) {
+          const cx = enemy.x * cellW;
+          const cy = enemy.y * cellH;
+          const rad = Math.min(cellW, cellH) * enemy.radius;
+
+          ctx.save();
+          if (enemy.slowTimer > 0) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad + 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.3)';
+            ctx.fill();
+          }
+
+          ctx.font = `${Math.floor(rad * 1.9)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(enemy.icon, cx, cy);
+
+          // 체력바
+          const barW = Math.max(24, rad * 2.1);
+          const barH = 4;
+          const hpRatio = Math.max(0, enemy.hp / enemy.maxHp);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+          ctx.fillRect(cx - barW / 2, cy - rad - 8, barW, barH);
+          ctx.fillStyle = hpRatio > 0.45 ? '#34d399' : '#f43f5e';
+          ctx.fillRect(cx - barW / 2, cy - rad - 8, barW * hpRatio, barH);
+          ctx.restore();
+        }
+
+        // 7) 투사체 그리기
+        for (const proj of state.projectiles) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(proj.x * cellW, proj.y * cellH, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = proj.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 8) 파티클 이펙트 그리기
+        for (const p of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.beginPath();
+          ctx.arc(p.x * cellW, p.y * cellH, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 13. 메인 루프 및 종료 판정
+      // -------------------------------------------------------------------
+      function startGameLoop() {
+        stopGameLoop();
+        state.lastFrameTime = performance.now();
+
+        const loop = (now) => {
+          const rawDt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+          state.lastFrameTime = now;
+
+          if (state.isRunning && !state.isPaused) {
+            updateSimulation(rawDt * state.gameSpeed);
+          }
+          if (state.screen === 'game') {
+            renderCanvas();
+          }
+
+          state.animId = requestAnimationFrame(loop);
+        };
+
+        state.animId = requestAnimationFrame(loop);
+      }
+
+      function stopGameLoop() {
+        if (state.animId) {
+          cancelAnimationFrame(state.animId);
+          state.animId = null;
+        }
+      }
+
+      function handleStageEnd(isVictory) {
+        state.isRunning = false;
+        stopGameLoop();
+        audio.stopBgm();
+        closeInspectPanel();
+
+        if (isVictory) {
+          audio.playVictory();
+          const lifeBonus = state.lives * 50;
+          const finalScore = state.score + lifeBonus;
+          state.score = finalScore;
+
+          const stars = state.lives >= 13 ? 3 : state.lives >= 7 ? 2 : 1;
+          const stKey = String(state.currentStage);
+
+          if (finalScore > (saveData.bestScores[stKey] || 0)) {
+            saveData.bestScores[stKey] = finalScore;
+          }
+          if (stars > (saveData.bestStars[stKey] || 0)) {
+            saveData.bestStars[stKey] = stars;
+          }
+
+          if (state.currentStage === 10) {
+            // 처음 10단계를 깼을 때 한 번만 TAMRA 주신 패스포트의 설문대할망 코스에 스탬프를 찍습니다.
+            if (!saveData.stampUnlocked && window.TamraLink) {
+              const slot = window.TamraLink.stampCourse('seolmundae');
+              state.tamraNote = window.TamraLink.text(slot === -1 ? 'full' : 'stamped');
+            }
+            saveData.stampUnlocked = true;
+          } else if (state.currentStage >= saveData.unlockedStage) {
+            saveData.unlockedStage = Math.min(10, state.currentStage + 1);
+          }
+
+          persistSave();
+          openResultModal(true, stars, lifeBonus);
+        } else {
+          audio.playAlert();
+          openResultModal(false, 0, 0);
+        }
+      }
+
+      function openResultModal(isVictory, stars = 0, bonus = 0) {
+        const cfg = STAGE_MAPS[state.currentStage - 1];
+        dom.resultModal.classList.remove('hidden');
+        dom.resultModal.classList.add('flex');
+
+        if (isVictory) {
+          dom.resultBadge.textContent = state.currentStage === 10 ? 'FINAL VICTORY' : 'STAGE CLEAR';
+          dom.resultBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30';
+          dom.resultTitle.textContent = `${cfg.stage}단계 [${cfg.title}] 수호 성공!`;
+          dom.resultDesc.textContent =
+            state.currentStage === 10
+              ? `축하합니다! 한라산 백록담까지 탐라의 모든 전장을 지켜내어 [창세 거신 설문대할망] 여권 스탬프를 획득했습니다! ${state.tamraNote || ''}`
+              : `설문대할망의 돌과 흙의 힘으로 ${cfg.title} 전장의 시련을 물리쳤습니다.`;
+          dom.resultStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+          dom.resultScore.textContent = state.score.toLocaleString();
+          dom.resultBonus.textContent = `+${bonus.toLocaleString()}`;
+          dom.btnResultNext.classList.toggle('hidden', state.currentStage >= 10);
+        } else {
+          dom.resultBadge.textContent = 'DEFEAT';
+          dom.resultBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30';
+          dom.resultTitle.textContent = `${cfg.stage}단계 성소 결계 붕괴`;
+          dom.resultDesc.textContent = '거친 재앙의 무리가 성소를 돌파했습니다. 오름 고지대 사거리 보너스와 파도막이 둔화 타워를 조합해 보세요!';
+          dom.resultStars.textContent = '☆☆☆';
+          dom.resultScore.textContent = state.score.toLocaleString();
+          dom.resultBonus.textContent = '+0';
+          dom.btnResultNext.classList.add('hidden');
+        }
+      }
+
+      function closeResultModal() {
+        dom.resultModal.classList.add('hidden');
+        dom.resultModal.classList.remove('flex');
+      }
+
+      // -------------------------------------------------------------------
+      // 14. HUD & 모달 갱신
+      // -------------------------------------------------------------------
+      function updateHud() {
+        const cfg = STAGE_MAPS[state.currentStage - 1];
+        dom.hudStage.textContent = `${cfg.stage}단계 · ${cfg.title}`;
+        dom.hudWave.textContent = `${state.wave} / ${state.maxWaves} 파`;
+        dom.hudStone.textContent = `🪨 ${state.stone}`;
+        dom.hudScore.textContent = `${state.score.toLocaleString()}점`;
+        dom.hudLives.textContent = `❤️ ${state.lives} / ${state.maxLives}`;
+
+        const enemiesCount = state.enemies.length + state.spawnQueue.length;
+        dom.hudEnemiesLeft.textContent = `남은 적: ${enemiesCount}`;
+
+        const waveBusy = state.waveSpawning || state.enemies.length > 0 || state.wave >= state.maxWaves;
+        dom.btnNextWave.disabled = waveBusy;
+        dom.btnNextWave.className = waveBusy
+          ? 'px-2.5 py-1.5 rounded-lg bg-slate-700 text-slate-400 text-[11px] font-bold cursor-not-allowed'
+          : 'px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-[11px] font-extrabold text-white shadow transition animate-pulse';
+        dom.btnNextWave.textContent = state.wave === 0 ? '출격 ▶' : state.wave >= state.maxWaves ? '최종파' : '다음파 ▶';
+
+        if (state.skillCooldown > 0) {
+          dom.hudSkillStatus.textContent = `재충전 ${Math.ceil(state.skillCooldown)}초`;
+          dom.btnGrandSkill.classList.add('opacity-60');
+        } else {
+          dom.hudSkillStatus.textContent = '발동 준비 완료!';
+          dom.btnGrandSkill.classList.remove('opacity-60');
+        }
+      }
+
+      function setBanner(msg, tone = 'normal') {
+        dom.bannerMessage.textContent = msg;
+        if (tone === 'emerald') {
+          dom.bannerMessage.className = 'font-semibold text-emerald-300';
+        } else if (tone === 'amber') {
+          dom.bannerMessage.className = 'font-semibold text-amber-300';
+        } else {
+          dom.bannerMessage.className = 'font-medium text-slate-200';
+        }
+      }
+
+      function openStageModal() {
+        dom.stageGrid.innerHTML = '';
+        STAGE_MAPS.forEach((st) => {
+          const unlocked = st.stage <= saveData.unlockedStage;
+          const stars = saveData.bestStars[String(st.stage)] || 0;
+          const isCurrent = state.screen === 'game' && st.stage === state.currentStage;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = !unlocked;
+          btn.className = unlocked
+            ? `p-3 rounded-xl border text-left transition flex flex-col justify-between ${
+                isCurrent
+                  ? 'bg-amber-500/25 border-amber-400 text-white'
+                  : 'bg-slate-800/80 hover:bg-slate-700/80 border-white/15 text-slate-100'
+              }`
+            : 'p-3 rounded-xl border border-white/5 bg-slate-950/60 text-slate-600 cursor-not-allowed flex flex-col justify-between';
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">${st.stage}단계</span>
+              <span class="text-[10px] opacity-80">${st.waves}웨이브</span>
+            </div>
+            <div class="text-xs font-semibold text-amber-200/90 mt-1 truncate">${st.title}</div>
+            <div class="text-xs text-amber-400 mt-1.5">${
+              unlocked ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '🔒 잠김'
+            }</div>
+          `;
+
+          if (unlocked) {
+            btn.addEventListener('click', () => {
+              closeStageModal();
+              enterBattleStage(st.stage);
+            });
+          }
+
+          dom.stageGrid.appendChild(btn);
+        });
+
+        dom.stageModal.classList.remove('hidden');
+        dom.stageModal.classList.add('flex');
+      }
+
+      function closeStageModal() {
+        dom.stageModal.classList.add('hidden');
+        dom.stageModal.classList.remove('flex');
+      }
+
+      function openPassportModal() {
+        const totalBest = Object.values(saveData.bestScores).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        dom.passportProgressText.textContent = `최고 해금 전장: ${saveData.unlockedStage}단계 / 10단계`;
+        dom.passportTotalScore.textContent = `전장별 최고점 합계: ${totalBest.toLocaleString()}점`;
+
+        if (saveData.stampUnlocked) {
+          dom.passportStampCircle.className =
+            'w-20 h-20 rounded-full border-2 border-amber-400 flex flex-col items-center justify-center text-center shrink-0 bg-amber-500/20 shadow-lg';
+          dom.passportStampText.className = 'font-myth text-xs font-bold text-amber-200 mt-0.5';
+          dom.passportStampText.textContent = '창세 거신\n설문대할망';
+        } else {
+          dom.passportStampCircle.className =
+            'w-20 h-20 rounded-full border-2 border-dashed border-slate-500 flex flex-col items-center justify-center text-center shrink-0 bg-slate-950/60';
+          dom.passportStampText.className = 'font-myth text-xs font-bold text-slate-400 mt-0.5';
+          dom.passportStampText.textContent = '미획득';
+        }
+
+        dom.passportModal.classList.remove('hidden');
+        dom.passportModal.classList.add('flex');
+      }
+
+      function closePassportModal() {
+        dom.passportModal.classList.add('hidden');
+        dom.passportModal.classList.remove('flex');
+      }
+
+      // -------------------------------------------------------------------
+      // 15. 이벤트 바인딩 및 초기화
+      // -------------------------------------------------------------------
+      function bindEvents() {
+        // 시작 화면
+        dom.btnStartContinue.addEventListener('click', () => {
+          enterBattleStage(saveData.unlockedStage);
+        });
+        dom.btnStartSelectStage.addEventListener('click', openStageModal);
+        dom.btnStartPassport.addEventListener('click', openPassportModal);
+        dom.btnStartToggleBgm.addEventListener('click', toggleBgmSetting);
+        dom.btnStartToggleSfx.addEventListener('click', toggleSfxSetting);
+
+        // 상단 바
+        dom.btnGoHome.addEventListener('click', showStartScreen);
+        dom.btnToggleBgm.addEventListener('click', toggleBgmSetting);
+        dom.btnToggleSfx.addEventListener('click', toggleSfxSetting);
+        dom.btnPause.addEventListener('click', pauseGame);
+
+        dom.btnSpeed.addEventListener('click', () => {
+          state.gameSpeed = state.gameSpeed === 1 ? 2 : 1;
+          dom.btnSpeed.textContent = state.gameSpeed === 2 ? '⏩ 2x' : '⏩ 1x';
+          dom.btnSpeed.className =
+            state.gameSpeed === 2
+              ? 'px-2.5 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs font-extrabold text-amber-200 transition'
+              : 'px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-xs font-extrabold text-sky-200 transition';
+        });
+
+        // 일시정지 모달
+        dom.btnResume.addEventListener('click', resumeGame);
+        dom.btnPauseRestart.addEventListener('click', () => {
+          closePauseModal();
+          enterBattleStage(state.currentStage);
+        });
+        dom.btnPauseGoHome.addEventListener('click', showStartScreen);
+
+        // HUD 액션
+        dom.btnStageSelect.addEventListener('click', openStageModal);
+        dom.btnNextWave.addEventListener('click', startNextWave);
+        dom.btnGrandSkill.addEventListener('click', activateGrandSkill);
+
+        // 캔버스 클릭/터치
+        dom.battleCanvas.addEventListener('click', (e) => {
+          handleCanvasTap(e.clientX, e.clientY);
+        });
+
+        // 타워 상세 패널
+        dom.btnUpgradeTower.addEventListener('click', upgradeInspectedTower);
+        dom.btnSellTower.addEventListener('click', sellInspectedTower);
+        dom.btnCloseInspect.addEventListener('click', closeInspectPanel);
+
+        // 스테이지 모달
+        dom.btnCloseStageModal.addEventListener('click', closeStageModal);
+        dom.stageModal.addEventListener('click', (e) => {
+          if (e.target === dom.stageModal) closeStageModal();
+        });
+
+        // 여권 모달
+        dom.btnClosePassportModal.addEventListener('click', closePassportModal);
+        dom.passportModal.addEventListener('click', (e) => {
+          if (e.target === dom.passportModal) closePassportModal();
+        });
+
+        dom.btnResetSave.addEventListener('click', () => {
+          saveData = {
+            unlockedStage: 1,
+            bestScores: {},
+            bestStars: {},
+            stampUnlocked: false,
+            bgmEnabled: audio.bgmEnabled,
+            sfxEnabled: audio.sfxEnabled
+          };
+          persistSave();
+          openPassportModal();
+          updateStartScreenSummary();
+          if (state.screen === 'game') {
+            enterBattleStage(1);
+          }
+        });
+
+        // 결과 모달
+        dom.btnResultHome.addEventListener('click', showStartScreen);
+        dom.btnResultRetry.addEventListener('click', () => {
+          closeResultModal();
+          enterBattleStage(state.currentStage);
+        });
+        dom.btnResultNext.addEventListener('click', () => {
+          closeResultModal();
+          if (state.currentStage < 10) {
+            enterBattleStage(state.currentStage + 1);
+          }
+        });
+
+        // 브라우저 탭 비활성화 시 자동 일시정지
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && state.screen === 'game' && state.isRunning && !state.isPaused) {
+            pauseGame();
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.screen === 'game') {
+            resizeCanvas();
+            renderCanvas();
+          }
+        });
+      }
+
+      function init() {
+        if (window.TamraLink) window.TamraLink.mountBar();
+        bindEvents();
+        syncAudioButtonsUI();
+        updateStartScreenSummary();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
