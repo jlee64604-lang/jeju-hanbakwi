@@ -543,3 +543,20 @@ class TamraOracle(BaseModel):
     sober: list[TamraSober]
     items: list[TamraItem]
     skipped: list[str] = []
+
+
+# ---------- 메뉴판 사진 읽기 (POST /tamra/menu-decode) ----------
+class MenuDecodeRequest(BaseModel):
+    """화면이 줄여 보낸 사진. base64 글자 수 상한은 4MB 사진 기준(base64 는 원본의 약 4/3)."""
+    image: str = Field(min_length=1, max_length=5_600_000)
+    media_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
+
+
+class MenuItem(BaseModel):
+    original: str             # 메뉴판에 적힌 이름 그대로
+    price: str | None = None  # 적힌 가격 그대로, 없으면 null
+
+
+class MenuDecodeResult(BaseModel):
+    mode: Literal["ai", "mock"] = "ai"  # mock = 가상 모드(AI 를 부르지 않은 샘플 결과)
+    items: list[MenuItem]

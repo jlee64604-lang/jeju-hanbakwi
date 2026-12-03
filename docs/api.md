@@ -121,6 +121,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/topics/local` | - | 전통주 · 제철 특산품 · 양조장 — `month` = 1~12 (탐라아라길 · 로컬상품) |
 | GET | `/tamra/items` | - | TAMRA JEJU 샘플 — 신화 · 전통주 · 향토음식 · 장소 (`category` · `course` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 샘플 한 건 (없으면 404) |
+| POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Claude)가 메뉴 이름 · 가격 읽기 (사진은 저장하지 않음) |
 
 ### GET /status
 
@@ -521,3 +522,41 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 - `items` 는 일정에 나온 항목 전체(`GET /tamra/items` 의 모양). 화면은 이것으로 카드 · ☆ 담기를 바로 그립니다. 일정의 `item_id` 는 항상 `items` 안에 있습니다.
 - `skipped`: `item_ids` 중 일정에 넣지 못한 id(없는 id · 신화 · 칸이 모자람).
 - 부를 때마다 AI 사용량 표(`ai_usage`)에 한 줄 적습니다(요청 글은 적지 않음).
+
+### POST /tamra/menu-decode — 메뉴판 사진 읽기 (2026-12-03 추가, 1단계)
+
+메뉴판 사진을 받아 AI(Anthropic Claude, 비전)가 메뉴 이름과 가격을 **적힌 그대로** 읽어 줍니다. 번역 · 설명 · 재료는 다음 단계에서 더합니다.
+사진은 서버에 저장하지 않고 이 요청 안에서만 쓰고 버립니다(로그에도 남기지 않음). AI 키는 서버 환경변수 `ANTHROPIC_API_KEY` 에만 둡니다.
+
+요청 (JSON):
+
+```json
+{ "image": "<base64 로 바꾼 사진, data: 머리말 없이>", "media_type": "image/jpeg" }
+```
+
+- `media_type`: `image/jpeg` · `image/png` · `image/webp` 중 하나. 화면은 긴 변 1500px 이하 JPEG 로 줄여 보냅니다(Vercel 요청 크기 4.5MB 제한).
+- 사진은 4MB 이하. base64 로 읽을 수 없거나 비어 있으면 422.
+
+응답 200:
+
+```json
+{ "mode": "ai", "items": [ { "original": "몸국", "price": "10,000원" }, { "original": "고기국수", "price": null } ] }
+```
+
+- `original`: 메뉴판에 적힌 이름 그대로(번역하지 않음). `price`: 적힌 가격 그대로, 없으면 `null`.
+- AI 답은 서버가 형식을 다시 검사합니다. 이름이 빈 줄은 버리고, 최대 60개까지.
+- `mode`: `ai`(Claude 가 읽음) 또는 `mock`(가상 모드 — 비용 없이 정해 둔 샘플 메뉴를 돌려줌). 화면은 `mock` 이면 "가상 결과"라고 표시합니다.
+
+**가상 모드(테스트용)**: 서버 환경변수 `MENU_DECODE_MOCK=1` 이면 AI 를 부르지 않고(API 비용 0원) 샘플 메뉴(몸국 · 고기국수 · 돔베고기 · 빙떡)를 돌려줍니다.
+키가 없어도 동작하고, 사진 검사(base64 · 4MB)는 똑같이 합니다. 진짜 AI 로 바꿀 때는 이 값을 비우고 `ANTHROPIC_API_KEY` 를 넣습니다.
+
+오류:
+
+| 코드 | `detail` | 언제 |
+|---|---|---|
+| 422 | `메뉴판을 다시 찍어 주세요` | 메뉴판이 아니거나 글자를 읽지 못함(빈 목록 · 형식이 틀린 답 · AI 거절) |
+| 422 | `사진을 읽을 수 없어요.` | base64 가 아니거나 빈 사진 |
+| 413 | `사진이 너무 커요. 4MB 이하로 줄여 주세요.` | 4MB 초과 |
+| 503 | `메뉴판 해독이 아직 준비되지 않았어요.` | 서버에 `ANTHROPIC_API_KEY` 가 없고 가상 모드도 꺼져 있음 |
+| 502 | `AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.` | AI 쪽 오류 · 시간 초과 |
+

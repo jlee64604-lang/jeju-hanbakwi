@@ -26,6 +26,12 @@ class Settings:
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
 
+    # Anthropic Claude (메뉴판 사진 읽기에만 씁니다. 없으면 그 기능만 503)
+    anthropic_api_key = _env("ANTHROPIC_API_KEY")
+    anthropic_model = _env("ANTHROPIC_MODEL", "claude-opus-5-5")
+    # 1 이면 메뉴판 읽기를 가상 모드로(AI 를 부르지 않고 샘플 메뉴, 비용 0원). 테스트용.
+    menu_decode_mock = _env("MENU_DECODE_MOCK").lower() in ("1", "true", "yes")
+
     # 한국관광공사 TourAPI (데이터 가져오기 도구에서만 씁니다)
     tour_api_key = _env("TOUR_API_KEY")
     tour_api_base = _env("TOUR_API_BASE", "https://apis.data.go.kr/B551011/KorService2").rstrip("/")

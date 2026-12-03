@@ -723,3 +723,18 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 에뮬레이터 | ✅ Android 에뮬레이터 + Docker DB + 이 브랜치 서버(8001, `API_URL=http://10.0.2.2:8001`): 탭 이름 / 감귤 · 동부 · 양조장 + 칩 "2박 3일, 운전 못 해요" → 3일 시간표 · 시음 날 안내 · 대중교통 링크 · 논알코올 3건 · 음주운전 안내 · "간단 신탁" 표시 / 칸의 ☆ 담기 → ★ 1 · "★ 담음" / 리스트에서 코스 짜기 → 담은 용두암만으로 하루 / 수호신 코스 보기 → 리스트 닫힘 · 투어 탭 설문대할망 코스 / 서버 끔 → "서버에 연결할 수 없어요." + 다시 시도 |
 | ⏳ | 진짜 AI 답(배포 서버 키)으로 그린 화면은 아직 — 로컬 서버는 규칙 방식만. 繁體中文 · EN 앱 화면은 위젯 테스트(탭 이름)로만. 대중교통 링크를 눌러 구글 지도를 여는 것은 누르지 않음(주소는 테스트로 확인). 배포 서버에는 아직 `/tamra/oracle` 이 없어 main 에 합쳐 배포한 뒤에 다시 확인 |
 
+
+## 메뉴 디코더 — 메뉴판 사진 읽기 1단계: 서버 (2026-12-03)
+
+"AI 메뉴판 디코더" 1단계 중 서버만 만들었습니다(브랜치 `claude/tamra-api`). 메뉴 이름(메뉴 디코더)은 그대로 두고, 화면의 📷 버튼은 다음에 따로 작업합니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 위치 결정 | 요청은 `/api/menu-decode`(Next 라우트)였지만, AGENTS.md 규칙(AI 호출 · 비밀 키는 api/ 에만)에 맞춰 사용자 확인 뒤 FastAPI `POST /tamra/menu-decode` 로 만듦 |
+| 명세 | `docs/api.md` — 요청 `{image(base64), media_type}`, 응답 `{mode, items:[{original, price}]}`, 오류 표(422 · 413 · 503 · 502), 가상 모드 |
+| 서버 | `routers/tamra.py` → `services/menu_decode.py`(사진 검사 · AI 답 검사 · 가상 모드 샘플) → `services/menu_decode_ai.py`(Anthropic Claude 비전, JSON 모양 고정 · effort low · 거절 시 대체 모델). 사진은 저장 · 로그하지 않음, 키는 `ANTHROPIC_API_KEY` 환경변수에서만 |
+| 가상 모드 | `MENU_DECODE_MOCK=1` 이면 AI 를 부르지 않고 샘플 메뉴 4개(비용 0원). 사진 검사는 똑같이 함 |
+| 패키지 · 설정 | `anthropic>=2.16` (requirements.txt), `.env.example` 에 `ANTHROPIC_API_KEY` · `ANTHROPIC_MODEL` · `MENU_DECODE_MOCK` 이름만 |
+| 자동 테스트 | ✅ pytest 266건(새 22건: 키 없음 503 · 이름/가격 · 못 읽음 422 다섯 경우 · 거절 · AI 오류 502 · base64 · 4MB · 형식 · 60개 · 빈 가격 · 요청 모양(사진 먼저 · JSON 모양 · 키) · 거절/잘림 · 연결 오류 · 가상 모드 4건) |
+| 로컬 | ✅ 이 작업 폴더 서버(8001): 키 없을 때 503, 가상 모드에서 `/docs` 화면으로 실행 → 200 · `mode: mock` · 샘플 4개, 틀린 사진 422, `/tamra/items` 200 |
+| ⏳ 확인 못 한 것 | 진짜 Claude 로 실제 메뉴판 사진 읽기 — 비용 없이 테스트하기로 해 API 키를 넣지 않음. 배포 서버(Vercel)의 함수 시간 안에 AI 답이 오는지. 화면은 다음 단계 |
