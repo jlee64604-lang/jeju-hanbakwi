@@ -1,6 +1,6 @@
 """TAMRA JEJU 샘플 주소: 신화 · 전통주 · 향토음식 · 장소. 누구나 볼 수 있습니다. (모양 바꾸기는 services/tamra.py)
 
-POST /tamra/oracle(AI 신탁 플래너)은 받아 넘기고 돌려주기만 합니다. 짜는 일은 services/tamra_oracle.py 가 합니다.
+POST /tamra/oracle(AI 신탁 플래너) · /oracle-rule(STEP 4 없이) · /oracle-chat(STEP 4 문장)은 받아 넘기고 돌려주기만 합니다. 짜는 일은 services/tamra_oracle.py 가 합니다.
 POST /tamra/menu-decode(메뉴판 사진 읽기)도 같습니다. 읽는 일은 services/menu_decode.py · menu_decode_ai.py(Gemini),
 사전 비교(성공 · 확인 필요 · 실패)는 services/menu_match.py 가 합니다.
 """
@@ -13,10 +13,10 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from config import settings
 from auth import get_current_user
-from deps import AiTicket, get_menu_reader, get_tamra_oracle_asker, guard_ai
+from deps import AiTicket, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
-from schemas import AiQuota, MenuDecodeRequest, MenuDecodeResult, TamraItem, TamraList, TamraOracle, TamraOracleRequest, User
-from services import ai_guard, menu_decode, tamra, tamra_oracle
+from schemas import AiQuota, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraOracle, TamraOracleRequest, User
+from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_oracle
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
 
@@ -65,6 +65,39 @@ def oracle(body: TamraOracleRequest, ticket: AiTicket = Depends(guard_ai), repo=
     if server_ai and result["mode"] == "ai":   # AI 가 성공했을 때만 차감(실패해 규칙으로 넘어가면 차감 안 함)
         ai_guard.consume(repo, ticket.user.id, ticket.now)
     tamra_oracle.record_usage(repo, result, int((time.monotonic() - started) * 1000), user_id=ticket.user.id)
+    return result
+
+
+@router.post("/oracle-rule", response_model=TamraOracle)
+def oracle_rule(body: TamraOracleRequest, repo=Depends(get_repo)):
+    """STEP 4 가 빈 신탁 — STEP 1~3 규칙 결과만. AI 를 부르지 않으므로 로그인 · 차감이 없습니다."""
+    if body.item_ids or not body.scene:
+        raise HTTPException(status_code=422, detail="flavor · scene · pace 를 모두 골라 주세요.")
+    started = time.monotonic()
+    result = tamra_oracle.make_oracle(body.model_copy(update={"note": ""}), repo)   # AI 없이 규칙 방식만
+    tamra_oracle.record_usage(repo, result, int((time.monotonic() - started) * 1000))
+    return result
+
+
+@router.post("/oracle-chat", response_model=OracleChatReply)
+def oracle_chat(body: OracleChatRequest, ticket: AiTicket = Depends(guard_ai), repo=Depends(get_repo),
+                understander=Depends(get_oracle_chat_understander), recommender=Depends(get_oracle_chat_recommender)):
+    """STEP 4 자유 문장이 있는 신탁. 일은 services/oracle_chat_ai.plan · services/oracle_chat 이 합니다."""
+    mock = settings.oracle_chat_mock
+    if not mock and ticket.free and not settings.gemini_api_key:
+        raise HTTPException(status_code=503, detail="AI 신탁이 아직 준비되지 않았어요.")
+    if ticket.free:
+        ai_guard.check_quota(repo, ticket.user.id, ticket.now)   # 오늘 무료 횟수를 다 썼으면 429
+    if ticket.user_key and not mock:
+        understander = partial(understander, api_key=ticket.user_key)
+        recommender = partial(recommender, api_key=ticket.user_key)
+    try:
+        result = oracle_chat_ai.plan(body, repo, understander, recommender,
+                                     mode="mock" if mock else "ai", debug=settings.oracle_chat_debug)
+    except (gemini.GeminiError, oracle_chat_ai.BrokenAnswer):
+        raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
+    if ticket.free and result["charged"]:   # 코스가 나왔을 때만 차감(되묻기 · 주제 밖 · 못 찾음은 차감 안 함)
+        ai_guard.consume(repo, ticket.user.id, ticket.now)
     return result
 
 

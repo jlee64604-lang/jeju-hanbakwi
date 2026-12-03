@@ -10,6 +10,8 @@ export function GET() {
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
       supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
       turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",
+      // 개발 모드에서만 신탁 결과 아래에 조건 JSON · 원본 응답을 접어서 보여 줍니다.
+      dev: process.env.NODE_ENV === "development",
     },
     { headers: { "Cache-Control": "no-store" } },
   );

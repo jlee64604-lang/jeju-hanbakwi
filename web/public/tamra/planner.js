@@ -111,10 +111,30 @@
     return cleanNote(now ? `${now}, ${chip}` : chip);
   }
 
-  /** 퀴즈 세 답 + 자유 입력 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요"). */
-  function oracleRequest(answers, note, lang) {
+  /** 퀴즈 세 답 + STEP 4 문장 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요").
+   *  asked 는 이번 신탁에서 이미 되물은 횟수(서버는 대화를 저장하지 않아 화면이 알려 줌). */
+  function oracleRequest(answers, note, lang, asked = 0) {
     if (!answers.flavor || !answers.scene || !answers.pace) return null;
-    return { flavor: answers.flavor, scene: answers.scene, pace: answers.pace, note: cleanNote(note), lang: apiLang(lang) };
+    const body = { flavor: answers.flavor, scene: answers.scene, pace: answers.pace, note: cleanNote(note), lang: apiLang(lang) };
+    if (body.note) body.asked = asked;
+    return body;
+  }
+
+  /** 신탁 요청을 보낼 주소. STEP 4 가 비면 AI 없는 규칙 신탁(로그인 · 차감 없음), 문장이 있으면 Gemini 신탁. */
+  function oraclePath(body) {
+    if (body.item_ids) return "/tamra/oracle";
+    return body.note ? "/tamra/oracle-chat" : "/tamra/oracle-rule";
+  }
+
+  /** 이번 요청의 되묻기 횟수. 되물었을 때의 문장(askedNote)에 덧붙인 문장이면 이어 가고, 새 문장이면 0. */
+  function askedFor(askedNote, note, asked) {
+    const before = cleanNote(askedNote);
+    return before && cleanNote(note).startsWith(before) ? asked : 0;
+  }
+
+  /** STEP 4 글자 수 표시 "123/500". */
+  function noteCount(note) {
+    return `${String(note || "").length}/${NOTE_MAX}`;
   }
 
   /** 내 탐라 리스트 → 요청 본문("내 탐라 리스트로 코스 짜기"). 비었으면 null. 서버는 30개까지 받습니다. */
@@ -227,7 +247,7 @@
 
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
-    apiLang, cleanNote, addNoteChip, oracleRequest, listRequest, dayMaps,
+    apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
   };

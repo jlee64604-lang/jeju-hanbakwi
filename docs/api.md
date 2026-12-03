@@ -525,6 +525,42 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 - `skipped`: `item_ids` 중 일정에 넣지 못한 id(없는 id · 신화 · 칸이 모자람).
 - 부를 때마다 AI 사용량 표(`ai_usage`)에 한 줄 적습니다(요청 글은 적지 않음).
 
+### POST /tamra/oracle-rule — STEP 4 가 빈 신탁 (2026-12-03 추가)
+
+신탁 화면에서 STEP 4(바라는 조건)를 비우고 "✦ AI 신탁으로 코스 받기"를 누를 때 부릅니다. **로그인 · AI · 무료 횟수 차감이 없습니다.**
+요청은 `POST /tamra/oracle` 의 퀴즈 모양(`flavor` · `scene` · `pace` · `lang`)이고 `note` 는 무시합니다(`item_ids` 는 422). 응답은 `POST /tamra/oracle` 과 같은 모양, `mode` 는 항상 `rule`.
+
+### POST /tamra/oracle-chat — STEP 4 자유 문장 신탁 (2026-12-03 추가)
+
+STEP 4 에 문장이 있을 때 부릅니다. 서버가 Gemini 로 두 단계를 거칩니다. **로그인 필요**, 아래 'AI 기능 공통 규칙'을 지납니다.
+
+1. 문장 이해: STEP 1~3 으로 미리 채운 조건 JSON 에 문장 조건을 합칩니다. 다르면 **문장이 이기고** `overrides` 로 밝힙니다.
+2. 추천: 조건 + 타무라 항목(규칙에 맞는 것만) 안에서 일정을 짭니다. 서버가 다시 검사합니다 — 없는 id · 신화 · 겹침 버림, 술 안 마심 → 전통주 빼기, "한두 잔" → 하루 하나, 거동 제약 → 오르막 · 긴 도보 빼기, 비 → 비에 어울리는 장소만, 렌터카 → 전통주는 `buy_only`.
+
+요청:
+
+```json
+{ "flavor": "citrus", "scene": "east", "pace": "deep", "note": "엄마랑 가는데 무릎이 안 좋아요. 2일이요", "asked": 0, "lang": "ko" }
+```
+
+- `note` 1~500자. `asked` 는 이번 신탁에서 이미 되물은 횟수(서버는 대화를 저장하지 않음). 되묻기는 1번까지, 그 뒤는 기본값(당일 · 대중교통)과 `assumptions`.
+
+응답: `POST /tamra/oracle` 의 모양에 아래 칸을 더합니다. `type` 이 `plan` 이 아니면 일정은 STEP 1~3 규칙 결과(`mode: rule`)입니다.
+
+| 칸 | 뜻 |
+|---|---|
+| `type` | `plan`(코스) · `question`(되묻기) · `redirect`(주제 밖) · `not_found`(조건에 맞는 곳이 아카이브에 없음) |
+| `message` | 신탁의 말 · 되묻는 질문 · 안내. 언제나 `lang` 언어 |
+| `quick_replies` | `question` 일 때 빠른 답(누르면 STEP 4 에 덧붙이고 `asked+1` 로 다시 요청) |
+| `assumptions` · `overrides` · `applied` | "이렇게 가정했어요" · STEP 1~3 과 달라 문장을 따른 곳 · "이렇게 반영했어요" 조각 |
+| `conditions` | 조건 JSON |
+| `charged` | 무료 횟수를 썼는가 — `plan` 일 때만 `true`(개인 키면 횟수는 줄지 않음) |
+| `debug` | `ORACLE_CHAT_DEBUG=1` 일 때만 `{stage1_conditions, stage1_raw, stage2_raw}` |
+
+- 칸(`slots`)에 `pairing`(음식 칸: 메뉴 사전이 짝지은 전통주 id, 그 술도 `items` 에 들어 있음) · `buy_only`(운전자: 시음 대신 구매 · 택배, 그날 `tasting: false`)가 붙습니다.
+- 가상 모드 `ORACLE_CHAT_MOCK=1`: Gemini 대신 낱말 이해 + 후보 순서대로 채우기(`mode: mock`). 시험용.
+- 오류: 401 로그인 · 422 글자 수 · 429 무료 횟수/1분 제한 · 502 AI 실패(차감 없음) · 503 서버 키 없음.
+
 ### POST /tamra/menu-decode — 메뉴판 사진 읽기 + 사전 비교 (2026-12-03, 2단계)
 
 메뉴판 사진을 받아 AI(**Google Gemini**, 무료 키)가 **사진 종류**와 메뉴 이름 · 가격을 읽고, 서버가 메뉴 사전(`api/data/menu-dictionary.json`, 30개 · 별칭 포함)과 비교해 줄마다 **3가지 결과**를 돌려줍니다.
@@ -591,7 +627,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 
 ## AI 기능 공통 규칙 — AI 신탁 플래너 · 메뉴판 읽기 (2026-12-03 추가)
 
-`POST /tamra/oracle`(AI 신탁) 과 `POST /tamra/menu-decode`(메뉴판 읽기)는 Gemini 를 쓰므로 **같은 규칙**을 지납니다. 규칙의 숫자는 `api/services/ai_guard.py` 맨 위 상수입니다.
+`POST /tamra/oracle`(AI 신탁) · `POST /tamra/oracle-chat`(STEP 4 문장) 과 `POST /tamra/menu-decode`(메뉴판 읽기)는 Gemini 를 쓰므로 **같은 규칙**을 지납니다. 규칙의 숫자는 `api/services/ai_guard.py` 맨 위 상수입니다.
 
 | 상수 | 기본값 | 뜻 |
 |---|---|---|

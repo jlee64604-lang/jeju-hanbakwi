@@ -32,7 +32,8 @@
         "en": "Feast-day pork broth with mojaban gulfweed",
         "zh": "以豬骨湯加入馬尾藻熬煮的宴席湯"
       },
-      "tamra_id": "food-momguk"
+      "tamra_id": "food-momguk",
+      "pairing": "spirit-omegi"
     },
     {
       "id": "dombe-gogi",
@@ -78,7 +79,8 @@
         "en": "Clear soup of sea-urchin roe and seaweed",
         "zh": "以海膽卵與海帶熬煮的清湯"
       },
-      "tamra_id": "food-seongge-miyeokguk"
+      "tamra_id": "food-seongge-miyeokguk",
+      "pairing": "spirit-tangerine-wine"
     },
     {
       "id": "bingtteok",
@@ -99,7 +101,8 @@
         "en": "Thin buckwheat crepe rolled around shredded radish",
         "zh": "蕎麥薄餅捲入蘿蔔絲"
       },
-      "tamra_id": "food-bingtteok"
+      "tamra_id": "food-bingtteok",
+      "pairing": "spirit-barley-makgeolli"
     },
     {
       "id": "gogi-guksu",
@@ -455,7 +458,8 @@
         "en": "Thick-cut Jeju black pork grilled over charcoal",
         "zh": "厚切濟州黑豬肉炭烤"
       },
-      "tamra_id": "food-heukdwaeji"
+      "tamra_id": "food-heukdwaeji",
+      "pairing": "spirit-gosori"
     },
     {
       "id": "duruchigi",
@@ -671,5 +675,6 @@
       },
       "tamra_id": "spirit-gosori"
     }
-  ]
+  ],
+  "pairing_note": "pairing: 그 음식과 어울리는 전통주(타무라 아카이브 id). 아카이브 음식의 함께 보기(related)에서 고른 학습용 샘플입니다."
 }

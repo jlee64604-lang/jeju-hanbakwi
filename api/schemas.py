@@ -523,6 +523,8 @@ class TamraOracleSlot(BaseModel):
     item_id: str
     title: str
     reason: str = ""
+    pairing: str | None = None             # 음식 칸: 메뉴 사전이 짝지은 전통주 id (STEP 4 결과에만)
+    buy_only: bool = False                 # 전통주 칸: 운전자라 시음 대신 구매 · 택배 (STEP 4 결과에만)
 
 
 class TamraOracleDay(BaseModel):
@@ -584,3 +586,28 @@ class AiQuota(BaseModel):
     used: int
     remaining: int
     resets_at: str    # 다시 채워지는 때(한국 자정, ISO 시각)
+
+
+# ---------- AI 신탁 플래너 STEP 4 자유 문장 (POST /tamra/oracle-chat) ----------
+class OracleChatRequest(BaseModel):
+    """STEP 1~3 선택값 + STEP 4 문장. 서버는 대화를 저장하지 않으므로 몇 번 되물었는지(asked)를 화면이 함께 보냅니다."""
+    flavor: Literal["citrus", "grain", "nutty"]
+    scene: Literal["east", "halla", "west"]
+    pace: Literal["deep", "balance"]
+    note: str = Field(min_length=1, max_length=500)   # services/ai_guard.MAX_CHAT_CHARS 와 같게
+    asked: int = Field(default=0, ge=0, le=3)
+    lang: Literal["ko", "en", "zh"] = "ko"
+
+
+class OracleChatReply(TamraOracle):
+    """기존 신탁 결과(TamraOracle)에 STEP 4 결과를 더한 모양. plan 이 아니면 일정은 STEP 1~3 규칙 결과입니다."""
+    mode: Literal["ai", "rule", "mock"]
+    type: Literal["plan", "question", "redirect", "not_found"]
+    message: str = ""                     # 신탁의 말(plan) · 되묻는 질문 · 주제 밖 · 못 찾음 안내
+    quick_replies: list[str] = []         # type=question 일 때 빠른 답 버튼(누르면 입력창에 덧붙임)
+    assumptions: list[str] = []           # "이렇게 가정했어요"
+    overrides: list[str] = []             # STEP 1~3 와 달라 문장을 따른 곳
+    applied: list[str] = []               # "이렇게 반영했어요" 요약 조각
+    conditions: dict                      # 1단계 조건 JSON
+    charged: bool = False                 # 이번 요청으로 무료 횟수를 썼는가(코스가 나왔을 때만)
+    debug: dict | None = None             # ORACLE_CHAT_DEBUG=1 일 때만(개발용 확인 칸)

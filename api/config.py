@@ -41,6 +41,12 @@ class Settings:
     # 가상 모드에서 답하기 전에 기다리는 초(AI 가 읽는 시간 흉내). 0 ~ 10, 기본 1.5
     menu_decode_mock_delay = _seconds("MENU_DECODE_MOCK_DELAY", 1.5)
 
+    # AI 신탁 채팅(POST /tamra/oracle-chat). 1 이면 Gemini 대신 낱말로 대강 알아듣는 가짜(테스트용, 비용 0원).
+    oracle_chat_mock = _env("ORACLE_CHAT_MOCK").lower() in ("1", "true", "yes")
+    # 1 이면 응답에 debug(1단계 조건 JSON · AI 원본 답)를 붙여 화면의 개발용 확인 칸에 보입니다.
+    # 로컬 개발에서만 켭니다. 배포 서버에는 넣지 않습니다(넣지 않으면 꺼짐).
+    oracle_chat_debug = _env("ORACLE_CHAT_DEBUG").lower() in ("1", "true", "yes")
+
     # AI 기능 남용 방지 — Cloudflare Turnstile(무료 봇 확인)의 비밀 키. 비워 두면 확인을 건너뜁니다(로컬 개발용).
     turnstile_secret_key = _env("TURNSTILE_SECRET_KEY")
     # 1분 제한에 IP 를 그대로 적지 않고 되돌릴 수 없게 바꿀(해시) 때 섞는 값. 아무 긴 글자면 됩니다.

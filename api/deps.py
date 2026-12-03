@@ -21,7 +21,7 @@ from auth import get_active_user
 from config import settings
 from repo import get_repo
 from schemas import User
-from services import ai_guard, menu_decode, menu_decode_ai, plan_ai, tamra_oracle_ai, weather
+from services import ai_guard, menu_decode, menu_decode_ai, oracle_chat_ai, plan_ai, tamra_oracle_ai, weather
 
 # 사용자 개인 Gemini 키의 모양(영문 · 숫자 · _ · - · . 20~200자). 맞는 키인지는 Gemini 가 판단합니다.
 USER_KEY_PATTERN = r"^[A-Za-z0-9_.\-]{20,200}$"
@@ -45,6 +45,21 @@ def get_key_checker():
 def get_tamra_oracle_asker():
     """AI 신탁 플래너가 AI 에게 묻는 함수를 돌려줍니다. (테스트에서는 가짜 AI 로 바꿉니다)"""
     return tamra_oracle_ai.ask_gemini_oracle
+
+
+def get_oracle_chat_understander():
+    """STEP 4 1단계(문장 → 조건 JSON)에서 AI 에게 묻는 함수. 가상 모드(ORACLE_CHAT_MOCK=1)면 낱말로 알아듣는 가짜.
+    (테스트에서는 가짜 AI 로 바꿉니다)"""
+    if settings.oracle_chat_mock:
+        return oracle_chat_ai.mock_understand
+    return oracle_chat_ai.ask_gemini_understand
+
+
+def get_oracle_chat_recommender():
+    """STEP 4 2단계(조건 + 타무라 후보 → 일정)에서 AI 에게 묻는 함수. 가상 모드면 후보를 순서대로 채우는 가짜."""
+    if settings.oracle_chat_mock:
+        return oracle_chat_ai.mock_recommend
+    return oracle_chat_ai.ask_gemini_recommend
 
 
 def get_menu_reader():

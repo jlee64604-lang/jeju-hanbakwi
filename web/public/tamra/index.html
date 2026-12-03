@@ -142,6 +142,21 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .note-step textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 .note-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .note-chips button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--pill); padding: 5px 12px; font-size: 13px; cursor: pointer; }
+/* STEP 4: 글자 수 · 개인정보 안내 · 되묻기(빠른 답) · 주제 밖 안내 */
+.note-meta { display: flex; justify-content: flex-end; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.note-privacy { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.note-ask { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--gold); background: var(--surface); }
+.note-ask.redirect { border-style: dashed; border-color: var(--line); }
+.note-ask p { margin: 0; font-size: 14px; font-weight: 700; }
+.plan .oracle-msg { margin: 12px 0 0; line-height: 1.7; }
+.plan .applied { margin: 12px 0 0; font-size: 14px; font-weight: 700; color: var(--gold); }
+.plan .assume { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.plan .pair { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.day-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.day-tabs button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--pill); padding: 5px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.day-tabs button[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
+.dev-debug { margin-top: 16px; font-size: 12px; color: var(--muted); }
+.dev-debug pre { white-space: pre-wrap; word-break: break-all; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; }
 /* AI 신탁 결과: 신탁 글 → 날짜별 시간표 → 논알코올 대안 → 음주운전 금지 */
 .plan { margin-top: 24px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--gold); background: radial-gradient(500px 200px at 100% 0, rgb(230 183 98 / .15), transparent 70%), var(--surface-2); }
 .plan .voice { font-size: clamp(17px, 2.2vw, 21px); font-weight: 700; font-style: italic; line-height: 1.7; margin: 8px 0 0; }
@@ -425,13 +440,16 @@ footer p { margin: 2px 0; }
         <div class="step note-step">
           <h3><label for="oracleNote" data-t="noteLabel"></label></h3>
           <textarea id="oracleNote" rows="2" maxlength="500"></textarea>
+          <div class="note-meta"><span id="noteCount">0/500</span></div>
           <div class="note-chips" id="noteChips"></div>
+          <p class="ai-bar" data-ai-bar hidden></p>
+          <p class="note-privacy" data-t="notePrivacy"></p>
+          <div id="noteAsk" aria-live="polite"></div>
         </div>
         <div class="oracle-go">
           <button type="button" class="btn btn-grad" id="oracleBtn"><span aria-hidden="true">✦</span> <span data-t="oracleBtn"></span></button>
           <p class="need" id="need" role="status"></p>
         </div>
-        <p class="ai-bar" data-ai-bar hidden></p>
         <div id="result" aria-live="polite"></div>
       </div>
     </div>
@@ -984,6 +1002,10 @@ Object.assign(UI.ko, {
   soberTitle: "🧃 운전자를 위한 논알코올 대안", skippedNote: (n) => `담은 곳 중 ${n}곳은 일정에 넣지 못했어요(신화 · 칸 부족).`,
   seeOracleCourse: "수호신 코스 · 패스포트 보기",
   myPlanBtn: "✨ 내 탐라 리스트로 코스 짜기", myPlanNote: "☆ 로 담은 곳만으로 동선을 짜요. 위 STEP 4 의 조건도 함께 반영해요.",
+  notePrivacy: "STEP 4 에 문장을 쓰면 AI 가 읽고 코스를 짜요(무료 1회). 이름·연락처 같은 개인정보는 입력하지 마세요.",
+  appliedLabel: "이렇게 반영했어요", assumeLabel: "이렇게 가정했어요", pairLabel: "어울리는 술",
+  buyOnly: "운전하는 날이라 시음 대신 구매 · 택배로 즐겨요", dayTab: (n) => `Day ${n}`,
+  mockBadge: "가상 모드 · AI 대신 낱말로 알아들은 결과예요", devTitle: "개발용 · 조건 JSON 과 원본 응답",
 });
 Object.assign(UI["zh-TW"], {
   noteLabel: "STEP 4. 有什麼條件嗎？（選填）",
@@ -996,6 +1018,10 @@ Object.assign(UI["zh-TW"], {
   soberTitle: "🧃 給駕駛人的無酒精選擇", skippedNote: (n) => `收藏中有 ${n} 個地點未排入行程（神話或時段不足）。`,
   seeOracleCourse: "查看守護神路線與護照",
   myPlanBtn: "✨ 用我的耽羅清單排行程", myPlanNote: "只用你 ☆ 收藏的地點排路線，也會參考上方 STEP 4 的條件。",
+  notePrivacy: "在 STEP 4 寫下句子，AI 會讀懂並排出行程（使用 1 次免費額度）。請勿輸入姓名、聯絡方式等個人資料。",
+  appliedLabel: "已這樣反映", assumeLabel: "我們這樣假設", pairLabel: "適合搭配的酒",
+  buyOnly: "開車的日子，改為購買・宅配，不試飲", dayTab: (n) => `Day ${n}`,
+  mockBadge: "模擬模式・未使用 AI，以關鍵字理解的結果", devTitle: "開發用・條件 JSON 與原始回應",
 });
 // 메뉴판 사진 읽기 문구 (세 언어). 메뉴 이름은 메뉴판에 적힌 글자 그대로 보여 줍니다.
 Object.assign(UI.ko, {
@@ -1045,6 +1071,10 @@ Object.assign(UI.en, {
   soberTitle: "🧃 Alcohol-free options for drivers", skippedNote: (n) => `${n} saved place(s) couldn’t fit into the plan (myths or no free slot).`,
   seeOracleCourse: "See the deity’s course & passport",
   myPlanBtn: "✨ Plan a course from My Tamra List", myPlanNote: "Uses only the places you ☆ saved, plus the STEP 4 notes above.",
+  notePrivacy: "If you write in STEP 4, AI reads it and plans your course (uses 1 free use). Please don’t enter personal details like names or phone numbers.",
+  appliedLabel: "Reflected", assumeLabel: "Assumed", pairLabel: "Pairs with",
+  buyOnly: "You’re driving — buy or ship it home instead of tasting", dayTab: (n) => `Day ${n}`,
+  mockBadge: "Mock mode · understood by keywords, no AI used", devTitle: "Dev only · conditions JSON and raw responses",
 });
 
 // AI 이용 규칙 문구 (세 언어): 로그인 · 무료 횟수 · 개인 키 · 막혔을 때 · 개인정보
@@ -1096,6 +1126,8 @@ let answers = { flavor: null, scene: null, pace: null };
 // AI 신탁 결과. quiz: 퀴즈로 받은 것(신탁 칸), list: 내 탐라 리스트로 받은 것(리스트 칸). seq 로 늦게 온 앞 답을 버립니다.
 const plans = { quiz: { status: "idle", data: null, error: "", seq: 0 }, list: { status: "idle", data: null, error: "", seq: 0 } };
 const PLAN_BOX = { quiz: "#result", list: "#myPlan" };
+// STEP 4: 이번 신탁에서 되물은 횟수(서버는 대화를 저장하지 않아 화면이 들고 있다가 보냄) · 입력창 아래 안내(되묻기 · 주제 밖)
+let oracleAsked = 0, askedNote = "", noteAsk = null;
 let stamps = load("tamra-stamps", {}); // { courseId: [true, false, false] }
 // 내 탐라 리스트: 아카이브에서 담은 항목(이름 · 위치까지 저장해 서버가 꺼져도 보이게). 잘못된 값이면 빈 목록.
 let myList = (() => { const v = load("tamra-mylist", []); return Array.isArray(v) ? v.filter((x) => x && x.id && x.name) : []; })();
@@ -1135,7 +1167,18 @@ function renderOracle() {
   }).join("");
   $("#oracleNote").placeholder = t("notePlaceholder");
   $("#noteChips").innerHTML = t("noteChips").map((c) => `<button type="button" data-chip="${esc(c)}">+ ${esc(c)}</button>`).join("");
+  updateNoteCount();
+  renderNoteAsk();
   renderResult();
+}
+function updateNoteCount() { $("#noteCount").textContent = P.noteCount($("#oracleNote").value); }
+// 입력창 바로 아래: 되묻는 질문 + 빠른 답 단추(누르면 입력창에 덧붙여 다시 신탁) · 주제 밖 안내
+function renderNoteAsk() {
+  const box = $("#noteAsk");
+  if (!noteAsk) { box.innerHTML = ""; return; }
+  const replies = noteAsk.replies.map((r) => `<button type="button" data-reply="${esc(r)}">${esc(r)}</button>`).join("");
+  box.innerHTML = `<div class="note-ask ${noteAsk.type}" role="status"><p>${noteAsk.type === "question" ? "🔮" : "ℹ️"} ${esc(noteAsk.message)}</p>
+    ${replies ? `<div class="note-chips">${replies}</div>` : ""}</div>`;
 }
 
 // ───────── AI 신탁 결과 그리기 ─────────
@@ -1161,7 +1204,10 @@ function renderPlan(where) {
 function planHtml(d, where) {
   const course = byId(d.course), x = course[lang];
   const items = Object.fromEntries(d.items.map((i) => [i.id, i]));
-  const days = d.days.map((day) => {
+  const tab = Math.min(plans[where].dayTab || 0, d.days.length - 1); // 여러 날이면 Day 탭으로 하루씩
+  const tabs = d.days.length > 1 ? `<div class="day-tabs" role="tablist">${d.days.map((day, i) =>
+    `<button type="button" role="tab" data-day-tab="${i}" aria-selected="${i === tab}">${esc(t("dayTab")(day.day))}</button>`).join("")}</div>` : "";
+  const days = d.days.filter((_, i) => d.days.length < 2 || i === tab).map((day) => {
     const maps = day.tasting ? P.dayMaps(day, items) : { url: null };
     const move = day.tasting ? `<p class="move"><span>🍶 ${esc(t("tastingDay"))}</span>${maps.url
       ? `<a href="${esc(maps.url)}" target="_blank" rel="noopener noreferrer">${esc(t("transitMaps"))} ↗</a>` : ""}</p>` : "";
@@ -1169,6 +1215,8 @@ function planHtml(d, where) {
       const saved = P.isSaved(myList, s.item_id);
       return `<div class="slot ${s.kind}"><div class="row"><span class="kind ${s.kind}">${esc(t(s.kind + "Kind"))}</span><time>${esc(s.time)}</time></div>
         <h4>${esc(s.title)}</h4><p>${esc(s.reason)}</p>
+        ${s.pairing && items[s.pairing] ? `<p class="pair">🍶 ${esc(t("pairLabel"))}: ${esc(pick(items[s.pairing].name))}</p>` : ""}
+        ${s.buy_only ? `<p class="pair">🛍️ ${esc(t("buyOnly"))}</p>` : ""}
         <button type="button" class="save" data-plan-save="${esc(s.item_id)}" aria-pressed="${saved}" aria-label="${esc(t("saveLabel")(s.title))}">${esc(saved ? t("saved") : t("save"))}</button></div>`;
     }).join("");
     return `<p class="itin-title">${esc(t("dayLabel")(day.day))}</p>${move}<div class="itin">${slots}</div>`;
@@ -1182,7 +1230,9 @@ function planHtml(d, where) {
     <div class="eyebrow" style="margin-top:10px">${esc(t("oracleVoice"))} · ${esc(x.deity)}</div>
     <p class="voice">“${esc(d.oracle)}”</p>
     ${d.mode === "rule" ? `<span class="badge-rule">${esc(t("ruleBadge"))}</span>` : ""}
+    ${stepFourHtml(d)}
     ${skipped}
+    ${tabs}
     ${days}
     ${sober}
     <p class="no-drive" role="note"><span aria-hidden="true">🚫</span> ${esc(t("noDrive"))}</p>
@@ -1190,20 +1240,58 @@ function planHtml(d, where) {
       <button type="button" class="btn btn-grad" data-go="${course.id}">${esc(t("seeOracleCourse"))} →</button>
       ${again}
     </div>
+    ${config && config.dev && d.debug ? `<details class="dev-debug"><summary>${esc(t("devTitle"))}</summary>
+      <pre>${esc(JSON.stringify(d.debug.stage1_conditions, null, 2))}</pre><pre>${esc(d.debug.stage1_raw || "")}</pre><pre>${esc(d.debug.stage2_raw || "")}</pre></details>` : ""}
   </div>`;
+}
+// STEP 4 문장이 있을 때만: 신탁의 말 · 못 찾음 안내 · "이렇게 반영했어요" · STEP 1~3 과 달라 바꾼 곳 · "이렇게 가정했어요"
+function stepFourHtml(d) {
+  if (!d.type) return "";
+  const out = [];
+  if (d.mode === "mock") out.push(`<span class="badge-rule">${esc(t("mockBadge"))}</span>`);
+  if (d.type === "plan" && d.message) out.push(`<p class="oracle-msg">${esc(d.message)}</p>`);
+  if (d.type === "not_found") out.push(`<p class="note">${esc(d.message)}</p>`);
+  if (d.applied && d.applied.length) out.push(`<p class="applied">✔ ${esc(t("appliedLabel"))}: ${d.applied.map(esc).join(" · ")}</p>`);
+  (d.overrides || []).forEach((o) => out.push(`<p class="assume">↻ ${esc(o)}</p>`));
+  if (d.assumptions && d.assumptions.length) out.push(`<p class="assume">${esc(t("assumeLabel"))}: ${d.assumptions.map(esc).join(" · ")}</p>`);
+  return out.join("");
 }
 
 // 서버에 신탁을 받아 옵니다. 실패하면 오류 상태(다시 시도)로 — 화면은 멈추지 않습니다.
 async function runPlan(where, body) {
   const plan = plans[where], seq = ++plan.seq;
-  Object.assign(plan, { status: "loading", data: null, error: "", errorKey: "", body });
+  Object.assign(plan, { status: "loading", data: null, error: "", errorKey: "", body, dayTab: 0 });
+  if (where === "quiz") { noteAsk = null; renderNoteAsk(); }
   renderPlan(where);
-  const r = await aiFetch("/tamra/oracle", body); // 로그인 · 봇 확인 · 개인 키를 붙여 부름(실패해도 던지지 않음)
+  const path = P.oraclePath(body); // STEP 4 가 비면 규칙 신탁(로그인 · 차감 없음), 문장이 있으면 AI 신탁
+  const r = path === "/tamra/oracle-rule" ? await publicFetch(path, body) : await aiFetch(path, body); // 실패해도 던지지 않음
   if (seq !== plan.seq) return;
-  if (r.status === 200 && r.json) Object.assign(plan, { status: "done", data: r.json });
-  else Object.assign(plan, { status: "error", errorKey: r.errorKey, wait: r.wait,
+  if (r.status === 200 && r.json) {
+    Object.assign(plan, { status: "done", data: r.json });
+    if (where === "quiz") onStepFourReply(r.json);
+  } else Object.assign(plan, { status: "error", errorKey: r.errorKey, wait: r.wait,
     error: r.json && typeof r.json.detail === "string" ? r.json.detail : r.status ? `HTTP ${r.status}` : t("scanOffline") });
   renderPlan(where);
+}
+
+// STEP 4 답: 되묻기 · 주제 밖이면 입력창 아래에 안내(일정은 STEP 1~3 결과). 되묻기는 1번까지(서버가 셈).
+function onStepFourReply(d) {
+  const ask = d.type === "question" || d.type === "redirect";
+  noteAsk = ask ? { type: d.type, message: d.message, replies: d.quick_replies || [] } : null;
+  oracleAsked = d.type === "question" ? plans.quiz.body.asked + 1 : 0;
+  askedNote = d.type === "question" ? plans.quiz.body.note : "";
+  renderNoteAsk();
+  if (ask) $("#noteAsk").scrollIntoView({ block: "nearest" });
+}
+// 로그인이 필요 없는 주소(규칙 신탁)를 부릅니다. aiFetch 와 같은 모양으로 돌려주고 던지지 않습니다.
+async function publicFetch(path, body) {
+  let status = 0, json = null;
+  try {
+    const res = await fetch(`${await getApiBase()}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    status = res.status;
+    json = await res.json().catch(() => null);
+  } catch (e) { status = 0; } // 서버가 꺼져 있어도 화면은 멈추지 않음
+  return { status, json, errorKey: null, wait: 0 };
 }
 
 function renderCourses() {
@@ -1330,6 +1418,9 @@ function setQty(n) { qty = Math.max(1, Math.min(9, n)); $("#qtyOut").textContent
 // ───────── 이벤트 ─────────
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
   lang = b.dataset.lang; save("tamra-lang", lang); renderAll();
+  // 규칙 신탁(STEP 4 비움 · 무료)은 새 언어로 다시 받습니다. AI 신탁은 횟수가 줄어 다시 부르지 않습니다.
+  const quiz = plans.quiz;
+  if (quiz.status === "done" && quiz.body && !quiz.body.note) runPlan("quiz", { ...quiz.body, lang: P.apiLang(lang) });
 }));
 $("#steps").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-step]");
@@ -1340,19 +1431,32 @@ $("#steps").addEventListener("click", (e) => {
 });
 $("#noteChips").addEventListener("click", (e) => {
   const chip = e.target.closest("[data-chip]");
-  if (chip) $("#oracleNote").value = P.addNoteChip($("#oracleNote").value, chip.dataset.chip);
+  if (chip) { $("#oracleNote").value = P.addNoteChip($("#oracleNote").value, chip.dataset.chip); updateNoteCount(); }
 });
-$("#oracleBtn").addEventListener("click", () => {
-  const body = P.oracleRequest(answers, $("#oracleNote").value, lang);
+$("#oracleNote").addEventListener("input", updateNoteCount);
+function askOracle() {
+  const note = $("#oracleNote").value;
+  const body = P.oracleRequest(answers, note, lang, P.askedFor(askedNote, note, oracleAsked));
   if (!body) { $("#need").textContent = t("need"); return; }
   runPlan("quiz", body);
   $("#result").scrollIntoView({ block: "nearest" });
+}
+$("#oracleBtn").addEventListener("click", askOracle);
+// 되묻기의 빠른 답: 입력창에 덧붙이고 바로 다시 신탁
+$("#noteAsk").addEventListener("click", (e) => {
+  const reply = e.target.closest("[data-reply]");
+  if (!reply) return;
+  $("#oracleNote").value = P.addNoteChip($("#oracleNote").value, reply.dataset.reply);
+  updateNoteCount();
+  askOracle();
 });
 // 신탁 결과 안의 단추(두 곳 모두): 코스 · 패스포트로, ☆ 담기, 다시 시도, 다시 고르기
 function onPlanClick(where, e) {
   const go = e.target.closest("[data-go]");
   const saveBtn = e.target.closest("[data-plan-save]");
-  if (go) { courseId = go.dataset.go; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
+  const dayTab = e.target.closest("[data-day-tab]");
+  if (dayTab) { plans[where].dayTab = Number(dayTab.dataset.dayTab); renderPlan(where); $(`${PLAN_BOX[where]} [data-day-tab="${dayTab.dataset.dayTab}"]`)?.focus(); }
+  else if (go) { courseId = go.dataset.go; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
   else if (saveBtn) {
     const item = plans[where].data?.items.find((i) => i.id === saveBtn.dataset.planSave);
     if (!item) return;
@@ -1362,7 +1466,8 @@ function onPlanClick(where, e) {
   }
   else if (e.target.closest("[data-plan-retry]")) runPlan(where, plans[where].body);
   else if (e.target.closest("[data-plan-again]")) {
-    answers = { flavor: null, scene: null, pace: null }; plans.quiz.status = "idle"; renderOracle(); $("#oracle").scrollIntoView();
+    answers = { flavor: null, scene: null, pace: null }; plans.quiz.status = "idle"; oracleAsked = 0; askedNote = ""; noteAsk = null;
+    renderOracle(); $("#oracle").scrollIntoView();
   }
 }
 $("#result").addEventListener("click", (e) => onPlanClick("quiz", e));

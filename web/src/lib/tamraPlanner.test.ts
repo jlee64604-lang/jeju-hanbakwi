@@ -21,7 +21,10 @@ type Planner = {
   apiLang: (lang: string) => string;
   cleanNote: (note: string) => string;
   addNoteChip: (note: string, chip: string) => string;
-  oracleRequest: (answers: Record<string, string | null>, note: string, lang: string) => Record<string, unknown> | null;
+  oracleRequest: (answers: Record<string, string | null>, note: string, lang: string, asked?: number) => Record<string, unknown> | null;
+  oraclePath: (body: Record<string, unknown>) => string;
+  noteCount: (note: string) => string;
+  askedFor: (askedNote: string, note: string, asked: number) => number;
   listRequest: (list: Item[], note: string, lang: string) => { item_ids: string[]; note: string; lang: string } | null;
   dayMaps: (day: { slots: { item_id: string }[] }, items: Record<string, Item>) => { url: string | null; count: number; skipped: number };
   PHOTO_MAX_SIDE: number;
@@ -152,8 +155,24 @@ describe("AI 신탁 플래너 요청 만들기", () => {
   it("퀴즈 셋을 다 골라야 요청, 하나라도 비면 null", () => {
     expect(P.oracleRequest({ flavor: "citrus", scene: "east", pace: null }, "", "ko")).toBeNull();
     expect(P.oracleRequest({ flavor: "citrus", scene: "east", pace: "deep" }, " 비 오는 날 ", "zh-TW")).toEqual({
-      flavor: "citrus", scene: "east", pace: "deep", note: "비 오는 날", lang: "zh",
+      flavor: "citrus", scene: "east", pace: "deep", note: "비 오는 날", lang: "zh", asked: 0,
     });
+    expect(P.oracleRequest({ flavor: "citrus", scene: "east", pace: "deep" }, "혼자", "ko", 1)).toMatchObject({ asked: 1 });
+    expect(P.oracleRequest({ flavor: "citrus", scene: "east", pace: "deep" }, "  ", "ko")).not.toHaveProperty("asked");
+  });
+  it("STEP 4 가 비면 규칙 신탁, 문장이 있으면 AI 신탁, 담은 항목은 기존 주소", () => {
+    expect(P.oraclePath({ note: "" })).toBe("/tamra/oracle-rule");
+    expect(P.oraclePath({ note: "부모님과" })).toBe("/tamra/oracle-chat");
+    expect(P.oraclePath({ item_ids: ["a"], note: "부모님과" })).toBe("/tamra/oracle");
+  });
+  it("되묻기 횟수는 덧붙인 문장에서만 이어 가고, 새 문장이면 0", () => {
+    expect(P.askedFor("렌트 안 했어요", "렌트 안 했어요, 친구", 1)).toBe(1);
+    expect(P.askedFor("렌트 안 했어요", "좋은 데 추천해줘", 1)).toBe(0);
+    expect(P.askedFor("", "혼자", 1)).toBe(0);
+  });
+  it("STEP 4 글자 수 표시", () => {
+    expect(P.noteCount("")).toBe("0/500");
+    expect(P.noteCount("엄마랑")).toBe("3/500");
   });
   it("내 탐라 리스트는 담은 id 만 30개까지, 비었으면 null", () => {
     expect(P.listRequest([], "", "ko")).toBeNull();
