@@ -20,7 +20,13 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode; // 서버에 닿지 못했으면 null
 
-  const ApiException(this.message, {this.statusCode});
+  /// AI 규칙으로 막혔을 때 서버가 주는 까닭(quota_exhausted · rate_limited · bot_check_failed · bad_origin).
+  final String? code;
+
+  /// 몇 초 뒤에 다시 해도 되는지(서버의 retry_after). 없으면 null.
+  final int? retryAfter;
+
+  const ApiException(this.message, {this.statusCode, this.code, this.retryAfter});
 
   bool get isUnauthorized => statusCode == 401;
 
@@ -96,10 +102,8 @@ class ApiClient {
       if (companions != null && companions.isNotEmpty) 'companions': companions,
       if (startDate != null && startDate.isNotEmpty) 'start_date': startDate,
     };
-    // 내 AI 키가 있으면 이 요청에만 함께 보냅니다(다른 주소에는 붙이지 않습니다). 서버는 저장하지 않습니다.
-    final aiKey = aiKeyProvider?.call();
-    final headers = (aiKey != null && aiKey.isNotEmpty) ? {'X-Gemini-Key': aiKey} : null;
-    return PlanResult.fromJson(await _send('POST', '/agent/plan', body: body, headers: headers) as Map<String, dynamic>);
+    // 내 AI 키가 있으면 AI 요청에만 함께 보냅니다(다른 주소에는 붙이지 않습니다). 서버는 저장하지 않습니다.
+    return PlanResult.fromJson(await _send('POST', '/agent/plan', body: body, headers: _aiKeyHeader()) as Map<String, dynamic>);
   }
 
   /// 내 AI 키가 쓸 수 있는 키인지 서버에 묻습니다.
@@ -138,9 +142,21 @@ class ApiClient {
     return TamraList.fromJson(await _get('/tamra/items', query: query) as Map<String, dynamic>);
   }
 
-  /// AI 신탁 플래너. body 는 tamra_planner.oracleRequest / listRequest 가 만든 것(로그인 없이 씀).
+  // ---- TAMRA AI 기능 (로그인 필요 — docs/api.md 의 "AI 기능 공통 규칙") ----
+
+  /// AI 신탁 플래너. body 는 tamra_planner.oracleRequest / listRequest 가 만든 것.
+  /// 로그인 토큰은 _send 가 붙이고, 내 AI 키가 있으면 이 요청에 함께 보냅니다(무료 횟수를 차감하지 않음).
+  /// 앱은 Origin 을 보내지 않아 서버가 Turnstile 확인을 건너뜁니다.
   Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async =>
-      TamraOracle.fromJson(await _send('POST', '/tamra/oracle', body: body) as Map<String, dynamic>);
+      TamraOracle.fromJson(await _send('POST', '/tamra/oracle', body: body, headers: _aiKeyHeader()) as Map<String, dynamic>);
+
+  /// 오늘 남은 무료 AI 이용 횟수(신탁 · 메뉴판 읽기 합산).
+  Future<AiQuota> getAiQuota() async => AiQuota.fromJson(await _get('/tamra/ai-quota') as Map<String, dynamic>);
+
+  Map<String, String>? _aiKeyHeader() {
+    final aiKey = aiKeyProvider?.call();
+    return (aiKey != null && aiKey.isNotEmpty) ? {'X-Gemini-Key': aiKey} : null;
+  }
 
   // ---- 로그인이 필요한 주소 ----
 
@@ -229,7 +245,22 @@ class ApiClient {
       if (response.statusCode == 204 || text.isEmpty) return null;
       return jsonDecode(text);
     }
-    throw ApiException(_detailOf(text, response.statusCode), statusCode: response.statusCode);
+    final extra = _codeOf(text);
+    throw ApiException(_detailOf(text, response.statusCode),
+        statusCode: response.statusCode, code: extra.code, retryAfter: extra.retryAfter);
+  }
+
+  /// AI 규칙 거절 본문 `{detail, code, retry_after}` 에서 code · retry_after 를 꺼냅니다. 없으면 null.
+  ({String? code, int? retryAfter}) _codeOf(String text) {
+    try {
+      final json = jsonDecode(text);
+      if (json is Map) {
+        final code = json['code'];
+        final wait = json['retry_after'];
+        return (code: code is String ? code : null, retryAfter: wait is num ? wait.ceil() : null);
+      }
+    } catch (_) {}
+    return (code: null, retryAfter: null);
   }
 
   /// 오류 본문 `{detail: "..."}` 에서 설명을 꺼냅니다. 모양이 다르면 기본 문구.

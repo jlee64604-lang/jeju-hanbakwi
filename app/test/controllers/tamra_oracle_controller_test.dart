@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/controllers/tamra_oracle_controller.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
+import 'package:jeju_hanbakwi/tamra/tamra_planner.dart' show AiBlock;
 
 import '../support.dart';
 
@@ -97,5 +98,38 @@ void main() {
     c.dispose();
     api.waiting.single.complete(TamraOracle.fromJson(tamraOracleJson()));
     await run;
+  });
+
+  test('AI 규칙에 막히면 까닭(block)과 기다릴 초, 끝날 때마다 onFinished', () async {
+    final api = FakeApi()
+      ..oracleBlock = const ApiException('잦아요', statusCode: 429, code: 'rate_limited', retryAfter: 7);
+    var finished = 0;
+    final c = TamraOracleController(api: api, onFinished: () => finished++);
+    await c.run(quiz);
+    expect(c.status, OracleStatus.error);
+    expect(c.block, AiBlock.slowDown);
+    expect(c.wait, 7);
+    expect(finished, 1);
+
+    api.oracleBlock = const ApiException('다 씀', statusCode: 429, code: 'quota_exhausted');
+    await c.retry();
+    expect(c.block, AiBlock.quotaOut);
+
+    api.oracleBlock = const ApiException('로그인이 필요합니다.', statusCode: 401);
+    await c.retry();
+    expect(c.block, AiBlock.login);
+
+    api.oracleBlock = null;
+    await c.retry();
+    expect(c.status, OracleStatus.done);
+    expect(c.block, isNull);
+    expect(finished, 4);
+  });
+
+  test('서버가 꺼진 오류는 AI 규칙 까닭이 아님(block 없음)', () async {
+    final c = TamraOracleController(api: FakeApi()..failOracle = true);
+    await c.run(quiz);
+    expect(c.offline, isTrue);
+    expect(c.block, isNull);
   });
 }

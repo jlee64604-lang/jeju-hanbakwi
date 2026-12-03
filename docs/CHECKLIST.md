@@ -782,3 +782,18 @@ AI 신탁 플래너 · 메뉴판 읽기가 같은 규칙을 지나게 했습니�
 | 자동 테스트 | ✅ pytest 323건(새: 공통 모듈 8 · 규칙 19 — 로그인 · 합산 5회 · 사람마다 · 상수 3 → 4회째 차단 · 자정 · 실패 시 차감 안 함 · 개인 키 · 1분 제한 · IP 해시 · Origin · Turnstile · 500자) |
 | 로컬 | ✅ Docker DB 에 007 실행 → 실제 DB 함수로 횟수 더하기 · 1분 기록 · 현황(시험 기록은 지움). 서버 8001: 로그인 없으면 세 주소 401, `/status` 에 `bot_check`, 아카이브는 로그인 없이 200 |
 | ⏳ 확인 못 한 것 | 로그인한 상태의 실제 흐름(로컬 웹에 Supabase 로그인 설정 없음 — 웹 단계에서), 진짜 Gemini(키 없음), 클라우드 DB 에 007 실행(코드를 올리기 전에) |
+
+## 앱 — AI 신탁 플래너에 AI 이용 규칙 (2026-12-03)
+
+서버 규칙(브랜치 `claude/tamra-api`, `docs/api.md` "AI 기능 공통 규칙")에 앱을 맞췄습니다(브랜치 `claude/tamra-app-ai-rules`). 앱에는 메뉴판 읽기(`/tamra/menu-decode`) 화면이 없어 신탁만 맞췄습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 요청 | `POST /tamra/oracle` 에 로그인 토큰(`Authorization: Bearer`) + 저장된 내 키(`X-Gemini-Key`). 앱은 Origin 이 없어 Turnstile 없음. `GET /tamra/ai-quota` 추가. 거절 본문의 `code` · `retry_after` 를 `ApiException` 에 담음 |
+| 계산(순수 함수) | `tamra_planner.dart` — `aiBlockOf`(401 로그인 · 429 횟수/분당 · 403 봇/주소) · `waitSeconds` · `quotaView`(login · own · free · out · unknown), 자유 입력 `noteMax` 500. 웹 planner.js 와 같은 규칙 |
+| 상태 | `AiQuotaController`(로그인 · 키 변경 · 신탁이 끝날 때마다 남은 횟수 다시 받음), `TamraOracleController.block` · `wait` |
+| 화면 | 신탁 탭 · 내 탐라 리스트의 AI 버튼 아래 한 줄(`ai_bar.dart`): 로그인 안내 + 구글 로그인 · "무료 이용 n/5회 남음" · "내 API 키로 이용 중" · 다 쓰면 "내 Gemini API 키로 계속 이용하기"(설정 화면). 막히면 까닭별 안내(세 언어). 아카이브 등은 로그인 없이 그대로 |
+| 설정 문구 | 웹과 같게, "브라우저" → "기기"(사용자 결정): "입력한 키는 이 기기에만 저장되며 타무라 서버에는 저장되지 않아요. 사용 요금은 본인 Google 계정 기준으로 적용돼요." |
+| 자동 테스트 | ✅ flutter test 222건(새: api 4 · 규칙 3 · 컨트롤러 6 · 화면 3) · ✅ flutter analyze 오류 · 경고 없음(Flutter 3.50 의 `material.dart` 사용 중단 info 51건은 모든 파일 공통이라 그대로) |
+| 에뮬레이터 | ✅ 로컬 서버 8001(클라우드 Supabase) + 진짜 구글 로그인: 로그인 안내 → 로그인 없이 누르면 "로그인이 필요해요" → 로그인 → 5/5 → 4/5 → 다 쓰면 429 차단 + 내 키 안내 → 설정 화면 이동 → 내 키 저장 뒤 "내 API 키로 이용 중" · 다 쓴 상태에서도 신탁 받음 → 로그아웃 뒤 401 차단. 내 탐라 리스트에도 같은 한 줄 |
+| ⏳ 확인 못 한 것 | ① Supabase Redirect URLs 에 앱 딥링크 `com.goldmagnet.jejuhanbakwi://login-callback` 이 없어 로그인 뒤 Site URL(localhost:3000)로 감 — 시험은 로그인 코드를 딥링크로 직접 넘겨 이어 감. 대시보드에서 추가 필요 ② 진짜 Gemini 성공으로 인한 차감: Gemini 가 실패해 규칙 신탁으로 넘어가 차감 없음(규칙대로). 4/5 · 0/5 는 서버가 쓰는 같은 DB 함수 `ai_quota_add` 로 더해 확인 ③ 1분 제한 안내는 단위 · 화면 테스트로만 |
