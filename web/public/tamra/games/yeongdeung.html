@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영등할망의 바람 타기 | TAMRA JEJU Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #080D18;
+      color: #F8FAFC;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .arcade-btn {
+      transition: transform 0.08s ease, box-shadow 0.15s ease;
+    }
+    .arcade-btn:active {
+      transform: scale(0.95) translateY(2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between bg-gradient-to-b from-[#080D18] via-[#0F172A] to-[#080D18]">
+
+  <!-- Top Header -->
+  <header class="w-full border-b border-white/10 bg-[#080D18]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black flex items-center justify-center text-sm shadow">
+          耽
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold text-white leading-none">
+            영등할망의 바람 타기 <span class="hidden sm:inline text-teal-400 text-xs font-bold ml-1">WIND RUN</span>
+          </div>
+          <div class="hidden sm:block text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">TAMRA JEJU : Myth &amp; Spirits Arcade</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-amber-300 flex items-center gap-1.5">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">효과음 ON</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-teal-500/15 border border-teal-400/30 text-xs font-bold text-teal-300">
+          🏆 BEST: <span id="hud-best">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Container -->
+  <main class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col items-center">
+
+    <!-- Live HUD Bar -->
+    <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-3">
+      <div class="bg-slate-900/90 border border-white/10 rounded-2xl px-3 py-2">
+        <div class="text-[10px] text-slate-400 font-bold uppercase">SCORE / DIST</div>
+        <div id="hud-score" class="text-base sm:text-xl font-black text-white tabular-nums">0</div>
+      </div>
+      <div class="bg-slate-900/90 border border-white/10 rounded-2xl px-3 py-2">
+        <div class="text-[10px] text-slate-400 font-bold uppercase">WIND SPEED</div>
+        <div id="hud-speed-lv" class="text-xs sm:text-sm font-extrabold text-amber-400 truncate mt-0.5">Lv.1 산들바람</div>
+        <div id="hud-combo" class="text-[10px] font-bold text-slate-400 tabular-nums">COMBO x1</div>
+      </div>
+      <div class="bg-slate-900/90 border border-white/10 rounded-2xl px-3 py-2">
+        <div class="text-[10px] text-slate-400 font-bold uppercase">JEJU ZONE</div>
+        <div id="hud-zone" class="text-xs sm:text-sm font-extrabold text-teal-300 truncate mt-0.5">구좌 해안</div>
+      </div>
+      <div class="bg-slate-900/90 border border-white/10 rounded-2xl px-3 py-2 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-[10px] font-bold">
+          <span class="text-sky-300">🌬️ 바람 질주</span>
+          <span id="hud-boost-pct" class="text-white">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1 border border-white/10">
+          <div id="hud-boost-bar" class="h-full bg-gradient-to-r from-teal-400 via-amber-400 to-orange-500 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Responsive Canvas Wrapper -->
+    <div id="canvas-wrapper" class="relative w-full aspect-[16/9] min-h-[270px] max-h-[470px] rounded-3xl overflow-hidden border-2 border-amber-500/40 shadow-[0_0_40px_rgba(20,184,166,0.18)] bg-[#0B192C]">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Start Overlay -->
+      <div id="start-overlay" class="fixed sm:absolute inset-0 bg-slate-950/90 sm:bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-50 sm:z-20 overflow-y-auto">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-300 text-xs font-bold mb-2">
+          <span>🌬️ ENDLESS RUNNER</span>
+          <span>×</span>
+          <span>TAMRA JEJU</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">영등할망의 바람 타기</h1>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-md mt-2 leading-relaxed">
+          음력 2월 바람의 여신 <strong class="text-amber-300">영등할망</strong>이 되어 제주 해안을 달리세요!<br/>
+          <span class="text-teal-300 font-semibold">감귤·씨앗·감귤와인</span>을 모아 <strong>바람 질주(무적 부스트)</strong>를 발동하고 탐라 주신 스탬프를 획득하세요.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 max-w-sm w-full my-4 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/10">
+            <div class="font-extrabold text-amber-400">⬆️ 점프 / 2단 점프</div>
+            <div class="text-slate-400 mt-0.5">현무암·해녀망 회피<br/>(Space / 위화살표 / 좌측버튼)</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/10">
+            <div class="font-extrabold text-teal-400">⬇️ 슬라이드</div>
+            <div class="text-slate-400 mt-0.5">공중 돌풍·먹구름 회피<br/>(아래화살표 / 우측버튼)</div>
+          </div>
+        </div>
+
+        <button onclick="startGame()" class="arcade-btn px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-base sm:text-lg shadow-xl">
+          🌬️ 바람 타고 달리기 시작!
+        </button>
+      </div>
+
+      <!-- Game Over / Tamra Reward Overlay -->
+      <div id="gameover-overlay" class="hidden fixed sm:absolute inset-0 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center z-50 sm:z-20 overflow-y-auto">
+        <div class="max-w-lg w-full bg-slate-900/95 border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl">
+          <div class="text-xs font-extrabold tracking-widest text-amber-400 uppercase">WIND RUN COMPLETE</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">최종 기록: <span id="final-score" class="text-amber-400">0</span>점</h2>
+          <div class="flex justify-center gap-4 text-xs text-slate-300 mt-2">
+            <span>🍊 감귤 <strong id="stat-citrus" class="text-white">0</strong></span>
+            <span>🌱 씨앗 <strong id="stat-seed" class="text-white">0</strong></span>
+            <span>🍶 감귤와인 <strong id="stat-wine" class="text-white">0</strong></span>
+            <span>📍 도달: <strong id="stat-zone" class="text-teal-300">구좌 해안</strong></span>
+          </div>
+
+          <!-- Unlocked Tamra Jeju Course & Pairing Card -->
+          <div class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-teal-950/70 to-amber-950/50 border border-teal-400/30 text-left">
+            <div class="text-[11px] font-bold text-teal-300 uppercase">🎁 해금된 타무라 제주 미식·양조장 추천</div>
+            <div id="reward-title" class="text-sm sm:text-base font-extrabold text-white mt-0.5">
+              영등할망 코스 : 구좌 감귤 와인 &amp; 성게미역국·옥돔구이
+            </div>
+            <p id="reward-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">
+              동부 해풍을 머금은 11% 제주 감귤 와인과 해녀가 채취한 성게미역국 페어링 코스가 열렸습니다!
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button id="claim-stamp-btn" onclick="claimTamraStamp()" class="flex-1 py-2 px-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-black transition-all">
+                🔖 탐라 주신 여권 스탬프 적립하기
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 flex gap-2.5">
+            <button onclick="startGame()" class="arcade-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-sm sm:text-base shadow-lg">
+              🔄 다시 달리기 (Play Again)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- External Arcade Touch/Click Controls (Outside Canvas for Ergonomic Mobile Play) -->
+    <div class="w-full grid grid-cols-2 gap-3 sm:gap-4 mt-4 max-w-2xl">
+      <button id="btn-jump" onpointerdown="handleJumpInput(event)" class="arcade-btn py-4 sm:py-5 px-4 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 border-b-4 border-amber-800 text-slate-950 font-black text-base sm:text-lg shadow-lg flex items-center justify-center gap-2">
+        <span class="text-xl">⬆️</span>
+        <span>점프 (JUMP ×2)</span>
+      </button>
+      <button id="btn-slide" onpointerdown="startSlideInput(event)" onpointerup="endSlideInput(event)" onpointerleave="endSlideInput(event)" class="arcade-btn py-4 sm:py-5 px-4 rounded-2xl bg-gradient-to-b from-teal-400 to-teal-600 border-b-4 border-teal-800 text-slate-950 font-black text-base sm:text-lg shadow-lg flex items-center justify-center gap-2">
+        <span class="text-xl">⬇️</span>
+        <span>슬라이드 (SLIDE)</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- TAMRA 연결: 돌아가기 줄 · 학습용 안내 · 패스포트 스탬프 (games/tamra-link.js) -->
+  <script src="tamra-link.js"></script>
+  <script>
+    // ==================== AUDIO SYNTHESIZER (WEB AUDIO API) ====================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      const label = document.getElementById('sound-label');
+      if (label) label.textContent = soundEnabled ? '효과음 ON' : '효과음 OFF';
+    }
+
+    function playTone(freq, endFreq, duration, type = 'sine', vol = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      jump: (isDouble) => playTone(isDouble ? 420 : 280, isDouble ? 760 : 540, 0.16, 'triangle', 0.15),
+      slide: () => playTone(260, 120, 0.14, 'sine', 0.12),
+      pickup: (combo) => playTone(520 + Math.min(combo, 15) * 25, 880 + Math.min(combo, 15) * 30, 0.12, 'sine', 0.13),
+      wine: () => {
+        playTone(587, 880, 0.15, 'triangle', 0.16);
+        setTimeout(() => playTone(880, 1174, 0.22, 'triangle', 0.16), 90);
+      },
+      boost: () => {
+        playTone(330, 990, 0.45, 'sawtooth', 0.12);
+      },
+      hit: () => playTone(160, 55, 0.35, 'sawtooth', 0.2)
+    };
+
+    // ==================== GAME ENGINE & STATE ====================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let cw = 960;
+    let ch = 540;
+    let groundY = 445;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cw = rect.width;
+      ch = rect.height;
+      groundY = ch * 0.82;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    let bestScore = parseInt(localStorage.getItem('tamra_windrun_best') || '0', 10);
+    document.getElementById('hud-best').textContent = bestScore.toLocaleString();
+
+    // 구역은 달린 거리(m)로 바뀝니다. 점수는 콤보 배수(최대 x20)로 너무 빨리 올라 12초 만에 마지막 구역에 닿았기 때문입니다.
+    // 보상 글은 TAMRA 아카이브의 영등할망 코스 항목만 씁니다(실제 혜택 · 가게처럼 읽히는 글은 쓰지 않음).
+    const zones = [
+      { minDist: 0, name: '구좌 해안', skyTop: '#0B192C', skyBot: '#134E4A', rewardTitle: '영등할망 코스 : 제주 감귤 와인 & 성게미역국', rewardDesc: '동부 해풍을 머금은 감귤 와인과 해녀가 건진 성게알로 끓인 성게미역국 — TAMRA 아카이브의 영등할망 코스에서 자세히 볼 수 있어요.' },
+      { minDist: 1200, name: '김녕 바람길', skyTop: '#0F172A', skyBot: '#0E7490', rewardTitle: '김녕 바람길 : 영등할망 신화', rewardDesc: '음력 2월 바람을 몰고 와 바다에 씨앗을 뿌리고 떠나는 영등할망 이야기를 아카이브에서 읽어 보세요.' },
+      { minDist: 2800, name: '성산 일출봉', skyTop: '#1E1B4B', skyBot: '#B45309', rewardTitle: '성산 일출봉까지 : 성산일출봉', rewardDesc: '바다 위로 솟은 분화구, 영등할망 코스의 아침 출발점까지 바람을 타고 왔어요.' },
+      { minDist: 5000, name: '우도 해협', skyTop: '#042F2E', skyBot: '#0D9488', rewardTitle: '우도 해협 정복 : 우도', rewardDesc: '성산항에서 배로 가는 작은 섬 우도까지 — 동쪽 바람길을 모두 달렸어요!' }
+    ];
+
+    let gameState = 'IDLE'; // IDLE | PLAYING | GAMEOVER
+    let score = 0;
+    let distance = 0;
+    let combo = 1;
+    let comboTimer = 0;
+    let boostGauge = 0; // 0 to 100
+    let isBoosting = false;
+    let boostTimer = 0;
+    let baseSpeed = 4.2;
+    let maxSpeed = 10.5;
+    let gameSpeed = 4.2;
+    let warmupTimer = 0;
+    let frameCount = 0;
+    let shakeTimer = 0;
+
+    let stats = { citrus: 0, seed: 0, wine: 0 };
+
+    const player = {
+      x: 110,
+      y: 300,
+      width: 44,
+      baseHeight: 62,
+      slideHeight: 32,
+      height: 62,
+      vy: 0,
+      grounded: true,
+      jumps: 0,
+      maxJumps: 2,
+      sliding: false,
+      slideHold: false,
+      slideTimer: 0,
+      scarfHistory: []
+    };
+
+    let obstacles = [];
+    let collectibles = [];
+    let particles = [];
+    const bgOffset = { far: 0, mid: 0, sea: 0, ground: 0 };
+
+    function spawnWindParticles(x, y, count, color) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.6) * 5,
+          vy: (Math.random() - 0.5) * 4,
+          size: 2 + Math.random() * 3.5,
+          color,
+          life: 1
+        });
+      }
+    }
+
+    function resetGame() {
+      resizeCanvas();
+      score = 0;
+      distance = 0;
+      combo = 1;
+      comboTimer = 0;
+      boostGauge = 0;
+      isBoosting = false;
+      boostTimer = 0;
+      // Start at a gentle, approachable speed scaled lightly to viewport
+      baseSpeed = Math.max(4.0, Math.min(4.6, cw * 0.0046));
+      maxSpeed = Math.max(10.2, Math.min(11.5, cw * 0.0115));
+      gameSpeed = baseSpeed;
+      warmupTimer = 150; // ~2.5 seconds warm-up runway at 60fps
+      frameCount = 0;
+      shakeTimer = 0;
+      stats = { citrus: 0, seed: 0, wine: 0 };
+
+      player.x = Math.min(120, cw * 0.16);
+      player.height = player.baseHeight;
+      player.y = groundY - player.height;
+      player.vy = 0;
+      player.grounded = true;
+      player.jumps = 0;
+      player.sliding = false;
+      player.slideHold = false;
+      player.scarfHistory = [];
+
+      obstacles = [];
+      collectibles = [];
+      particles = [];
+
+      // Spawn welcoming warm-up line of tangerines & seeds right away
+      for (let i = 0; i < 5; i++) {
+        collectibles.push({
+          kind: i === 4 ? 'WINE' : 'CITRUS',
+          x: cw * 0.45 + i * 58,
+          y: groundY - 36 - (i % 2) * 18,
+          r: i === 4 ? 15 : 13
+        });
+      }
+    }
+
+    function startGame() {
+      initAudio();
+      resetGame();
+      gameState = 'PLAYING';
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      const claimBtn = document.getElementById('claim-stamp-btn');
+      if (claimBtn) {
+        claimBtn.textContent = '🔖 탐라 주신 여권 스탬프 적립하기';
+        claimBtn.disabled = false;
+        claimBtn.classList.remove('opacity-70');
+      }
+      sfx.jump(false);
+    }
+
+    // ==================== INPUT HANDLERS ====================
+    function handleJumpInput(e) {
+      if (e) e.preventDefault();
+      if (gameState !== 'PLAYING') return;
+      if (player.jumps < player.maxJumps) {
+        player.sliding = false;
+        player.height = player.baseHeight;
+        // Slightly wider, floatier jump arc for smoother control
+        player.vy = -(ch * 0.0255);
+        player.grounded = false;
+        player.jumps++;
+        sfx.jump(player.jumps === 2);
+        spawnWindParticles(player.x + 20, player.y + player.height, 10, '#2DD4BF');
+      }
+    }
+
+    function startSlideInput(e) {
+      if (e) e.preventDefault();
+      if (gameState !== 'PLAYING') return;
+      player.sliding = true;
+      player.slideHold = true;
+      player.slideTimer = 26;
+      if (!player.grounded) {
+        player.vy = Math.max(player.vy, ch * 0.022);
+      }
+      sfx.slide();
+    }
+
+    function endSlideInput(e) {
+      if (e) e.preventDefault();
+      player.slideHold = false;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        if (gameState === 'IDLE' || gameState === 'GAMEOVER') {
+          startGame();
+        } else {
+          handleJumpInput();
+        }
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        startSlideInput();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        endSlideInput();
+      }
+    });
+
+    // Touch swipe support directly on canvas
+    let touchStartY = null;
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (touchStartY === null || e.touches.length === 0) return;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (dy < -25) {
+        handleJumpInput();
+        touchStartY = null;
+      } else if (dy > 25) {
+        startSlideInput();
+        setTimeout(() => endSlideInput(), 380);
+        touchStartY = null;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      touchStartY = null;
+    });
+
+    function spawnObstacleAndItems() {
+      // No obstacles during the 2.5-second warm-up runway
+      if (warmupTimer > 0) return;
+
+      // Dynamic generous reaction spacing scaled by current speed & distance
+      const speedRatio = (gameSpeed - baseSpeed) / Math.max(0.1, maxSpeed - baseSpeed);
+      const minGap = Math.max(290, cw * (0.48 - speedRatio * 0.14));
+      const lastObs = obstacles[obstacles.length - 1];
+      if (lastObs && cw - lastObs.x < minGap) return;
+
+      const spawnChance = 0.026 + speedRatio * 0.024;
+      if (Math.random() < spawnChance) {
+        // Keep early 450m simple (ground jumps first, aerial slides introduced smoothly later)
+        const allowAerial = distance > 350;
+        const isAerial = allowAerial && Math.random() < (0.32 + speedRatio * 0.15);
+
+        if (isAerial) {
+          // Aerial Gust Cloud / Wind Vortex (Requires Slide!)
+          const obsH = ch * 0.13;
+          const obsW = ch * 0.15;
+          obstacles.push({
+            type: 'GUST',
+            x: cw + 50,
+            y: groundY - player.baseHeight - obsH * 0.34,
+            w: obsW,
+            h: obsH
+          });
+          // Place low collectibles under the gust to guide the player to slide
+          for (let i = 0; i < 3; i++) {
+            collectibles.push({
+              kind: 'CITRUS',
+              x: cw + 45 + i * 38,
+              y: groundY - 22,
+              r: 13
+            });
+          }
+        } else {
+          // Ground Obstacle: Basalt Rock or Haenyeo Basket (Requires Jump!)
+          const kind = Math.random() < 0.55 ? 'BASALT' : 'BASKET';
+          const obsW = kind === 'BASALT' ? ch * 0.088 : ch * 0.10;
+          const obsH = kind === 'BASALT' ? ch * 0.10 : ch * 0.088;
+          obstacles.push({
+            type: kind,
+            x: cw + 50,
+            y: groundY - obsH,
+            w: obsW,
+            h: obsH
+          });
+
+          // Combo follow-up obstacle only after 450m in higher wind levels
+          if (distance > 450 && speedRatio > 0.35 && Math.random() < 0.28) {
+            obstacles.push({
+              type: 'BASALT',
+              x: cw + 50 + obsW + Math.max(210, gameSpeed * 32),
+              y: groundY - obsH * 0.9,
+              w: obsW * 0.9,
+              h: obsH * 0.9
+            });
+          }
+
+          // Arc of collectibles above ground obstacle to guide jump timing
+          const arcKinds = ['CITRUS', 'SEED', Math.random() < 0.35 ? 'WINE' : 'CITRUS'];
+          for (let i = 0; i < 3; i++) {
+            const arcOffset = i === 1 ? ch * 0.22 : ch * 0.16;
+            collectibles.push({
+              kind: arcKinds[i],
+              x: cw + 30 + i * 44,
+              y: groundY - arcOffset,
+              r: arcKinds[i] === 'WINE' ? 15 : 13
+            });
+          }
+        }
+      }
+    }
+
+    // ==================== UPDATE LOOP ====================
+    function getCurrentZone() {
+      let current = zones[0];
+      for (const z of zones) {
+        if (distance >= z.minDist) current = z;
+      }
+      return current;
+    }
+
+    function getWindSpeedLabel(speed) {
+      const ratio = (speed - baseSpeed) / Math.max(0.1, maxSpeed - baseSpeed);
+      if (ratio < 0.25) return 'Lv.1 산들바람';
+      if (ratio < 0.55) return 'Lv.2 해풍';
+      if (ratio < 0.85) return 'Lv.3 강풍';
+      return 'Lv.4 신화 질주';
+    }
+
+    function update() {
+      if (gameState !== 'PLAYING') return;
+
+      frameCount++;
+      if (warmupTimer > 0) warmupTimer--;
+
+      // Smooth progressive acceleration curve over distance/time
+      const targetSpeed = Math.min(maxSpeed, baseSpeed + distance * 0.0032);
+      gameSpeed += (targetSpeed - gameSpeed) * 0.02;
+      const currentSpeed = isBoosting ? gameSpeed * 1.55 : gameSpeed;
+
+      // Score & Distance
+      distance += currentSpeed * 0.12;
+      score += Math.floor(currentSpeed * (isBoosting ? 0.5 : 0.25));
+
+      // Combo decay
+      if (combo > 1) {
+        comboTimer--;
+        if (comboTimer <= 0) combo = 1;
+      }
+
+      // Boost mode timer
+      if (isBoosting) {
+        boostTimer--;
+        boostGauge = Math.max(0, (boostTimer / 260) * 100);
+        if (frameCount % 2 === 0) {
+          spawnWindParticles(player.x, player.y + player.height * 0.5, 2, '#FBBF24');
+        }
+        if (boostTimer <= 0) {
+          isBoosting = false;
+          boostGauge = 0;
+        }
+      }
+
+      // Parallax offsets
+      bgOffset.far = (bgOffset.far + currentSpeed * 0.15) % cw;
+      bgOffset.mid = (bgOffset.mid + currentSpeed * 0.38) % cw;
+      bgOffset.sea = (bgOffset.sea + currentSpeed * 0.65) % cw;
+      bgOffset.ground = (bgOffset.ground + currentSpeed) % 64;
+
+      // Player Slide handling
+      if (player.sliding) {
+        if (!player.slideHold) {
+          player.slideTimer--;
+          if (player.slideTimer <= 0) {
+            player.sliding = false;
+          }
+        }
+      }
+      const targetH = player.sliding ? player.slideHeight : player.baseHeight;
+      if (player.grounded) {
+        player.height = targetH;
+        player.y = groundY - player.height;
+      } else {
+        player.height = targetH;
+      }
+
+      // Player Gravity & Jump Physics (softer gravity for responsive platforming)
+      const gravity = ch * 0.00122;
+      player.y += player.vy;
+      if (player.y + player.height >= groundY) {
+        player.y = groundY - player.height;
+        player.vy = 0;
+        player.grounded = true;
+        player.jumps = 0;
+      } else {
+        player.vy += gravity;
+        player.grounded = false;
+      }
+
+      // Scarf trail history
+      player.scarfHistory.unshift({ x: player.x + 14, y: player.y + 18 });
+      if (player.scarfHistory.length > 14) player.scarfHistory.pop();
+      for (let p of player.scarfHistory) {
+        p.x -= currentSpeed * 0.75;
+        p.y += Math.sin(frameCount * 0.25 + p.x * 0.05) * 1.4;
+      }
+
+      // Spawn obstacles & items
+      spawnObstacleAndItems();
+
+      // Update & Check Obstacles (20% smaller forgiving hitboxes)
+      const playerPadX = player.width * 0.24;
+      const playerPadY = player.height * 0.16;
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.x -= currentSpeed;
+
+        const obsPadX = obs.w * 0.15;
+        const obsPadY = obs.h * 0.15;
+
+        // AABB Collision with forgiving 20% smaller hitbox
+        const hit =
+          player.x + playerPadX < obs.x + obs.w - obsPadX &&
+          player.x + player.width - playerPadX > obs.x + obsPadX &&
+          player.y + playerPadY < obs.y + obs.h - obsPadY &&
+          player.y + player.height - playerPadY > obs.y + obsPadY;
+
+        if (hit) {
+          if (isBoosting) {
+            // Smash obstacle during Wind Boost!
+            score += 120;
+            spawnWindParticles(obs.x + obs.w / 2, obs.y + obs.h / 2, 16, '#F59E0B');
+            sfx.pickup(combo);
+            obstacles.splice(i, 1);
+            continue;
+          } else {
+            triggerGameOver();
+            return;
+          }
+        }
+
+        if (obs.x + obs.w < -60) {
+          obstacles.splice(i, 1);
+        }
+      }
+
+      // Update & Check Collectibles
+      for (let i = collectibles.length - 1; i >= 0; i--) {
+        const item = collectibles[i];
+        item.x -= currentSpeed;
+
+        // Magnetic pull during Wind Boost
+        if (isBoosting && item.x - player.x < 220) {
+          item.x += (player.x - item.x) * 0.14;
+          item.y += (player.y + player.height * 0.5 - item.y) * 0.14;
+        }
+
+        const dx = player.x + player.width * 0.5 - item.x;
+        const dy = player.y + player.height * 0.5 - item.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < item.r + 28) {
+          combo = Math.min(20, combo + 1);
+          comboTimer = 150;
+
+          if (item.kind === 'CITRUS') {
+            stats.citrus++;
+            score += 50 * combo;
+            boostGauge = Math.min(100, boostGauge + 8);
+            sfx.pickup(combo);
+            spawnWindParticles(item.x, item.y, 8, '#FB923C');
+          } else if (item.kind === 'SEED') {
+            stats.seed++;
+            score += 75 * combo;
+            boostGauge = Math.min(100, boostGauge + 12);
+            sfx.pickup(combo);
+            spawnWindParticles(item.x, item.y, 8, '#4ADE80');
+          } else if (item.kind === 'WINE') {
+            stats.wine++;
+            score += 150 * combo;
+            boostGauge = Math.min(100, boostGauge + 25);
+            sfx.wine();
+            spawnWindParticles(item.x, item.y, 14, '#FBBF24');
+          }
+
+          if (boostGauge >= 100 && !isBoosting) {
+            isBoosting = true;
+            boostTimer = 260;
+            sfx.boost();
+            shakeTimer = 12;
+          }
+
+          collectibles.splice(i, 1);
+          continue;
+        }
+
+        if (item.x < -40) {
+          collectibles.splice(i, 1);
+        }
+      }
+
+      // Update particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.035;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      if (shakeTimer > 0) shakeTimer--;
+
+      // Sync HUD
+      const zone = getCurrentZone();
+      document.getElementById('hud-score').textContent = `${score.toLocaleString()} (${Math.floor(distance)}m)`;
+      document.getElementById('hud-speed-lv').textContent = isBoosting ? '⚡ 바람 질주 MAX' : getWindSpeedLabel(gameSpeed);
+      document.getElementById('hud-combo').textContent = `COMBO x${combo}`;
+      document.getElementById('hud-zone').textContent = zone.name;
+      document.getElementById('hud-boost-pct').textContent = `${Math.round(boostGauge)}%`;
+      document.getElementById('hud-boost-bar').style.width = `${boostGauge}%`;
+    }
+
+    function triggerGameOver() {
+      gameState = 'GAMEOVER';
+      sfx.hit();
+      shakeTimer = 16;
+
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('tamra_windrun_best', bestScore.toString());
+        document.getElementById('hud-best').textContent = bestScore.toLocaleString();
+      }
+
+      const zone = getCurrentZone();
+      document.getElementById('final-score').textContent = score.toLocaleString();
+      document.getElementById('stat-citrus').textContent = stats.citrus;
+      document.getElementById('stat-seed').textContent = stats.seed;
+      document.getElementById('stat-wine').textContent = stats.wine;
+      document.getElementById('stat-zone').textContent = zone.name;
+      document.getElementById('reward-title').textContent = zone.rewardTitle;
+      document.getElementById('reward-desc').textContent = zone.rewardDesc;
+
+      document.getElementById('gameover-overlay').classList.remove('hidden');
+    }
+
+    function claimTamraStamp() {
+      // TAMRA 주신 패스포트의 영등할망 코스 빈 칸 하나에 찍습니다. 한 판에 한 번만.
+      const slot = window.TamraLink ? window.TamraLink.stampCourse('yeongdeung') : -1;
+      const btn = document.getElementById('claim-stamp-btn');
+      btn.textContent = window.TamraLink ? `✅ ${window.TamraLink.text(slot === -1 ? 'full' : 'stamped')}` : '✅ 적립 완료';
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+    }
+
+    // ==================== 2D PROCEDURAL VECTOR RENDERER ====================
+    function drawBackground() {
+      const zone = getCurrentZone();
+      const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+      grad.addColorStop(0, zone.skyTop);
+      grad.addColorStop(1, zone.skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Crescent Moon / Sun Aura
+      ctx.save();
+      ctx.fillStyle = isBoosting ? 'rgba(251, 191, 36, 0.35)' : 'rgba(253, 224, 71, 0.16)';
+      ctx.beginPath();
+      ctx.arc(cw * 0.8, ch * 0.22, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.arc(cw * 0.8, ch * 0.22, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Far Parallax: Hallasan & Oreum Silhouettes
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      for (let i = -1; i < 3; i++) {
+        const baseX = i * cw - bgOffset.far;
+        ctx.beginPath();
+        ctx.moveTo(baseX, groundY);
+        ctx.quadraticCurveTo(baseX + cw * 0.25, ch * 0.36, baseX + cw * 0.5, groundY);
+        ctx.quadraticCurveTo(baseX + cw * 0.75, ch * 0.44, baseX + cw, groundY);
+        ctx.fill();
+      }
+
+      // Mid Parallax: Kimnyeong Coastal Wind Turbines
+      for (let i = 0; i < 4; i++) {
+        const tx = ((i * (cw * 0.35) - bgOffset.mid + cw * 2) % (cw * 1.4)) - cw * 0.2;
+        const ty = groundY - ch * 0.13;
+        const poleH = ch * 0.22;
+
+        // Tower
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx, ty - poleH);
+        ctx.stroke();
+
+        // Rotating Blades
+        ctx.save();
+        ctx.translate(tx, ty - poleH);
+        ctx.rotate(frameCount * 0.035 + i);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 2;
+        for (let b = 0; b < 3; b++) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -24);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Emerald Jeju Sea Strip
+      const seaTop = groundY - ch * 0.13;
+      const seaGrad = ctx.createLinearGradient(0, seaTop, 0, groundY);
+      seaGrad.addColorStop(0, '#0D9488');
+      seaGrad.addColorStop(1, '#115E59');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, seaTop, cw, ch * 0.13);
+
+      // Rolling White Foam Waves
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= cw; x += 24) {
+        const wy = seaTop + 8 + Math.sin((x + bgOffset.sea) * 0.04) * 3;
+        if (x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+
+      // Basalt Stone Ground Path
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, groundY, cw, ch - groundY);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(0, groundY, cw, 3);
+
+      // Basalt Stone Tiles
+      ctx.fillStyle = '#1E293B';
+      for (let gx = -bgOffset.ground; gx < cw; gx += 64) {
+        ctx.beginPath();
+        ctx.roundRect(gx + 6, groundY + 10, 48, 16, 6);
+        ctx.fill();
+      }
+
+      // Speed Wind Lines during Boost
+      if (isBoosting) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 2;
+        for (let l = 0; l < 8; l++) {
+          const lx = ((frameCount * 28 + l * 130) % cw);
+          const ly = (l * 57) % (groundY - 20);
+          ctx.beginPath();
+          ctx.moveTo(cw - lx, ly);
+          ctx.lineTo(cw - lx + 65, ly);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawYeongdeung() {
+      const px = player.x;
+      const py = player.y;
+      const pw = player.width;
+      const ph = player.height;
+
+      // Flowing Wind Scarf Trail
+      if (player.scarfHistory.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = isBoosting ? '#FBBF24' : '#2DD4BF';
+        ctx.lineWidth = player.sliding ? 6 : 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        player.scarfHistory.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+
+      // Boost Aura Shield
+      if (isBoosting) {
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+        ctx.beginPath();
+        ctx.arc(px + pw / 2, py + ph / 2, ph * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FBBF24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      if (player.sliding) {
+        // Sliding Pose (Low aerodynamic wind dash)
+        ctx.fillStyle = '#0284C7';
+        ctx.beginPath();
+        ctx.roundRect(px, py + 8, pw + 12, ph - 8, 14);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = '#FDE68A';
+        ctx.beginPath();
+        ctx.arc(px + pw + 4, py + 16, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Traditional Hair Bun & Wind Hairpin
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath();
+        ctx.arc(px + pw - 6, py + 12, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Running / Jumping Pose
+        const runSwing = player.grounded ? Math.sin(frameCount * 0.35) * 6 : 4;
+
+        // Flowing Traditional Hanbok Skirt (Turquoise & Indigo)
+        const robeGrad = ctx.createLinearGradient(px, py + 22, px, py + ph);
+        robeGrad.addColorStop(0, '#0EA5E9');
+        robeGrad.addColorStop(1, '#0F766E');
+        ctx.fillStyle = robeGrad;
+        ctx.beginPath();
+        ctx.moveTo(px + 12, py + 24);
+        ctx.lineTo(px + pw - 10, py + 24);
+        ctx.lineTo(px + pw + 4 - runSwing, py + ph - 4);
+        ctx.lineTo(px - 4 + runSwing, py + ph - 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Gold Sash
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(px + 11, py + 27, pw - 20, 5);
+
+        // Head
+        ctx.fillStyle = '#FDE68A';
+        ctx.beginPath();
+        ctx.arc(px + pw / 2 + 2, py + 15, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Silver-White Goddess Hair Bun
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath();
+        ctx.arc(px + pw / 2 - 8, py + 10, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.arc(px + pw / 2 + 7, py + 14, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawObstacles() {
+      for (const obs of obstacles) {
+        ctx.save();
+        if (obs.type === 'BASALT') {
+          // Volcanic Basalt Rock
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.moveTo(obs.x + 6, obs.y + obs.h);
+          ctx.lineTo(obs.x + obs.w * 0.22, obs.y + 8);
+          ctx.lineTo(obs.x + obs.w * 0.72, obs.y);
+          ctx.lineTo(obs.x + obs.w - 4, obs.y + obs.h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (obs.type === 'BASKET') {
+          // Haenyeo Teuak (Orange Buoy & Net)
+          ctx.fillStyle = '#EA580C';
+          ctx.beginPath();
+          ctx.arc(obs.x + obs.w / 2, obs.y + obs.h / 2, obs.w * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FDE047';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (obs.type === 'GUST') {
+          // Aerial Gust Vortex (Slide under!)
+          const pulse = Math.sin(frameCount * 0.2) * 3;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx.beginPath();
+          ctx.roundRect(obs.x, obs.y + pulse, obs.w, obs.h, 20);
+          ctx.fill();
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#E0F2FE';
+          ctx.font = 'bold 11px "Noto Sans KR"';
+          ctx.textAlign = 'center';
+          ctx.fillText('🌬️ 돌풍 (SLIDE)', obs.x + obs.w / 2, obs.y + obs.h / 2 + 4 + pulse);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawCollectibles() {
+      for (const item of collectibles) {
+        const bob = Math.sin(frameCount * 0.15 + item.x * 0.03) * 3;
+        ctx.save();
+        if (item.kind === 'CITRUS') {
+          // Jeju Tangerine
+          ctx.fillStyle = '#F97316';
+          ctx.beginPath();
+          ctx.arc(item.x, item.y + bob, item.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#22C55E';
+          ctx.beginPath();
+          ctx.ellipse(item.x + 2, item.y - item.r + bob, 5, 3, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.kind === 'SEED') {
+          // Glowing Wind Seed
+          ctx.fillStyle = '#4ADE80';
+          ctx.beginPath();
+          ctx.arc(item.x, item.y + bob, item.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#052E16';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🌱', item.x, item.y + 4 + bob);
+        } else if (item.kind === 'WINE') {
+          // Tamra Citrus Wine Bottle
+          ctx.fillStyle = '#FBBF24';
+          ctx.beginPath();
+          ctx.roundRect(item.x - 8, item.y - 12 + bob, 16, 26, 5);
+          ctx.fill();
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('酒', item.x, item.y + 5 + bob);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawParticles() {
+      for (const pt of particles) {
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function renderLoop() {
+      ctx.save();
+      if (shakeTimer > 0) {
+        ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+      }
+
+      drawBackground();
+      drawCollectibles();
+      drawObstacles();
+      drawYeongdeung();
+      drawParticles();
+
+      if (isBoosting && gameState === 'PLAYING') {
+        ctx.fillStyle = '#FBBF24';
+        ctx.font = '900 15px "Noto Sans KR"';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚡ 영등 바람 질주 FEVER (무적) ⚡', cw / 2, 34);
+      } else if (warmupTimer > 0 && gameState === 'PLAYING') {
+        ctx.fillStyle = '#2DD4BF';
+        ctx.font = '800 14px "Noto Sans KR"';
+        ctx.textAlign = 'center';
+        ctx.fillText('🌬️ 워밍업 구간 : 감귤과 전통주를 모으며 바람에 익숙해지세요!', cw / 2, 34);
+      }
+
+      ctx.restore();
+
+      update();
+      requestAnimationFrame(renderLoop);
+    }
+
+    window.addEventListener('load', () => {
+      if (window.TamraLink) window.TamraLink.mountBar();
+      resetGame();
+      renderLoop();
+    });
+  </script>
+</body>
+</html>

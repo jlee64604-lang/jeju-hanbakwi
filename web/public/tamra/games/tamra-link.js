@@ -54,7 +54,7 @@
     bar.setAttribute("role", "note");
     bar.style.cssText =
       "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;" +
-      "padding:7px 16px;background:#1d1a14;color:#f1d8a8;font-size:12.5px;border-bottom:1px solid #273345;position:relative;z-index:40";
+      "padding:7px 16px;background:#1d1a14;color:#f1d8a8;font-size:12.5px;border-bottom:1px solid #273345;position:relative;z-index:60";
     const back = document.createElement("a");
     back.href = "../index.html#tour";
     back.textContent = text("back");
