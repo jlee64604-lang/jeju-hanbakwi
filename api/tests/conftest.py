@@ -23,6 +23,8 @@ ADMIN = User(id="00000000-0000-0000-0000-0000000000ad", email="admin@example.com
 def no_real_keys(monkeypatch):
     """테스트는 진짜 AI·Supabase 를 부르지 않습니다. (PC 에 키가 있어도 비웁니다)"""
     monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "menu_decode_mock", False)
+    monkeypatch.setattr(settings, "menu_decode_mock_delay", 0.0)  # 테스트는 기다리지 않음
     monkeypatch.setattr(settings, "supabase_url", "")
     monkeypatch.setattr(settings, "supabase_service_role_key", "")
     monkeypatch.setattr(settings, "admin_emails", ["admin@example.com"])

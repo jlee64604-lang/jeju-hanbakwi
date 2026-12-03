@@ -1,0 +1,680 @@
+{
+  "notice": "학습용 메뉴 사전입니다. 메뉴 이름은 제주 식당 메뉴판에 흔히 보이는 것을 골랐고, 설명 · 번역 · 별칭은 직접 쓴 샘플입니다(원어민 · 전문가 검수 전).",
+  "groups": {
+    "decoder": "메뉴 디코더 카드 4종",
+    "jeju": "제주 향토 · 해산물 메뉴",
+    "common": "제주 식당에 자주 보이는 일반 메뉴",
+    "drink": "제주 전통주"
+  },
+  "alias_sources": {
+    "user": "사용자가 정해 준 별칭(예: 고기국수 = 궤기국수, 성게국 = 구살국)",
+    "sample": "제주어 · 메뉴판 표기 변형으로 넣은 샘플 별칭(출처 확인 전)"
+  },
+  "note_7": "'제주 7대 향토음식'은 공공데이터포털 · 제주 공식 관광 사이트에서 정해진 목록을 찾지 못해 넣지 않았습니다(2026-12-03 확인). 공공데이터(제주특별자치도_향토음식점지정현황)를 받으면 그 주메뉴로 보강합니다.",
+  "count": 30,
+  "items": [
+    {
+      "id": "momguk",
+      "group": "decoder",
+      "name": {
+        "ko": "몸국",
+        "en": "Mom-guk (gulfweed & pork broth)",
+        "zh": "馬尾藻豬肉湯"
+      },
+      "aliases": [
+        {
+          "text": "모자반국",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "돼지 육수에 모자반(몸)을 넣어 끓인 잔칫날 국",
+        "en": "Feast-day pork broth with mojaban gulfweed",
+        "zh": "以豬骨湯加入馬尾藻熬煮的宴席湯"
+      },
+      "tamra_id": "food-momguk",
+      "pairing": "spirit-omegi"
+    },
+    {
+      "id": "dombe-gogi",
+      "group": "decoder",
+      "name": {
+        "ko": "돔베고기",
+        "en": "Dombe-gogi (boiled pork on a board)",
+        "zh": "木砧板白切豬肉"
+      },
+      "aliases": [
+        {
+          "text": "돔베괴기",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "갓 삶은 흑돼지 수육을 나무 도마(돔베)에 바로 썰어 냄",
+        "en": "Freshly boiled black pork sliced on a wooden board",
+        "zh": "剛煮好的黑豬白切肉直接在木砧板上切片"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "seongge-miyeokguk",
+      "group": "decoder",
+      "name": {
+        "ko": "성게미역국",
+        "en": "Sea urchin & seaweed soup",
+        "zh": "海膽海帶湯"
+      },
+      "aliases": [
+        {
+          "text": "성게국",
+          "source": "user"
+        },
+        {
+          "text": "구살국",
+          "source": "user"
+        }
+      ],
+      "summary": {
+        "ko": "성게알과 미역을 넣어 맑게 끓인 국",
+        "en": "Clear soup of sea-urchin roe and seaweed",
+        "zh": "以海膽卵與海帶熬煮的清湯"
+      },
+      "tamra_id": "food-seongge-miyeokguk",
+      "pairing": "spirit-tangerine-wine"
+    },
+    {
+      "id": "bingtteok",
+      "group": "decoder",
+      "name": {
+        "ko": "빙떡",
+        "en": "Bing-tteok (buckwheat crepe with radish)",
+        "zh": "蕎麥蘿蔔絲捲餅"
+      },
+      "aliases": [
+        {
+          "text": "멍석떡",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "얇은 메밀전병에 무채를 말아 낸 떡",
+        "en": "Thin buckwheat crepe rolled around shredded radish",
+        "zh": "蕎麥薄餅捲入蘿蔔絲"
+      },
+      "tamra_id": "food-bingtteok",
+      "pairing": "spirit-barley-makgeolli"
+    },
+    {
+      "id": "gogi-guksu",
+      "group": "jeju",
+      "name": {
+        "ko": "고기국수",
+        "en": "Gogi-guksu (pork noodle soup)",
+        "zh": "豬肉湯麵"
+      },
+      "aliases": [
+        {
+          "text": "궤기국수",
+          "source": "user"
+        },
+        {
+          "text": "제주고기국수",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "돼지 뼈 육수에 굵은 면과 수육을 올린 국수",
+        "en": "Thick noodles in pork-bone broth topped with sliced pork",
+        "zh": "豬骨湯配粗麵與白切肉"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "galchi-jorim",
+      "group": "jeju",
+      "name": {
+        "ko": "갈치조림",
+        "en": "Braised hairtail",
+        "zh": "燉白帶魚"
+      },
+      "aliases": [
+        {
+          "text": "은갈치조림",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "갈치와 무를 매콤하게 졸인 요리",
+        "en": "Hairtail braised with radish in a spicy sauce",
+        "zh": "白帶魚與蘿蔔辣燉"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "galchi-gui",
+      "group": "jeju",
+      "name": {
+        "ko": "갈치구이",
+        "en": "Grilled hairtail",
+        "zh": "烤白帶魚"
+      },
+      "aliases": [
+        {
+          "text": "은갈치구이",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "제주 은갈치를 통째로 구운 요리",
+        "en": "Whole grilled Jeju silver hairtail",
+        "zh": "整條烤濟州銀白帶魚"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "galchi-guk",
+      "group": "jeju",
+      "name": {
+        "ko": "갈치국",
+        "en": "Hairtail soup",
+        "zh": "白帶魚湯"
+      },
+      "aliases": [
+        {
+          "text": "갈칫국",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "싱싱한 갈치와 배추 · 호박을 넣어 맑게 끓인 국",
+        "en": "Clear soup of fresh hairtail with cabbage and pumpkin",
+        "zh": "新鮮白帶魚加白菜南瓜的清湯"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "okdom-gui",
+      "group": "jeju",
+      "name": {
+        "ko": "옥돔구이",
+        "en": "Grilled tilefish",
+        "zh": "烤方頭魚"
+      },
+      "aliases": [
+        {
+          "text": "솔라니구이",
+          "source": "sample"
+        },
+        {
+          "text": "옥돔",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "반건조 옥돔을 구운 제주 대표 생선구이",
+        "en": "Grilled half-dried tilefish, a Jeju classic",
+        "zh": "烤半乾方頭魚"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "jari-mulhoe",
+      "group": "jeju",
+      "name": {
+        "ko": "자리물회",
+        "en": "Cold raw damselfish soup",
+        "zh": "雀鯛冷湯生魚片"
+      },
+      "aliases": [
+        {
+          "text": "자리돔물회",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "자리돔을 뼈째 썰어 된장 냉국에 말아 냄",
+        "en": "Damselfish sliced with bones in cold soybean-paste soup",
+        "zh": "雀鯛連骨切片配大醬冷湯"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "hanchi-mulhoe",
+      "group": "jeju",
+      "name": {
+        "ko": "한치물회",
+        "en": "Cold raw squid soup",
+        "zh": "透抽冷湯生魚片"
+      },
+      "aliases": [
+        {
+          "text": "한치 물회",
+          "source": "sample"
+        },
+        {
+          "text": "한치물회국수",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "여름 한치를 채 썰어 새콤한 냉국에 말아 냄",
+        "en": "Summer squid strips in a tangy cold soup",
+        "zh": "夏季透抽切絲配酸甜冷湯"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "jeonbok-juk",
+      "group": "jeju",
+      "name": {
+        "ko": "전복죽",
+        "en": "Abalone porridge",
+        "zh": "鮑魚粥"
+      },
+      "aliases": [
+        {
+          "text": "전복 내장죽",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "전복과 내장을 넣어 끓인 죽",
+        "en": "Rice porridge with abalone and its innards",
+        "zh": "加入鮑魚與內臟熬煮的粥"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "jeonbok-ttukbaegi",
+      "group": "jeju",
+      "name": {
+        "ko": "전복뚝배기",
+        "en": "Abalone hot pot",
+        "zh": "鮑魚砂鍋"
+      },
+      "aliases": [
+        {
+          "text": "전복뚝배기찌개",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "전복 · 해산물을 된장 국물에 끓인 뚝배기",
+        "en": "Abalone and seafood stew in soybean-paste broth",
+        "zh": "鮑魚海鮮大醬砂鍋"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "haemul-ttukbaegi",
+      "group": "jeju",
+      "name": {
+        "ko": "해물뚝배기",
+        "en": "Seafood hot pot",
+        "zh": "海鮮砂鍋"
+      },
+      "aliases": [
+        {
+          "text": "해물뚝배기찌개",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "여러 해산물을 된장 국물에 끓인 뚝배기",
+        "en": "Mixed seafood stew in soybean-paste broth",
+        "zh": "多種海鮮大醬砂鍋"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "boma-juk",
+      "group": "jeju",
+      "name": {
+        "ko": "보말죽",
+        "en": "Sea snail porridge",
+        "zh": "海螺粥"
+      },
+      "aliases": [
+        {
+          "text": "보말 죽",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "바닷가 고둥(보말)을 넣어 끓인 죽",
+        "en": "Porridge with Jeju sea snails (boma)",
+        "zh": "加入濟州海螺熬煮的粥"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "boma-kalguksu",
+      "group": "jeju",
+      "name": {
+        "ko": "보말칼국수",
+        "en": "Sea snail knife-cut noodles",
+        "zh": "海螺刀削麵"
+      },
+      "aliases": [
+        {
+          "text": "보말국수",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "보말 국물에 칼국수 면을 넣은 국수",
+        "en": "Knife-cut noodles in sea-snail broth",
+        "zh": "海螺湯配刀削麵"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "gosari-yukgaejang",
+      "group": "jeju",
+      "name": {
+        "ko": "고사리육개장",
+        "en": "Bracken & pork soup",
+        "zh": "蕨菜豬肉湯"
+      },
+      "aliases": [
+        {
+          "text": "제주고사리육개장",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "돼지고기와 고사리를 걸쭉하게 끓인 제주식 육개장",
+        "en": "Thick Jeju-style soup of pork and bracken",
+        "zh": "以豬肉與蕨菜熬煮的濟州式濃湯"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "kkwong-memil-kalguksu",
+      "group": "jeju",
+      "name": {
+        "ko": "꿩메밀칼국수",
+        "en": "Pheasant buckwheat noodles",
+        "zh": "雉雞蕎麥刀削麵"
+      },
+      "aliases": [
+        {
+          "text": "꿩칼국수",
+          "source": "sample"
+        },
+        {
+          "text": "꿩메밀국수",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "꿩 육수에 메밀 칼국수를 넣은 국수",
+        "en": "Buckwheat noodles in pheasant broth",
+        "zh": "雉雞湯配蕎麥刀削麵"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "jeopjjak-ppyeoguk",
+      "group": "jeju",
+      "name": {
+        "ko": "접짝뼈국",
+        "en": "Pork rib bone soup",
+        "zh": "豬排骨濃湯"
+      },
+      "aliases": [
+        {
+          "text": "접작뼈국",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "돼지 앞가슴뼈를 푹 고아 메밀가루로 걸쭉하게 낸 국",
+        "en": "Pork rib-bone soup thickened with buckwheat flour",
+        "zh": "以豬胸骨熬煮、加蕎麥粉的濃湯"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "heukdwaeji-gui",
+      "group": "jeju",
+      "name": {
+        "ko": "흑돼지구이",
+        "en": "Grilled Jeju black pork",
+        "zh": "烤濟州黑豬肉"
+      },
+      "aliases": [
+        {
+          "text": "흑돼지근고기",
+          "source": "sample"
+        },
+        {
+          "text": "흑돼지 오겹살",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "두툼하게 썬 제주 흑돼지를 숯불에 굽는 요리",
+        "en": "Thick-cut Jeju black pork grilled over charcoal",
+        "zh": "厚切濟州黑豬肉炭烤"
+      },
+      "tamra_id": "food-heukdwaeji",
+      "pairing": "spirit-gosori"
+    },
+    {
+      "id": "duruchigi",
+      "group": "jeju",
+      "name": {
+        "ko": "두루치기",
+        "en": "Stir-fried spicy pork",
+        "zh": "辣炒豬肉"
+      },
+      "aliases": [
+        {
+          "text": "돼지두루치기",
+          "source": "sample"
+        },
+        {
+          "text": "제주두루치기",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "양념한 돼지고기를 콩나물 · 파와 볶아 먹는 요리",
+        "en": "Spicy marinated pork stir-fried with bean sprouts",
+        "zh": "辣醃豬肉與豆芽一起炒"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "seongge-bibimbap",
+      "group": "jeju",
+      "name": {
+        "ko": "성게비빔밥",
+        "en": "Sea urchin bibimbap",
+        "zh": "海膽拌飯"
+      },
+      "aliases": [
+        {
+          "text": "성게알비빔밥",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "밥 위에 성게알을 올려 비벼 먹는 비빔밥",
+        "en": "Bibimbap topped with sea-urchin roe",
+        "zh": "飯上鋪海膽卵的拌飯"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "godeungeo-gui",
+      "group": "common",
+      "name": {
+        "ko": "고등어구이",
+        "en": "Grilled mackerel",
+        "zh": "烤鯖魚"
+      },
+      "aliases": [
+        {
+          "text": "생고등어구이",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "고등어를 소금 간해 구운 생선구이",
+        "en": "Salted grilled mackerel",
+        "zh": "鹽烤鯖魚"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "godeungeo-jorim",
+      "group": "common",
+      "name": {
+        "ko": "고등어조림",
+        "en": "Braised mackerel",
+        "zh": "燉鯖魚"
+      },
+      "aliases": [
+        {
+          "text": "고등어무조림",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "고등어와 무를 매콤하게 졸인 요리",
+        "en": "Mackerel braised with radish in a spicy sauce",
+        "zh": "鯖魚與蘿蔔辣燉"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "jeonbok-gui",
+      "group": "jeju",
+      "name": {
+        "ko": "전복구이",
+        "en": "Grilled abalone",
+        "zh": "烤鮑魚"
+      },
+      "aliases": [
+        {
+          "text": "전복버터구이",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "전복을 버터에 구운 요리",
+        "en": "Abalone grilled with butter",
+        "zh": "奶油烤鮑魚"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "hoe-guksu",
+      "group": "jeju",
+      "name": {
+        "ko": "회국수",
+        "en": "Raw fish noodles",
+        "zh": "生魚片拌麵"
+      },
+      "aliases": [
+        {
+          "text": "물회국수",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "새콤달콤한 양념에 회와 국수를 비빈 요리",
+        "en": "Noodles mixed with raw fish in a sweet-sour sauce",
+        "zh": "生魚片與麵條拌酸甜醬"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "tot-bap",
+      "group": "jeju",
+      "name": {
+        "ko": "톳밥",
+        "en": "Hijiki rice",
+        "zh": "羊栖菜飯"
+      },
+      "aliases": [
+        {
+          "text": "톳 밥",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "바다 해초 톳을 넣어 지은 밥",
+        "en": "Rice cooked with hijiki seaweed",
+        "zh": "加入羊栖菜炊煮的飯"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "omegi-tteok",
+      "group": "jeju",
+      "name": {
+        "ko": "오메기떡",
+        "en": "Omegi-tteok (millet rice cake)",
+        "zh": "Omegi 小米年糕"
+      },
+      "aliases": [
+        {
+          "text": "오매기떡",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "차조 반죽에 팥고물을 묻힌 제주 떡",
+        "en": "Glutinous-millet rice cake coated in red-bean",
+        "zh": "糯小米年糕裹紅豆粉"
+      },
+      "tamra_id": null
+    },
+    {
+      "id": "omegi-sul",
+      "group": "drink",
+      "name": {
+        "ko": "오메기술",
+        "en": "Omegi-sul (millet rice wine)",
+        "zh": "Omegi 酒"
+      },
+      "aliases": [
+        {
+          "text": "오메기 청주",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "차좁쌀로 빚은 제주 전통 맑은 술",
+        "en": "Jeju traditional clear wine brewed from millet",
+        "zh": "以糯小米釀造的濟州傳統清酒"
+      },
+      "tamra_id": "spirit-omegi"
+    },
+    {
+      "id": "gosori-sul",
+      "group": "drink",
+      "name": {
+        "ko": "고소리술",
+        "en": "Gosori-sul (distilled spirit)",
+        "zh": "Gosori 燒酒"
+      },
+      "aliases": [
+        {
+          "text": "고소리 소주",
+          "source": "sample"
+        }
+      ],
+      "summary": {
+        "ko": "오메기술을 고소리(소줏고리)로 내린 증류주",
+        "en": "Distilled spirit made from omegi-sul in a gosori still",
+        "zh": "以蒸餾器蒸餾 Omegi 酒而成"
+      },
+      "tamra_id": "spirit-gosori"
+    }
+  ],
+  "pairing_note": "pairing: 그 음식과 어울리는 전통주(타무라 아카이브 id). 아카이브 음식의 함께 보기(related)에서 고른 학습용 샘플입니다."
+}

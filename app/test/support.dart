@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
@@ -71,11 +72,30 @@ class FakeApi extends ApiClient {
   final List<Map<String, dynamic>> oracleCalls = [];
   bool failOracle = false;
 
+  /// 신탁 요청을 AI 규칙으로 막고 싶을 때(예: 429 quota_exhausted). null 이면 막지 않습니다.
+  ApiException? oracleBlock;
+
+  /// STEP 4 답(type · message · quick_replies 등)을 차례로 덧씌웁니다. 비면 규칙 신탁 모양 그대로.
+  final List<Map<String, dynamic>> oracleExtras = [];
+
+  /// GET /tamra/ai-quota 가 돌려줄 남은 횟수. null 이면 서버가 꺼진 것처럼 실패합니다.
+  AiQuota? aiQuota = const AiQuota(limit: 5, used: 0, remaining: 5);
+  int quotaCalls = 0;
+
+  @override
+  Future<AiQuota> getAiQuota() async {
+    quotaCalls++;
+    if (aiQuota == null) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return aiQuota!;
+  }
+
   @override
   Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async {
     oracleCalls.add(body);
     if (failOracle) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
-    return TamraOracle.fromJson(tamraOracleJson(ids: (body['item_ids'] as List?)?.cast<String>()));
+    if (oracleBlock != null) throw oracleBlock!;
+    final extra = oracleExtras.isEmpty ? const <String, dynamic>{} : oracleExtras.removeAt(0);
+    return TamraOracle.fromJson({...tamraOracleJson(ids: (body['item_ids'] as List?)?.cast<String>()), ...extra});
   }
 
   final List<Spot> spots;
@@ -264,4 +284,34 @@ Map<String, dynamic> tamraOracleJson({List<String>? ids}) {
     'items': used,
     'skipped': [for (final id in wanted) if (!used.any((j) => j['id'] == id)) id],
   };
+}
+
+/// 로그인 상태를 손으로 바꾸는 가짜 로그인(Supabase 없이). 로그인 단추를 누르면 바로 로그인됩니다.
+class LoginAuth extends AuthService {
+  LoginAuth({bool loggedIn = false})
+      : _in = loggedIn,
+        super(configured: true);
+
+  bool _in;
+  int signInCalls = 0;
+
+  @override
+  bool get loggedIn => _in;
+
+  @override
+  String? get accessToken => _in ? 'test-token' : null;
+
+  set loggedInNow(bool value) {
+    _in = value;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    signInCalls++;
+    loggedInNow = true;
+  }
+
+  @override
+  Future<void> signOut() async => loggedInNow = false;
 }

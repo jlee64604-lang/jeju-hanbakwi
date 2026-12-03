@@ -8,10 +8,10 @@ AI 의 답은 그대로 믿지 않습니다. 목록에 없는 id · 겹치는 id
 
 import json
 
-from config import settings
 from constants import TAMRA_COURSES
 from schemas import TamraOracleRequest
-from services.plan_ai import AI_TIMEOUT_MS, add_tokens, extract_json
+from services import gemini
+from services.plan_ai import extract_json
 from services.tamra_oracle import (
     FLAVOR_COURSE,
     MAX_SLOTS,
@@ -82,26 +82,15 @@ def build_prompt(request: TamraOracleRequest, pool: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
-def ask_gemini_oracle(prompt: str) -> tuple[str, dict]:
-    """Gemini 에게 한 번 묻고 (글, 사용량)을 돌려줍니다. 서버 설정의 키를 씁니다."""
-    from google import genai
-    from google.genai import types
-
-    client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=AI_TIMEOUT_MS))
-    config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
-        response_mime_type="application/json",
-        temperature=0.7,   # 신탁 글이 매번 똑같지 않게 조금 높입니다
-        thinking_config=types.ThinkingConfig(thinking_level="low"),
+def ask_gemini_oracle(prompt: str, api_key: str | None = None) -> tuple[str, dict]:
+    """Gemini 에게 한 번 묻고 (글, 사용량)을 돌려줍니다. 부르는 일은 공통 모듈(services/gemini.py).
+    실패하면 GeminiError(.usage 에 그때까지 쓴 양) — AiOracle 이 받아 규칙 방식으로 넘깁니다."""
+    return gemini.ask_json(
+        system=SYSTEM_PROMPT,
+        contents=prompt,
+        temperature=0.7,  # 신탁 글이 매번 똑같지 않게 조금 높입니다
+        api_key=api_key,  # 사용자 개인 키(없으면 서버 공통 키)
     )
-    used = {"ai_calls": 0, "tokens_in": 0, "tokens_out": 0, "tokens_total": 0}
-    try:
-        response = client.models.generate_content(model=settings.gemini_model, contents=prompt, config=config)
-        add_tokens(used, response.usage_metadata)
-        return response.text or "", used
-    except Exception as error:
-        error.usage = used
-        raise
 
 
 def pick_from_ai(data: dict, pool: dict[str, dict], n_days: int) -> list[list[dict]]:

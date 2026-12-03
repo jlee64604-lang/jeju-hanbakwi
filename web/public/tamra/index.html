@@ -142,6 +142,21 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .note-step textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 .note-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .note-chips button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--pill); padding: 5px 12px; font-size: 13px; cursor: pointer; }
+/* STEP 4: 글자 수 · 개인정보 안내 · 되묻기(빠른 답) · 주제 밖 안내 */
+.note-meta { display: flex; justify-content: flex-end; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.note-privacy { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+.note-ask { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--gold); background: var(--surface); }
+.note-ask.redirect { border-style: dashed; border-color: var(--line); }
+.note-ask p { margin: 0; font-size: 14px; font-weight: 700; }
+.plan .oracle-msg { margin: 12px 0 0; line-height: 1.7; }
+.plan .applied { margin: 12px 0 0; font-size: 14px; font-weight: 700; color: var(--gold); }
+.plan .assume { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.plan .pair { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.day-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.day-tabs button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--pill); padding: 5px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.day-tabs button[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
+.dev-debug { margin-top: 16px; font-size: 12px; color: var(--muted); }
+.dev-debug pre { white-space: pre-wrap; word-break: break-all; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; }
 /* AI 신탁 결과: 신탁 글 → 날짜별 시간표 → 논알코올 대안 → 음주운전 금지 */
 .plan { margin-top: 24px; padding: 26px; border-radius: var(--radius); border: 1px solid var(--gold); background: radial-gradient(500px 200px at 100% 0, rgb(230 183 98 / .15), transparent 70%), var(--surface-2); }
 .plan .voice { font-size: clamp(17px, 2.2vw, 21px); font-weight: 700; font-style: italic; line-height: 1.7; margin: 8px 0 0; }
@@ -219,6 +234,27 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .dish p b { color: var(--gold); }
 .dish .pair { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
 .dish .btn { margin-top: auto; }
+/* 메뉴판 사진 읽기 — 디자인은 최소한으로 */
+.menu-scan { margin-top: 20px; padding: 22px; display: grid; gap: 12px; justify-items: start; }
+.menu-scan .hint { margin: 0; color: var(--muted); font-size: 14px; }
+.menu-scan input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; } /* 버튼이 대신 눌러 줌 */
+.menu-scan .btn[disabled] { opacity: .6; cursor: wait; }
+#menuResult { width: 100%; }
+.menu-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.menu-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.menu-list .price { color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.menu-list .price.none { color: var(--muted); }
+/* 메뉴판 읽기 3가지 결과: 성공(청록) · 확인 필요(금색) · 실패(빨강) 왼쪽 띠로 구분 */
+.scan-lines { display: grid; gap: 10px; margin-top: 10px; }
+.scan-line { background: var(--surface-2); border: 1px solid var(--line); border-left-width: 4px; border-radius: var(--radius-sm); padding: 12px 14px; display: grid; gap: 6px; }
+.scan-line.matched { border-left-color: var(--light); }
+.scan-line.confirm { border-left-color: var(--gold); }
+.scan-line.unknown { border-left-color: var(--wrong); }
+.scan-line .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.scan-line .price { color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scan-line p { margin: 0; font-size: 14px; color: #c3cbd6; }
+.scan-line small { color: var(--muted); font-size: 12.5px; }
+.scan-line .acts { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* 디지털 패스포트 */
 .passport { padding: 30px; border: 1px solid rgb(230 183 98 / .45); background: radial-gradient(600px 240px at 100% 0, rgb(230 183 98 / .12), transparent 70%), var(--surface); }
@@ -292,6 +328,12 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .mini { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 700; }
 .mini:hover { border-color: var(--gold); }
 .mini.x { color: var(--muted); }
+/* AI 버튼 옆 한 줄: 로그인 필요 · 무료 n/5 남음 · 내 키로 이용 중 */
+.ai-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.ai-bar a, .ai-note a { color: var(--gold); font-weight: 700; }
+.ai-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* 봇 확인(Turnstile) 상자 — 사람 확인이 필요할 때만 화면 아래에 나타남 */
+#botBox { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 60; }
 .list-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 /* 주문 카드의 재료 · 도수 안내 (직원 카드라 밝은 바탕 위) */
 .ing { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
@@ -397,8 +439,12 @@ footer p { margin: 2px 0; }
         <div id="steps"></div>
         <div class="step note-step">
           <h3><label for="oracleNote" data-t="noteLabel"></label></h3>
-          <textarea id="oracleNote" rows="2" maxlength="200"></textarea>
+          <textarea id="oracleNote" rows="2" maxlength="500"></textarea>
+          <div class="note-meta"><span id="noteCount">0/500</span></div>
           <div class="note-chips" id="noteChips"></div>
+          <p class="ai-bar" data-ai-bar hidden></p>
+          <p class="note-privacy" data-t="notePrivacy"></p>
+          <div id="noteAsk" aria-live="polite"></div>
         </div>
         <div class="oracle-go">
           <button type="button" class="btn btn-grad" id="oracleBtn"><span aria-hidden="true">✦</span> <span data-t="oracleBtn"></span></button>
@@ -435,6 +481,14 @@ footer p { margin: 2px 0; }
         <p class="lead" data-t="decLead"></p>
       </div>
       <div class="dishes" id="dishes"></div>
+      <div class="card menu-scan" id="menuScan">
+        <p class="hint" data-t="scanHint"></p>
+        <p class="ai-bar" data-ai-bar hidden></p>
+        <button type="button" class="btn btn-grad" id="menuShot"><span aria-hidden="true">📷</span> <span data-t="scanBtn"></span></button>
+        <!-- 휴대폰에서는 카메라가 바로 열림(capture). 고른 사진은 브라우저에서 줄여 보내고 어디에도 저장하지 않음 -->
+        <input type="file" id="menuPhoto" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+        <div id="menuResult" role="status" aria-live="polite"></div>
+      </div>
     </div>
   </section>
 
@@ -490,10 +544,13 @@ footer p { margin: 2px 0; }
       <p data-t="footerTag"></p>
       <p data-t="footer1"></p>
       <p data-t="footer2"></p>
+      <p data-t="footerPrivacy"></p>
     </div>
     <p>Prototype · KR / 繁體中文 / EN</p>
   </div>
 </footer>
+
+<div id="botBox"></div>
 
 <!-- 라스트 마일 길찾기 -->
 <dialog id="lmDialog" aria-labelledby="lmTitle">
@@ -522,7 +579,7 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-02"></script>
+<script src="/tamra/planner.js?v=2026-12-03c"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -945,6 +1002,10 @@ Object.assign(UI.ko, {
   soberTitle: "🧃 운전자를 위한 논알코올 대안", skippedNote: (n) => `담은 곳 중 ${n}곳은 일정에 넣지 못했어요(신화 · 칸 부족).`,
   seeOracleCourse: "수호신 코스 · 패스포트 보기",
   myPlanBtn: "✨ 내 탐라 리스트로 코스 짜기", myPlanNote: "☆ 로 담은 곳만으로 동선을 짜요. 위 STEP 4 의 조건도 함께 반영해요.",
+  notePrivacy: "STEP 4 에 문장을 쓰면 AI 가 읽고 코스를 짜요(무료 1회). 이름·연락처 같은 개인정보는 입력하지 마세요.",
+  appliedLabel: "이렇게 반영했어요", assumeLabel: "이렇게 가정했어요", pairLabel: "어울리는 술",
+  buyOnly: "운전하는 날이라 시음 대신 구매 · 택배로 즐겨요", dayTab: (n) => `Day ${n}`,
+  mockBadge: "가상 모드 · AI 대신 낱말로 알아들은 결과예요", devTitle: "개발용 · 조건 JSON 과 원본 응답",
 });
 Object.assign(UI["zh-TW"], {
   noteLabel: "STEP 4. 有什麼條件嗎？（選填）",
@@ -957,6 +1018,47 @@ Object.assign(UI["zh-TW"], {
   soberTitle: "🧃 給駕駛人的無酒精選擇", skippedNote: (n) => `收藏中有 ${n} 個地點未排入行程（神話或時段不足）。`,
   seeOracleCourse: "查看守護神路線與護照",
   myPlanBtn: "✨ 用我的耽羅清單排行程", myPlanNote: "只用你 ☆ 收藏的地點排路線，也會參考上方 STEP 4 的條件。",
+  notePrivacy: "在 STEP 4 寫下句子，AI 會讀懂並排出行程（使用 1 次免費額度）。請勿輸入姓名、聯絡方式等個人資料。",
+  appliedLabel: "已這樣反映", assumeLabel: "我們這樣假設", pairLabel: "適合搭配的酒",
+  buyOnly: "開車的日子，改為購買・宅配，不試飲", dayTab: (n) => `Day ${n}`,
+  mockBadge: "模擬模式・未使用 AI，以關鍵字理解的結果", devTitle: "開發用・條件 JSON 與原始回應",
+});
+// 메뉴판 사진 읽기 문구 (세 언어). 메뉴 이름은 메뉴판에 적힌 글자 그대로 보여 줍니다.
+Object.assign(UI.ko, {
+  scanHint: "식당 메뉴판을 찍으면 AI 가 메뉴 이름과 가격을 읽어 드려요. (사진은 저장하지 않아요)",
+  scanBtn: "메뉴판 찍기", scanLoading: "신탁을 해독하는 중…", scanCount: (n) => `메뉴 ${n}개를 읽었어요`,
+  scanSummary: (c) => `✅ 성공 ${c.matched} · 🤔 확인 필요 ${c.confirm} · ❌ 사전에 없음 ${c.unknown}`,
+  scanFood: "음식 사진이라 무엇인지 추측했어요. 맞는 메뉴를 골라 주세요.", scanMaybe: (name) => `혹시 ${name}인가요?`,
+  scanNotThis: "아니에요", scanUnknown: "아직 타무라 사전에 없는 메뉴예요", scanOriginal: "인식된 원문",
+  scanGuess: "사진 속 음식 추측", scanOnMenu: "메뉴판 표기", scanOrder: "🗨️ 주문 카드",
+  scanMock: "가상 결과 · AI 를 부르지 않은 샘플 메뉴예요", scanNoPrice: "가격 없음",
+  scanRetake: "메뉴판을 다시 찍어 주세요", scanTooLarge: "사진이 너무 커요. 다시 찍어 주세요.",
+  scanNotReady: "메뉴판 해독이 아직 준비되지 않았어요.", scanAiDown: "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+  scanOffline: "서버에 연결할 수 없어요.", scanBadPhoto: "이 사진을 열 수 없어요. 다른 사진으로 해 주세요.",
+});
+Object.assign(UI["zh-TW"], {
+  scanHint: "拍下餐廳菜單，AI 會幫你讀出菜名與價格。（照片不會被儲存）",
+  scanBtn: "拍攝菜單", scanLoading: "正在解讀神諭…", scanCount: (n) => `已讀出 ${n} 道菜`,
+  scanSummary: (c) => `✅ 成功 ${c.matched} · 🤔 需確認 ${c.confirm} · ❌ 辭典中沒有 ${c.unknown}`,
+  scanFood: "這是料理照片，我們推測了菜名，請選出正確的菜。", scanMaybe: (name) => `是「${name}」嗎？`,
+  scanNotThis: "都不是", scanUnknown: "這道菜還不在 TAMRA 辭典中", scanOriginal: "辨識出的原文",
+  scanGuess: "照片中的料理推測", scanOnMenu: "菜單上的寫法", scanOrder: "🗨️ 點餐卡",
+  scanMock: "模擬結果・未使用 AI 的範例菜單", scanNoPrice: "未標價",
+  scanRetake: "請重新拍攝菜單", scanTooLarge: "照片太大，請重新拍攝。",
+  scanNotReady: "菜單解讀尚未準備好。", scanAiDown: "無法連線到 AI 伺服器，請稍後再試。",
+  scanOffline: "無法連線到伺服器。", scanBadPhoto: "無法開啟這張照片，請換一張試試。",
+});
+Object.assign(UI.en, {
+  scanHint: "Snap a restaurant menu and AI reads the dish names and prices for you. (Photos are not stored)",
+  scanBtn: "Snap a menu", scanLoading: "Decoding the oracle…", scanCount: (n) => `Read ${n} dishes`,
+  scanSummary: (c) => `✅ Matched ${c.matched} · 🤔 Check ${c.confirm} · ❌ Not in dictionary ${c.unknown}`,
+  scanFood: "This looks like a food photo, so we guessed the dish. Please pick the right one.", scanMaybe: (name) => `Is it ${name}?`,
+  scanNotThis: "None of these", scanUnknown: "This dish isn’t in the TAMRA dictionary yet", scanOriginal: "Recognized text",
+  scanGuess: "Guessed from the photo", scanOnMenu: "As written on the menu", scanOrder: "🗨️ Order card",
+  scanMock: "Mock result · sample menu, no AI used", scanNoPrice: "no price",
+  scanRetake: "Please retake the menu photo", scanTooLarge: "The photo is too large. Please retake it.",
+  scanNotReady: "Menu decoding isn’t ready yet.", scanAiDown: "Couldn’t reach the AI server. Please try again shortly.",
+  scanOffline: "Can’t reach the server.", scanBadPhoto: "Can’t open this photo. Please try another one.",
 });
 Object.assign(UI.en, {
   noteLabel: "STEP 4. Anything we should know? (optional)",
@@ -969,6 +1071,42 @@ Object.assign(UI.en, {
   soberTitle: "🧃 Alcohol-free options for drivers", skippedNote: (n) => `${n} saved place(s) couldn’t fit into the plan (myths or no free slot).`,
   seeOracleCourse: "See the deity’s course & passport",
   myPlanBtn: "✨ Plan a course from My Tamra List", myPlanNote: "Uses only the places you ☆ saved, plus the STEP 4 notes above.",
+  notePrivacy: "If you write in STEP 4, AI reads it and plans your course (uses 1 free use). Please don’t enter personal details like names or phone numbers.",
+  appliedLabel: "Reflected", assumeLabel: "Assumed", pairLabel: "Pairs with",
+  buyOnly: "You’re driving — buy or ship it home instead of tasting", dayTab: (n) => `Day ${n}`,
+  mockBadge: "Mock mode · understood by keywords, no AI used", devTitle: "Dev only · conditions JSON and raw responses",
+});
+
+// AI 이용 규칙 문구 (세 언어): 로그인 · 무료 횟수 · 개인 키 · 막혔을 때 · 개인정보
+Object.assign(UI.ko, {
+  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인",
+  aiLoginOff: "로그인 설정이 아직 없어 AI 기능을 쓸 수 없어요.",
+  aiFree: (r, l) => `무료 이용 ${r}/${l}회 남음`, aiOwnKey: "내 API 키로 이용 중",
+  aiFreeOut: "오늘 무료 이용을 모두 썼어요.", aiUseOwnKey: "내 Gemini API 키로 계속 이용하기",
+  aiLogin: "AI 기능은 로그인이 필요해요.", aiQuotaOut: "오늘 무료 이용을 모두 썼어요. 내 키로 계속 쓰거나 내일 다시 와 주세요.",
+  aiSlowDown: (n) => `요청이 너무 잦아요. ${n}초 뒤에 다시 시도해 주세요.`,
+  aiBotCheck: "사람인지 확인하지 못했어요. 다시 시도해 주세요.", aiBlocked: "이 주소에서는 AI 기능을 쓸 수 없어요.",
+  footerPrivacy: "개인정보: AI 기능은 구글 로그인이 필요해요. 서버에는 하루 이용 횟수(사용자 id · 날짜 · 횟수)와 1분 제한용 기록(되돌릴 수 없게 바꾼 값, 10분 뒤 삭제)만 남고, 사진 · 질문 글 · 개인 API 키는 저장하지 않아요.",
+});
+Object.assign(UI["zh-TW"], {
+  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入",
+  aiLoginOff: "尚未設定登入，暫時無法使用 AI 功能。",
+  aiFree: (r, l) => `免費次數剩 ${r}/${l} 次`, aiOwnKey: "正在使用我的 API 金鑰",
+  aiFreeOut: "今天的免費次數已用完。", aiUseOwnKey: "用我的 Gemini API 金鑰繼續使用",
+  aiLogin: "AI 功能需要登入。", aiQuotaOut: "今天的免費次數已用完。可改用自己的金鑰，或明天再來。",
+  aiSlowDown: (n) => `請求太頻繁了，請在 ${n} 秒後再試。`,
+  aiBotCheck: "無法確認你是真人，請再試一次。", aiBlocked: "此網址無法使用 AI 功能。",
+  footerPrivacy: "個人資料：AI 功能需以 Google 登入。伺服器只保存每日使用次數（使用者 id・日期・次數）與每分鐘限制用的紀錄（不可還原的雜湊值，10 分鐘後刪除）；不保存照片、提問內容或個人 API 金鑰。",
+});
+Object.assign(UI.en, {
+  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google",
+  aiLoginOff: "Sign-in isn’t set up yet, so AI features are unavailable.",
+  aiFree: (r, l) => `${r}/${l} free uses left`, aiOwnKey: "Using my own API key",
+  aiFreeOut: "You’ve used all of today’s free uses.", aiUseOwnKey: "Keep going with my Gemini API key",
+  aiLogin: "AI features need a sign-in.", aiQuotaOut: "You’ve used all of today’s free uses. Continue with your own key, or come back tomorrow.",
+  aiSlowDown: (n) => `Too many requests. Please try again in ${n} seconds.`,
+  aiBotCheck: "We couldn’t confirm you’re human. Please try again.", aiBlocked: "AI features aren’t available from this address.",
+  footerPrivacy: "Privacy: AI features need a Google sign-in. The server keeps only daily use counts (user id · date · count) and per-minute limit records (irreversibly hashed, deleted after 10 minutes). Photos, questions and personal API keys are never stored.",
 });
 
 // ───────── 상태 ─────────
@@ -988,6 +1126,8 @@ let answers = { flavor: null, scene: null, pace: null };
 // AI 신탁 결과. quiz: 퀴즈로 받은 것(신탁 칸), list: 내 탐라 리스트로 받은 것(리스트 칸). seq 로 늦게 온 앞 답을 버립니다.
 const plans = { quiz: { status: "idle", data: null, error: "", seq: 0 }, list: { status: "idle", data: null, error: "", seq: 0 } };
 const PLAN_BOX = { quiz: "#result", list: "#myPlan" };
+// STEP 4: 이번 신탁에서 되물은 횟수(서버는 대화를 저장하지 않아 화면이 들고 있다가 보냄) · 입력창 아래 안내(되묻기 · 주제 밖)
+let oracleAsked = 0, askedNote = "", noteAsk = null;
 let stamps = load("tamra-stamps", {}); // { courseId: [true, false, false] }
 // 내 탐라 리스트: 아카이브에서 담은 항목(이름 · 위치까지 저장해 서버가 꺼져도 보이게). 잘못된 값이면 빈 목록.
 let myList = (() => { const v = load("tamra-mylist", []); return Array.isArray(v) ? v.filter((x) => x && x.id && x.name) : []; })();
@@ -1027,7 +1167,18 @@ function renderOracle() {
   }).join("");
   $("#oracleNote").placeholder = t("notePlaceholder");
   $("#noteChips").innerHTML = t("noteChips").map((c) => `<button type="button" data-chip="${esc(c)}">+ ${esc(c)}</button>`).join("");
+  updateNoteCount();
+  renderNoteAsk();
   renderResult();
+}
+function updateNoteCount() { $("#noteCount").textContent = P.noteCount($("#oracleNote").value); }
+// 입력창 바로 아래: 되묻는 질문 + 빠른 답 단추(누르면 입력창에 덧붙여 다시 신탁) · 주제 밖 안내
+function renderNoteAsk() {
+  const box = $("#noteAsk");
+  if (!noteAsk) { box.innerHTML = ""; return; }
+  const replies = noteAsk.replies.map((r) => `<button type="button" data-reply="${esc(r)}">${esc(r)}</button>`).join("");
+  box.innerHTML = `<div class="note-ask ${noteAsk.type}" role="status"><p>${noteAsk.type === "question" ? "🔮" : "ℹ️"} ${esc(noteAsk.message)}</p>
+    ${replies ? `<div class="note-chips">${replies}</div>` : ""}</div>`;
 }
 
 // ───────── AI 신탁 결과 그리기 ─────────
@@ -1037,6 +1188,11 @@ function renderPlan(where) {
   const box = $(PLAN_BOX[where]), plan = plans[where];
   if (plan.status === "idle") { box.innerHTML = ""; return; }
   if (plan.status === "loading") { box.innerHTML = `<div class="state" role="status">${esc(t("planLoading"))}</div>`; return; }
+  if (plan.status === "error" && plan.errorKey) { // 로그인 · 횟수 · 봇 확인으로 막힘 → 다음 행동 안내
+    box.innerHTML = `<div class="state error" role="alert">${aiNoticeHtml(plan.errorKey, plan.wait)}
+      ${["aiSlowDown", "aiBotCheck"].includes(plan.errorKey) ? `<button type="button" class="btn btn-ghost" data-plan-retry="${where}">${esc(t("planRetry"))}</button>` : ""}</div>`;
+    return;
+  }
   if (plan.status === "error") {
     box.innerHTML = `<div class="state error" role="alert"><span>${esc(t("loadError"))} (${esc(plan.error)})</span>
       <button type="button" class="btn btn-ghost" data-plan-retry="${where}">${esc(t("planRetry"))}</button></div>`;
@@ -1048,7 +1204,10 @@ function renderPlan(where) {
 function planHtml(d, where) {
   const course = byId(d.course), x = course[lang];
   const items = Object.fromEntries(d.items.map((i) => [i.id, i]));
-  const days = d.days.map((day) => {
+  const tab = Math.min(plans[where].dayTab || 0, d.days.length - 1); // 여러 날이면 Day 탭으로 하루씩
+  const tabs = d.days.length > 1 ? `<div class="day-tabs" role="tablist">${d.days.map((day, i) =>
+    `<button type="button" role="tab" data-day-tab="${i}" aria-selected="${i === tab}">${esc(t("dayTab")(day.day))}</button>`).join("")}</div>` : "";
+  const days = d.days.filter((_, i) => d.days.length < 2 || i === tab).map((day) => {
     const maps = day.tasting ? P.dayMaps(day, items) : { url: null };
     const move = day.tasting ? `<p class="move"><span>🍶 ${esc(t("tastingDay"))}</span>${maps.url
       ? `<a href="${esc(maps.url)}" target="_blank" rel="noopener noreferrer">${esc(t("transitMaps"))} ↗</a>` : ""}</p>` : "";
@@ -1056,6 +1215,8 @@ function planHtml(d, where) {
       const saved = P.isSaved(myList, s.item_id);
       return `<div class="slot ${s.kind}"><div class="row"><span class="kind ${s.kind}">${esc(t(s.kind + "Kind"))}</span><time>${esc(s.time)}</time></div>
         <h4>${esc(s.title)}</h4><p>${esc(s.reason)}</p>
+        ${s.pairing && items[s.pairing] ? `<p class="pair">🍶 ${esc(t("pairLabel"))}: ${esc(pick(items[s.pairing].name))}</p>` : ""}
+        ${s.buy_only ? `<p class="pair">🛍️ ${esc(t("buyOnly"))}</p>` : ""}
         <button type="button" class="save" data-plan-save="${esc(s.item_id)}" aria-pressed="${saved}" aria-label="${esc(t("saveLabel")(s.title))}">${esc(saved ? t("saved") : t("save"))}</button></div>`;
     }).join("");
     return `<p class="itin-title">${esc(t("dayLabel")(day.day))}</p>${move}<div class="itin">${slots}</div>`;
@@ -1069,7 +1230,9 @@ function planHtml(d, where) {
     <div class="eyebrow" style="margin-top:10px">${esc(t("oracleVoice"))} · ${esc(x.deity)}</div>
     <p class="voice">“${esc(d.oracle)}”</p>
     ${d.mode === "rule" ? `<span class="badge-rule">${esc(t("ruleBadge"))}</span>` : ""}
+    ${stepFourHtml(d)}
     ${skipped}
+    ${tabs}
     ${days}
     ${sober}
     <p class="no-drive" role="note"><span aria-hidden="true">🚫</span> ${esc(t("noDrive"))}</p>
@@ -1077,27 +1240,58 @@ function planHtml(d, where) {
       <button type="button" class="btn btn-grad" data-go="${course.id}">${esc(t("seeOracleCourse"))} →</button>
       ${again}
     </div>
+    ${config && config.dev && d.debug ? `<details class="dev-debug"><summary>${esc(t("devTitle"))}</summary>
+      <pre>${esc(JSON.stringify(d.debug.stage1_conditions, null, 2))}</pre><pre>${esc(d.debug.stage1_raw || "")}</pre><pre>${esc(d.debug.stage2_raw || "")}</pre></details>` : ""}
   </div>`;
+}
+// STEP 4 문장이 있을 때만: 신탁의 말 · 못 찾음 안내 · "이렇게 반영했어요" · STEP 1~3 과 달라 바꾼 곳 · "이렇게 가정했어요"
+function stepFourHtml(d) {
+  if (!d.type) return "";
+  const out = [];
+  if (d.mode === "mock") out.push(`<span class="badge-rule">${esc(t("mockBadge"))}</span>`);
+  if (d.type === "plan" && d.message) out.push(`<p class="oracle-msg">${esc(d.message)}</p>`);
+  if (d.type === "not_found") out.push(`<p class="note">${esc(d.message)}</p>`);
+  if (d.applied && d.applied.length) out.push(`<p class="applied">✔ ${esc(t("appliedLabel"))}: ${d.applied.map(esc).join(" · ")}</p>`);
+  (d.overrides || []).forEach((o) => out.push(`<p class="assume">↻ ${esc(o)}</p>`));
+  if (d.assumptions && d.assumptions.length) out.push(`<p class="assume">${esc(t("assumeLabel"))}: ${d.assumptions.map(esc).join(" · ")}</p>`);
+  return out.join("");
 }
 
 // 서버에 신탁을 받아 옵니다. 실패하면 오류 상태(다시 시도)로 — 화면은 멈추지 않습니다.
 async function runPlan(where, body) {
   const plan = plans[where], seq = ++plan.seq;
-  Object.assign(plan, { status: "loading", data: null, error: "", body });
+  Object.assign(plan, { status: "loading", data: null, error: "", errorKey: "", body, dayTab: 0 });
+  if (where === "quiz") { noteAsk = null; renderNoteAsk(); }
   renderPlan(where);
+  const path = P.oraclePath(body); // STEP 4 가 비면 규칙 신탁(로그인 · 차감 없음), 문장이 있으면 AI 신탁
+  const r = path === "/tamra/oracle-rule" ? await publicFetch(path, body) : await aiFetch(path, body); // 실패해도 던지지 않음
+  if (seq !== plan.seq) return;
+  if (r.status === 200 && r.json) {
+    Object.assign(plan, { status: "done", data: r.json });
+    if (where === "quiz") onStepFourReply(r.json);
+  } else Object.assign(plan, { status: "error", errorKey: r.errorKey, wait: r.wait,
+    error: r.json && typeof r.json.detail === "string" ? r.json.detail : r.status ? `HTTP ${r.status}` : t("scanOffline") });
+  renderPlan(where);
+}
+
+// STEP 4 답: 되묻기 · 주제 밖이면 입력창 아래에 안내(일정은 STEP 1~3 결과). 되묻기는 1번까지(서버가 셈).
+function onStepFourReply(d) {
+  const ask = d.type === "question" || d.type === "redirect";
+  noteAsk = ask ? { type: d.type, message: d.message, replies: d.quick_replies || [] } : null;
+  oracleAsked = d.type === "question" ? plans.quiz.body.asked + 1 : 0;
+  askedNote = d.type === "question" ? plans.quiz.body.note : "";
+  renderNoteAsk();
+  if (ask) $("#noteAsk").scrollIntoView({ block: "nearest" });
+}
+// 로그인이 필요 없는 주소(규칙 신탁)를 부릅니다. aiFetch 와 같은 모양으로 돌려주고 던지지 않습니다.
+async function publicFetch(path, body) {
+  let status = 0, json = null;
   try {
-    const res = await fetch(`${await getApiBase()}/tamra/oracle`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(json && typeof json.detail === "string" ? json.detail : `HTTP ${res.status}`);
-    if (seq !== plan.seq) return;
-    Object.assign(plan, { status: "done", data: json });
-  } catch (e) {
-    if (seq !== plan.seq) return;
-    Object.assign(plan, { status: "error", error: String(e.message || e) });
-  }
-  renderPlan(where);
+    const res = await fetch(`${await getApiBase()}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    status = res.status;
+    json = await res.json().catch(() => null);
+  } catch (e) { status = 0; } // 서버가 꺼져 있어도 화면은 멈추지 않음
+  return { status, json, errorKey: null, wait: 0 };
 }
 
 function renderCourses() {
@@ -1224,6 +1418,9 @@ function setQty(n) { qty = Math.max(1, Math.min(9, n)); $("#qtyOut").textContent
 // ───────── 이벤트 ─────────
 document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
   lang = b.dataset.lang; save("tamra-lang", lang); renderAll();
+  // 규칙 신탁(STEP 4 비움 · 무료)은 새 언어로 다시 받습니다. AI 신탁은 횟수가 줄어 다시 부르지 않습니다.
+  const quiz = plans.quiz;
+  if (quiz.status === "done" && quiz.body && !quiz.body.note) runPlan("quiz", { ...quiz.body, lang: P.apiLang(lang) });
 }));
 $("#steps").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-step]");
@@ -1234,19 +1431,32 @@ $("#steps").addEventListener("click", (e) => {
 });
 $("#noteChips").addEventListener("click", (e) => {
   const chip = e.target.closest("[data-chip]");
-  if (chip) $("#oracleNote").value = P.addNoteChip($("#oracleNote").value, chip.dataset.chip);
+  if (chip) { $("#oracleNote").value = P.addNoteChip($("#oracleNote").value, chip.dataset.chip); updateNoteCount(); }
 });
-$("#oracleBtn").addEventListener("click", () => {
-  const body = P.oracleRequest(answers, $("#oracleNote").value, lang);
+$("#oracleNote").addEventListener("input", updateNoteCount);
+function askOracle() {
+  const note = $("#oracleNote").value;
+  const body = P.oracleRequest(answers, note, lang, P.askedFor(askedNote, note, oracleAsked));
   if (!body) { $("#need").textContent = t("need"); return; }
   runPlan("quiz", body);
   $("#result").scrollIntoView({ block: "nearest" });
+}
+$("#oracleBtn").addEventListener("click", askOracle);
+// 되묻기의 빠른 답: 입력창에 덧붙이고 바로 다시 신탁
+$("#noteAsk").addEventListener("click", (e) => {
+  const reply = e.target.closest("[data-reply]");
+  if (!reply) return;
+  $("#oracleNote").value = P.addNoteChip($("#oracleNote").value, reply.dataset.reply);
+  updateNoteCount();
+  askOracle();
 });
 // 신탁 결과 안의 단추(두 곳 모두): 코스 · 패스포트로, ☆ 담기, 다시 시도, 다시 고르기
 function onPlanClick(where, e) {
   const go = e.target.closest("[data-go]");
   const saveBtn = e.target.closest("[data-plan-save]");
-  if (go) { courseId = go.dataset.go; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
+  const dayTab = e.target.closest("[data-day-tab]");
+  if (dayTab) { plans[where].dayTab = Number(dayTab.dataset.dayTab); renderPlan(where); $(`${PLAN_BOX[where]} [data-day-tab="${dayTab.dataset.dayTab}"]`)?.focus(); }
+  else if (go) { courseId = go.dataset.go; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
   else if (saveBtn) {
     const item = plans[where].data?.items.find((i) => i.id === saveBtn.dataset.planSave);
     if (!item) return;
@@ -1256,7 +1466,8 @@ function onPlanClick(where, e) {
   }
   else if (e.target.closest("[data-plan-retry]")) runPlan(where, plans[where].body);
   else if (e.target.closest("[data-plan-again]")) {
-    answers = { flavor: null, scene: null, pace: null }; plans.quiz.status = "idle"; renderOracle(); $("#oracle").scrollIntoView();
+    answers = { flavor: null, scene: null, pace: null }; plans.quiz.status = "idle"; oracleAsked = 0; askedNote = ""; noteAsk = null;
+    renderOracle(); $("#oracle").scrollIntoView();
   }
 }
 $("#result").addEventListener("click", (e) => onPlanClick("quiz", e));
@@ -1290,15 +1501,118 @@ $("#passport").addEventListener("click", (e) => { if (e.target.closest("#souveni
 // ───────── 탐라 아카이브: 서버(/tamra/items)에서 받아 오기 ─────────
 // 서버 주소는 웹 서버가 /tamra/config.json 으로 알려 줍니다(.env 의 NEXT_PUBLIC_API_URL). 못 받으면 내 PC 의 서버.
 const archive = { category: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {} };
-let apiBase = null;
-async function getApiBase() {
-  if (apiBase) return apiBase;
+let config = null;
+async function getConfig() {
+  if (config) return config;
   try {
     const res = await fetch("/tamra/config.json", { cache: "no-store" });
-    apiBase = res.ok ? (await res.json()).apiUrl : "http://localhost:8000";
-  } catch (e) { apiBase = "http://localhost:8000"; }
-  return apiBase;
+    config = res.ok ? await res.json() : {};
+  } catch (e) { config = {}; }
+  config.apiUrl = config.apiUrl || "http://localhost:8000";
+  return config;
 }
+async function getApiBase() { return (await getConfig()).apiUrl; }
+
+// ───────── AI 이용 규칙: 구글 로그인 · 봇 확인 · 하루 무료 횟수 · 내 키 (docs/api.md "AI 공통 규칙") ─────────
+// 로그인은 본 사이트와 같은 Supabase 를 써서, 같은 주소(도메인)면 본 사이트에서 한 로그인이 여기서도 이어집니다.
+// AI 버튼만 로그인이 필요하고, 나머지(아카이브 · 패스포트 등)는 로그인 없이 그대로 씁니다.
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";
+const TURNSTILE_JS = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const ai = { ready: false, sb: null, session: null, quota: null, widget: null };
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const el = Object.assign(document.createElement("script"), { src, async: true });
+    el.onload = resolve; el.onerror = () => reject(new Error(`script ${src}`));
+    document.head.append(el);
+  });
+}
+function storage(name) { try { return window[name]; } catch (e) { return null; } } // 사생활 보호 창에서는 막힐 수 있음
+function userKey() { return P.readUserKey(storage("sessionStorage"), storage("localStorage")); } // 설정 화면에서 넣은 내 키
+async function initAuth() {
+  const c = await getConfig();
+  if (c.supabaseUrl && c.supabaseAnonKey) {
+    try {
+      await loadScript(SUPABASE_JS);
+      ai.sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey);
+      ai.session = (await ai.sb.auth.getSession()).data.session;
+      ai.sb.auth.onAuthStateChange((_event, session) => { ai.session = session; refreshQuota(); });
+    } catch (e) { ai.sb = null; } // 로그인 도구를 못 받아도 나머지 화면은 그대로
+  }
+  ai.ready = true;
+  refreshQuota();
+}
+async function signIn() {
+  if (!ai.sb) return;
+  await ai.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/tamra` } });
+}
+// 오늘 남은 무료 횟수. 내 키를 쓰면 차감하지 않으니 묻지 않습니다.
+async function refreshQuota() {
+  ai.quota = null;
+  if (ai.session && !userKey()) {
+    try {
+      const res = await fetch(`${await getApiBase()}/tamra/ai-quota`, { headers: P.aiHeaders({ token: ai.session.access_token }) });
+      ai.quota = res.ok ? await res.json() : null;
+    } catch (e) { ai.quota = null; }
+  }
+  renderAiBars();
+}
+// 봇 확인 토큰은 한 번 쓰면 끝이라 AI 를 부를 때마다 새로 받습니다. 사이트 키가 없으면(로컬 개발) 빈 값.
+async function botToken() {
+  const c = await getConfig();
+  if (!c.turnstileSiteKey) return "";
+  try {
+    if (!window.turnstile) await loadScript(TURNSTILE_JS);
+    return await new Promise((resolve) => {
+      let timer = null;
+      const done = (token) => {
+        clearTimeout(timer);
+        if (ai.widget !== null) { window.turnstile.remove(ai.widget); ai.widget = null; }
+        resolve(token || "");
+      };
+      timer = setTimeout(() => done(""), 30000); // 30초 안에 확인하지 못하면 빈 값(서버가 403 으로 안내)
+      ai.widget = window.turnstile.render("#botBox", {
+        sitekey: c.turnstileSiteKey, appearance: "interaction-only", language: lang === "zh-TW" ? "zh-tw" : lang,
+        callback: done, "error-callback": () => done(""),
+      });
+    });
+  } catch (e) { return ""; }
+}
+// AI 를 부르는 두 곳(신탁 · 메뉴판)이 함께 쓰는 문. 던지지 않고 { status, json, errorKey, wait } 를 돌려줍니다.
+async function aiFetch(path, body) {
+  const session = ai.sb ? (await ai.sb.auth.getSession()).data.session : null; // 만료가 가까우면 새 토큰으로 바뀜
+  ai.session = session;
+  if (!session) { renderAiBars(); return { status: 401, json: null, errorKey: "aiLogin", wait: 0 }; }
+  const headers = P.aiHeaders({ token: session.access_token, userKey: userKey(), botToken: await botToken() });
+  let status = 0, json = null;
+  try {
+    const res = await fetch(`${await getApiBase()}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+    status = res.status;
+    json = await res.json().catch(() => null);
+  } catch (e) { status = 0; } // 서버가 꺼졌거나 네트워크 오류 — 화면은 멈추지 않음
+  refreshQuota(); // 성공했으면 1회 줄었는지 다시 받음
+  return { status, json, errorKey: P.aiErrorKey(status, json && json.code), wait: P.waitSeconds(json) };
+}
+// 막혔을 때 문구 + 다음 행동(로그인 단추 · 내 키 설정 링크)
+function aiNoticeHtml(key, wait) {
+  const text = key === "aiSlowDown" ? t(key)(wait) : t(key);
+  const action = key === "aiLogin" && ai.sb ? `<button type="button" class="mini" data-ai-login>${esc(t("aiLoginBtn"))}</button>`
+    : key === "aiQuotaOut" ? `<a href="/settings#ai-key">🔑 ${esc(t("aiUseOwnKey"))} →</a>` : "";
+  return `<span class="ai-note"><span>${esc(key === "aiLogin" && !ai.sb ? t("aiLoginOff") : text)}</span>${action}</span>`;
+}
+function renderAiBars() {
+  const v = P.quotaView(ai.quota, { loggedIn: Boolean(ai.session), hasUserKey: Boolean(userKey()) });
+  let html = "";
+  if (!ai.ready) html = "";
+  else if (v.kind === "login") html = ai.sb ? `🔒 ${esc(t("aiNeedLogin"))} <button type="button" class="mini" data-ai-login>${esc(t("aiLoginBtn"))}</button>` : `🔒 ${esc(t("aiLoginOff"))}`;
+  else if (v.kind === "own") html = `🔑 ${esc(t("aiOwnKey"))}`;
+  else if (v.kind === "free") html = `✨ ${esc(t("aiFree")(v.remaining, v.limit))}`;
+  else if (v.kind === "out") html = `⏳ ${esc(t("aiFreeOut"))} <a href="/settings#ai-key">${esc(t("aiUseOwnKey"))} →</a>`;
+  document.querySelectorAll("[data-ai-bar]").forEach((el) => { el.innerHTML = html; el.hidden = !html; });
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-ai-login]")) signIn(); });
+// 설정 화면에서 키를 넣고 돌아오면 한 줄을 다시 그림
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ai.ready) refreshQuota(); });
+window.addEventListener("pageshow", (e) => { if (e.persisted && ai.ready) refreshQuota(); });
 async function fetchItems(query) {
   const res = await fetch(`${await getApiBase()}/tamra/items?${query}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1568,9 +1882,94 @@ window.addEventListener("scrollend", updateCurrentNav); // 화면 그리기가 �
 window.addEventListener("resize", updateCurrentNav);
 document.querySelector("nav.links").addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) setCurrentNav(a.getAttribute("href").slice(1)); });
 
-function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); }
+// ───────── 메뉴판 사진 읽기: 사진 → 브라우저에서 줄이기 → 서버(POST /tamra/menu-decode) → 메뉴 이름 · 가격 ─────────
+// 사진은 줄이는 동안만 이 화면에 있고 저장하지 않습니다. 계산(크기 · 요청 · 오류 문구)은 planner.js.
+const menuScan = { status: "idle", items: [], mode: "ai", errorKey: "", seq: 0 };
+
+function loadPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad photo")); };
+    img.src = url;
+  });
+}
+async function shrinkPhoto(file) {
+  const img = await loadPhoto(file);
+  const { width, height } = P.fitSize(img.naturalWidth, img.naturalHeight); // 긴 변 1500px 이하
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+async function decodeMenuPhoto(file) {
+  const seq = ++menuScan.seq; // 늦게 온 앞 요청의 답은 버림(연달아 찍을 때)
+  Object.assign(menuScan, { status: "loading", items: [], errorKey: "" });
+  renderMenuScan();
+  let body = null;
+  try { body = P.menuDecodeRequest(await shrinkPhoto(file)); } catch (e) { body = null; }
+  let status = 0, json = null, wait = 0;
+  if (body) ({ status, json, wait } = await aiFetch("/tamra/menu-decode", body));
+  if (seq !== menuScan.seq) return;
+  if (!body) Object.assign(menuScan, { status: "error", errorKey: "scanBadPhoto" });
+  else if (status === 200 && json && Array.isArray(json.items)) Object.assign(menuScan, { status: "done", items: json.items, kind: json.kind, mode: json.mode === "mock" ? "mock" : "ai" });
+  else Object.assign(menuScan, { status: "error", errorKey: P.menuErrorKey(status, json && json.code), wait });
+  renderMenuScan();
+}
+function renderMenuScan() {
+  $("#menuShot").disabled = menuScan.status === "loading";
+  const box = $("#menuResult");
+  if (menuScan.status === "idle") { box.innerHTML = ""; return; }
+  if (menuScan.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("scanLoading"))}</p>`; return; }
+  if (menuScan.status === "error") {
+    const msg = menuScan.errorKey.startsWith("ai") ? aiNoticeHtml(menuScan.errorKey, menuScan.wait) : `<span>${esc(t(menuScan.errorKey))}</span>`;
+    box.innerHTML = `<div class="state error" style="margin:0">${msg}</div>`; return;
+  }
+  const food = menuScan.kind === "food";
+  const price = (x) => (x.price ? `<span class="price">${esc(x.price)}</span>` : "");
+  const raw = (x) => `<small>${esc(food ? t("scanGuess") : t("scanOriginal"))}: <span lang="ko">${esc(x.original)}</span></small>`;
+  const line = (x, i) => {
+    if (x.status === "matched") { // ✅ 성공: 메뉴 카드를 바로
+      return `<div class="scan-line matched"><div class="top"><b>✅ ${esc(pick(x.menu.name))}</b>${price(x)}</div>
+        <p>${esc(pick(x.menu.summary))}</p>
+        <small>${esc(food ? t("scanGuess") : t("scanOnMenu"))}: <span lang="ko">${esc(x.original)}</span></small>
+        <div class="acts"><button type="button" class="mini" data-scan-order="${i}">${esc(t("scanOrder"))}</button></div></div>`;
+    }
+    if (x.status === "confirm") { // 🤔 확인 필요: "혹시 ○○인가요?" 후보 최대 3개
+      const buttons = x.candidates.map((c) => `<button type="button" class="mini" data-scan-pick="${i}" data-menu="${esc(c.id)}">${esc(t("scanMaybe")(pick(c.name)))}</button>`).join("");
+      return `<div class="scan-line confirm"><div class="top"><b>🤔 <span lang="ko">${esc(x.original)}</span></b>${price(x)}</div>
+        <div class="acts">${buttons}<button type="button" class="mini x" data-scan-no="${i}">${esc(t("scanNotThis"))}</button></div></div>`;
+    }
+    return `<div class="scan-line unknown"><div class="top"><b>❌ ${esc(t("scanUnknown"))}</b>${price(x)}</div>${raw(x)}</div>`; // ❌ 실패 + 원문
+  };
+  box.innerHTML = `${menuScan.mode === "mock" ? `<p class="note" style="margin:0">🧪 ${esc(t("scanMock"))}</p>` : ""}
+    ${food ? `<p class="note" style="margin:4px 0 0">📷 ${esc(t("scanFood"))}</p>` : ""}
+    <p style="margin:4px 0 0;font-weight:700">${esc(t("scanSummary")(P.scanCounts(menuScan.items)))}</p>
+    <div class="scan-lines">${menuScan.items.map(line).join("")}</div>`;
+}
+// 결과 칸의 버튼: 후보 고르기 · 아니에요 · 주문 카드
+$("#menuResult").addEventListener("click", (e) => {
+  const chosen = e.target.closest("[data-scan-pick]"), no = e.target.closest("[data-scan-no]"), order = e.target.closest("[data-scan-order]");
+  if (chosen) { menuScan.items = P.chooseCandidate(menuScan.items, Number(chosen.dataset.scanPick), chosen.dataset.menu); renderMenuScan(); }
+  else if (no) { menuScan.items = P.rejectCandidates(menuScan.items, Number(no.dataset.scanNo)); renderMenuScan(); }
+  else if (order) {
+    const x = menuScan.items[Number(order.dataset.scanOrder)];
+    if (!x || !x.menu) return;
+    const korean = x.menu.name.ko;
+    openCard({ forText: t("orderFor"), order: { korean, unit: x.menu.group === "drink" ? ORDER_UNIT.spirit : ORDER_UNIT.food },
+      meaning: lang === "ko" ? "" : `${t("orderMeaning")({ korean })} (${pick(x.menu.name)})` });
+  }
+});
+$("#menuShot").addEventListener("click", () => $("#menuPhoto").click());
+$("#menuPhoto").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ""; // 같은 사진을 다시 골라도 change 가 다시 일어나게
+  if (file) decodeMenuPhoto(file);
+});
+
+function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
 loadArchive();
+initAuth();
 updateCurrentNav();
 </script>
 </body>

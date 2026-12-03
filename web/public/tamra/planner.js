@@ -92,14 +92,14 @@
   }
 
   // ───────── AI 신탁 플래너(POST /tamra/oracle) 요청 만들기 ─────────
-  const NOTE_MAX = 200; // 서버가 받는 자유 입력 길이
+  const NOTE_MAX = 500; // 서버가 받는 자유 입력 길이(api: MAX_CHAT_CHARS)
 
   /** 화면 언어 → 서버 언어(ko · en · zh). */
   function apiLang(lang) {
     return lang === "zh-TW" ? "zh" : lang === "en" ? "en" : "ko";
   }
 
-  /** 자유 입력을 한 줄로 다듬고 200자로 자릅니다. */
+  /** 자유 입력을 한 줄로 다듬고 500자로 자릅니다. */
   function cleanNote(note) {
     return String(note || "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
   }
@@ -111,10 +111,30 @@
     return cleanNote(now ? `${now}, ${chip}` : chip);
   }
 
-  /** 퀴즈 세 답 + 자유 입력 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요"). */
-  function oracleRequest(answers, note, lang) {
+  /** 퀴즈 세 답 + STEP 4 문장 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요").
+   *  asked 는 이번 신탁에서 이미 되물은 횟수(서버는 대화를 저장하지 않아 화면이 알려 줌). */
+  function oracleRequest(answers, note, lang, asked = 0) {
     if (!answers.flavor || !answers.scene || !answers.pace) return null;
-    return { flavor: answers.flavor, scene: answers.scene, pace: answers.pace, note: cleanNote(note), lang: apiLang(lang) };
+    const body = { flavor: answers.flavor, scene: answers.scene, pace: answers.pace, note: cleanNote(note), lang: apiLang(lang) };
+    if (body.note) body.asked = asked;
+    return body;
+  }
+
+  /** 신탁 요청을 보낼 주소. STEP 4 가 비면 AI 없는 규칙 신탁(로그인 · 차감 없음), 문장이 있으면 Gemini 신탁. */
+  function oraclePath(body) {
+    if (body.item_ids) return "/tamra/oracle";
+    return body.note ? "/tamra/oracle-chat" : "/tamra/oracle-rule";
+  }
+
+  /** 이번 요청의 되묻기 횟수. 되물었을 때의 문장(askedNote)에 덧붙인 문장이면 이어 가고, 새 문장이면 0. */
+  function askedFor(askedNote, note, asked) {
+    const before = cleanNote(askedNote);
+    return before && cleanNote(note).startsWith(before) ? asked : 0;
+  }
+
+  /** STEP 4 글자 수 표시 "123/500". */
+  function noteCount(note) {
+    return `${String(note || "").length}/${NOTE_MAX}`;
   }
 
   /** 내 탐라 리스트 → 요청 본문("내 탐라 리스트로 코스 짜기"). 비었으면 null. 서버는 30개까지 받습니다. */
@@ -128,8 +148,107 @@
     return mapsUrl(day.slots.map((s) => items[s.item_id]).filter(Boolean).map(snapshot));
   }
 
+  // ───────── 메뉴판 사진 읽기 (POST /tamra/menu-decode) ─────────
+  const PHOTO_MAX_SIDE = 1500; // 긴 변 1500px 이하로 줄여 보냄 (Vercel 요청 크기 4.5MB 제한 대비)
+
+  /** 사진 크기 → 줄인 크기. 긴 변이 max 이하가 되게 같은 비율로 줄이고, 원래 작으면 그대로(키우지 않음). */
+  function fitSize(width, height, max = PHOTO_MAX_SIDE) {
+    const w = Math.max(1, Math.round(Number(width) || 1)), h = Math.max(1, Math.round(Number(height) || 1));
+    const scale = Math.min(1, max / Math.max(w, h));
+    return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
+  }
+
+  /** canvas.toDataURL("image/jpeg") 의 결과 → 서버 요청 본문. JPEG data URL 이 아니면 null. */
+  function menuDecodeRequest(dataUrl) {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+    return m ? { image: m[1], media_type: "image/jpeg" } : null;
+  }
+
+  /** 서버의 응답 코드 → 화면에 보일 문구 이름. 0 은 서버에 닿지 못함(꺼짐 · 네트워크).
+   *  로그인 · 횟수 · 봇 확인으로 막힌 것은 aiErrorKey 가 먼저 고릅니다. */
+  function menuErrorKey(status, code) {
+    const blocked = aiErrorKey(status, code);
+    if (blocked) return blocked;
+    if (status === 422) return "scanRetake";   // 메뉴판을 다시 찍어 주세요 (못 읽음 · 사진이 아님)
+    if (status === 413) return "scanTooLarge";
+    if (status === 503) return "scanNotReady"; // 서버에 AI 키가 없음
+    if (status === 502) return "scanAiDown";
+    return "scanOffline";
+  }
+
+  // ───────── 메뉴판 읽기 결과(3가지): matched 성공 · confirm 확인 필요 · unknown 실패 ─────────
+
+  /** 결과 줄들 → 결과별 개수. 화면 위쪽 "✅ 3 · 🤔 1 · ❌ 1" 에 씀. */
+  function scanCounts(items) {
+    const counts = { matched: 0, confirm: 0, unknown: 0 };
+    for (const x of items || []) if (x.status in counts) counts[x.status] += 1;
+    return counts;
+  }
+
+  /** "혹시 ○○인가요?" 에서 후보를 고르면 그 줄을 성공으로. 후보에 없는 id 면 그대로. (원래 목록은 그대로) */
+  function chooseCandidate(items, index, menuId) {
+    const line = items[index];
+    const menu = line && (line.candidates || []).find((c) => c.id === menuId);
+    if (!menu) return items;
+    return items.map((x, i) => (i === index ? { ...x, status: "matched", menu, candidates: [], chosen: true } : x));
+  }
+
+  /** "아니에요"를 누르면 그 줄을 실패(사전에 없는 메뉴)로. */
+  function rejectCandidates(items, index) {
+    if (!items[index]) return items;
+    return items.map((x, i) => (i === index ? { ...x, status: "unknown", menu: null, candidates: [] } : x));
+  }
+
+  // ───────── AI 이용 규칙: 로그인 · 봇 확인 · 하루 무료 횟수 · 개인 키 (docs/api.md "AI 공통 규칙") ─────────
+  const AI_KEY_STORAGE = "jeju-hanbakwi:ai-key"; // 설정 화면(web/src/lib/aiKey.ts)이 쓰는 이름과 같아야 함
+
+  /** 설정 화면에서 넣은 내 Gemini 키를 읽습니다(이 탭 → 이 기기 순서). 없거나 모양이 틀리면 null. */
+  function readUserKey(session, local) {
+    for (const store of [session, local]) {
+      try {
+        const value = store && store.getItem(AI_KEY_STORAGE);
+        if (value && /^[A-Za-z0-9_.-]{20,200}$/.test(value)) return value;
+      } catch { /* 저장소를 쓸 수 없는 창(사생활 보호 등) */ }
+    }
+    return null;
+  }
+
+  /** AI 요청 헤더. 로그인 토큰 · 개인 키 · 봇 확인 토큰은 있을 때만 붙입니다. */
+  function aiHeaders({ token, userKey, botToken } = {}) {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (userKey) headers["X-Gemini-Key"] = userKey;
+    if (botToken) headers["X-Turnstile-Token"] = botToken;
+    return headers;
+  }
+
+  /** 막힌 까닭(응답 코드 + 서버의 code) → 화면 문구 이름. AI 규칙 때문이 아니면 null. */
+  function aiErrorKey(status, code) {
+    if (status === 401) return "aiLogin";
+    if (status === 429) return code === "quota_exhausted" ? "aiQuotaOut" : "aiSlowDown";
+    if (status === 403) return code === "bot_check_failed" ? "aiBotCheck" : "aiBlocked";
+    return null;
+  }
+
+  /** "n초 뒤에 다시" 의 n. 서버가 주는 retry_after(초)를 쓰고, 없으면 60초. */
+  function waitSeconds(body) {
+    const n = Math.ceil(Number(body && body.retry_after));
+    return Number.isFinite(n) && n > 0 ? n : 60;
+  }
+
+  /** AI 버튼 옆 한 줄의 모양. login: 로그인 필요 · own: 내 키로 이용 중 · free: 무료 n/5 남음 · out: 다 씀 · unknown: 아직 모름. */
+  function quotaView(quota, { loggedIn, hasUserKey }) {
+    if (!loggedIn) return { kind: "login" };
+    if (hasUserKey) return { kind: "own" };
+    if (!quota || typeof quota.remaining !== "number" || typeof quota.limit !== "number") return { kind: "unknown" };
+    const remaining = Math.max(0, quota.remaining);
+    return { kind: remaining > 0 ? "free" : "out", remaining, limit: quota.limit };
+  }
+
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
-    apiLang, cleanNote, addNoteChip, oracleRequest, listRequest, dayMaps,
+    apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
+    PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
+    AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

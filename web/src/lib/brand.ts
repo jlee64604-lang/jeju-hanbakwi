@@ -11,6 +11,10 @@ export const BRAND = {
 // 기업 주제 화면 맨 위에 늘 보이는 표시. 서버(brief.notice)가 같은 글을 주지만, 서버를 못 불러와도 보여야 해서 여기에도 둡니다.
 export const LEARNING_NOTICE = "학습용 결과물입니다. 공식 안내가 아닙니다.";
 
+/** 바닥글 개인정보 안내. 서버가 실제로 저장하는 것과 같아야 합니다(docs/api.md "AI 공통 규칙"). */
+export const PRIVACY_NOTICE =
+  "개인정보: 로그인은 구글 계정으로 하며, AI 기능은 로그인이 필요해요. 서버에는 하루 AI 이용 횟수(사용자 id · 날짜 · 횟수)와 1분 제한용 기록(되돌릴 수 없게 바꾼 값, 10분 뒤 삭제)만 남고, 사진 · 질문 글 · 개인 API 키는 저장하지 않아요.";
+
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
 export const NAV_ITEMS = [
   { href: "/", label: "홈", icon: "home" },

@@ -56,6 +56,80 @@ void main() {
       expect(seen.last.headers.containsKey('X-Gemini-Key'), isFalse);
     });
 
+    test('postTamraOracle: 로그인 토큰과 내 키를 함께 보낸다(앱은 Origin · Turnstile 없음)', () async {
+      late http.BaseRequest seen;
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        tokenProvider: () => 'tok',
+        aiKeyProvider: () => key,
+        client: MockClient((req) async {
+          seen = req;
+          return jsonResponse(tamraOracleJson());
+        }),
+      );
+      await api.postTamraOracle({'flavor': 'grain', 'scene': 'halla', 'pace': 'deep', 'note': '부모님과', 'asked': 0, 'lang': 'ko'});
+      expect(seen.url.path, '/tamra/oracle-chat'); // STEP 4 문장이 있으면 Gemini 신탁
+      expect(seen.headers['Authorization'], 'Bearer tok');
+      expect(seen.headers['X-Gemini-Key'], key);
+      expect(seen.headers.containsKey('X-Turnstile-Token'), isFalse);
+    });
+
+    test('postTamraOracle: STEP 4 가 비면 규칙 신탁 주소이고 내 키를 보내지 않는다', () async {
+      late http.BaseRequest seen;
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        aiKeyProvider: () => key,
+        client: MockClient((req) async {
+          seen = req;
+          return jsonResponse(tamraOracleJson());
+        }),
+      );
+      await api.postTamraOracle({'flavor': 'grain', 'scene': 'halla', 'pace': 'deep', 'note': '', 'lang': 'ko'});
+      expect(seen.url.path, '/tamra/oracle-rule');
+      expect(seen.headers.containsKey('X-Gemini-Key'), isFalse);
+    });
+
+    test('postTamraOracle: 키가 없으면 X-Gemini-Key 를 붙이지 않는다', () async {
+      late http.BaseRequest seen;
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        tokenProvider: () => 'tok',
+        aiKeyProvider: () => null,
+        client: MockClient((req) async {
+          seen = req;
+          return jsonResponse(tamraOracleJson());
+        }),
+      );
+      await api.postTamraOracle({'item_ids': ['spirit-omegi'], 'note': '', 'lang': 'ko'});
+      expect(seen.headers['Authorization'], 'Bearer tok');
+      expect(seen.headers.containsKey('X-Gemini-Key'), isFalse);
+    });
+
+    test('getAiQuota: 오늘 남은 무료 횟수를 읽는다', () async {
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async {
+          expect(req.url.path, '/tamra/ai-quota');
+          return jsonResponse({'limit': 5, 'used': 3, 'remaining': 2, 'resets_at': '2026-12-04T00:00:00+09:00'});
+        }),
+      );
+      final q = await api.getAiQuota();
+      expect((q.limit, q.used, q.remaining), (5, 3, 2));
+    });
+
+    test('AI 규칙 거절(429): detail · code · retry_after 를 ApiException 에 담는다', () async {
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async => jsonResponse(
+            {'detail': '요청이 너무 잦아요.', 'code': 'rate_limited', 'retry_after': 12.3}, 429)),
+      );
+      final e = await api.getAiQuota().then<ApiException?>((_) => null, onError: (Object e) => e as ApiException);
+      expect(e!.statusCode, 429);
+      expect(e.message, '요청이 너무 잦아요.');
+      expect(e.code, 'rate_limited');
+      expect(e.retryAfter, 13);
+    });
+
     test('checkAiKey: 헤더로 키를 보내고 ok · message 를 읽는다', () async {
       late http.BaseRequest seen;
       final api = ApiClient(

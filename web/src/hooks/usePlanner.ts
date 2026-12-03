@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { loadKey } from "@/lib/aiKey";
+import { browserKeyStores } from "@/hooks/useAiKey";
 import { errorMessage, planTrip, saveTrip } from "@/lib/api";
 import { clearSessionDraft, loadSessionDraft, saveSessionDraft } from "@/lib/planDraft";
 import type { PlanInput, PlanResponse } from "@/lib/types";
@@ -85,7 +86,7 @@ export function usePlanner(initialMessage: string) {
         companions: request.companions || undefined,
         start_date: request.startDate || undefined,
       },
-      { aiKey: loadKey(window.localStorage), token },
+      { aiKey: loadKey(browserKeyStores()), token },
     );
     const mine = { request, promise };
     inflight = mine;

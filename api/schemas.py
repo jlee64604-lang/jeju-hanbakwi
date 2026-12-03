@@ -256,6 +256,7 @@ class Status(BaseModel):
     spots: int | None = None
     ai: Literal["ai", "rule"]
     login: Literal["on", "off"]
+    bot_check: Literal["on", "off"] = "off"   # AI 기능의 Turnstile 봇 확인을 하는지
     photos: int
 
 
@@ -505,7 +506,7 @@ class TamraOracleRequest(BaseModel):
     flavor: Literal["citrus", "grain", "nutty"] | None = None
     scene: Literal["east", "halla", "west"] | None = None
     pace: Literal["deep", "balance"] | None = None
-    note: str = Field(default="", max_length=200)
+    note: str = Field(default="", max_length=500)   # services/ai_guard.MAX_CHAT_CHARS 와 같게
     item_ids: list[str] | None = Field(default=None, min_length=1, max_length=30)
     lang: Literal["ko", "en", "zh"] = "ko"
 
@@ -522,6 +523,8 @@ class TamraOracleSlot(BaseModel):
     item_id: str
     title: str
     reason: str = ""
+    pairing: str | None = None             # 음식 칸: 메뉴 사전이 짝지은 전통주 id (STEP 4 결과에만)
+    buy_only: bool = False                 # 전통주 칸: 운전자라 시음 대신 구매 · 택배 (STEP 4 결과에만)
 
 
 class TamraOracleDay(BaseModel):
@@ -543,3 +546,68 @@ class TamraOracle(BaseModel):
     sober: list[TamraSober]
     items: list[TamraItem]
     skipped: list[str] = []
+
+
+# ---------- 메뉴판 사진 읽기 (POST /tamra/menu-decode) ----------
+class MenuDecodeRequest(BaseModel):
+    """화면이 줄여 보낸 사진. base64 글자 수 상한은 4MB 사진 기준(base64 는 원본의 약 4/3)."""
+    image: str = Field(min_length=1, max_length=5_600_000)
+    media_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
+
+
+class MenuEntry(BaseModel):
+    """메뉴 사전(data/menu-dictionary.json)의 메뉴 하나 — 화면의 메뉴 카드 · 후보 버튼에 씀."""
+    id: str
+    group: str
+    name: TamraText
+    summary: TamraText
+    tamra_id: str | None = None   # TAMRA 아카이브 항목과 같은 음식이면 그 id
+
+
+class MenuLine(BaseModel):
+    """메뉴판의 한 줄(또는 음식 사진의 추측)과 사전 비교 결과."""
+    original: str                 # 메뉴판에 적힌 이름 그대로(번역하지 않음)
+    price: str | None = None      # 적힌 가격 그대로, 없으면 null
+    status: Literal["matched", "confirm", "unknown"]   # 성공 · 확인 필요 · 실패
+    score: float                  # 사전과의 유사도 0 ~ 1
+    menu: MenuEntry | None = None  # matched 일 때만
+    candidates: list[MenuEntry] = []   # confirm 일 때 후보(최대 3개)
+
+
+class MenuDecodeResult(BaseModel):
+    mode: Literal["ai", "mock"] = "ai"   # mock = 가상 모드(AI 를 부르지 않은 샘플 결과)
+    kind: Literal["menu", "food"]        # 메뉴판 · 음식 사진
+    items: list[MenuLine]
+
+
+class AiQuota(BaseModel):
+    """오늘 무료 AI 이용 현황(GET /tamra/ai-quota)."""
+    limit: int
+    used: int
+    remaining: int
+    resets_at: str    # 다시 채워지는 때(한국 자정, ISO 시각)
+
+
+# ---------- AI 신탁 플래너 STEP 4 자유 문장 (POST /tamra/oracle-chat) ----------
+class OracleChatRequest(BaseModel):
+    """STEP 1~3 선택값 + STEP 4 문장. 서버는 대화를 저장하지 않으므로 몇 번 되물었는지(asked)를 화면이 함께 보냅니다."""
+    flavor: Literal["citrus", "grain", "nutty"]
+    scene: Literal["east", "halla", "west"]
+    pace: Literal["deep", "balance"]
+    note: str = Field(min_length=1, max_length=500)   # services/ai_guard.MAX_CHAT_CHARS 와 같게
+    asked: int = Field(default=0, ge=0, le=3)
+    lang: Literal["ko", "en", "zh"] = "ko"
+
+
+class OracleChatReply(TamraOracle):
+    """기존 신탁 결과(TamraOracle)에 STEP 4 결과를 더한 모양. plan 이 아니면 일정은 STEP 1~3 규칙 결과입니다."""
+    mode: Literal["ai", "rule", "mock"]
+    type: Literal["plan", "question", "redirect", "not_found"]
+    message: str = ""                     # 신탁의 말(plan) · 되묻는 질문 · 주제 밖 · 못 찾음 안내
+    quick_replies: list[str] = []         # type=question 일 때 빠른 답 버튼(누르면 입력창에 덧붙임)
+    assumptions: list[str] = []           # "이렇게 가정했어요"
+    overrides: list[str] = []             # STEP 1~3 와 달라 문장을 따른 곳
+    applied: list[str] = []               # "이렇게 반영했어요" 요약 조각
+    conditions: dict                      # 1단계 조건 JSON
+    charged: bool = False                 # 이번 요청으로 무료 횟수를 썼는가(코스가 나왔을 때만)
+    debug: dict | None = None             # ORACLE_CHAT_DEBUG=1 일 때만(개발용 확인 칸)

@@ -155,6 +155,20 @@ abstract class TamraStrings {
   List<String> get noteChips;
   String get planLoading;
   String get planRetry;
+
+  // AI 이용 규칙(로그인 · 하루 무료 횟수 · 내 키) — 웹 index.html 의 ai* 문구와 같습니다.
+  String get aiNeedLogin;
+  String get aiLoginBtn;
+  String get aiLoginOff;
+  String aiFree(int remaining, int limit);
+  String get aiOwnKey;
+  String get aiFreeOut;
+  String get aiUseOwnKey;
+  String get aiLogin;
+  String get aiQuotaOut;
+  String aiSlowDown(int seconds);
+  String get aiBotCheck;
+  String get aiBlocked;
   String get planAgain;
   String get oracleVoice;
   String get ruleBadge;
@@ -164,6 +178,15 @@ abstract class TamraStrings {
   String get soberTitle;
   String skippedNote(int n);
   String get seeOracleCourse;
+  // STEP 4 자유 문장(POST /tamra/oracle-chat)
+  String get notePrivacy;
+  String get appliedLabel;
+  String get assumeLabel;
+  String get oraclePairing;
+  String get buyOnly;
+  String dayTab(int n);
+  String get mockBadge;
+  String get devTitle;
   String get myPlanBtn;
   String get myPlanNote;
   String ingLabel(String key);
@@ -614,6 +637,42 @@ class _Ko extends TamraStrings {
   String get planRetry => '다시 시도';
 
   @override
+  String get aiNeedLogin => 'AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.';
+
+  @override
+  String get aiLoginBtn => '구글로 로그인';
+
+  @override
+  String get aiLoginOff => '로그인 설정이 아직 없어 AI 기능을 쓸 수 없어요.';
+
+  @override
+  String aiFree(int remaining, int limit) => '무료 이용 $remaining/$limit회 남음';
+
+  @override
+  String get aiOwnKey => '내 API 키로 이용 중';
+
+  @override
+  String get aiFreeOut => '오늘 무료 이용을 모두 썼어요.';
+
+  @override
+  String get aiUseOwnKey => '내 Gemini API 키로 계속 이용하기';
+
+  @override
+  String get aiLogin => 'AI 기능은 로그인이 필요해요.';
+
+  @override
+  String get aiQuotaOut => '오늘 무료 이용을 모두 썼어요. 내 키로 계속 쓰거나 내일 다시 와 주세요.';
+
+  @override
+  String aiSlowDown(int seconds) => '요청이 너무 잦아요. $seconds초 뒤에 다시 시도해 주세요.';
+
+  @override
+  String get aiBotCheck => '사람인지 확인하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get aiBlocked => '이 주소에서는 AI 기능을 쓸 수 없어요.';
+
+  @override
   String get planAgain => '다시 고르기';
 
   @override
@@ -639,6 +698,30 @@ class _Ko extends TamraStrings {
 
   @override
   String get seeOracleCourse => '수호신 코스 · 패스포트 보기';
+
+  @override
+  String get notePrivacy => 'STEP 4 에 문장을 쓰면 AI 가 읽고 코스를 짜요(무료 1회). 이름·연락처 같은 개인정보는 입력하지 마세요.';
+
+  @override
+  String get appliedLabel => '이렇게 반영했어요';
+
+  @override
+  String get assumeLabel => '이렇게 가정했어요';
+
+  @override
+  String get oraclePairing => '어울리는 술';
+
+  @override
+  String get buyOnly => '운전하는 날이라 시음 대신 구매 · 택배로 즐겨요';
+
+  @override
+  String dayTab(int n) => 'Day $n';
+
+  @override
+  String get mockBadge => '가상 모드 · AI 대신 낱말로 알아들은 결과예요';
+
+  @override
+  String get devTitle => '개발용 · 조건 JSON 과 원본 응답';
 
   @override
   String get myPlanBtn => '✨ 내 탐라 리스트로 코스 짜기';
@@ -1083,6 +1166,42 @@ class _ZhTw extends TamraStrings {
   String get planRetry => '重試';
 
   @override
+  String get aiNeedLogin => 'AI 功能需以 Google 登入，每天可免費使用 5 次。';
+
+  @override
+  String get aiLoginBtn => '以 Google 登入';
+
+  @override
+  String get aiLoginOff => '尚未設定登入，暫時無法使用 AI 功能。';
+
+  @override
+  String aiFree(int remaining, int limit) => '免費次數剩 $remaining/$limit 次';
+
+  @override
+  String get aiOwnKey => '正在使用我的 API 金鑰';
+
+  @override
+  String get aiFreeOut => '今天的免費次數已用完。';
+
+  @override
+  String get aiUseOwnKey => '用我的 Gemini API 金鑰繼續使用';
+
+  @override
+  String get aiLogin => 'AI 功能需要登入。';
+
+  @override
+  String get aiQuotaOut => '今天的免費次數已用完。可改用自己的金鑰，或明天再來。';
+
+  @override
+  String aiSlowDown(int seconds) => '請求太頻繁了，請在 $seconds 秒後再試。';
+
+  @override
+  String get aiBotCheck => '無法確認你是真人，請再試一次。';
+
+  @override
+  String get aiBlocked => '此網址無法使用 AI 功能。';
+
+  @override
   String get planAgain => '重新選擇';
 
   @override
@@ -1108,6 +1227,30 @@ class _ZhTw extends TamraStrings {
 
   @override
   String get seeOracleCourse => '查看守護神路線與護照';
+
+  @override
+  String get notePrivacy => '在 STEP 4 寫下句子，AI 會讀懂並排出行程（使用 1 次免費額度）。請勿輸入姓名、聯絡方式等個人資料。';
+
+  @override
+  String get appliedLabel => '已這樣反映';
+
+  @override
+  String get assumeLabel => '我們這樣假設';
+
+  @override
+  String get oraclePairing => '適合搭配的酒';
+
+  @override
+  String get buyOnly => '開車的日子，改為購買・宅配，不試飲';
+
+  @override
+  String dayTab(int n) => 'Day $n';
+
+  @override
+  String get mockBadge => '模擬模式・未使用 AI，以關鍵字理解的結果';
+
+  @override
+  String get devTitle => '開發用・條件 JSON 與原始回應';
 
   @override
   String get myPlanBtn => '✨ 用我的耽羅清單排行程';
@@ -1624,6 +1767,42 @@ class _En extends TamraStrings {
   String get planRetry => 'Try again';
 
   @override
+  String get aiNeedLogin => 'AI features need a Google sign-in — 5 free uses a day.';
+
+  @override
+  String get aiLoginBtn => 'Sign in with Google';
+
+  @override
+  String get aiLoginOff => 'Sign-in isn’t set up yet, so AI features are unavailable.';
+
+  @override
+  String aiFree(int remaining, int limit) => '$remaining/$limit free uses left';
+
+  @override
+  String get aiOwnKey => 'Using my own API key';
+
+  @override
+  String get aiFreeOut => 'You’ve used all of today’s free uses.';
+
+  @override
+  String get aiUseOwnKey => 'Keep going with my Gemini API key';
+
+  @override
+  String get aiLogin => 'AI features need a sign-in.';
+
+  @override
+  String get aiQuotaOut => 'You’ve used all of today’s free uses. Continue with your own key, or come back tomorrow.';
+
+  @override
+  String aiSlowDown(int seconds) => 'Too many requests. Please try again in $seconds seconds.';
+
+  @override
+  String get aiBotCheck => 'We couldn’t confirm you’re human. Please try again.';
+
+  @override
+  String get aiBlocked => 'AI features aren’t available from this address.';
+
+  @override
   String get planAgain => 'Choose again';
 
   @override
@@ -1649,6 +1828,30 @@ class _En extends TamraStrings {
 
   @override
   String get seeOracleCourse => 'See the deity’s course & passport';
+
+  @override
+  String get notePrivacy => 'If you write in STEP 4, AI reads it and plans your course (uses 1 free use). Please don’t enter personal details like names or phone numbers.';
+
+  @override
+  String get appliedLabel => 'Reflected';
+
+  @override
+  String get assumeLabel => 'Assumed';
+
+  @override
+  String get oraclePairing => 'Pairs with';
+
+  @override
+  String get buyOnly => 'You’re driving — buy or ship it home instead of tasting';
+
+  @override
+  String dayTab(int n) => 'Day $n';
+
+  @override
+  String get mockBadge => 'Mock mode · understood by keywords, no AI used';
+
+  @override
+  String get devTitle => 'Dev only · conditions JSON and raw responses';
 
   @override
   String get myPlanBtn => '✨ Plan a course from My Tamra List';

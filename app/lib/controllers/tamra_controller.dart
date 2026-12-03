@@ -64,8 +64,9 @@ class TamraController extends ChangeNotifier with SafeNotifier {
   }
 
   /// "신탁 받기"에 보낼 요청 본문. 세 가지를 다 고르지 않았으면 안내를 띄우고 null.
-  Map<String, dynamic>? oracleRequest() {
-    final body = planner.oracleRequest(answers, note, lang);
+  /// [asked]: 이번 신탁에서 이미 되물은 횟수(TamraOracleController.askedFor).
+  Map<String, dynamic>? oracleRequest({int asked = 0}) {
+    final body = planner.oracleRequest(answers, note, lang, asked: asked);
     needAll = body == null;
     notifyListeners();
     return body;

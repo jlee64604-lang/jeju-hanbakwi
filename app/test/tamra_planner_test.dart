@@ -120,10 +120,12 @@ void main() {
   });
 
   group('AI 신탁 플래너 요청 (웹 planner.js 와 같은 규칙)', () {
-    test('자유 입력은 한 줄로 다듬고 200자까지', () {
+    test('자유 입력은 한 줄로 다듬고 500자까지(서버 MAX_CHAT_CHARS)', () {
       expect(cleanNote('  운전   못\n해요 '), '운전 못 해요');
       expect(cleanNote(null), '');
-      expect(cleanNote('가' * 250).length, noteMax);
+      expect(noteMax, 500);
+      expect(cleanNote('가' * 250).length, 250);
+      expect(cleanNote('가' * 600).length, noteMax);
     });
 
     test('칩은 끝에 쉼표로 붙이고, 이미 있으면 그대로', () {
@@ -136,8 +138,22 @@ void main() {
       expect(oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': null}, '', TamraLang.ko), isNull);
       expect(
         oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'}, ' 2박 3일 ', TamraLang.zhTw),
-        {'flavor': 'citrus', 'scene': 'west', 'pace': 'deep', 'note': '2박 3일', 'lang': 'zh'},
+        {'flavor': 'citrus', 'scene': 'west', 'pace': 'deep', 'note': '2박 3일', 'lang': 'zh', 'asked': 0},
       );
+      expect(oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'}, '혼자', TamraLang.ko, asked: 1)!['asked'], 1);
+      expect(oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'}, '  ', TamraLang.ko)!.containsKey('asked'), isFalse);
+    });
+
+    test('신탁 주소: STEP 4 비면 규칙, 문장이 있으면 AI, 담은 항목은 기존 주소', () {
+      expect(oraclePath({'note': ''}), '/tamra/oracle-rule');
+      expect(oraclePath({'note': '부모님과'}), '/tamra/oracle-chat');
+      expect(oraclePath({'item_ids': ['a'], 'note': '부모님과'}), '/tamra/oracle');
+    });
+
+    test('되묻기 횟수: 덧붙인 문장이면 이어 가고, 새 문장이면 0', () {
+      expect(askedFor('렌트 안 했어요', '렌트 안 했어요, 친구', 1), 1);
+      expect(askedFor('렌트 안 했어요', '좋은 데 추천해줘', 1), 0);
+      expect(askedFor('', '혼자', 1), 0);
     });
 
     test('리스트 요청: 비었으면 null, 30개까지만', () {
@@ -179,5 +195,36 @@ void main() {
         expect(d.texts[lang], isNotNull, reason: '${d.korean} ${lang.code}');
       }
     }
+  });
+
+  group('AI 이용 규칙 (웹 planner.js 의 aiErrorKey · waitSeconds · quotaView 와 같음)', () {
+    test('막힌 까닭: 401 로그인 · 429 횟수/분당 · 403 봇/주소, 그 밖은 null', () {
+      expect(aiBlockOf(401, null), AiBlock.login);
+      expect(aiBlockOf(429, 'quota_exhausted'), AiBlock.quotaOut);
+      expect(aiBlockOf(429, 'rate_limited'), AiBlock.slowDown);
+      expect(aiBlockOf(429, null), AiBlock.slowDown);
+      expect(aiBlockOf(403, 'bot_check_failed'), AiBlock.botCheck);
+      expect(aiBlockOf(403, 'bad_origin'), AiBlock.blocked);
+      expect(aiBlockOf(422, null), isNull);
+      expect(aiBlockOf(null, null), isNull);
+    });
+
+    test('기다릴 초: 서버의 retry_after, 없거나 0 이하면 60', () {
+      expect(waitSeconds(12), 12);
+      expect(waitSeconds(null), 60);
+      expect(waitSeconds(0), 60);
+    });
+
+    test('버튼 옆 한 줄: 로그인 > 내 키 > 남은 횟수', () {
+      const q2 = AiQuota(limit: 5, used: 3, remaining: 2);
+      const q0 = AiQuota(limit: 5, used: 5, remaining: 0);
+      expect(quotaView(q2, loggedIn: false, hasUserKey: true).kind, QuotaKind.login);
+      expect(quotaView(q0, loggedIn: true, hasUserKey: true).kind, QuotaKind.own);
+      final free = quotaView(q2, loggedIn: true, hasUserKey: false);
+      expect((free.kind, free.remaining, free.limit), (QuotaKind.free, 2, 5));
+      expect(quotaView(q0, loggedIn: true, hasUserKey: false).kind, QuotaKind.out);
+      expect(quotaView(const AiQuota(limit: 5, used: 6, remaining: -1), loggedIn: true, hasUserKey: false).remaining, 0);
+      expect(quotaView(null, loggedIn: true, hasUserKey: false).kind, QuotaKind.unknown);
+    });
   });
 }

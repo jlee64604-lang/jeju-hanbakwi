@@ -23,6 +23,8 @@ class FakeRepo:
         self._trip_id = 0
         self.profiles: list[dict] = []       # {"no", "id", "email", "suspended", "created_at"}
         self.ai_usage: list[dict] = []       # ai_usage 표의 줄
+        self.ai_quota: dict = {}             # (user_id, day) → 쓴 횟수 (ai_quota_daily)
+        self.rate_events: list[dict] = []    # {"bucket", "at"} (ai_rate_events)
         self.tamra_items: list[dict] = []    # tamra_items 표의 줄 (테스트가 upsert_tamra_items 로 채움)
 
     # ---------- TAMRA JEJU 샘플 ----------
@@ -140,6 +142,19 @@ class FakeRepo:
         return {k: trip[k] for k in ("id", "title", "itinerary", "created_at")}
 
     # ---------- AI 사용량 ----------
+    # ---------- AI 기능 무료 횟수 · 1분 제한 ----------
+    def get_ai_quota(self, user_id, day):
+        return self.ai_quota.get((user_id, day), 0)
+
+    def add_ai_quota(self, user_id, day):
+        self.ai_quota[(user_id, day)] = self.ai_quota.get((user_id, day), 0) + 1
+        return self.ai_quota[(user_id, day)]
+
+    def rate_hit(self, bucket, now_iso, window_start_iso, forget_before_iso):
+        self.rate_events = [e for e in self.rate_events if e["at"] >= forget_before_iso]
+        self.rate_events.append({"bucket": bucket, "at": now_iso})
+        return sum(1 for e in self.rate_events if e["bucket"] == bucket and e["at"] >= window_start_iso)
+
     def add_ai_usage(self, row):
         self.ai_usage.append({"created_at": datetime.now(timezone.utc).isoformat(), **row})
 

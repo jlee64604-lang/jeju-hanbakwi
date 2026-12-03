@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/controllers/tamra_oracle_controller.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
+import 'package:jeju_hanbakwi/tamra/tamra_planner.dart' show AiBlock;
 
 import '../support.dart';
 
@@ -97,5 +98,72 @@ void main() {
     c.dispose();
     api.waiting.single.complete(TamraOracle.fromJson(tamraOracleJson()));
     await run;
+  });
+
+  test('AI 규칙에 막히면 까닭(block)과 기다릴 초, 끝날 때마다 onFinished', () async {
+    final api = FakeApi()
+      ..oracleBlock = const ApiException('잦아요', statusCode: 429, code: 'rate_limited', retryAfter: 7);
+    var finished = 0;
+    final c = TamraOracleController(api: api, onFinished: () => finished++);
+    await c.run(quiz);
+    expect(c.status, OracleStatus.error);
+    expect(c.block, AiBlock.slowDown);
+    expect(c.wait, 7);
+    expect(finished, 1);
+
+    api.oracleBlock = const ApiException('다 씀', statusCode: 429, code: 'quota_exhausted');
+    await c.retry();
+    expect(c.block, AiBlock.quotaOut);
+
+    api.oracleBlock = const ApiException('로그인이 필요합니다.', statusCode: 401);
+    await c.retry();
+    expect(c.block, AiBlock.login);
+
+    api.oracleBlock = null;
+    await c.retry();
+    expect(c.status, OracleStatus.done);
+    expect(c.block, isNull);
+    expect(finished, 4);
+  });
+
+  test('서버가 꺼진 오류는 AI 규칙 까닭이 아님(block 없음)', () async {
+    final c = TamraOracleController(api: FakeApi()..failOracle = true);
+    await c.run(quiz);
+    expect(c.offline, isTrue);
+    expect(c.block, isNull);
+  });
+
+  test('STEP 4: 되물으면 횟수 · 문장을 기억하고, 덧붙인 답이면 이어 가고 코스가 나오면 0', () async {
+    final api = FakeApi()
+      ..oracleExtras.addAll([
+        {'type': 'question', 'message': '누구와 함께 가세요?', 'quick_replies': ['혼자', '친구']},
+        {'type': 'plan', 'message': '신이 길을 점지합니다.', 'applied': ['친구와']},
+      ]);
+    final c = TamraOracleController(api: api);
+    await c.run({...quiz, 'note': '렌트 안 했어요', 'asked': 0});
+    expect(c.askBack!.quickReplies, ['혼자', '친구']);
+    expect(c.asked, 1);
+    expect(c.askedFor('렌트 안 했어요, 친구'), 1);
+    expect(c.askedFor('좋은 데 추천해줘'), 0);
+    await c.run({...quiz, 'note': '렌트 안 했어요, 친구', 'asked': 1});
+    expect(c.askBack, isNull);
+    expect(c.asked, 0);
+    expect(c.data!.applied, ['친구와']);
+    c.clear();
+    expect(c.asked, 0);
+  });
+
+  test('언어를 바꾸면 규칙 신탁만 새 언어로 다시 받는다(AI 신탁은 횟수가 줄어 그대로)', () async {
+    final api = FakeApi();
+    final c = TamraOracleController(api: api);
+    await c.run(quiz);
+    c.relang('en');
+    await Future<void>.delayed(Duration.zero);
+    expect(api.oracleCalls.last['lang'], 'en');
+    await c.run({...quiz, 'note': '혼자', 'asked': 0});
+    final calls = api.oracleCalls.length;
+    c.relang('zh');
+    await Future<void>.delayed(Duration.zero);
+    expect(api.oracleCalls, hasLength(calls));
   });
 }

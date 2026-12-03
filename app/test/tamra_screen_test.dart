@@ -6,22 +6,23 @@ import 'package:jeju_hanbakwi/app_scope.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/favorites_store.dart';
+import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/screens/tamra/tamra_screen.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_storage.dart';
 
 import 'support.dart';
 
-Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900)}) async {
+Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900), AuthService? auth}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final storage = MemoryTamraStorage();
-  final auth = AuthService.disabled();
+  final login = auth ?? AuthService.disabled();
   await tester.pumpWidget(AppScope(
     api: api,
-    auth: auth,
-    favorites: FavoritesStore(api: api, auth: auth),
+    auth: login,
+    favorites: FavoritesStore(api: api, auth: login),
     shell: ShellController(),
     aiKey: AiKeyStore(MemoryKeyVault()),
     child: MaterialApp(home: TamraScreen(storage: storage)),
@@ -83,7 +84,8 @@ void main() {
     await scrollTo(tester, ask);
     await tester.tap(ask);
     await tester.pumpAndSettle();
-    expect(api.oracleCalls.single, {'flavor': 'citrus', 'scene': 'east', 'pace': 'deep', 'note': '부모님과, 비 오는 날', 'lang': 'ko'});
+    expect(api.oracleCalls.single,
+        {'flavor': 'citrus', 'scene': 'east', 'pace': 'deep', 'note': '부모님과, 비 오는 날', 'lang': 'ko', 'asked': 0});
 
     for (final text in [
       '“설문대할망이 당신을 한라의 품으로 이끕니다…”',
@@ -112,6 +114,141 @@ void main() {
     await tester.tap(again);
     await tester.pumpAndSettle();
     expect(find.textContaining('설문대할망이 당신을'), findsNothing);
+  });
+
+  /// 신탁 칸에서 세 가지를 고르고 신탁 단추를 누릅니다.
+  Future<void> askOracle(WidgetTester tester) async {
+    for (final label in ['구수하고 깔끔한 곡물·청주', '한라산 자락과 중산간', '신화 투어 + 요즘 핫플 카페 균형']) {
+      await scrollTo(tester, find.textContaining(label));
+      await tester.tap(find.textContaining(label));
+      await tester.pump();
+    }
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('AI 이용 규칙: 로그인 설정이 없으면 안내만, 자유 입력은 500자까지', (tester) async {
+    await pumpTamra(tester, FakeApi());
+    await openTab(tester, 'AI 신탁 플래너');
+    final off = find.textContaining('로그인 설정이 아직 없어');
+    await scrollTo(tester, off);
+    expect(off, findsOneWidget);
+    expect(find.text('구글로 로그인'), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField)).maxLength, 500);
+  });
+
+  testWidgets('AI 이용 규칙: 로그인 안내 → 로그인 → 무료 n/5 → 다 쓰면 내 키 설정으로', (tester) async {
+    final api = FakeApi()..aiQuota = const AiQuota(limit: 5, used: 1, remaining: 4);
+    final auth = LoginAuth();
+    await pumpTamra(tester, api, auth: auth);
+    await openTab(tester, 'AI 신탁 플래너');
+    final need = find.textContaining('구글 로그인 후 하루 5회 무료');
+    await scrollTo(tester, need);
+    expect(need, findsOneWidget);
+    await tester.tap(find.text('구글로 로그인'));
+    await tester.pumpAndSettle();
+    expect(auth.signInCalls, 1);
+    expect(find.textContaining('무료 이용 4/5회 남음'), findsOneWidget);
+
+    // 받을 때마다 남은 횟수를 다시 받음 → 다 쓰면 내 키 안내
+    api.aiQuota = const AiQuota(limit: 5, used: 5, remaining: 0);
+    await askOracle(tester);
+    final out = find.textContaining('오늘 무료 이용을 모두 썼어요.');
+    await scrollTo(tester, out);
+    expect(out, findsOneWidget);
+    await tester.tap(find.textContaining('내 Gemini API 키로 계속 이용하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('설정'), findsOneWidget); // 앱의 키 설정 화면
+  });
+
+  testWidgets('AI 이용 규칙: 서버가 막으면 까닭별 안내 — 분당 제한 · 횟수 · 로그인', (tester) async {
+    final api = FakeApi()
+      ..oracleBlock = const ApiException('잦아요', statusCode: 429, code: 'rate_limited', retryAfter: 7);
+    await pumpTamra(tester, api, auth: LoginAuth(loggedIn: true));
+    await openTab(tester, 'AI 신탁 플래너');
+    await askOracle(tester);
+    final slow = find.text('요청이 너무 잦아요. 7초 뒤에 다시 시도해 주세요.');
+    await scrollTo(tester, slow);
+    expect(slow, findsOneWidget);
+
+    api.oracleBlock = const ApiException('다 씀', statusCode: 429, code: 'quota_exhausted', retryAfter: 100);
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    final quota = find.textContaining('내 키로 계속 쓰거나 내일 다시 와 주세요');
+    await scrollTo(tester, quota);
+    expect(quota, findsOneWidget);
+    expect(find.textContaining('🔑 내 Gemini API 키로 계속 이용하기'), findsOneWidget);
+
+    api.oracleBlock = const ApiException('로그인이 필요합니다.', statusCode: 401);
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    final login = find.text('AI 기능은 로그인이 필요해요.');
+    await scrollTo(tester, login);
+    expect(login, findsOneWidget);
+    expect(find.text('구글로 로그인'), findsOneWidget);
+  });
+
+  testWidgets('STEP 4: 되묻기 → 빠른 답을 누르면 덧붙여 다시 신탁 → 반영 · 가정 · Day 탭 · 어울리는 술', (tester) async {
+    final day = {
+      'day': 2,
+      'tasting': false,
+      'slots': [
+        {'time': '12:30', 'kind': 'core', 'item_id': 'food-momguk', 'title': '몸국', 'reason': '둘째 날', 'pairing': 'spirit-omegi'},
+      ],
+    };
+    final first = tamraOracleJson();
+    final api = FakeApi()
+      ..oracleExtras.addAll([
+        {'type': 'question', 'message': '누구와 함께 가세요?', 'quick_replies': ['혼자', '부모님과']},
+        {
+          'type': 'plan',
+          'mode': 'ai',
+          'message': '신이 길을 점지합니다.',
+          'applied': ['부모님과', '대중교통', '2일'],
+          'assumptions': ['렌터카 없이 대중교통 · 택시'],
+          'days': [(first['days'] as List).first, day],
+        },
+      ]);
+    await pumpTamra(tester, api);
+    await openTab(tester, 'AI 신탁 플래너');
+    for (final label in ['상큼한 감귤·과실향', '에메랄드빛 동부 바다와 바람', '깊이 있는 양조장 & 로컬 미식 중심 (Core)']) {
+      await scrollTo(tester, find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    final field = find.byType(TextField);
+    await scrollTo(tester, field);
+    await tester.enterText(field, '좋은 데 추천해줘');
+    await tester.pump();
+    expect(find.text('9/500'), findsOneWidget); // 글자 수
+    expect(find.textContaining('개인정보는 입력하지 마세요'), findsOneWidget);
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    expect(api.oracleCalls.last['asked'], 0);
+
+    await scrollTo(tester, find.text('🔮 누구와 함께 가세요?'));
+    await tester.tap(find.text('부모님과'));
+    await tester.pumpAndSettle();
+    expect(api.oracleCalls.last['note'], '좋은 데 추천해줘, 부모님과');
+    expect(api.oracleCalls.last['asked'], 1);
+    expect(find.text('🔮 누구와 함께 가세요?'), findsNothing);
+
+    for (final text in ['신이 길을 점지합니다.', '✔ 이렇게 반영했어요: 부모님과 · 대중교통 · 2일', '이렇게 가정했어요: 렌터카 없이 대중교통 · 택시']) {
+      await scrollTo(tester, find.text(text));
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    await scrollTo(tester, find.text('Day 2'));
+    await tester.tap(find.text('Day 2'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.textContaining('🍶 어울리는 술: '));
+    expect(find.textContaining('DAY 2 ·'), findsOneWidget);
+    expect(find.textContaining('DAY 1 ·'), findsNothing);
   });
 
   testWidgets('AI 신탁 플래너: 서버가 꺼지면 오류와 다시 시도', (tester) async {
