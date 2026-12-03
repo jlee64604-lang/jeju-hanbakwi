@@ -7,14 +7,18 @@
 - 사용자 개인 키(api_key)를 주면 그 키로 부릅니다. 이 요청에만 쓰고 저장 · 출력하지 않습니다(오류 글에도 넣지 않음).
 - 무료 횟수 · 1분 제한 · 봇 확인 같은 이용 규칙은 services/ai_guard.py 가 정하고, 두 기능이 같은 규칙을 씁니다.
 - 답은 늘 JSON 글로 받습니다(schema 를 주면 그 모양으로 고정). 모양 검사는 부르는 쪽이 한 번 더 합니다.
+- 기본 모델이 몰려서(503) · 늦어서(504) 못 답하면 대체 모델(GEMINI_FALLBACK_MODEL)로 한 번 더 묻습니다.
 - 어떤 실패든(키 · 무료 한도 · AI 서버 · 시간 초과) GeminiError 하나로 바꿔 올립니다. 그때까지 쓴 양(usage)을 담습니다.
 - 사진 · 글은 이 요청에만 쓰고 저장하지도, 로그에 남기지도 않습니다.
 - AI 일정 짜기(services/plan_ai.py)는 도구를 여러 번 주고받는 구조라 따로 두고, 토큰 세기(add_tokens)만 함께 씁니다.
 """
 
 import base64
+import logging
 
 from config import settings
+
+log = logging.getLogger(__name__)
 
 AI_TIMEOUT_MS = 20_000  # 한 번 묻는 데 기다리는 최대 시간(ms). 배포 서버(Vercel) 함수 시간 안에 끝나게
 
@@ -80,10 +84,34 @@ def ask_json(
         thinking_config=types.ThinkingConfig(thinking_level=thinking),
     )
     used = empty_usage()
-    try:
-        response = client.models.generate_content(model=settings.gemini_model, contents=contents, config=config)
-    except Exception:  # 키 · 무료 한도(429) · AI 서버 · 시간 초과 — 부르는 쪽은 하나로 받아 처리
-        # 원래 오류는 붙이지 않습니다(from None). 오류 글에 키가 섞여 로그에 남는 일을 막으려고.
-        raise GeminiError(used) from None
+    for model in models_to_try():
+        try:
+            response = client.models.generate_content(model=model, contents=contents, config=config)
+            break
+        except Exception as error:  # 키 · 무료 한도(429) · AI 서버 · 시간 초과 — 부르는 쪽은 하나로 받아 처리
+            if is_busy(error):
+                # 모델 이름만 남깁니다(오류 글은 남기지 않음 — 키가 섞일 수 있어서).
+                log.warning("Gemini 모델 %s 이 바빠서(%s) 답을 못 받음", model, getattr(error, "code", "?"))
+                continue
+            # 원래 오류는 붙이지 않습니다(from None). 오류 글에 키가 섞여 로그에 남는 일을 막으려고.
+            raise GeminiError(used) from None
+    else:
+        raise GeminiError(used)
     add_tokens(used, response.usage_metadata)
     return response.text or "", used
+
+
+def models_to_try() -> list[str]:
+    """기본 모델 → 대체 모델 순서. 대체 모델이 비었거나 기본과 같으면 기본 하나만."""
+    models = [settings.gemini_model]
+    if settings.gemini_fallback_model and settings.gemini_fallback_model != settings.gemini_model:
+        models.append(settings.gemini_fallback_model)
+    return models
+
+
+def is_busy(error: Exception) -> bool:
+    """Google 쪽이 바빠서 못 답한 것(503 몰림 · 504 시간 초과 · 500)인지.
+    키가 틀림(400 · 403) · 무료 한도(429)는 다른 모델로 물어도 같으니 다시 묻지 않습니다."""
+    from google.genai import errors
+
+    return isinstance(error, errors.ServerError)
