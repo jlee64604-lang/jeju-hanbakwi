@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/ai_quota_controller.dart';
 import '../../controllers/tamra_controller.dart';
 import '../../controllers/tamra_oracle_controller.dart';
 import '../../models/tamra.dart';
@@ -7,6 +8,7 @@ import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'ai_bar.dart';
 import 'oracle_plan_view.dart';
 import 'tamra_dialogs.dart';
 import 'tamra_widgets.dart';
@@ -15,11 +17,14 @@ import 'tamra_widgets.dart';
 /// 아래에는 "내 탐라 리스트로 코스 짜기"(담은 곳만으로 AI 신탁 플래너)와 구글 지도 한 주소로 여는 단추.
 /// 머리말의 ★ 단추로 여는 새 화면이라 TAMRA 테마를 여기서 다시 씌웁니다(새 화면은 앞 화면의 Theme 을 물려받지 않음).
 class MyListScreen extends StatelessWidget {
-  const MyListScreen({super.key, required this.c, required this.plan, required this.goTab});
+  const MyListScreen({super.key, required this.c, required this.plan, required this.quota, required this.goTab});
   final TamraController c;
 
   /// 담은 것으로 짠 신탁 결과(TAMRA 화면이 들고 있어서 리스트를 닫았다 열어도 남음).
   final TamraOracleController plan;
+
+  /// AI 버튼 옆 한 줄(로그인 안내 · 남은 무료 횟수).
+  final AiQuotaController quota;
 
   /// 결과의 "수호신 코스 보기" → 이 화면을 닫고 TAMRA 화면의 투어 탭으로.
   final ValueChanged<int> goTab;
@@ -46,6 +51,7 @@ class MyListScreen extends StatelessWidget {
                   for (final x in c.myList) _Row(x: x, c: c, s: s),
                   const SizedBox(height: 8),
                   _Actions(c: c, s: s, plan: plan),
+                  AiBar(quota: quota, s: s),
                   const SizedBox(height: 20),
                   OraclePlanView(
                     plan: plan,

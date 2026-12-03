@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
+import '../../controllers/ai_quota_controller.dart';
 import '../../controllers/tamra_archive_controller.dart';
 import '../../controllers/tamra_controller.dart';
 import '../../controllers/tamra_oracle_controller.dart';
@@ -38,6 +39,9 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
   TamraOracleController? _quizPlan;
   TamraOracleController? _listPlan;
 
+  // AI 버튼 옆 한 줄(로그인 안내 · 남은 무료 횟수 · 내 키). 두 신탁 칸이 함께 씁니다.
+  AiQuotaController? _quota;
+
   @override
   void initState() {
     super.initState();
@@ -49,11 +53,14 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
     super.didChangeDependencies();
     // api 는 AppScope 에서 꺼내야 해서 initState 가 아니라 여기서 한 번만 만듭니다.
     if (_archive == null) {
-      final api = AppScope.of(context).api;
+      final scope = AppScope.of(context);
+      final api = scope.api;
       _archive = TamraArchiveController(api: api);
       _archive!.load();
-      _quizPlan = TamraOracleController(api: api);
-      _listPlan = TamraOracleController(api: api);
+      _quota = AiQuotaController(api: api, auth: scope.auth, aiKey: scope.aiKey)..refresh();
+      // 신탁을 받을 때마다(성공이면 1회 줄었을 수 있음) 남은 횟수를 다시 받습니다.
+      _quizPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
+      _listPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
     }
   }
 
@@ -64,6 +71,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
     _archive?.dispose();
     _quizPlan?.dispose();
     _listPlan?.dispose();
+    _quota?.dispose();
     super.dispose();
   }
 
@@ -84,7 +92,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
               title: const _Logo(),
               actions: [
                 _LangMenu(c: _c),
-                Padding(padding: const EdgeInsets.only(right: 12), child: _MyListButton(c: _c, s: s, plan: _listPlan!, goTab: _goTab)),
+                Padding(padding: const EdgeInsets.only(right: 12), child: _MyListButton(c: _c, s: s, plan: _listPlan!, quota: _quota!, goTab: _goTab)),
               ],
               bottom: TabBar(
                 controller: _tabs,
@@ -107,7 +115,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
                     controller: _tabs,
                     children: [
                       BrandTab(s: s, goTab: _goTab),
-                      OracleTab(c: _c, plan: _quizPlan!, goTab: _goTab),
+                      OracleTab(c: _c, plan: _quizPlan!, quota: _quota!, goTab: _goTab),
                       TourTab(c: _c),
                       DecoderTab(c: _c),
                       ArchiveTab(c: _c, archive: archive, goTab: _goTab),
@@ -183,10 +191,11 @@ class _LangMenu extends StatelessWidget {
 
 /// ★ 내 여정 리스트 — 담은 수를 늘 보이게 하고, 누르면 리스트 화면으로.
 class _MyListButton extends StatelessWidget {
-  const _MyListButton({required this.c, required this.s, required this.plan, required this.goTab});
+  const _MyListButton({required this.c, required this.s, required this.plan, required this.quota, required this.goTab});
   final TamraController c;
   final TamraStrings s;
   final TamraOracleController plan;
+  final AiQuotaController quota;
   final ValueChanged<int> goTab;
 
   @override
@@ -204,7 +213,7 @@ class _MyListButton extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyListScreen(c: c, plan: plan, goTab: goTab))),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MyListScreen(c: c, plan: plan, quota: quota, goTab: goTab))),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
             child: Row(

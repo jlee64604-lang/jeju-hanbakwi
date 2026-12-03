@@ -6,22 +6,23 @@ import 'package:jeju_hanbakwi/app_scope.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/favorites_store.dart';
+import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/screens/tamra/tamra_screen.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_storage.dart';
 
 import 'support.dart';
 
-Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900)}) async {
+Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900), AuthService? auth}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final storage = MemoryTamraStorage();
-  final auth = AuthService.disabled();
+  final login = auth ?? AuthService.disabled();
   await tester.pumpWidget(AppScope(
     api: api,
-    auth: auth,
-    favorites: FavoritesStore(api: api, auth: auth),
+    auth: login,
+    favorites: FavoritesStore(api: api, auth: login),
     shell: ShellController(),
     aiKey: AiKeyStore(MemoryKeyVault()),
     child: MaterialApp(home: TamraScreen(storage: storage)),
@@ -112,6 +113,82 @@ void main() {
     await tester.tap(again);
     await tester.pumpAndSettle();
     expect(find.textContaining('설문대할망이 당신을'), findsNothing);
+  });
+
+  /// 신탁 칸에서 세 가지를 고르고 신탁 단추를 누릅니다.
+  Future<void> askOracle(WidgetTester tester) async {
+    for (final label in ['구수하고 깔끔한 곡물·청주', '한라산 자락과 중산간', '신화 투어 + 요즘 핫플 카페 균형']) {
+      await scrollTo(tester, find.textContaining(label));
+      await tester.tap(find.textContaining(label));
+      await tester.pump();
+    }
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('AI 이용 규칙: 로그인 설정이 없으면 안내만, 자유 입력은 500자까지', (tester) async {
+    await pumpTamra(tester, FakeApi());
+    await openTab(tester, 'AI 신탁 플래너');
+    final off = find.textContaining('로그인 설정이 아직 없어');
+    await scrollTo(tester, off);
+    expect(off, findsOneWidget);
+    expect(find.text('구글로 로그인'), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField)).maxLength, 500);
+  });
+
+  testWidgets('AI 이용 규칙: 로그인 안내 → 로그인 → 무료 n/5 → 다 쓰면 내 키 설정으로', (tester) async {
+    final api = FakeApi()..aiQuota = const AiQuota(limit: 5, used: 1, remaining: 4);
+    final auth = LoginAuth();
+    await pumpTamra(tester, api, auth: auth);
+    await openTab(tester, 'AI 신탁 플래너');
+    final need = find.textContaining('구글 로그인 후 하루 5회 무료');
+    await scrollTo(tester, need);
+    expect(need, findsOneWidget);
+    await tester.tap(find.text('구글로 로그인'));
+    await tester.pumpAndSettle();
+    expect(auth.signInCalls, 1);
+    expect(find.textContaining('무료 이용 4/5회 남음'), findsOneWidget);
+
+    // 받을 때마다 남은 횟수를 다시 받음 → 다 쓰면 내 키 안내
+    api.aiQuota = const AiQuota(limit: 5, used: 5, remaining: 0);
+    await askOracle(tester);
+    final out = find.textContaining('오늘 무료 이용을 모두 썼어요.');
+    await scrollTo(tester, out);
+    expect(out, findsOneWidget);
+    await tester.tap(find.textContaining('내 Gemini API 키로 계속 이용하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('설정'), findsOneWidget); // 앱의 키 설정 화면
+  });
+
+  testWidgets('AI 이용 규칙: 서버가 막으면 까닭별 안내 — 분당 제한 · 횟수 · 로그인', (tester) async {
+    final api = FakeApi()
+      ..oracleBlock = const ApiException('잦아요', statusCode: 429, code: 'rate_limited', retryAfter: 7);
+    await pumpTamra(tester, api, auth: LoginAuth(loggedIn: true));
+    await openTab(tester, 'AI 신탁 플래너');
+    await askOracle(tester);
+    final slow = find.text('요청이 너무 잦아요. 7초 뒤에 다시 시도해 주세요.');
+    await scrollTo(tester, slow);
+    expect(slow, findsOneWidget);
+
+    api.oracleBlock = const ApiException('다 씀', statusCode: 429, code: 'quota_exhausted', retryAfter: 100);
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    final quota = find.textContaining('내 키로 계속 쓰거나 내일 다시 와 주세요');
+    await scrollTo(tester, quota);
+    expect(quota, findsOneWidget);
+    expect(find.textContaining('🔑 내 Gemini API 키로 계속 이용하기'), findsOneWidget);
+
+    api.oracleBlock = const ApiException('로그인이 필요합니다.', statusCode: 401);
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    final login = find.text('AI 기능은 로그인이 필요해요.');
+    await scrollTo(tester, login);
+    expect(login, findsOneWidget);
+    expect(find.text('구글로 로그인'), findsOneWidget);
   });
 
   testWidgets('AI 신탁 플래너: 서버가 꺼지면 오류와 다시 시도', (tester) async {

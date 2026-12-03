@@ -128,13 +128,13 @@ class StampRow {
 
 // ---- AI 신탁 플래너(POST /tamra/oracle) 요청 만들기 — 웹 planner.js 와 같은 규칙 ----
 
-/// 서버가 받는 자유 입력 길이.
-const int noteMax = 200;
+/// 서버가 받는 자유 입력 길이(api: ai_guard.MAX_CHAT_CHARS).
+const int noteMax = 500;
 
 /// 서버가 한 번에 받는 담은 항목 수.
 const int maxListIds = 30;
 
-/// 자유 입력을 한 줄로 다듬고 200자로 자릅니다.
+/// 자유 입력을 한 줄로 다듬고 500자로 자릅니다.
 String cleanNote(String? note) {
   final one = (note ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
   final chars = one.runes.toList();
@@ -170,3 +170,32 @@ MapsLink dayMaps(TamraOracleDay day, Map<String, TamraItem> index) => mapsUrl([
   for (final s in day.slots)
     if (index[s.itemId] != null) TamraSaved.of(index[s.itemId]!),
 ]);
+
+// ---- AI 이용 규칙(로그인 · 하루 무료 횟수 · 내 키 · 분당 제한) — 웹 planner.js 의 aiErrorKey · waitSeconds · quotaView 와 같은 규칙 ----
+
+/// AI 요청이 막힌 까닭. 화면은 까닭마다 다른 안내와 다음 행동(로그인 · 내 키 설정 · 다시 시도)을 보여 줍니다.
+enum AiBlock { login, quotaOut, slowDown, botCheck, blocked }
+
+/// 응답 코드 + 서버의 code → 막힌 까닭. AI 규칙 때문이 아니면(예: 422, 서버 꺼짐) null.
+AiBlock? aiBlockOf(int? status, String? code) => switch (status) {
+      401 => AiBlock.login,
+      429 => code == 'quota_exhausted' ? AiBlock.quotaOut : AiBlock.slowDown,
+      403 => code == 'bot_check_failed' ? AiBlock.botCheck : AiBlock.blocked,
+      _ => null,
+    };
+
+/// "n초 뒤에 다시" 의 n. 서버가 준 retry_after(초)를 쓰고, 없거나 0 이하면 60초.
+int waitSeconds(int? retryAfter) => (retryAfter != null && retryAfter > 0) ? retryAfter : 60;
+
+/// AI 버튼 옆 한 줄의 모양. login: 로그인 필요 · own: 내 키로 이용 중 · free: 무료 n/5 남음 · out: 다 씀 · unknown: 아직 모름.
+enum QuotaKind { login, own, free, out, unknown }
+
+typedef QuotaView = ({QuotaKind kind, int remaining, int limit});
+
+QuotaView quotaView(AiQuota? quota, {required bool loggedIn, required bool hasUserKey}) {
+  if (!loggedIn) return (kind: QuotaKind.login, remaining: 0, limit: 0);
+  if (hasUserKey) return (kind: QuotaKind.own, remaining: 0, limit: 0);
+  if (quota == null) return (kind: QuotaKind.unknown, remaining: 0, limit: 0);
+  final remaining = quota.remaining < 0 ? 0 : quota.remaining;
+  return (kind: remaining > 0 ? QuotaKind.free : QuotaKind.out, remaining: remaining, limit: quota.limit);
+}

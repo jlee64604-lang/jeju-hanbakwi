@@ -91,9 +91,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Text('내 AI 키', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               const Text(
-                '내 Gemini 키를 넣으면 AI 플래너가 그 키로 일정을 짭니다. 넣지 않으면 지금처럼 서비스의 기본 방식으로 짭니다.\n'
-                '키는 이 기기에만 저장되고, 일정을 짤 때만 서버로 보내집니다. 서버는 키를 저장하지 않습니다.\n'
-                '키는 Google AI Studio 의 API keys 화면에서 만들 수 있습니다.',
+                // 웹(AiKeySettings)과 같은 문구. 앱은 키를 기기 보안 저장소에 두므로 "브라우저"를 "기기"로 씁니다.
+                'AI 기능(AI 신탁 플래너 · AI 일정)은 로그인하면 하루 무료로 몇 번 쓸 수 있어요. 무료 횟수를 다 쓴 뒤에는 내 키로 계속 이용할 수 있어요.\n'
+                '입력한 키는 이 기기에만 저장되며 타무라 서버에는 저장되지 않아요. 사용 요금은 본인 Google 계정 기준으로 적용돼요.\n'
+                '키는 Google AI Studio 의 API keys 화면에서 Create API key 를 누르면 만들 수 있어요.',
                 style: TextStyle(color: AppColors.muted, height: 1.6),
               ),
               const SizedBox(height: 16),

@@ -7,6 +7,7 @@ import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'ai_bar.dart';
 import 'tamra_widgets.dart';
 
 /// AI 신탁 플래너의 결과 칸: 신탁 글 → 하루씩 시간표(Core × Light) → 논알코올 대안 → 음주운전 금지 안내.
@@ -35,6 +36,10 @@ class OraclePlanView extends StatelessWidget {
           case OracleStatus.loading:
             return Semantics(liveRegion: true, child: TamraStateBox(message: s.planLoading));
           case OracleStatus.error:
+            // AI 이용 규칙(로그인 · 횟수 · 분당 제한)에 막혔으면 까닭과 다음 행동을 고른 언어로.
+            if (plan.block != null) {
+              return AiBlockNotice(block: plan.block!, wait: plan.wait, s: s, onRetry: plan.retry);
+            }
             return TamraStateBox(
               error: true,
               // 서버가 꺼졌으면 고른 언어의 안내만, 서버가 까닭을 알려 줬으면(예: 담은 것이 신화뿐) 그 까닭을.

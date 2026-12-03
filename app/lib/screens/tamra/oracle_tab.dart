@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/ai_quota_controller.dart';
 import '../../controllers/tamra_controller.dart';
 import '../../controllers/tamra_oracle_controller.dart';
 import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'ai_bar.dart';
 import 'oracle_plan_view.dart';
 import 'tamra_widgets.dart';
 
@@ -13,9 +15,10 @@ import 'tamra_widgets.dart';
 /// 서버(POST /tamra/oracle)가 탐라 아카이브 항목 안에서만 신탁 글과 시간표를 짜 줍니다.
 /// 서버에 AI 키가 없거나 AI 가 실패하면 서버가 규칙으로 대신 짜고, 화면은 "간단 신탁" 표시를 붙입니다.
 class OracleTab extends StatefulWidget {
-  const OracleTab({super.key, required this.c, required this.plan, required this.goTab});
+  const OracleTab({super.key, required this.c, required this.plan, required this.quota, required this.goTab});
   final TamraController c;
   final TamraOracleController plan;
+  final AiQuotaController quota;
   final ValueChanged<int> goTab;
 
   @override
@@ -89,6 +92,7 @@ class _OracleTabState extends State<OracleTab> {
         const SizedBox(height: 20),
         // 받는 중에 또 눌러도 컨트롤러가 늦게 온 앞 답을 버리므로 단추를 막지 않습니다.
         GradButton(label: '✦ ${s.oracleBtn}', onPressed: _ask, expand: true),
+        AiBar(quota: widget.quota, s: s),
         if (c.needAll)
           Padding(
             padding: const EdgeInsets.only(top: 8),

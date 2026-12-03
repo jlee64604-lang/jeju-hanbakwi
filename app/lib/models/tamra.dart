@@ -225,3 +225,18 @@ class TamraOracle {
         skipped: _strings(j['skipped']),
       );
 }
+
+/// GET /tamra/ai-quota — 오늘 무료 AI 이용 현황(신탁 · 메뉴판 읽기 합산).
+class AiQuota {
+  const AiQuota({required this.limit, required this.used, required this.remaining});
+
+  final int limit;
+  final int used;
+  final int remaining;
+
+  factory AiQuota.fromJson(Map<String, dynamic> json) => AiQuota(
+        limit: (json['limit'] as num?)?.toInt() ?? 0,
+        used: (json['used'] as num?)?.toInt() ?? 0,
+        remaining: (json['remaining'] as num?)?.toInt() ?? 0,
+      );
+}
