@@ -14,6 +14,7 @@ import '../models/topic.dart';
 import '../models/trip.dart';
 import '../models/usage.dart';
 import '../models/weather.dart';
+import '../tamra/tamra_planner.dart' as planner;
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
 class ApiException implements Exception {
@@ -145,10 +146,14 @@ class ApiClient {
   // ---- TAMRA AI 기능 (로그인 필요 — docs/api.md 의 "AI 기능 공통 규칙") ----
 
   /// AI 신탁 플래너. body 는 tamra_planner.oracleRequest / listRequest 가 만든 것.
-  /// 로그인 토큰은 _send 가 붙이고, 내 AI 키가 있으면 이 요청에 함께 보냅니다(무료 횟수를 차감하지 않음).
+  /// 주소는 tamra_planner.oraclePath 가 고릅니다: STEP 4 가 비면 규칙 신탁(로그인 · 차감 없음), 문장이 있으면 Gemini 신탁.
+  /// 로그인 토큰은 _send 가 붙이고, 내 AI 키가 있으면 AI 요청에 함께 보냅니다(무료 횟수를 차감하지 않음).
   /// 앱은 Origin 을 보내지 않아 서버가 Turnstile 확인을 건너뜁니다.
-  Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async =>
-      TamraOracle.fromJson(await _send('POST', '/tamra/oracle', body: body, headers: _aiKeyHeader()) as Map<String, dynamic>);
+  Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async {
+    final path = planner.oraclePath(body);
+    final headers = path == '/tamra/oracle-rule' ? null : _aiKeyHeader();
+    return TamraOracle.fromJson(await _send('POST', path, body: body, headers: headers) as Map<String, dynamic>);
+  }
 
   /// 오늘 남은 무료 AI 이용 횟수(신탁 · 메뉴판 읽기 합산).
   Future<AiQuota> getAiQuota() async => AiQuota.fromJson(await _get('/tamra/ai-quota') as Map<String, dynamic>);

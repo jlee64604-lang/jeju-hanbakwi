@@ -178,6 +178,15 @@ abstract class TamraStrings {
   String get soberTitle;
   String skippedNote(int n);
   String get seeOracleCourse;
+  // STEP 4 자유 문장(POST /tamra/oracle-chat)
+  String get notePrivacy;
+  String get appliedLabel;
+  String get assumeLabel;
+  String get oraclePairing;
+  String get buyOnly;
+  String dayTab(int n);
+  String get mockBadge;
+  String get devTitle;
   String get myPlanBtn;
   String get myPlanNote;
   String ingLabel(String key);
@@ -691,6 +700,30 @@ class _Ko extends TamraStrings {
   String get seeOracleCourse => '수호신 코스 · 패스포트 보기';
 
   @override
+  String get notePrivacy => 'STEP 4 에 문장을 쓰면 AI 가 읽고 코스를 짜요(무료 1회). 이름·연락처 같은 개인정보는 입력하지 마세요.';
+
+  @override
+  String get appliedLabel => '이렇게 반영했어요';
+
+  @override
+  String get assumeLabel => '이렇게 가정했어요';
+
+  @override
+  String get oraclePairing => '어울리는 술';
+
+  @override
+  String get buyOnly => '운전하는 날이라 시음 대신 구매 · 택배로 즐겨요';
+
+  @override
+  String dayTab(int n) => 'Day $n';
+
+  @override
+  String get mockBadge => '가상 모드 · AI 대신 낱말로 알아들은 결과예요';
+
+  @override
+  String get devTitle => '개발용 · 조건 JSON 과 원본 응답';
+
+  @override
   String get myPlanBtn => '✨ 내 탐라 리스트로 코스 짜기';
 
   @override
@@ -1194,6 +1227,30 @@ class _ZhTw extends TamraStrings {
 
   @override
   String get seeOracleCourse => '查看守護神路線與護照';
+
+  @override
+  String get notePrivacy => '在 STEP 4 寫下句子，AI 會讀懂並排出行程（使用 1 次免費額度）。請勿輸入姓名、聯絡方式等個人資料。';
+
+  @override
+  String get appliedLabel => '已這樣反映';
+
+  @override
+  String get assumeLabel => '我們這樣假設';
+
+  @override
+  String get oraclePairing => '適合搭配的酒';
+
+  @override
+  String get buyOnly => '開車的日子，改為購買・宅配，不試飲';
+
+  @override
+  String dayTab(int n) => 'Day $n';
+
+  @override
+  String get mockBadge => '模擬模式・未使用 AI，以關鍵字理解的結果';
+
+  @override
+  String get devTitle => '開發用・條件 JSON 與原始回應';
 
   @override
   String get myPlanBtn => '✨ 用我的耽羅清單排行程';
@@ -1771,6 +1828,30 @@ class _En extends TamraStrings {
 
   @override
   String get seeOracleCourse => 'See the deity’s course & passport';
+
+  @override
+  String get notePrivacy => 'If you write in STEP 4, AI reads it and plans your course (uses 1 free use). Please don’t enter personal details like names or phone numbers.';
+
+  @override
+  String get appliedLabel => 'Reflected';
+
+  @override
+  String get assumeLabel => 'Assumed';
+
+  @override
+  String get oraclePairing => 'Pairs with';
+
+  @override
+  String get buyOnly => 'You’re driving — buy or ship it home instead of tasting';
+
+  @override
+  String dayTab(int n) => 'Day $n';
+
+  @override
+  String get mockBadge => 'Mock mode · understood by keywords, no AI used';
+
+  @override
+  String get devTitle => 'Dev only · conditions JSON and raw responses';
 
   @override
   String get myPlanBtn => '✨ Plan a course from My Tamra List';

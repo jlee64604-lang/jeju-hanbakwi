@@ -84,7 +84,8 @@ void main() {
     await scrollTo(tester, ask);
     await tester.tap(ask);
     await tester.pumpAndSettle();
-    expect(api.oracleCalls.single, {'flavor': 'citrus', 'scene': 'east', 'pace': 'deep', 'note': '부모님과, 비 오는 날', 'lang': 'ko'});
+    expect(api.oracleCalls.single,
+        {'flavor': 'citrus', 'scene': 'east', 'pace': 'deep', 'note': '부모님과, 비 오는 날', 'lang': 'ko', 'asked': 0});
 
     for (final text in [
       '“설문대할망이 당신을 한라의 품으로 이끕니다…”',
@@ -189,6 +190,65 @@ void main() {
     await scrollTo(tester, login);
     expect(login, findsOneWidget);
     expect(find.text('구글로 로그인'), findsOneWidget);
+  });
+
+  testWidgets('STEP 4: 되묻기 → 빠른 답을 누르면 덧붙여 다시 신탁 → 반영 · 가정 · Day 탭 · 어울리는 술', (tester) async {
+    final day = {
+      'day': 2,
+      'tasting': false,
+      'slots': [
+        {'time': '12:30', 'kind': 'core', 'item_id': 'food-momguk', 'title': '몸국', 'reason': '둘째 날', 'pairing': 'spirit-omegi'},
+      ],
+    };
+    final first = tamraOracleJson();
+    final api = FakeApi()
+      ..oracleExtras.addAll([
+        {'type': 'question', 'message': '누구와 함께 가세요?', 'quick_replies': ['혼자', '부모님과']},
+        {
+          'type': 'plan',
+          'mode': 'ai',
+          'message': '신이 길을 점지합니다.',
+          'applied': ['부모님과', '대중교통', '2일'],
+          'assumptions': ['렌터카 없이 대중교통 · 택시'],
+          'days': [(first['days'] as List).first, day],
+        },
+      ]);
+    await pumpTamra(tester, api);
+    await openTab(tester, 'AI 신탁 플래너');
+    for (final label in ['상큼한 감귤·과실향', '에메랄드빛 동부 바다와 바람', '깊이 있는 양조장 & 로컬 미식 중심 (Core)']) {
+      await scrollTo(tester, find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    final field = find.byType(TextField);
+    await scrollTo(tester, field);
+    await tester.enterText(field, '좋은 데 추천해줘');
+    await tester.pump();
+    expect(find.text('9/500'), findsOneWidget); // 글자 수
+    expect(find.textContaining('개인정보는 입력하지 마세요'), findsOneWidget);
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pumpAndSettle();
+    expect(api.oracleCalls.last['asked'], 0);
+
+    await scrollTo(tester, find.text('🔮 누구와 함께 가세요?'));
+    await tester.tap(find.text('부모님과'));
+    await tester.pumpAndSettle();
+    expect(api.oracleCalls.last['note'], '좋은 데 추천해줘, 부모님과');
+    expect(api.oracleCalls.last['asked'], 1);
+    expect(find.text('🔮 누구와 함께 가세요?'), findsNothing);
+
+    for (final text in ['신이 길을 점지합니다.', '✔ 이렇게 반영했어요: 부모님과 · 대중교통 · 2일', '이렇게 가정했어요: 렌터카 없이 대중교통 · 택시']) {
+      await scrollTo(tester, find.text(text));
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    await scrollTo(tester, find.text('Day 2'));
+    await tester.tap(find.text('Day 2'));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.textContaining('🍶 어울리는 술: '));
+    expect(find.textContaining('DAY 2 ·'), findsOneWidget);
+    expect(find.textContaining('DAY 1 ·'), findsNothing);
   });
 
   testWidgets('AI 신탁 플래너: 서버가 꺼지면 오류와 다시 시도', (tester) async {

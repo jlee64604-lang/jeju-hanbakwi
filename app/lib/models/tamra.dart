@@ -150,12 +150,26 @@ class TamraSaved {
 
 /// 시간표의 한 칸. kind 는 서버가 정합니다(전통주 · 음식 = core, 장소 = light).
 class TamraOracleSlot {
-  const TamraOracleSlot({required this.time, required this.kind, required this.itemId, required this.title, required this.reason});
+  const TamraOracleSlot({
+    required this.time,
+    required this.kind,
+    required this.itemId,
+    required this.title,
+    required this.reason,
+    this.pairing,
+    this.buyOnly = false,
+  });
   final String time;
   final String kind;
   final String itemId;
   final String title;
   final String reason;
+
+  /// 음식 칸: 메뉴 사전이 짝지은 전통주 id (STEP 4 결과에만).
+  final String? pairing;
+
+  /// 전통주 칸: 운전하는 날이라 시음 대신 구매 · 택배 (STEP 4 결과에만).
+  final bool buyOnly;
 
   bool get core => kind == 'core';
 
@@ -165,6 +179,8 @@ class TamraOracleSlot {
         itemId: j['item_id'] as String,
         title: (j['title'] ?? '') as String,
         reason: (j['reason'] ?? '') as String,
+        pairing: j['pairing'] as String?,
+        buyOnly: j['buy_only'] == true,
       );
 }
 
@@ -201,8 +217,15 @@ class TamraOracle {
     required this.sober,
     required this.items,
     required this.skipped,
+    this.type,
+    this.message = '',
+    this.quickReplies = const [],
+    this.assumptions = const [],
+    this.overrides = const [],
+    this.applied = const [],
+    this.debug,
   });
-  final String mode; // ai · rule
+  final String mode; // ai · rule · mock(가상 모드)
   final String course;
   final String oracle;
   final List<TamraOracleDay> days;
@@ -210,7 +233,21 @@ class TamraOracle {
   final List<TamraItem> items;
   final List<String> skipped;
 
+  // ---- STEP 4 문장이 있을 때만(POST /tamra/oracle-chat). 그 밖에는 type 이 null ----
+  /// plan(코스) · question(되묻기) · redirect(주제 밖) · not_found(맞는 곳 없음). plan 이 아니면 일정은 STEP 1~3 규칙 결과.
+  final String? type;
+  final String message; // 신탁의 말 · 되묻는 질문 · 안내(사이트 언어)
+  final List<String> quickReplies; // 되묻기의 빠른 답
+  final List<String> assumptions; // "이렇게 가정했어요"
+  final List<String> overrides; // STEP 1~3 과 달라 문장을 따른 곳
+  final List<String> applied; // "이렇게 반영했어요" 조각
+  final Map<String, dynamic>? debug; // 서버가 ORACLE_CHAT_DEBUG 일 때만(개발용)
+
   bool get byRule => mode == 'rule';
+  bool get mock => mode == 'mock';
+
+  /// 입력창 바로 아래에 보여 줄 안내인가(되묻기 · 주제 밖).
+  bool get asksBack => type == 'question' || type == 'redirect';
 
   /// id → 항목 표(칸의 ☆ 담기 · 지도 주소에 씀).
   Map<String, TamraItem> get itemIndex => {for (final i in items) i.id: i};
@@ -223,6 +260,13 @@ class TamraOracle {
         sober: [for (final s in (j['sober'] ?? const []) as List) TamraSober.fromJson(s as Map<String, dynamic>)],
         items: [for (final i in (j['items'] ?? const []) as List) TamraItem.fromJson(i as Map<String, dynamic>)],
         skipped: _strings(j['skipped']),
+        type: j['type'] as String?,
+        message: (j['message'] ?? '') as String,
+        quickReplies: _strings(j['quick_replies']),
+        assumptions: _strings(j['assumptions']),
+        overrides: _strings(j['overrides']),
+        applied: _strings(j['applied']),
+        debug: j['debug'] as Map<String, dynamic>?,
       );
 }
 

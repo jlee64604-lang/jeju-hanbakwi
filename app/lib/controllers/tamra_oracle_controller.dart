@@ -32,6 +32,16 @@ class TamraOracleController extends ChangeNotifier with SafeNotifier {
   Map<String, dynamic>? _last; // "다시 시도"가 같은 요청을 다시 보내도록
   int _seq = 0;
 
+  /// STEP 4: 이번 신탁에서 되물은 횟수와, 되물었을 때의 문장(덧붙인 답인지 가리는 데 씀).
+  int asked = 0;
+  String askedNote = '';
+
+  /// 입력창 바로 아래에 보여 줄 되묻기 · 주제 밖 안내(없으면 null).
+  TamraOracle? get askBack => status == OracleStatus.done && data!.asksBack ? data : null;
+
+  /// 다음 요청에 보낼 되묻기 횟수 — 덧붙인 문장이면 이어 가고, 새 문장이면 0.
+  int askedFor(String note) => planner.askedFor(askedNote, note, asked);
+
   Future<void> run(Map<String, dynamic> body) async {
     final seq = ++_seq; // 버튼을 빨리 두 번 누르면 늦게 온 앞 요청의 답은 버립니다.
     _last = body;
@@ -45,6 +55,9 @@ class TamraOracleController extends ChangeNotifier with SafeNotifier {
       if (isDisposed || seq != _seq) return;
       data = result;
       status = OracleStatus.done;
+      final question = result.type == 'question';
+      asked = question ? ((body['asked'] as int?) ?? 0) + 1 : 0;
+      askedNote = question ? (body['note'] as String? ?? '') : '';
     } on ApiException catch (e) {
       if (isDisposed || seq != _seq) return;
       data = null;
@@ -60,6 +73,15 @@ class TamraOracleController extends ChangeNotifier with SafeNotifier {
 
   Future<void> retry() => _last == null ? Future.value() : run(_last!);
 
+  /// 언어를 바꿨을 때: 규칙 신탁(STEP 4 비움 · 무료)만 새 언어로 다시 받습니다.
+  /// AI 신탁은 다시 부르면 무료 횟수가 줄어 그대로 둡니다.
+  void relang(String serverKey) {
+    final last = _last;
+    if (status != OracleStatus.done || last == null || last['lang'] == serverKey) return;
+    if (planner.oraclePath(last) != '/tamra/oracle-rule') return;
+    run({...last, 'lang': serverKey});
+  }
+
   /// 결과를 지웁니다("다시 고르기"). 오가는 요청의 답도 버립니다.
   void clear() {
     _seq++;
@@ -67,6 +89,8 @@ class TamraOracleController extends ChangeNotifier with SafeNotifier {
     data = null;
     error = '';
     block = null;
+    asked = 0;
+    askedNote = '';
     notifyListeners();
   }
 }

@@ -138,8 +138,22 @@ void main() {
       expect(oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': null}, '', TamraLang.ko), isNull);
       expect(
         oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'}, ' 2박 3일 ', TamraLang.zhTw),
-        {'flavor': 'citrus', 'scene': 'west', 'pace': 'deep', 'note': '2박 3일', 'lang': 'zh'},
+        {'flavor': 'citrus', 'scene': 'west', 'pace': 'deep', 'note': '2박 3일', 'lang': 'zh', 'asked': 0},
       );
+      expect(oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'}, '혼자', TamraLang.ko, asked: 1)!['asked'], 1);
+      expect(oracleRequest({'flavor': 'citrus', 'scene': 'west', 'pace': 'deep'}, '  ', TamraLang.ko)!.containsKey('asked'), isFalse);
+    });
+
+    test('신탁 주소: STEP 4 비면 규칙, 문장이 있으면 AI, 담은 항목은 기존 주소', () {
+      expect(oraclePath({'note': ''}), '/tamra/oracle-rule');
+      expect(oraclePath({'note': '부모님과'}), '/tamra/oracle-chat');
+      expect(oraclePath({'item_ids': ['a'], 'note': '부모님과'}), '/tamra/oracle');
+    });
+
+    test('되묻기 횟수: 덧붙인 문장이면 이어 가고, 새 문장이면 0', () {
+      expect(askedFor('렌트 안 했어요', '렌트 안 했어요, 친구', 1), 1);
+      expect(askedFor('렌트 안 했어요', '좋은 데 추천해줘', 1), 0);
+      expect(askedFor('', '혼자', 1), 0);
     });
 
     test('리스트 요청: 비었으면 null, 30개까지만', () {

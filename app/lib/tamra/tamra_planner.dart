@@ -148,11 +148,29 @@ String addNoteChip(String? note, String chip) {
   return cleanNote(now.isEmpty ? chip : '$now, $chip');
 }
 
-/// 퀴즈 세 답 + 자유 입력 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요").
-Map<String, dynamic>? oracleRequest(Map<String, String?> answers, String? note, TamraLang lang) {
+/// 퀴즈 세 답 + STEP 4 문장 → 요청 본문. 셋 중 하나라도 비었으면 null(화면은 "모두 골라 주세요").
+/// [asked] 는 이번 신탁에서 이미 되물은 횟수(서버는 대화를 저장하지 않아 화면이 알려 줌). 문장이 있을 때만 보냅니다.
+Map<String, dynamic>? oracleRequest(Map<String, String?> answers, String? note, TamraLang lang, {int asked = 0}) {
   final flavor = answers['flavor'], scene = answers['scene'], pace = answers['pace'];
   if (flavor == null || scene == null || pace == null) return null;
-  return {'flavor': flavor, 'scene': scene, 'pace': pace, 'note': cleanNote(note), 'lang': lang.serverKey};
+  final text = cleanNote(note);
+  return {
+    'flavor': flavor, 'scene': scene, 'pace': pace, 'note': text, 'lang': lang.serverKey,
+    if (text.isNotEmpty) 'asked': asked,
+  };
+}
+
+/// 신탁 요청을 보낼 주소. STEP 4 가 비면 AI 없는 규칙 신탁(로그인 · 차감 없음), 문장이 있으면 Gemini 신탁,
+/// 담은 항목으로 짜기는 기존 주소. (웹 planner.js 의 oraclePath 와 같음)
+String oraclePath(Map<String, dynamic> body) {
+  if (body['item_ids'] != null) return '/tamra/oracle';
+  return (body['note'] as String? ?? '').isEmpty ? '/tamra/oracle-rule' : '/tamra/oracle-chat';
+}
+
+/// 이번 요청의 되묻기 횟수. 되물었을 때의 문장([askedNote])에 덧붙인 문장이면 이어 가고, 새 문장이면 0.
+int askedFor(String? askedNote, String? note, int asked) {
+  final before = cleanNote(askedNote);
+  return before.isNotEmpty && cleanNote(note).startsWith(before) ? asked : 0;
 }
 
 /// 내 탐라 리스트 → 요청 본문("내 탐라 리스트로 코스 짜기"). 비었으면 null.

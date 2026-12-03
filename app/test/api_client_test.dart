@@ -67,11 +67,26 @@ void main() {
           return jsonResponse(tamraOracleJson());
         }),
       );
-      await api.postTamraOracle({'flavor': 'grain', 'scene': 'halla', 'pace': 'deep', 'note': '', 'lang': 'ko'});
-      expect(seen.url.path, '/tamra/oracle');
+      await api.postTamraOracle({'flavor': 'grain', 'scene': 'halla', 'pace': 'deep', 'note': '부모님과', 'asked': 0, 'lang': 'ko'});
+      expect(seen.url.path, '/tamra/oracle-chat'); // STEP 4 문장이 있으면 Gemini 신탁
       expect(seen.headers['Authorization'], 'Bearer tok');
       expect(seen.headers['X-Gemini-Key'], key);
       expect(seen.headers.containsKey('X-Turnstile-Token'), isFalse);
+    });
+
+    test('postTamraOracle: STEP 4 가 비면 규칙 신탁 주소이고 내 키를 보내지 않는다', () async {
+      late http.BaseRequest seen;
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        aiKeyProvider: () => key,
+        client: MockClient((req) async {
+          seen = req;
+          return jsonResponse(tamraOracleJson());
+        }),
+      );
+      await api.postTamraOracle({'flavor': 'grain', 'scene': 'halla', 'pace': 'deep', 'note': '', 'lang': 'ko'});
+      expect(seen.url.path, '/tamra/oracle-rule');
+      expect(seen.headers.containsKey('X-Gemini-Key'), isFalse);
     });
 
     test('postTamraOracle: 키가 없으면 X-Gemini-Key 를 붙이지 않는다', () async {

@@ -75,6 +75,9 @@ class FakeApi extends ApiClient {
   /// 신탁 요청을 AI 규칙으로 막고 싶을 때(예: 429 quota_exhausted). null 이면 막지 않습니다.
   ApiException? oracleBlock;
 
+  /// STEP 4 답(type · message · quick_replies 등)을 차례로 덧씌웁니다. 비면 규칙 신탁 모양 그대로.
+  final List<Map<String, dynamic>> oracleExtras = [];
+
   /// GET /tamra/ai-quota 가 돌려줄 남은 횟수. null 이면 서버가 꺼진 것처럼 실패합니다.
   AiQuota? aiQuota = const AiQuota(limit: 5, used: 0, remaining: 5);
   int quotaCalls = 0;
@@ -91,7 +94,8 @@ class FakeApi extends ApiClient {
     oracleCalls.add(body);
     if (failOracle) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
     if (oracleBlock != null) throw oracleBlock!;
-    return TamraOracle.fromJson(tamraOracleJson(ids: (body['item_ids'] as List?)?.cast<String>()));
+    final extra = oracleExtras.isEmpty ? const <String, dynamic>{} : oracleExtras.removeAt(0);
+    return TamraOracle.fromJson({...tamraOracleJson(ids: (body['item_ids'] as List?)?.cast<String>()), ...extra});
   }
 
   final List<Spot> spots;

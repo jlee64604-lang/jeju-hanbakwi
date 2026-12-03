@@ -132,4 +132,38 @@ void main() {
     expect(c.offline, isTrue);
     expect(c.block, isNull);
   });
+
+  test('STEP 4: 되물으면 횟수 · 문장을 기억하고, 덧붙인 답이면 이어 가고 코스가 나오면 0', () async {
+    final api = FakeApi()
+      ..oracleExtras.addAll([
+        {'type': 'question', 'message': '누구와 함께 가세요?', 'quick_replies': ['혼자', '친구']},
+        {'type': 'plan', 'message': '신이 길을 점지합니다.', 'applied': ['친구와']},
+      ]);
+    final c = TamraOracleController(api: api);
+    await c.run({...quiz, 'note': '렌트 안 했어요', 'asked': 0});
+    expect(c.askBack!.quickReplies, ['혼자', '친구']);
+    expect(c.asked, 1);
+    expect(c.askedFor('렌트 안 했어요, 친구'), 1);
+    expect(c.askedFor('좋은 데 추천해줘'), 0);
+    await c.run({...quiz, 'note': '렌트 안 했어요, 친구', 'asked': 1});
+    expect(c.askBack, isNull);
+    expect(c.asked, 0);
+    expect(c.data!.applied, ['친구와']);
+    c.clear();
+    expect(c.asked, 0);
+  });
+
+  test('언어를 바꾸면 규칙 신탁만 새 언어로 다시 받는다(AI 신탁은 횟수가 줄어 그대로)', () async {
+    final api = FakeApi();
+    final c = TamraOracleController(api: api);
+    await c.run(quiz);
+    c.relang('en');
+    await Future<void>.delayed(Duration.zero);
+    expect(api.oracleCalls.last['lang'], 'en');
+    await c.run({...quiz, 'note': '혼자', 'asked': 0});
+    final calls = api.oracleCalls.length;
+    c.relang('zh');
+    await Future<void>.delayed(Duration.zero);
+    expect(api.oracleCalls, hasLength(calls));
+  });
 }

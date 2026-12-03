@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../controllers/tamra_controller.dart';
@@ -47,15 +50,16 @@ class OraclePlanView extends StatelessWidget {
               action: OutlinedButton(onPressed: plan.retry, child: Text(s.planRetry)),
             );
           case OracleStatus.done:
-            return _Plan(d: plan.data!, c: c, s: s, onGoCourse: onGoCourse, onAgain: onAgain);
+            // 새 결과가 오면 Day 탭을 처음으로 되돌리려고 결과마다 다른 key 를 줍니다.
+            return _Plan(key: ObjectKey(plan.data), d: plan.data!, c: c, s: s, onGoCourse: onGoCourse, onAgain: onAgain);
         }
       },
     );
   }
 }
 
-class _Plan extends StatelessWidget {
-  const _Plan({required this.d, required this.c, required this.s, required this.onGoCourse, this.onAgain});
+class _Plan extends StatefulWidget {
+  const _Plan({super.key, required this.d, required this.c, required this.s, required this.onGoCourse, this.onAgain});
   final TamraOracle d;
   final TamraController c;
   final TamraStrings s;
@@ -63,7 +67,21 @@ class _Plan extends StatelessWidget {
   final VoidCallback? onAgain;
 
   @override
+  State<_Plan> createState() => _PlanState();
+}
+
+class _PlanState extends State<_Plan> {
+  int _tab = 0; // 여러 날이면 Day 탭으로 하루씩
+
+  TamraOracle get d => widget.d;
+  TamraController get c => widget.c;
+  TamraStrings get s => widget.s;
+
+  @override
   Widget build(BuildContext context) {
+    final onGoCourse = widget.onGoCourse, onAgain = widget.onAgain;
+    final many = d.days.length > 1;
+    final shown = many ? [d.days[_tab.clamp(0, d.days.length - 1)]] : d.days;
     final course = courseById(d.course) ?? tamraCourses.first;
     final index = d.itemIndex;
     return Container(
@@ -82,11 +100,24 @@ class _Plan extends StatelessWidget {
           const SizedBox(height: 6),
           Text('“${d.oracle}”', style: const TextStyle(fontSize: 17, fontStyle: FontStyle.italic, height: 1.6)),
           if (d.byRule) ...[const SizedBox(height: 10), _RuleBadge(text: s.ruleBadge)],
+          if (d.mock) ...[const SizedBox(height: 10), _RuleBadge(text: s.mockBadge)],
+          ..._stepFour(),
           if (d.skipped.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(s.skippedNote(d.skipped.length), style: const TextStyle(color: TamraColors.muted, fontSize: 12.5)),
           ],
-          for (final day in d.days) ...[
+          if (many) ...[
+            const SizedBox(height: 18),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (var i = 0; i < d.days.length; i++)
+                ChoiceChip(
+                  label: Text(s.dayTab(d.days[i].day)),
+                  selected: i == _tab,
+                  onSelected: (_) => setState(() => _tab = i),
+                ),
+            ]),
+          ],
+          for (final day in shown) ...[
             const SizedBox(height: 20),
             Text(s.dayLabel(day.day),
                 style: const TextStyle(color: TamraColors.muted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
@@ -102,9 +133,33 @@ class _Plan extends StatelessWidget {
             GradButton(label: '${s.seeOracleCourse} →', onPressed: () => onGoCourse(course.id)),
             if (onAgain != null) OutlinedButton(onPressed: onAgain, child: Text(s.planAgain)),
           ]),
+          // 개발용(디버그 빌드 + 서버가 ORACLE_CHAT_DEBUG 일 때만): 조건 JSON 과 원본 응답을 접어서.
+          if (kDebugMode && d.debug != null) _DevDebug(title: s.devTitle, debug: d.debug!),
         ],
       ),
     );
+  }
+
+  /// STEP 4 문장이 있을 때만: 신탁의 말 · 못 찾음 안내 · "이렇게 반영했어요" · 바꾼 곳 · "이렇게 가정했어요".
+  List<Widget> _stepFour() {
+    if (d.type == null) return const [];
+    const small = TextStyle(color: TamraColors.muted, fontSize: 12);
+    return [
+      if ((d.type == 'plan' || d.type == 'not_found') && d.message.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text(d.message, style: const TextStyle(height: 1.6)),
+      ],
+      if (d.applied.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text('✔ ${s.appliedLabel}: ${d.applied.join(' · ')}',
+            style: const TextStyle(color: TamraColors.gold, fontWeight: FontWeight.w700, fontSize: 14)),
+      ],
+      for (final o in d.overrides) ...[const SizedBox(height: 4), Text('↻ $o', style: small)],
+      if (d.assumptions.isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Text('${s.assumeLabel}: ${d.assumptions.join(' · ')}', style: small),
+      ],
+    ];
   }
 
   Widget _slot(TamraOracleSlot slot, TamraItem? item) {
@@ -114,7 +169,12 @@ class _Plan extends StatelessWidget {
       kind: slot.core ? s.coreKind : s.lightKind,
       time: slot.time,
       title: slot.title,
-      body: slot.reason,
+      body: [
+        slot.reason,
+        if (slot.pairing != null && d.itemIndex[slot.pairing] != null)
+          '🍶 ${s.oraclePairing}: ${d.itemIndex[slot.pairing]!.name.pick(c.lang.serverKey)}',
+        if (slot.buyOnly) '🛍️ ${s.buyOnly}',
+      ].join('\n'),
       action: item == null
           ? null
           : Semantics(
@@ -197,6 +257,28 @@ class _Sober extends StatelessWidget {
           ],
         ),
       );
+}
+
+class _DevDebug extends StatelessWidget {
+  const _DevDebug({required this.title, required this.debug});
+  final String title;
+  final Map<String, dynamic> debug;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(color: TamraColors.muted, fontSize: 11, fontFamily: 'monospace');
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      title: Text(title, style: const TextStyle(color: TamraColors.muted, fontSize: 12)),
+      children: [
+        SelectableText(const JsonEncoder.withIndent('  ').convert(debug['stage1_conditions']), style: style),
+        const SizedBox(height: 8),
+        SelectableText('${debug['stage1_raw'] ?? ''}', style: style),
+        const SizedBox(height: 8),
+        SelectableText('${debug['stage2_raw'] ?? ''}', style: style),
+      ],
+    );
+  }
 }
 
 class _RuleBadge extends StatelessWidget {

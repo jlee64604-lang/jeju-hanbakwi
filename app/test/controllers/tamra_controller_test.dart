@@ -63,7 +63,7 @@ void main() {
       c.setNote('  부모님과  ');
       c.addChip('비 오는 날');
       c.setLang(TamraLang.zhTw);
-      expect(c.oracleRequest(), {'flavor': 'grain', 'scene': 'east', 'pace': 'balance', 'note': '부모님과, 비 오는 날', 'lang': 'zh'});
+      expect(c.oracleRequest(), {'flavor': 'grain', 'scene': 'east', 'pace': 'balance', 'note': '부모님과, 비 오는 날', 'lang': 'zh', 'asked': 0});
       expect(c.needAll, false);
       c.resetOracle();
       expect(c.answers.values.every((v) => v == null), true);
