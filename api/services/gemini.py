@@ -7,7 +7,7 @@
 - 사용자 개인 키(api_key)를 주면 그 키로 부릅니다. 이 요청에만 쓰고 저장 · 출력하지 않습니다(오류 글에도 넣지 않음).
 - 무료 횟수 · 1분 제한 · 봇 확인 같은 이용 규칙은 services/ai_guard.py 가 정하고, 두 기능이 같은 규칙을 씁니다.
 - 답은 늘 JSON 글로 받습니다(schema 를 주면 그 모양으로 고정). 모양 검사는 부르는 쪽이 한 번 더 합니다.
-- 기본 모델이 몰려서(503) · 늦어서(504) 못 답하면 대체 모델(GEMINI_FALLBACK_MODEL)로 한 번 더 묻습니다.
+- 기본 모델이 몰려서(503) · 늦어서(504) · 한도 초과(429)로 못 답하면 대체 모델들(GEMINI_FALLBACK_MODEL)에 차례로 묻습니다.
 - 어떤 실패든(키 · 무료 한도 · AI 서버 · 시간 초과) GeminiError 하나로 바꿔 올립니다. 그때까지 쓴 양(usage)을 담습니다.
 - 사진 · 글은 이 요청에만 쓰고 저장하지도, 로그에 남기지도 않습니다.
 - AI 일정 짜기(services/plan_ai.py)는 도구를 여러 번 주고받는 구조라 따로 두고, 토큰 세기(add_tokens)만 함께 씁니다.
@@ -91,7 +91,7 @@ def ask_json(
         except Exception as error:  # 키 · 무료 한도(429) · AI 서버 · 시간 초과 — 부르는 쪽은 하나로 받아 처리
             if is_busy(error):
                 # 모델 이름만 남깁니다(오류 글은 남기지 않음 — 키가 섞일 수 있어서).
-                log.warning("Gemini 모델 %s 이 바빠서(%s) 답을 못 받음", model, getattr(error, "code", "?"))
+                log.warning("Gemini 모델 %s 이 답하지 못함(%s) — 다음 모델로", model, getattr(error, "code", "?"))
                 continue
             # 원래 오류는 붙이지 않습니다(from None). 오류 글에 키가 섞여 로그에 남는 일을 막으려고.
             raise GeminiError(used) from None
@@ -102,16 +102,20 @@ def ask_json(
 
 
 def models_to_try() -> list[str]:
-    """기본 모델 → 대체 모델 순서. 대체 모델이 비었거나 기본과 같으면 기본 하나만."""
+    """기본 모델 → 대체 모델들(쉼표로 여럿) 순서. 빈 칸 · 겹치는 이름은 뺍니다."""
     models = [settings.gemini_model]
-    if settings.gemini_fallback_model and settings.gemini_fallback_model != settings.gemini_model:
-        models.append(settings.gemini_fallback_model)
+    for name in settings.gemini_fallback_model.split(","):
+        name = name.strip()
+        if name and name not in models:
+            models.append(name)
     return models
 
 
 def is_busy(error: Exception) -> bool:
-    """Google 쪽이 바빠서 못 답한 것(503 몰림 · 504 시간 초과 · 500)인지.
-    키가 틀림(400 · 403) · 무료 한도(429)는 다른 모델로 물어도 같으니 다시 묻지 않습니다."""
+    """다른 모델로 다시 물어볼 만한 실패인지.
+    - 5xx: Google 쪽이 바쁨(503 몰림 · 504 시간 초과 · 500)
+    - 429: 그 모델의 무료 한도 초과 — 한도는 모델마다 따로라 다른 모델은 될 수 있음
+    키가 틀림(400 · 403) · 모델 이름 틀림(404)은 다른 모델로 물어도 같거나 설정 문제라 다시 묻지 않습니다."""
     from google.genai import errors
 
-    return isinstance(error, errors.ServerError)
+    return isinstance(error, errors.ServerError) or (isinstance(error, errors.ClientError) and error.code == 429)
