@@ -1,7 +1,8 @@
 """TAMRA JEJU 샘플 주소: 신화 · 전통주 · 향토음식 · 장소. 누구나 볼 수 있습니다. (모양 바꾸기는 services/tamra.py)
 
 POST /tamra/oracle(AI 신탁 플래너)은 받아 넘기고 돌려주기만 합니다. 짜는 일은 services/tamra_oracle.py 가 합니다.
-POST /tamra/menu-decode(메뉴판 사진 읽기)도 같습니다. 읽는 일은 services/menu_decode.py · menu_decode_ai.py 가 합니다.
+POST /tamra/menu-decode(메뉴판 사진 읽기)도 같습니다. 읽는 일은 services/menu_decode.py · menu_decode_ai.py(Gemini),
+사전 비교(성공 · 확인 필요 · 실패)는 services/menu_match.py 가 합니다.
 """
 
 import time
@@ -53,7 +54,7 @@ def oracle(body: TamraOracleRequest, repo=Depends(get_repo), ask_ai=Depends(get_
 def decode_menu(body: MenuDecodeRequest, read_menu=Depends(get_menu_reader)):
     # 사진(body.image)은 이 요청 안에서만 쓰고 저장 · 로그하지 않습니다.
     mock = settings.menu_decode_mock
-    if not mock and not settings.anthropic_api_key:
+    if not mock and not settings.gemini_api_key:
         raise HTTPException(status_code=503, detail="메뉴판 해독이 아직 준비되지 않았어요.")
     try:
         return {"mode": "mock" if mock else "ai", **menu_decode.decode_menu(body.image, body.media_type, read_menu)}

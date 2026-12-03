@@ -552,11 +552,26 @@ class MenuDecodeRequest(BaseModel):
     media_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
 
 
-class MenuItem(BaseModel):
-    original: str             # 메뉴판에 적힌 이름 그대로
-    price: str | None = None  # 적힌 가격 그대로, 없으면 null
+class MenuEntry(BaseModel):
+    """메뉴 사전(data/menu-dictionary.json)의 메뉴 하나 — 화면의 메뉴 카드 · 후보 버튼에 씀."""
+    id: str
+    group: str
+    name: TamraText
+    summary: TamraText
+    tamra_id: str | None = None   # TAMRA 아카이브 항목과 같은 음식이면 그 id
+
+
+class MenuLine(BaseModel):
+    """메뉴판의 한 줄(또는 음식 사진의 추측)과 사전 비교 결과."""
+    original: str                 # 메뉴판에 적힌 이름 그대로(번역하지 않음)
+    price: str | None = None      # 적힌 가격 그대로, 없으면 null
+    status: Literal["matched", "confirm", "unknown"]   # 성공 · 확인 필요 · 실패
+    score: float                  # 사전과의 유사도 0 ~ 1
+    menu: MenuEntry | None = None  # matched 일 때만
+    candidates: list[MenuEntry] = []   # confirm 일 때 후보(최대 3개)
 
 
 class MenuDecodeResult(BaseModel):
-    mode: Literal["ai", "mock"] = "ai"  # mock = 가상 모드(AI 를 부르지 않은 샘플 결과)
-    items: list[MenuItem]
+    mode: Literal["ai", "mock"] = "ai"   # mock = 가상 모드(AI 를 부르지 않은 샘플 결과)
+    kind: Literal["menu", "food"]        # 메뉴판 · 음식 사진
+    items: list[MenuLine]

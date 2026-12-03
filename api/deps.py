@@ -36,8 +36,8 @@ def get_tamra_oracle_asker():
 
 
 def get_menu_reader():
-    """메뉴판 사진을 읽는 함수를 돌려줍니다. 가상 모드(MENU_DECODE_MOCK=1)면 AI 를 부르지 않는 샘플 함수.
+    """메뉴판 사진을 읽는 함수(Gemini)를 돌려줍니다. 가상 모드(MENU_DECODE_MOCK=1)면 AI 를 부르지 않는 샘플 함수.
     (테스트에서는 가짜 AI 로 바꿉니다)"""
     if settings.menu_decode_mock:
         return partial(menu_decode.ask_mock, delay=settings.menu_decode_mock_delay)
-    return menu_decode_ai.ask_claude_menu
+    return menu_decode_ai.ask_gemini_menu
