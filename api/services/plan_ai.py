@@ -9,6 +9,7 @@ import re
 import time
 
 from config import settings
+from services.gemini import add_tokens  # 토큰 세기는 공통 모듈과 같은 규칙
 from constants import AREAS, CATEGORIES, THEMES, TIMES
 from schemas import PlanRequest
 from services.plan_common import brief, trip_dates, weather_by_date
@@ -91,16 +92,6 @@ def check_gemini_key(api_key: str) -> bool:
     except errors.ClientError:   # 400 · 401 · 403: 키가 틀렸거나 쓸 수 없는 키
         return False
     return True
-
-
-def add_tokens(used: dict, meta) -> None:
-    """AI 응답 한 번이 알려 준 토큰 수를 더합니다. (생각하는 데 쓴 토큰은 출력에 넣습니다)"""
-    used["ai_calls"] += 1
-    if meta is None:
-        return
-    used["tokens_in"] += meta.prompt_token_count or 0
-    used["tokens_out"] += (meta.candidates_token_count or 0) + (meta.thoughts_token_count or 0)
-    used["tokens_total"] += meta.total_token_count or 0
 
 
 def run_tool(tools: dict, call) -> dict:

@@ -13,6 +13,13 @@ from services.tamra_oracle import days_in_note, i_ga, rainy_note, trip_days
 QUIZ_EAST = {"flavor": "citrus", "scene": "east", "pace": "deep"}
 
 
+
+@pytest.fixture(autouse=True)
+def logged_in(login):
+    """AI 기능은 로그인해야 쓸 수 있어서, 이 파일의 요청은 모두 ALICE 로 로그인한 것으로 칩니다."""
+    from tests.conftest import ALICE
+    login(ALICE)
+
 @pytest.fixture
 def loaded(repo):
     """샘플 20건을 가짜 DB 에 넣은 상태."""
@@ -136,7 +143,7 @@ def test_담은_것이_신화뿐이면_422(client, loaded):
 @pytest.mark.parametrize("body", [
     {"flavor": "citrus", "scene": "east"},                 # pace 빠짐
     {**QUIZ_EAST, "lang": "jp"},
-    {**QUIZ_EAST, "note": "가" * 201},
+    {**QUIZ_EAST, "note": "가" * 501},                     # 자유 입력은 500자까지(ai_guard.MAX_CHAT_CHARS)
     {"item_ids": []},
 ])
 def test_요청이_모자라거나_틀리면_422(client, loaded, body):

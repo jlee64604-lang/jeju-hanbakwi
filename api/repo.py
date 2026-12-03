@@ -212,6 +212,27 @@ class SupabaseRepo:
             query = query.eq("user_id", user_id)
         return query.order("id", desc=True).limit(limit).execute().data
 
+    # ---------- AI 기능 무료 횟수 · 1분 제한 (007_ai_quota.sql) ----------
+    def get_ai_quota(self, user_id: str, day: str) -> int:
+        """그 사람이 그날 쓴 무료 이용 수. 기록이 없으면 0."""
+        rows = self.db.table("ai_quota_daily").select("used").eq("user_id", user_id).eq("day", day).limit(1).execute().data
+        return rows[0]["used"] if rows else 0
+
+    def add_ai_quota(self, user_id: str, day: str) -> int:
+        """성공한 무료 이용 1회를 더하고, 더한 뒤의 값을 돌려줍니다(동시에 와도 DB 함수가 안전하게 셈)."""
+        return int(self.db.rpc("ai_quota_add", {"p_user": user_id, "p_day": day}).execute().data)
+
+    def rate_hit(self, bucket: str, now_iso: str, window_start_iso: str, forget_before_iso: str) -> int:
+        """1분 제한: 이번 호출을 적고, window_start 이후 그 bucket 의 호출 수(이번 포함)를 돌려줍니다.
+        forget_before 보다 오래된 기록은 지웁니다(개인정보를 오래 두지 않게)."""
+        self.db.table("ai_rate_events").delete().lt("at", forget_before_iso).execute()
+        self.db.table("ai_rate_events").insert({"bucket": bucket, "at": now_iso}).execute()
+        result = (
+            self.db.table("ai_rate_events").select("id", count="exact")
+            .eq("bucket", bucket).gte("at", window_start_iso).execute()
+        )
+        return result.count or 0
+
     def profile_emails(self, user_ids: list[str]) -> dict[str, str]:
         """사용자 번호 → 이메일. (사용량 표에 이름을 붙이는 데 씁니다)"""
         if not user_ids:
