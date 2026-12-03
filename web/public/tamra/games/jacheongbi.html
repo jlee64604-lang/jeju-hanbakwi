@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자청비 마작 · 그림잇기 (1~30단계)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif KR', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.09), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(217, 119, 6, 0.1), transparent 45%),
+        #121614;
+      color: #eef2ee;
+    }
+
+    .font-myth {
+      font-family: var(--font-serif);
+    }
+
+    /* 거상 생산시설 감성 — 클래식 상아·옥 마작패 & 먹/한지 무드 */
+    .board-surface-a {
+      background: linear-gradient(180deg, #1b221e 0%, #151a17 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .tile-a {
+      background: linear-gradient(165deg, #fffdf7 0%, #f3ebd8 68%, #e2d4b7 100%);
+      color: #1c221e;
+      border: 1px solid #cbb996;
+      border-radius: 7px;
+      box-shadow:
+        0 4px 0 #9b8865,
+        0 6px 10px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.11s ease, box-shadow 0.11s ease, filter 0.12s ease;
+    }
+
+    .tile-a:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .tile-a.selected {
+      background: linear-gradient(165deg, #ecfdf5 0%, #a7f3d0 100%);
+      border-color: #059669;
+      box-shadow:
+        0 4px 0 #047857,
+        0 0 0 2px #34d399,
+        0 8px 16px rgba(16, 185, 129, 0.45);
+      transform: translateY(-3px);
+    }
+
+    .tile-a.hinted {
+      animation: pulseHintA 0.85s ease-in-out infinite alternate;
+      border-color: #d97706;
+    }
+
+    @keyframes pulseHintA {
+      from {
+        box-shadow: 0 4px 0 #9b8865, 0 0 0 2px rgba(245, 158, 11, 0.65);
+      }
+      to {
+        box-shadow: 0 4px 0 #9b8865, 0 0 0 4px rgba(251, 191, 36, 0.95), 0 0 18px rgba(251, 191, 36, 0.75);
+      }
+    }
+
+    @keyframes popMatch {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.18);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(0.35);
+        opacity: 0;
+      }
+    }
+
+    .tile-popping {
+      animation: popMatch 0.22s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .path-flash {
+      animation: flashLine 0.3s ease-out forwards;
+    }
+
+    @keyframes flashLine {
+      0% {
+        opacity: 1;
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body id="appBody" class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       1. 시작 화면 (타이틀 및 스테이지 진입)
+       ===================================================================== -->
+  <section id="startScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-xl rounded-3xl bg-[#18201c]/95 border border-emerald-500/25 shadow-2xl p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+        <span>탐라 신화 미니게임</span>
+        <span>·</span>
+        <span>세경본풀이</span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#fffdf7] to-[#e2d4b7] border border-[#cbb996] shadow-lg flex flex-col items-center justify-center text-[#1c221e]">
+          <span class="text-[10px] font-bold text-emerald-800">오곡</span>
+          <span class="text-2xl leading-none my-0.5">🌾</span>
+          <span class="text-[10px] font-extrabold">자청비</span>
+        </div>
+        <h1 class="font-myth text-2xl sm:text-3xl font-black text-white tracking-tight pt-1">
+          자청비 마작 · 그림잇기
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300/90 max-w-md mx-auto leading-relaxed">
+          오곡과 하늘의 문양이 새겨진 상아·옥 마작패를 최대 <strong class="text-emerald-300">2번 꺾어(3직선 이내)</strong> 연결하세요.
+          1단계부터 30단계까지 단계가 오를수록 패가 더욱 풍성해집니다.
+        </p>
+      </div>
+
+      <!-- 현재 진행 요약 -->
+      <div class="grid grid-cols-3 gap-2.5 bg-black/35 p-3.5 rounded-2xl border border-white/10 text-xs">
+        <div>
+          <div class="text-slate-400">해금 단계</div>
+          <div id="startUnlockedText" class="text-base font-extrabold text-emerald-300 mt-0.5">1 / 30단계</div>
+        </div>
+        <div>
+          <div class="text-slate-400">누적 최고점</div>
+          <div id="startTotalScoreText" class="text-base font-extrabold text-amber-300 mt-0.5">0점</div>
+        </div>
+        <div>
+          <div class="text-slate-400">주신 여권</div>
+          <div id="startStampText" class="text-base font-extrabold text-slate-300 mt-0.5">미획득</div>
+        </div>
+      </div>
+
+      <!-- 메인 액션 버튼 -->
+      <div class="space-y-2.5 pt-1">
+        <button
+          id="btnStartContinue"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-950/60 transition"
+        >
+          이어서 도전하기 (1단계 시작)
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            id="btnStartSelectStage"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-bold text-slate-100 transition"
+          >
+            1~30단계 선택
+          </button>
+          <button
+            id="btnStartPassport"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-xs sm:text-sm font-bold text-amber-200 transition"
+          >
+            주신 여권 확인
+          </button>
+        </div>
+      </div>
+
+      <!-- 사운드 설정 미리보기 -->
+      <div class="flex items-center justify-center gap-4 pt-1 text-xs text-slate-400">
+        <button id="btnStartToggleBgm" type="button" class="inline-flex items-center gap-1.5 hover:text-emerald-300 transition">
+          <span id="startBgmIcon">🎵</span>
+          <span id="startBgmLabel">배경음악: 켜짐</span>
+        </button>
+        <span>|</span>
+        <button id="btnStartToggleSfx" type="button" class="inline-flex items-center gap-1.5 hover:text-emerald-300 transition">
+          <span id="startSfxIcon">🔊</span>
+          <span id="startSfxLabel">효과음: 켜짐</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. 인게임 화면 (상단 바 + HUD + 마작 보드)
+       ===================================================================== -->
+  <div id="gameScreen" class="hidden flex-1 flex-col">
+    <!-- 상단 내비게이션 바 -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0f1412]/85 border-b border-white/10 px-3 py-2 sm:px-6">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <!-- 좌측: 시작화면 복귀 & 타이틀 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="btnGoHome"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-xs font-bold text-slate-100 transition"
+            title="시작 화면으로 돌아가기"
+          >
+            <span>🏠</span>
+            <span>시작화면</span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-myth font-bold text-xs">
+              청비
+            </span>
+            <h2 class="font-myth text-sm font-bold text-white">
+              자청비 마작 · 그림잇기
+            </h2>
+          </div>
+        </div>
+
+        <!-- 우측: BGM / 효과음 / 일시정지 버튼 -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="btnToggleBgm"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-bold text-emerald-200 transition flex items-center gap-1"
+            title="배경음악 켜기/끄기"
+          >
+            <span id="bgmIcon">🎵</span>
+            <span class="hidden sm:inline" id="bgmLabel">BGM</span>
+          </button>
+
+          <button
+            id="btnToggleSfx"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-xs font-bold text-emerald-200 transition flex items-center gap-1"
+            title="효과음 켜기/끄기"
+          >
+            <span id="sfxIcon">🔊</span>
+            <span class="hidden sm:inline" id="sfxLabel">효과음</span>
+          </button>
+
+          <button
+            id="btnPause"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-400/40 text-xs font-extrabold text-amber-200 transition flex items-center gap-1"
+          >
+            <span>⏸</span>
+            <span>일시정지</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 메인 게임 HUD & 플레이 영역 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-3 sm:px-6 sm:py-4 flex flex-col gap-3">
+      <!-- 상단 상태 바 -->
+      <section class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
+        <!-- 스테이지 선택 버튼 -->
+        <button
+          id="btnStageSelect"
+          type="button"
+          class="col-span-2 sm:col-span-1 flex items-center justify-between px-3 py-2 rounded-xl bg-black/30 hover:bg-black/45 border border-white/15 text-left transition"
+        >
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-300/75">현재 단계</div>
+            <div id="hudStage" class="font-myth text-base sm:text-lg font-bold text-emerald-300">1 / 30 단계</div>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-md bg-white/10 text-white font-medium">단계 ▾</span>
+        </button>
+
+        <!-- 남은 시간 -->
+        <div class="px-3 py-2 rounded-xl bg-black/30 border border-white/15">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300/75">남은 시간</div>
+          <div class="flex items-baseline justify-between">
+            <span id="hudTime" class="text-base sm:text-lg font-extrabold tabular-nums text-white">68.0s</span>
+            <span id="hudPairs" class="text-[11px] font-semibold text-emerald-300 tabular-nums">남은 쌍: 12</span>
+          </div>
+        </div>
+
+        <!-- 점수 -->
+        <div class="px-3 py-2 rounded-xl bg-black/30 border border-white/15">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300/75">점수 / 최고</div>
+          <div class="flex items-baseline justify-between gap-1">
+            <span id="hudScore" class="text-base sm:text-lg font-extrabold tabular-nums text-amber-200">0</span>
+            <span id="hudBest" class="text-[11px] text-slate-300/80 tabular-nums">최고 0</span>
+          </div>
+        </div>
+
+        <!-- 콤보 & 게이지 -->
+        <div class="px-3 py-2 rounded-xl bg-black/30 border border-white/15 flex flex-col justify-center">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-wider text-slate-300/75">연속 매칭</span>
+            <span id="hudCombo" class="text-xs font-extrabold text-amber-300">0 COMBO</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-1.5">
+            <div id="comboBar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400 transition-all duration-150"></div>
+          </div>
+        </div>
+
+        <!-- 보조 도구 (힌트 / 셔플 / 재시작) -->
+        <div class="col-span-2 sm:col-span-1 flex items-center gap-1.5">
+          <button
+            id="btnHint"
+            type="button"
+            class="flex-1 py-2 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-400/40 text-amber-100 text-xs font-bold transition flex flex-col items-center justify-center"
+          >
+            <span>힌트</span>
+            <span id="hintCount" class="text-[10px] text-amber-300">3회</span>
+          </button>
+          <button
+            id="btnShuffle"
+            type="button"
+            class="flex-1 py-2 px-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 border border-sky-400/40 text-sky-100 text-xs font-bold transition flex flex-col items-center justify-center"
+          >
+            <span>섞기</span>
+            <span id="shuffleCount" class="text-[10px] text-sky-300">2회</span>
+          </button>
+          <button
+            id="btnRestart"
+            type="button"
+            class="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-slate-100 text-xs font-bold transition flex flex-col items-center justify-center"
+            title="현재 단계 다시 시작"
+          >
+            <span>재시작</span>
+            <span class="text-[10px] text-slate-300">↺</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 상태 알림 배너 -->
+      <div id="statusBanner" class="min-h-[26px] flex items-center justify-between px-3 py-1 rounded-lg bg-black/25 border border-white/10 text-xs text-slate-200">
+        <span id="bannerMessage" class="font-medium">동일한 그림을 최대 2번 꺾어(3직선 이내) 연결하세요!</span>
+        <span id="stageSpecBadge" class="text-[11px] text-emerald-300/95 font-semibold shrink-0 ml-2">6×4 · 8종</span>
+      </div>
+
+      <!-- 게임 보드 래퍼 -->
+      <section class="relative flex items-center justify-center">
+        <div
+          id="boardContainer"
+          class="board-surface-a relative w-full rounded-2xl p-2 sm:p-4 flex items-center justify-center overflow-hidden"
+        >
+          <div id="boardInner" class="relative inline-block mx-auto">
+            <div id="tileGrid" class="grid gap-1 sm:gap-1.5 relative z-10"></div>
+            <svg
+              id="pathOverlay"
+              class="absolute inset-0 w-full h-full pointer-events-none z-20"
+            ></svg>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       3. 일시정지 모달
+       ===================================================================== -->
+  <div id="pauseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#18201c] border border-emerald-400/30 shadow-2xl p-6 text-center space-y-4">
+      <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+        PAUSED
+      </div>
+      <h2 class="font-myth text-2xl font-bold text-white">게임 일시정지</h2>
+      <p id="pauseStageInfo" class="text-xs text-slate-300">
+        현재 1단계 진행 중 · 남은 시간 60.0초
+      </p>
+
+      <div class="space-y-2 pt-2">
+        <button
+          id="btnResume"
+          type="button"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-extrabold text-white shadow-lg transition"
+        >
+          ▶ 계속 진행하기
+        </button>
+        <button
+          id="btnPauseRestart"
+          type="button"
+          class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-100 transition"
+        >
+          ↺ 현재 단계 처음부터 다시 하기
+        </button>
+        <button
+          id="btnPauseGoHome"
+          type="button"
+          class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-bold text-rose-200 transition"
+        >
+          🏠 시작 화면으로 돌아가기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. 스테이지 선택 모달 (1~30단계)
+       ===================================================================== -->
+  <div id="stageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-900 border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="font-myth text-lg font-bold text-emerald-300">자청비 시련 · 1~30단계 선택</h2>
+          <p class="text-xs text-slate-400">단계가 오를수록 타일 수와 문양 종류가 늘어납니다. (클리어 시 다음 단계 해금)</p>
+        </div>
+        <button id="btnCloseStageModal" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+          닫기 ✕
+        </button>
+      </div>
+
+      <div id="stageGrid" class="p-4 overflow-y-auto grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. 주신 여권 / 스탬프 모달
+       ===================================================================== -->
+  <div id="passportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/30 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 class="font-myth text-lg font-bold text-amber-300">탐라 주신 여권 · 자청비 장</h2>
+        <button id="btnClosePassportModal" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">
+          닫기 ✕
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-gradient-to-br from-amber-500/15 via-emerald-500/10 to-sky-500/15 border border-amber-400/30 flex items-center gap-4">
+        <div id="passportStampCircle" class="w-20 h-20 rounded-full border-2 border-dashed border-slate-500 flex flex-col items-center justify-center text-center shrink-0 bg-slate-950/60">
+          <span class="text-[10px] text-slate-400">STAMP</span>
+          <span id="passportStampText" class="font-myth text-xs font-bold text-slate-400 mt-0.5">미획득</span>
+        </div>
+        <div class="space-y-1">
+          <div class="text-sm font-bold text-white">세경의 여신 자청비</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            오곡과 농경, 하늘과 땅을 잇는 자청비의 30단계 마작 시련을 모두 완주하면 여권 스탬프가 각인됩니다.
+          </p>
+          <div id="passportProgressText" class="text-[11px] font-semibold text-amber-300 pt-1">
+            최고 도달: 1단계 / 30단계
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+        <span id="passportTotalScore">누적 최고점 합계: 0점</span>
+        <button id="btnResetSave" type="button" class="text-rose-300 hover:text-rose-200 underline">
+          저장 기록 초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. 스테이지 클리어 / 시간 초과 결과 모달
+       ===================================================================== -->
+  <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-white/15 shadow-2xl p-6 text-center space-y-4">
+      <div id="resultBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+        STAGE CLEAR
+      </div>
+      <h2 id="resultTitle" class="font-myth text-2xl font-bold text-white">1단계 돌파!</h2>
+      <p id="resultDesc" class="text-xs text-slate-300 leading-relaxed"></p>
+
+      <div id="resultStars" class="text-2xl tracking-widest text-amber-400">★★★</div>
+
+      <div class="grid grid-cols-2 gap-2.5 bg-black/35 p-3 rounded-xl border border-white/10 text-xs">
+        <div>
+          <div class="text-slate-400">이번 단계 점수</div>
+          <div id="resultScore" class="text-base font-extrabold text-amber-300 mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-slate-400">남은 시간 보너스</div>
+          <div id="resultTimeBonus" class="text-base font-extrabold text-emerald-300 mt-0.5">+0</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="btnResultHome" type="button" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">
+          시작화면
+        </button>
+        <button id="btnResultRetry" type="button" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+          다시 하기
+        </button>
+        <button id="btnResultNext" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-xs font-extrabold text-slate-950 shadow-lg transition">
+          다음 단계 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       게임 엔진 · 사운드 신디사이저(Web Audio API) · A안 렌더링 스크립트
+       ===================================================================== -->
+  <script src="tamra-link.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------------------
+      // 1. Web Audio API 기반 저작권 없는 국악 5음계(평조/계면조풍) BGM & 효과음 엔진
+      // -------------------------------------------------------------------
+      class MythAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.bgmEnabled = true;
+          this.sfxEnabled = true;
+          this.bgmTimer = null;
+          this.bgmStep = 0;
+          this.isBgmPlaying = false;
+
+          // 한국 전통 5음계(C4, D4, F4, G4, A4, C5, D5, F5, G5) 기반의 서정적이고 경쾌한 오리지널 멜로디
+          this.melodyPattern = [
+            { freq: 392.00, dur: 0.35 }, // G4
+            { freq: 440.00, dur: 0.35 }, // A4
+            { freq: 523.25, dur: 0.70 }, // C5
+            { freq: 440.00, dur: 0.35 }, // A4
+            { freq: 392.00, dur: 0.35 }, // G4
+            { freq: 349.23, dur: 0.70 }, // F4
+            { freq: 293.66, dur: 0.35 }, // D4
+            { freq: 349.23, dur: 0.35 }, // F4
+            { freq: 392.00, dur: 0.70 }, // G4
+            { freq: 0,      dur: 0.35 }, // 쉼표
+            { freq: 523.25, dur: 0.35 }, // C5
+            { freq: 587.33, dur: 0.35 }, // D5
+            { freq: 698.46, dur: 0.70 }, // F5
+            { freq: 587.33, dur: 0.35 }, // D5
+            { freq: 523.25, dur: 0.35 }, // C5
+            { freq: 440.00, dur: 0.70 }, // A4
+            { freq: 392.00, dur: 0.35 }, // G4
+            { freq: 349.23, dur: 0.35 }, // F4
+            { freq: 293.66, dur: 0.70 }, // D4
+            { freq: 261.63, dur: 0.70 }  // C4
+          ];
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        // 가야금/거문고 뜯는 느낌의 부드러운 발현음 생성
+        playPluckNote(freq, duration = 0.5, volume = 0.065, type = 'triangle') {
+          if (!this.ctx || !freq) return;
+          const now = this.ctx.currentTime;
+
+          const osc = this.ctx.createOscillator();
+          const subOsc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(freq * 2, now); // 은은한 2배음
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1400, now);
+          filter.frequency.exponentialRampToValueAtTime(380, now + duration);
+
+          const subGain = this.ctx.createGain();
+          subGain.gain.setValueAtTime(0.18, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.25);
+
+          osc.connect(filter);
+          subOsc.connect(subGain);
+          subGain.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          subOsc.start(now);
+          osc.stop(now + duration + 0.3);
+          subOsc.stop(now + duration + 0.3);
+        }
+
+        startBgm() {
+          if (!this.bgmEnabled) return;
+          this.ensureContext();
+          if (this.isBgmPlaying) return;
+
+          this.isBgmPlaying = true;
+          const tick = () => {
+            if (!this.isBgmPlaying || !this.bgmEnabled) return;
+            const note = this.melodyPattern[this.bgmStep % this.melodyPattern.length];
+            if (note.freq > 0) {
+              this.playPluckNote(note.freq, note.dur * 1.15, 0.055, 'triangle');
+              // 4박자마다 저음 장구/북 울림 느낌의 베이스 추가
+              if (this.bgmStep % 4 === 0) {
+                this.playPluckNote(130.81, 0.65, 0.045, 'sine');
+              }
+            }
+            this.bgmStep += 1;
+            this.bgmTimer = setTimeout(tick, note.dur * 1000);
+          };
+          tick();
+        }
+
+        stopBgm() {
+          this.isBgmPlaying = false;
+          if (this.bgmTimer) {
+            clearTimeout(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+        }
+
+        // 효과음 1: 마작패 선택 시 맑은 나무/상아 부딪힘 소리
+        playSelect() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.055);
+
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
+        // 효과음 2: 연결 불가/오답 시 둔탁한 짧은 알림음
+        playInvalid() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(165, now + 0.12);
+
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        // 효과음 3: 그림이 이어져 소거될 때 경쾌한 옥패·방울 화음 (콤보에 따라 음정 상승)
+        playMatch(combo = 1) {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const pitchBoost = Math.pow(1.045, Math.min(combo - 1, 10));
+          const notes = [523.25 * pitchBoost, 659.25 * pitchBoost, 783.99 * pitchBoost]; // 도-미-솔 맑은 화음
+
+          notes.forEach((freq, idx) => {
+            const start = now + idx * 0.042;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = idx === 2 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.015, start + 0.22);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.13, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.28);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.3);
+          });
+        }
+
+        // 효과음 4: 셔플/힌트 사용 시 바람결 효과음
+        playSkill() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          [440, 587.33, 880].forEach((f, i) => {
+            const t = now + i * 0.05;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.2);
+          });
+        }
+
+        // 효과음 5: 스테이지 클리어 팡파르
+        playClear() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const chord = [523.25, 659.25, 783.99, 1046.5];
+          chord.forEach((freq, i) => {
+            const t = now + i * 0.085;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          });
+        }
+      }
+
+      const audio = new MythAudioEngine();
+
+      // -------------------------------------------------------------------
+      // 2. 30종 자청비 패 정의 (농경·오곡 1~10 / 신화·인물·소품 11~20 / 천상·제주자연 21~30)
+      // -------------------------------------------------------------------
+      const TILE_CATALOG = [
+        { id: 1, name: '볍씨', cat: '오곡', glyph: '🌾', color: '#ca8a04' },
+        { id: 2, name: '보리이삭', cat: '오곡', glyph: '🌿', color: '#65a30d' },
+        { id: 3, name: '조', cat: '오곡', glyph: '🟡', color: '#eab308' },
+        { id: 4, name: '기장', cat: '오곡', glyph: '🟠', color: '#ea580c' },
+        { id: 5, name: '콩', cat: '오곡', glyph: '🫘', color: '#78350f' },
+        { id: 6, name: '쟁기', cat: '농경', glyph: '⚒️', color: '#475569' },
+        { id: 7, name: '물레', cat: '농경', glyph: '🎡', color: '#0d9488' },
+        { id: 8, name: '곡식자루', cat: '오곡', glyph: '🎒', color: '#b45309' },
+        { id: 9, name: '맷돌', cat: '농경', glyph: '⚙️', color: '#52525b' },
+        { id: 10, name: '풍년솥', cat: '오곡', glyph: '🍲', color: '#dc2626' },
+
+        { id: 11, name: '자청비비녀', cat: '신화', glyph: '簪', color: '#db2777' },
+        { id: 12, name: '문도령서책', cat: '신화', glyph: '📜', color: '#2563eb' },
+        { id: 13, name: '정수남고삐', cat: '신화', glyph: '🪢', color: '#9333ea' },
+        { id: 14, name: '하늘사다리', cat: '신화', glyph: '🪜', color: '#0284c7' },
+        { id: 15, name: '신비샘물', cat: '신화', glyph: '💧', color: '#06b6d4' },
+        { id: 16, name: '복숭아', cat: '신화', glyph: '🍑', color: '#f43f5e' },
+        { id: 17, name: '호리병', cat: '신화', glyph: '🫙', color: '#16a34a' },
+        { id: 18, name: '놋거울', cat: '신화', glyph: '🪞', color: '#d97706' },
+        { id: 19, name: '비단치마', cat: '신화', glyph: '👘', color: '#e11d48' },
+        { id: 20, name: '농경북', cat: '신화', glyph: '🥁', color: '#b91c1c' },
+
+        { id: 21, name: '옥황구슬', cat: '천상', glyph: '🔮', color: '#7c3aed' },
+        { id: 22, name: '청조', cat: '천상', glyph: '🐦', color: '#0ea5e9' },
+        { id: 23, name: '구름', cat: '천상', glyph: '☁️', color: '#64748b' },
+        { id: 24, name: '단비', cat: '천상', glyph: '🌧️', color: '#2563eb' },
+        { id: 25, name: '무지개', cat: '천상', glyph: '🌈', color: '#ec4899' },
+        { id: 26, name: '한라해', cat: '제주', glyph: '☀️', color: '#ea580c' },
+        { id: 27, name: '오름', cat: '제주', glyph: '⛰️', color: '#15803d' },
+        { id: 28, name: '동백꽃', cat: '제주', glyph: '🌺', color: '#be123c' },
+        { id: 29, name: '유채꽃', cat: '제주', glyph: '🌼', color: '#eab308' },
+        { id: 30, name: '제주감귤', cat: '제주', glyph: '🍊', color: '#f97316' }
+      ];
+
+      // -------------------------------------------------------------------
+      // 3. 1~30단계 구성 생성
+      // -------------------------------------------------------------------
+      const STAGES = Array.from({ length: 30 }, (_, i) => {
+        const stage = i + 1;
+        let cols = 6;
+        let rows = 4;
+
+        if (stage <= 3) {
+          cols = 6; rows = 4; // 24장
+        } else if (stage <= 6) {
+          cols = 6; rows = 6; // 36장
+        } else if (stage <= 10) {
+          cols = 8; rows = 6; // 48장
+        } else if (stage <= 15) {
+          cols = 10; rows = 6; // 60장
+        } else if (stage <= 20) {
+          cols = 10; rows = 8; // 80장
+        } else if (stage <= 25) {
+          cols = 12; rows = 8; // 96장
+        } else {
+          cols = 14; rows = 8; // 112장
+        }
+
+        if ((cols * rows) % 2 !== 0) {
+          rows += 1;
+        }
+
+        const totalTiles = cols * rows;
+        const maxPairsPossible = totalTiles / 2;
+        const tileTypes = Math.min(30, maxPairsPossible, Math.max(6, 5 + Math.floor(stage * 0.88)));
+        const timeLimit = Math.round(totalTiles * 1.65 + 24 - stage * 0.25);
+
+        return {
+          stage,
+          cols,
+          rows,
+          totalTiles,
+          tileTypes,
+          timeLimit: Math.max(45, timeLimit)
+        };
+      });
+
+      // -------------------------------------------------------------------
+      // 4. 저장 데이터 관리 (localStorage)
+      // -------------------------------------------------------------------
+      const STORAGE_KEY = 'jacheongbi_mahjong_save_v2';
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return {
+              unlockedStage: 1,
+              bestScores: {},
+              bestStars: {},
+              stampUnlocked: false,
+              bgmEnabled: true,
+              sfxEnabled: true
+            };
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            unlockedStage: Math.min(30, Math.max(1, Number(parsed.unlockedStage) || 1)),
+            bestScores: parsed.bestScores || {},
+            bestStars: parsed.bestStars || {},
+            stampUnlocked: Boolean(parsed.stampUnlocked),
+            bgmEnabled: parsed.bgmEnabled !== false,
+            sfxEnabled: parsed.sfxEnabled !== false
+          };
+        } catch (err) {
+          return {
+            unlockedStage: 1,
+            bestScores: {},
+            bestStars: {},
+            stampUnlocked: false,
+            bgmEnabled: true,
+            sfxEnabled: true
+          };
+        }
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        } catch (err) {
+          // 무시
+        }
+      }
+
+      let saveData = loadSave();
+      audio.bgmEnabled = saveData.bgmEnabled;
+      audio.sfxEnabled = saveData.sfxEnabled;
+
+      // -------------------------------------------------------------------
+      // 5. 게임 상태 변수
+      // -------------------------------------------------------------------
+      const state = {
+        screen: 'start', // 'start' | 'game'
+        currentStage: Math.min(30, saveData.unlockedStage),
+        grid: [],
+        rows: 4,
+        cols: 6,
+        selected: null,
+        hintPair: null,
+        hintsLeft: 3,
+        shufflesLeft: 2,
+        score: 0,
+        combo: 0,
+        lastMatchAt: 0,
+        timeLeft: 60,
+        timeLimit: 60,
+        isRunning: false,
+        isPaused: false,
+        isBusy: false,
+        timerId: null
+      };
+
+      // -------------------------------------------------------------------
+      // 6. DOM 참조
+      // -------------------------------------------------------------------
+      const dom = {
+        startScreen: document.getElementById('startScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        startUnlockedText: document.getElementById('startUnlockedText'),
+        startTotalScoreText: document.getElementById('startTotalScoreText'),
+        startStampText: document.getElementById('startStampText'),
+        btnStartContinue: document.getElementById('btnStartContinue'),
+        btnStartSelectStage: document.getElementById('btnStartSelectStage'),
+        btnStartPassport: document.getElementById('btnStartPassport'),
+        btnStartToggleBgm: document.getElementById('btnStartToggleBgm'),
+        startBgmIcon: document.getElementById('startBgmIcon'),
+        startBgmLabel: document.getElementById('startBgmLabel'),
+        btnStartToggleSfx: document.getElementById('btnStartToggleSfx'),
+        startSfxIcon: document.getElementById('startSfxIcon'),
+        startSfxLabel: document.getElementById('startSfxLabel'),
+
+        btnGoHome: document.getElementById('btnGoHome'),
+        btnToggleBgm: document.getElementById('btnToggleBgm'),
+        bgmIcon: document.getElementById('bgmIcon'),
+        bgmLabel: document.getElementById('bgmLabel'),
+        btnToggleSfx: document.getElementById('btnToggleSfx'),
+        sfxIcon: document.getElementById('sfxIcon'),
+        sfxLabel: document.getElementById('sfxLabel'),
+        btnPause: document.getElementById('btnPause'),
+
+        pauseModal: document.getElementById('pauseModal'),
+        pauseStageInfo: document.getElementById('pauseStageInfo'),
+        btnResume: document.getElementById('btnResume'),
+        btnPauseRestart: document.getElementById('btnPauseRestart'),
+        btnPauseGoHome: document.getElementById('btnPauseGoHome'),
+
+        boardContainer: document.getElementById('boardContainer'),
+        tileGrid: document.getElementById('tileGrid'),
+        pathOverlay: document.getElementById('pathOverlay'),
+        hudStage: document.getElementById('hudStage'),
+        hudTime: document.getElementById('hudTime'),
+        hudPairs: document.getElementById('hudPairs'),
+        hudScore: document.getElementById('hudScore'),
+        hudBest: document.getElementById('hudBest'),
+        hudCombo: document.getElementById('hudCombo'),
+        comboBar: document.getElementById('comboBar'),
+        hintCount: document.getElementById('hintCount'),
+        shuffleCount: document.getElementById('shuffleCount'),
+        bannerMessage: document.getElementById('bannerMessage'),
+        stageSpecBadge: document.getElementById('stageSpecBadge'),
+        btnHint: document.getElementById('btnHint'),
+        btnShuffle: document.getElementById('btnShuffle'),
+        btnRestart: document.getElementById('btnRestart'),
+        btnStageSelect: document.getElementById('btnStageSelect'),
+
+        stageModal: document.getElementById('stageModal'),
+        stageGrid: document.getElementById('stageGrid'),
+        btnCloseStageModal: document.getElementById('btnCloseStageModal'),
+
+        passportModal: document.getElementById('passportModal'),
+        btnClosePassportModal: document.getElementById('btnClosePassportModal'),
+        passportStampCircle: document.getElementById('passportStampCircle'),
+        passportStampText: document.getElementById('passportStampText'),
+        passportProgressText: document.getElementById('passportProgressText'),
+        passportTotalScore: document.getElementById('passportTotalScore'),
+        btnResetSave: document.getElementById('btnResetSave'),
+
+        resultModal: document.getElementById('resultModal'),
+        resultBadge: document.getElementById('resultBadge'),
+        resultTitle: document.getElementById('resultTitle'),
+        resultDesc: document.getElementById('resultDesc'),
+        resultStars: document.getElementById('resultStars'),
+        resultScore: document.getElementById('resultScore'),
+        resultTimeBonus: document.getElementById('resultTimeBonus'),
+        btnResultHome: document.getElementById('btnResultHome'),
+        btnResultRetry: document.getElementById('btnResultRetry'),
+        btnResultNext: document.getElementById('btnResultNext')
+      };
+
+      // -------------------------------------------------------------------
+      // 7. 화면 전환 (시작화면 <-> 게임화면) & 일시정지 제어
+      // -------------------------------------------------------------------
+      function showStartScreen() {
+        stopTimer();
+        state.isRunning = false;
+        state.isPaused = false;
+        state.screen = 'start';
+        closePauseModal();
+        closeResultModal();
+        audio.stopBgm();
+
+        dom.gameScreen.classList.add('hidden');
+        dom.gameScreen.classList.remove('flex');
+        dom.startScreen.classList.remove('hidden');
+        dom.startScreen.classList.add('flex');
+
+        updateStartScreenSummary();
+      }
+
+      function enterGameStage(stageNum) {
+        dom.startScreen.classList.add('hidden');
+        dom.startScreen.classList.remove('flex');
+        dom.gameScreen.classList.remove('hidden');
+        dom.gameScreen.classList.add('flex');
+
+        state.screen = 'game';
+        state.isPaused = false;
+        closePauseModal();
+        closeResultModal();
+
+        if (audio.bgmEnabled) {
+          audio.startBgm();
+        }
+        buildStageBoard(stageNum);
+      }
+
+      function pauseGame() {
+        if (!state.isRunning || state.isPaused) return;
+        state.isPaused = true;
+        audio.stopBgm();
+
+        dom.pauseStageInfo.textContent = `현재 ${state.currentStage}단계 진행 중 · 남은 시간 ${state.timeLeft.toFixed(1)}초`;
+        dom.pauseModal.classList.remove('hidden');
+        dom.pauseModal.classList.add('flex');
+      }
+
+      function resumeGame() {
+        if (!state.isPaused) return;
+        state.isPaused = false;
+        closePauseModal();
+        if (audio.bgmEnabled && state.isRunning) {
+          audio.startBgm();
+        }
+      }
+
+      function closePauseModal() {
+        dom.pauseModal.classList.add('hidden');
+        dom.pauseModal.classList.remove('flex');
+      }
+
+      function updateStartScreenSummary() {
+        const totalBest = Object.values(saveData.bestScores).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        dom.startUnlockedText.textContent = `${saveData.unlockedStage} / 30단계`;
+        dom.startTotalScoreText.textContent = `${totalBest.toLocaleString()}점`;
+        dom.startStampText.textContent = saveData.stampUnlocked ? '획득 완료' : '미획득';
+        dom.startStampText.className = saveData.stampUnlocked
+          ? 'text-base font-extrabold text-amber-300 mt-0.5'
+          : 'text-base font-extrabold text-slate-300 mt-0.5';
+        dom.btnStartContinue.textContent = `이어서 도전하기 (${saveData.unlockedStage}단계 시작)`;
+      }
+
+      function syncAudioButtonsUI() {
+        // 인게임 BGM 버튼
+        dom.bgmIcon.textContent = audio.bgmEnabled ? '🎵' : '🔇';
+        dom.bgmLabel.textContent = audio.bgmEnabled ? 'BGM ON' : 'BGM OFF';
+        dom.btnToggleBgm.className = audio.bgmEnabled
+          ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-400 transition flex items-center gap-1';
+
+        // 인게임 SFX 버튼
+        dom.sfxIcon.textContent = audio.sfxEnabled ? '🔊' : '🔈';
+        dom.sfxLabel.textContent = audio.sfxEnabled ? '효과음 ON' : '효과음 OFF';
+        dom.btnToggleSfx.className = audio.sfxEnabled
+          ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-400 transition flex items-center gap-1';
+
+        // 시작화면 버튼
+        dom.startBgmIcon.textContent = audio.bgmEnabled ? '🎵' : '🔇';
+        dom.startBgmLabel.textContent = audio.bgmEnabled ? '배경음악: 켜짐' : '배경음악: 꺼짐';
+        dom.startSfxIcon.textContent = audio.sfxEnabled ? '🔊' : '🔈';
+        dom.startSfxLabel.textContent = audio.sfxEnabled ? '효과음: 켜짐' : '효과음: 꺼짐';
+      }
+
+      function toggleBgmSetting() {
+        audio.bgmEnabled = !audio.bgmEnabled;
+        saveData.bgmEnabled = audio.bgmEnabled;
+        persistSave();
+        syncAudioButtonsUI();
+
+        if (audio.bgmEnabled) {
+          audio.ensureContext();
+          if (state.screen === 'game' && state.isRunning && !state.isPaused) {
+            audio.startBgm();
+          }
+        } else {
+          audio.stopBgm();
+        }
+      }
+
+      function toggleSfxSetting() {
+        audio.sfxEnabled = !audio.sfxEnabled;
+        saveData.sfxEnabled = audio.sfxEnabled;
+        persistSave();
+        syncAudioButtonsUI();
+        if (audio.sfxEnabled) {
+          audio.playSelect();
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 8. 사천성(Shisen-Sho) 경로 탐색 엔진 (최대 2꺾임 / 3직선 이내)
+      // -------------------------------------------------------------------
+      const DIRS = [
+        { dr: -1, dc: 0 },
+        { dr: 0, dc: 1 },
+        { dr: 1, dc: 0 },
+        { dr: 0, dc: -1 }
+      ];
+
+      function inBounds(r, c) {
+        return r >= 0 && r <= state.rows + 1 && c >= 0 && c <= state.cols + 1;
+      }
+
+      function isPassable(r, c, targetR, targetC) {
+        if (!inBounds(r, c)) return false;
+        if (r === targetR && c === targetC) return true;
+        return state.grid[r][c] === 0;
+      }
+
+      function findConnectionPath(r1, c1, r2, c2) {
+        if (r1 === r2 && c1 === c2) return null;
+        if (!state.grid[r1] || !state.grid[r2]) return null;
+        const id1 = state.grid[r1][c1];
+        const id2 = state.grid[r2][c2];
+        if (!id1 || id1 !== id2) return null;
+
+        const maxR = state.rows + 1;
+        const maxC = state.cols + 1;
+
+        const bestTurns = Array.from({ length: maxR + 1 }, () =>
+          Array.from({ length: maxC + 1 }, () => [99, 99, 99, 99])
+        );
+
+        const queue = [];
+
+        for (let d = 0; d < 4; d++) {
+          const nr = r1 + DIRS[d].dr;
+          const nc = c1 + DIRS[d].dc;
+          if (isPassable(nr, nc, r2, c2)) {
+            bestTurns[nr][nc][d] = 0;
+            queue.push({
+              r: nr,
+              c: nc,
+              dir: d,
+              turns: 0,
+              path: [{ r: r1, c: c1 }, { r: nr, c: nc }]
+            });
+          }
+        }
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+
+          if (curr.r === r2 && curr.c === c2) {
+            return curr.path;
+          }
+
+          for (let nd = 0; nd < 4; nd++) {
+            const addedTurn = nd === curr.dir ? 0 : 1;
+            const nextTurns = curr.turns + addedTurn;
+            if (nextTurns > 2) continue;
+
+            const nr = curr.r + DIRS[nd].dr;
+            const nc = curr.c + DIRS[nd].dc;
+
+            if (!isPassable(nr, nc, r2, c2)) continue;
+            if (nextTurns <= bestTurns[nr][nc][nd]) {
+              bestTurns[nr][nc][nd] = nextTurns;
+              queue.push({
+                r: nr,
+                c: nc,
+                dir: nd,
+                turns: nextTurns,
+                path: [...curr.path, { r: nr, c: nc }]
+              });
+            }
+          }
+        }
+
+        return null;
+      }
+
+      function findAllValidPairs() {
+        const positionsById = new Map();
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            const id = state.grid[r][c];
+            if (id > 0) {
+              if (!positionsById.has(id)) positionsById.set(id, []);
+              positionsById.get(id).push({ r, c });
+            }
+          }
+        }
+
+        const pairs = [];
+        for (const [, list] of positionsById.entries()) {
+          for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+              const a = list[i];
+              const b = list[j];
+              const path = findConnectionPath(a.r, a.c, b.r, b.c);
+              if (path) {
+                pairs.push({ a, b, path });
+              }
+            }
+          }
+        }
+        return pairs;
+      }
+
+      function countRemainingTiles() {
+        let count = 0;
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            if (state.grid[r][c] > 0) count++;
+          }
+        }
+        return count;
+      }
+
+      // -------------------------------------------------------------------
+      // 9. 보드 생성 및 자동 셔플
+      // -------------------------------------------------------------------
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function buildStageBoard(stageNum) {
+        const cfg = STAGES[stageNum - 1];
+        state.currentStage = stageNum;
+        // 폰을 세로로 들면 가로로 긴 판(최대 14칸)이 양옆으로 잘려서, 그때만 가로·세로를 바꿔 세웁니다. 패 수는 같습니다.
+        const upright = window.innerWidth < window.innerHeight && cfg.cols > cfg.rows;
+        state.rows = upright ? cfg.cols : cfg.rows;
+        state.cols = upright ? cfg.rows : cfg.cols;
+        state.selected = null;
+        state.hintPair = null;
+        state.score = 0;
+        state.combo = 0;
+        state.lastMatchAt = 0;
+        state.timeLimit = cfg.timeLimit;
+        state.timeLeft = cfg.timeLimit;
+        state.hintsLeft = stageNum <= 10 ? 3 : stageNum <= 20 ? 3 : 4;
+        state.shufflesLeft = stageNum <= 15 ? 2 : 3;
+        state.isBusy = false;
+        state.isPaused = false;
+
+        const poolIds = shuffleArray(TILE_CATALOG.map((t) => t.id)).slice(0, cfg.tileTypes);
+
+        const totalPairs = cfg.totalTiles / 2;
+        const deck = [];
+        for (let p = 0; p < totalPairs; p++) {
+          const tileId = poolIds[p % poolIds.length];
+          deck.push(tileId, tileId);
+        }
+
+        shuffleArray(deck);
+
+        state.grid = Array.from({ length: state.rows + 2 }, () =>
+          Array(state.cols + 2).fill(0)
+        );
+
+        let idx = 0;
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            state.grid[r][c] = deck[idx++];
+          }
+        }
+
+        if (findAllValidPairs().length === 0) {
+          shuffleRemainingTiles(true);
+        }
+
+        renderBoard();
+        updateHud();
+        setBanner(`${stageNum}단계 시작! ${cfg.cols}×${cfg.rows} 판 · ${cfg.tileTypes}종 문양으로 랜덤 배치되었습니다.`);
+        startTimer();
+      }
+
+      function shuffleRemainingTiles(isAuto = false) {
+        const coords = [];
+        const ids = [];
+
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            if (state.grid[r][c] > 0) {
+              coords.push({ r, c });
+              ids.push(state.grid[r][c]);
+            }
+          }
+        }
+
+        if (ids.length <= 1) return;
+
+        let attempts = 0;
+        do {
+          shuffleArray(ids);
+          coords.forEach((pt, i) => {
+            state.grid[pt.r][pt.c] = ids[i];
+          });
+          attempts++;
+        } while (findAllValidPairs().length === 0 && attempts < 25);
+
+        state.selected = null;
+        state.hintPair = null;
+        renderBoard();
+        updateHud();
+
+        if (isAuto) {
+          setBanner('연결 가능한 쌍이 없어 자동으로 남은 패를 섞었습니다!', 'amber');
+        } else {
+          setBanner('바람의 기운으로 남은 패 위치를 섞었습니다.');
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 10. A안 클래식 상아·옥 마작패 렌더링
+      // -------------------------------------------------------------------
+      function renderTileContent(tile) {
+        return `
+          <div class="w-full h-full flex flex-col justify-between p-0.5 sm:p-1 pointer-events-none">
+            <div class="flex items-center justify-between text-[8px] sm:text-[9px] font-bold opacity-75 leading-none">
+              <span>${String(tile.id).padStart(2, '0')}</span>
+              <span>${tile.cat}</span>
+            </div>
+            <div class="flex-1 flex items-center justify-center text-base sm:text-xl md:text-2xl leading-none" style="color:${tile.color}">
+              ${tile.glyph}
+            </div>
+            <div class="text-[8px] sm:text-[10px] font-bold text-center truncate leading-tight text-slate-800">
+              ${tile.name}
+            </div>
+          </div>
+        `;
+      }
+
+      function computeTileSize() {
+        const containerWidth = Math.max(280, dom.boardContainer.clientWidth - 24);
+        const maxViewportHeight = Math.max(280, window.innerHeight - 235);
+
+        const gap = window.innerWidth < 640 ? 4 : 6;
+        const byWidth = Math.floor((containerWidth - gap * (state.cols - 1)) / state.cols);
+        const byHeight = Math.floor((maxViewportHeight - gap * (state.rows - 1)) / state.rows);
+
+        const size = Math.max(28, Math.min(64, byWidth, byHeight));
+        return { size, gap };
+      }
+
+      function renderBoard() {
+        if (!state.grid || state.grid.length === 0) return;
+
+        const { size, gap } = computeTileSize();
+
+        dom.tileGrid.style.gridTemplateColumns = `repeat(${state.cols}, ${size}px)`;
+        dom.tileGrid.style.gap = `${gap}px`;
+        dom.tileGrid.innerHTML = '';
+
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            const tileId = state.grid[r][c];
+            const cell = document.createElement('div');
+            cell.style.width = `${size}px`;
+            cell.style.height = `${Math.round(size * 1.12)}px`;
+            cell.dataset.r = String(r);
+            cell.dataset.c = String(c);
+
+            if (tileId > 0) {
+              const tileMeta = TILE_CATALOG[tileId - 1];
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'tile-a w-full h-full flex items-center justify-center cursor-pointer';
+              btn.innerHTML = renderTileContent(tileMeta);
+
+              if (state.selected && state.selected.r === r && state.selected.c === c) {
+                btn.classList.add('selected');
+              }
+
+              if (
+                state.hintPair &&
+                ((state.hintPair[0].r === r && state.hintPair[0].c === c) ||
+                  (state.hintPair[1].r === r && state.hintPair[1].c === c))
+              ) {
+                btn.classList.add('hinted');
+              }
+
+              btn.addEventListener('click', () => handleTileClick(r, c));
+              cell.appendChild(btn);
+            }
+
+            dom.tileGrid.appendChild(cell);
+          }
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 11. 연결선(0/1/2꺾임) 이펙트
+      // -------------------------------------------------------------------
+      function cellCenterPx(r, c) {
+        const { size, gap } = computeTileSize();
+        const tileH = Math.round(size * 1.12);
+        const x = (c - 1) * (size + gap) + size / 2;
+        const y = (r - 1) * (tileH + gap) + tileH / 2;
+        return { x, y };
+      }
+
+      function drawConnectionPath(path) {
+        if (!path || path.length < 2) return;
+        const { size, gap } = computeTileSize();
+        const tileH = Math.round(size * 1.12);
+        const totalW = state.cols * size + (state.cols - 1) * gap;
+        const totalH = state.rows * tileH + (state.rows - 1) * gap;
+
+        dom.pathOverlay.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+        dom.pathOverlay.innerHTML = '';
+
+        const pointsStr = path
+          .map((pt) => {
+            const { x, y } = cellCenterPx(pt.r, pt.c);
+            return `${x},${y}`;
+          })
+          .join(' ');
+
+        const outerLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        outerLine.setAttribute('points', pointsStr);
+        outerLine.setAttribute('fill', 'none');
+        outerLine.setAttribute('stroke', '#10b981');
+        outerLine.setAttribute('stroke-width', '6');
+        outerLine.setAttribute('stroke-linecap', 'round');
+        outerLine.setAttribute('stroke-linejoin', 'round');
+        outerLine.setAttribute('opacity', '0.55');
+        outerLine.classList.add('path-flash');
+
+        const innerLine = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        innerLine.setAttribute('points', pointsStr);
+        innerLine.setAttribute('fill', 'none');
+        innerLine.setAttribute('stroke', '#34d399');
+        innerLine.setAttribute('stroke-width', '3');
+        innerLine.setAttribute('stroke-linecap', 'round');
+        innerLine.setAttribute('stroke-linejoin', 'round');
+        innerLine.classList.add('path-flash');
+
+        dom.pathOverlay.appendChild(outerLine);
+        dom.pathOverlay.appendChild(innerLine);
+
+        setTimeout(() => {
+          dom.pathOverlay.innerHTML = '';
+        }, 310);
+      }
+
+      // -------------------------------------------------------------------
+      // 12. 타일 클릭 및 매칭 처리
+      // -------------------------------------------------------------------
+      function handleTileClick(r, c) {
+        if (!state.isRunning || state.isPaused || state.isBusy) return;
+        const clickedId = state.grid[r][c];
+        if (!clickedId) return;
+
+        // 같은 타일 다시 누르면 선택 해제
+        if (state.selected && state.selected.r === r && state.selected.c === c) {
+          state.selected = null;
+          audio.playSelect();
+          renderBoard();
+          return;
+        }
+
+        // 첫 번째 선택
+        if (!state.selected) {
+          state.selected = { r, c };
+          audio.playSelect();
+          renderBoard();
+          return;
+        }
+
+        const first = state.selected;
+        const firstId = state.grid[first.r][first.c];
+
+        // 다른 그림 선택 시 포커스 이동
+        if (firstId !== clickedId) {
+          state.selected = { r, c };
+          audio.playSelect();
+          renderBoard();
+          return;
+        }
+
+        // 같은 그림이지만 경로 불가
+        const path = findConnectionPath(first.r, first.c, r, c);
+        if (!path) {
+          state.selected = { r, c };
+          audio.playInvalid();
+          setBanner('꺾임 2회(3직선) 이내로 이어지는 길이 없습니다. 다른 경로를 찾아보세요.', 'amber');
+          renderBoard();
+          return;
+        }
+
+        // 매칭 성공!
+        state.isBusy = true;
+        state.selected = null;
+        state.hintPair = null;
+
+        const now = performance.now();
+        if (now - state.lastMatchAt <= 2800) {
+          state.combo += 1;
+        } else {
+          state.combo = 1;
+        }
+        state.lastMatchAt = now;
+
+        // 소거 효과음 재생 (콤보에 따라 맑은 화음 상승)
+        audio.playMatch(state.combo);
+
+        const comboBonus = (state.combo - 1) * 25;
+        const basePoints = 100 + state.currentStage * 10;
+        const earned = basePoints + comboBonus;
+        state.score += earned;
+
+        let timeGain = 0;
+        if (state.combo >= 2) {
+          timeGain = 0.8;
+          state.timeLeft = Math.min(state.timeLimit, +(state.timeLeft + timeGain).toFixed(1));
+        }
+
+        const tileMeta = TILE_CATALOG[clickedId - 1];
+        drawConnectionPath(path);
+
+        const btnA = dom.tileGrid.querySelector(`[data-r="${first.r}"][data-c="${first.c}"] button`);
+        const btnB = dom.tileGrid.querySelector(`[data-r="${r}"][data-c="${c}"] button`);
+        if (btnA) btnA.classList.add('tile-popping');
+        if (btnB) btnB.classList.add('tile-popping');
+
+        const comboMsg = state.combo > 1 ? ` · ${state.combo} COMBO (+${earned}점${timeGain ? ` · +${timeGain}s` : ''})` : ` (+${earned}점)`;
+        setBanner(`${tileMeta.name} 짝 맞추기 성공!${comboMsg}`, 'emerald');
+
+        setTimeout(() => {
+          state.grid[first.r][first.c] = 0;
+          state.grid[r][c] = 0;
+          state.isBusy = false;
+
+          const remaining = countRemainingTiles();
+          if (remaining === 0) {
+            handleStageClear();
+            return;
+          }
+
+          const validPairs = findAllValidPairs();
+          if (validPairs.length === 0) {
+            shuffleRemainingTiles(true);
+          } else {
+            renderBoard();
+          }
+          updateHud();
+        }, 205);
+      }
+
+      // -------------------------------------------------------------------
+      // 13. 힌트 & 셔플 & 타이머 & 클리어 처리
+      // -------------------------------------------------------------------
+      function useHint() {
+        if (!state.isRunning || state.isPaused || state.isBusy) return;
+        if (state.hintsLeft <= 0) {
+          audio.playInvalid();
+          setBanner('남은 힌트 횟수가 없습니다.', 'amber');
+          return;
+        }
+        const pairs = findAllValidPairs();
+        if (pairs.length === 0) {
+          shuffleRemainingTiles(true);
+          return;
+        }
+        const pick = pairs[Math.floor(Math.random() * pairs.length)];
+        state.hintPair = [pick.a, pick.b];
+        state.hintsLeft -= 1;
+        audio.playSkill();
+        updateHud();
+        renderBoard();
+        setBanner('연결 가능한 짝을 표시했습니다!');
+      }
+
+      function useManualShuffle() {
+        if (!state.isRunning || state.isPaused || state.isBusy) return;
+        if (state.shufflesLeft <= 0) {
+          audio.playInvalid();
+          setBanner('남은 섞기 횟수가 없습니다.', 'amber');
+          return;
+        }
+        state.shufflesLeft -= 1;
+        audio.playSkill();
+        shuffleRemainingTiles(false);
+      }
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.isRunning = true;
+
+        state.timerId = setInterval(() => {
+          if (!state.isRunning || state.isPaused || state.isBusy) return;
+          state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(1));
+          updateHud();
+
+          if (state.timeLeft <= 0) {
+            stopTimer();
+            state.isRunning = false;
+            audio.stopBgm();
+            audio.playInvalid();
+            openResultModal(false);
+          }
+        }, 100);
+      }
+
+      function handleStageClear() {
+        stopTimer();
+        state.isRunning = false;
+        audio.stopBgm();
+        audio.playClear();
+
+        const timeBonus = Math.round(state.timeLeft * 15);
+        const finalScore = state.score + timeBonus;
+        state.score = finalScore;
+
+        const ratio = state.timeLeft / state.timeLimit;
+        const stars = ratio >= 0.35 ? 3 : ratio >= 0.15 ? 2 : 1;
+
+        const stKey = String(state.currentStage);
+        const prevBest = saveData.bestScores[stKey] || 0;
+        const prevStars = saveData.bestStars[stKey] || 0;
+
+        if (finalScore > prevBest) saveData.bestScores[stKey] = finalScore;
+        if (stars > prevStars) saveData.bestStars[stKey] = stars;
+
+        state.tamraNote = '';
+        if (state.currentStage === 30) {
+          // 처음 완주했을 때만 TAMRA 주신 패스포트(자청비 코스)에 스탬프 한 칸
+          if (!saveData.stampUnlocked && window.TamraLink) {
+            const slot = window.TamraLink.stampCourse('jacheongbi');
+            state.tamraNote = ' ' + window.TamraLink.text(slot === -1 ? 'full' : 'stamped');
+          }
+          saveData.stampUnlocked = true;
+        } else if (state.currentStage >= saveData.unlockedStage) {
+          saveData.unlockedStage = Math.min(30, state.currentStage + 1);
+        }
+
+        persistSave();
+        updateHud();
+        openResultModal(true, stars, timeBonus);
+      }
+
+      function openResultModal(isClear, stars = 0, timeBonus = 0) {
+        dom.resultModal.classList.remove('hidden');
+        dom.resultModal.classList.add('flex');
+
+        if (isClear) {
+          dom.resultBadge.textContent = state.currentStage === 30 ? 'FINAL STAGE CLEAR' : 'STAGE CLEAR';
+          dom.resultBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+          dom.resultTitle.textContent = `${state.currentStage}단계 돌파!`;
+          dom.resultDesc.textContent =
+            state.currentStage === 30
+              ? '축하합니다! 자청비 30단계를 모두 완주하여 [세경의 여신 자청비] 여권 스탬프를 획득했습니다!' + (state.tamraNote || '')
+              : `오곡과 하늘의 기운으로 ${state.currentStage}단계를 깔끔하게 정리했습니다.`;
+          dom.resultStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+          dom.resultScore.textContent = state.score.toLocaleString();
+          dom.resultTimeBonus.textContent = `+${timeBonus.toLocaleString()}`;
+          dom.btnResultNext.classList.toggle('hidden', state.currentStage >= 30);
+        } else {
+          dom.resultBadge.textContent = 'TIME OVER';
+          dom.resultBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30';
+          dom.resultTitle.textContent = `${state.currentStage}단계 시간 초과`;
+          dom.resultDesc.textContent = `남은 패 ${countRemainingTiles()}장을 남기고 시간이 다 되었습니다. 콤보 시간 보너스와 힌트를 활용해 보세요!`;
+          dom.resultStars.textContent = '☆☆☆';
+          dom.resultScore.textContent = state.score.toLocaleString();
+          dom.resultTimeBonus.textContent = '+0';
+          dom.btnResultNext.classList.add('hidden');
+        }
+      }
+
+      function closeResultModal() {
+        dom.resultModal.classList.add('hidden');
+        dom.resultModal.classList.remove('flex');
+      }
+
+      // -------------------------------------------------------------------
+      // 14. HUD & 모달 갱신
+      // -------------------------------------------------------------------
+      function updateHud() {
+        const cfg = STAGES[state.currentStage - 1];
+        const remainingTiles = countRemainingTiles();
+        const remainingPairs = Math.floor(remainingTiles / 2);
+        const bestForStage = saveData.bestScores[String(state.currentStage)] || 0;
+
+        dom.hudStage.textContent = `${state.currentStage} / 30 단계`;
+        dom.hudTime.textContent = `${state.timeLeft.toFixed(1)}s`;
+        dom.hudTime.className =
+          state.timeLeft <= 10
+            ? 'text-base sm:text-lg font-extrabold tabular-nums text-rose-400 animate-pulse'
+            : 'text-base sm:text-lg font-extrabold tabular-nums text-white';
+        dom.hudPairs.textContent = `남은 쌍: ${remainingPairs}`;
+        dom.hudScore.textContent = state.score.toLocaleString();
+        dom.hudBest.textContent = `최고 ${bestForStage.toLocaleString()}`;
+        dom.hudCombo.textContent = `${state.combo} COMBO`;
+        dom.comboBar.style.width = `${Math.min(100, state.combo * 14)}%`;
+
+        dom.hintCount.textContent = `${state.hintsLeft}회`;
+        dom.shuffleCount.textContent = `${state.shufflesLeft}회`;
+        dom.stageSpecBadge.textContent = `${cfg.cols}×${cfg.rows} (${cfg.totalTiles}패) · ${cfg.tileTypes}종`;
+      }
+
+      function setBanner(msg, tone = 'normal') {
+        dom.bannerMessage.textContent = msg;
+        if (tone === 'emerald') {
+          dom.bannerMessage.className = 'font-semibold text-emerald-300';
+        } else if (tone === 'amber') {
+          dom.bannerMessage.className = 'font-semibold text-amber-300';
+        } else {
+          dom.bannerMessage.className = 'font-medium text-slate-200';
+        }
+      }
+
+      function openStageModal() {
+        dom.stageGrid.innerHTML = '';
+        STAGES.forEach((st) => {
+          const unlocked = st.stage <= saveData.unlockedStage;
+          const stars = saveData.bestStars[String(st.stage)] || 0;
+          const isCurrent = state.screen === 'game' && st.stage === state.currentStage;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = !unlocked;
+          btn.className = unlocked
+            ? `p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
+                isCurrent
+                  ? 'bg-emerald-500/25 border-emerald-400 text-white'
+                  : 'bg-slate-800/80 hover:bg-slate-700/80 border-white/15 text-slate-100'
+              }`
+            : 'p-2.5 rounded-xl border border-white/5 bg-slate-950/60 text-slate-600 cursor-not-allowed flex flex-col justify-between';
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">${st.stage}단계</span>
+              <span class="text-[10px] opacity-80">${st.tileTypes}종</span>
+            </div>
+            <div class="text-[10px] opacity-75 mt-1">${st.cols}×${st.rows} · ${st.totalTiles}패</div>
+            <div class="text-xs text-amber-400 mt-1">${
+              unlocked ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '🔒 잠김'
+            }</div>
+          `;
+
+          if (unlocked) {
+            btn.addEventListener('click', () => {
+              closeStageModal();
+              enterGameStage(st.stage);
+            });
+          }
+
+          dom.stageGrid.appendChild(btn);
+        });
+
+        dom.stageModal.classList.remove('hidden');
+        dom.stageModal.classList.add('flex');
+      }
+
+      function closeStageModal() {
+        dom.stageModal.classList.add('hidden');
+        dom.stageModal.classList.remove('flex');
+      }
+
+      function openPassportModal() {
+        const totalBest = Object.values(saveData.bestScores).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        dom.passportProgressText.textContent = `최고 해금 단계: ${saveData.unlockedStage}단계 / 30단계`;
+        dom.passportTotalScore.textContent = `단계별 최고점 합계: ${totalBest.toLocaleString()}점`;
+
+        if (saveData.stampUnlocked) {
+          dom.passportStampCircle.className =
+            'w-20 h-20 rounded-full border-2 border-amber-400 flex flex-col items-center justify-center text-center shrink-0 bg-amber-500/20 shadow-lg';
+          dom.passportStampText.className = 'font-myth text-xs font-bold text-amber-200 mt-0.5';
+          dom.passportStampText.textContent = '세경의 여신\n자청비';
+        } else {
+          dom.passportStampCircle.className =
+            'w-20 h-20 rounded-full border-2 border-dashed border-slate-500 flex flex-col items-center justify-center text-center shrink-0 bg-slate-950/60';
+          dom.passportStampText.className = 'font-myth text-xs font-bold text-slate-400 mt-0.5';
+          dom.passportStampText.textContent = '미획득';
+        }
+
+        dom.passportModal.classList.remove('hidden');
+        dom.passportModal.classList.add('flex');
+      }
+
+      function closePassportModal() {
+        dom.passportModal.classList.add('hidden');
+        dom.passportModal.classList.remove('flex');
+      }
+
+      // -------------------------------------------------------------------
+      // 15. 이벤트 바인딩 및 초기화
+      // -------------------------------------------------------------------
+      function bindEvents() {
+        // 시작 화면 버튼
+        dom.btnStartContinue.addEventListener('click', () => {
+          enterGameStage(saveData.unlockedStage);
+        });
+        dom.btnStartSelectStage.addEventListener('click', openStageModal);
+        dom.btnStartPassport.addEventListener('click', openPassportModal);
+        dom.btnStartToggleBgm.addEventListener('click', toggleBgmSetting);
+        dom.btnStartToggleSfx.addEventListener('click', toggleSfxSetting);
+
+        // 인게임 상단 바 버튼
+        dom.btnGoHome.addEventListener('click', showStartScreen);
+        dom.btnToggleBgm.addEventListener('click', toggleBgmSetting);
+        dom.btnToggleSfx.addEventListener('click', toggleSfxSetting);
+        dom.btnPause.addEventListener('click', pauseGame);
+
+        // 일시정지 모달 버튼
+        dom.btnResume.addEventListener('click', resumeGame);
+        dom.btnPauseRestart.addEventListener('click', () => {
+          closePauseModal();
+          enterGameStage(state.currentStage);
+        });
+        dom.btnPauseGoHome.addEventListener('click', showStartScreen);
+
+        // 인게임 보조 스킬 & 재시작
+        dom.btnHint.addEventListener('click', useHint);
+        dom.btnShuffle.addEventListener('click', useManualShuffle);
+        dom.btnRestart.addEventListener('click', () => {
+          if (state.isPaused) return;
+          enterGameStage(state.currentStage);
+        });
+
+        // 스테이지 선택 모달
+        dom.btnStageSelect.addEventListener('click', openStageModal);
+        dom.btnCloseStageModal.addEventListener('click', closeStageModal);
+        dom.stageModal.addEventListener('click', (e) => {
+          if (e.target === dom.stageModal) closeStageModal();
+        });
+
+        // 주신 여권 모달
+        dom.btnClosePassportModal.addEventListener('click', closePassportModal);
+        dom.passportModal.addEventListener('click', (e) => {
+          if (e.target === dom.passportModal) closePassportModal();
+        });
+
+        dom.btnResetSave.addEventListener('click', () => {
+          saveData = {
+            unlockedStage: 1,
+            bestScores: {},
+            bestStars: {},
+            stampUnlocked: false,
+            bgmEnabled: audio.bgmEnabled,
+            sfxEnabled: audio.sfxEnabled
+          };
+          persistSave();
+          openPassportModal();
+          updateStartScreenSummary();
+          if (state.screen === 'game') {
+            enterGameStage(1);
+          }
+        });
+
+        // 결과 모달 버튼
+        dom.btnResultHome.addEventListener('click', showStartScreen);
+        dom.btnResultRetry.addEventListener('click', () => {
+          closeResultModal();
+          enterGameStage(state.currentStage);
+        });
+        dom.btnResultNext.addEventListener('click', () => {
+          closeResultModal();
+          if (state.currentStage < 30) {
+            enterGameStage(state.currentStage + 1);
+          }
+        });
+
+        // 브라우저 탭 비활성화 시 자동 일시정지 처리
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && state.screen === 'game' && state.isRunning && !state.isPaused) {
+            pauseGame();
+          }
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.screen === 'game') {
+            renderBoard();
+          }
+        });
+      }
+
+      function init() {
+        if (window.TamraLink) window.TamraLink.mountBar();
+        bindEvents();
+        syncAudioButtonsUI();
+        updateStartScreenSummary();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
