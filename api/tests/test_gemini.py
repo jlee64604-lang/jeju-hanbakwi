@@ -87,15 +87,46 @@ def test_기본_모델이_바쁘면_대체_모델로(monkeypatch, code):
     assert tried == ["main-model", "lite-model"] and text == '{"ok": 2}' and used["ai_calls"] == 1
 
 
-def test_키_오류_무료_한도는_대체_모델로_다시_묻지_않는다(monkeypatch):
+def client_error(code):
     from google.genai import errors
 
+    return errors.ClientError(code, {"error": {"code": code, "message": "x", "status": "X"}})
+
+
+def test_무료_한도_429도_대체_모델로(monkeypatch):
     tried = []
     monkeypatch.setattr(settings, "gemini_fallback_model", "lite-model")
-    busy_then_ok(monkeypatch, tried, errors.ClientError(429, {"error": {"code": 429, "message": "q", "status": "RESOURCE_EXHAUSTED"}}))
+    busy_then_ok(monkeypatch, tried, client_error(429))   # 한도는 모델마다 따로라 다른 모델은 될 수 있음
+    assert gemini.ask_json(system="규칙", contents="질문")[0] == '{"ok": 2}' and len(tried) == 2
+
+
+@pytest.mark.parametrize("code", [400, 403, 404])
+def test_키_오류_모델_이름_오류는_다시_묻지_않는다(monkeypatch, code):
+    tried = []
+    monkeypatch.setattr(settings, "gemini_fallback_model", "lite-model")
+    busy_then_ok(monkeypatch, tried, client_error(code))
     with pytest.raises(gemini.GeminiError):
         gemini.ask_json(system="규칙", contents="질문")
     assert len(tried) == 1
+
+
+def test_대체_모델_여럿을_차례로(monkeypatch):
+    from google import genai
+
+    tried = []
+
+    class Models:
+        def generate_content(self, **kwargs):
+            tried.append(kwargs["model"])
+            if kwargs["model"] != "lite-b":
+                raise server_error(503)
+            return SimpleNamespace(text='{"ok": 3}', usage_metadata=None)
+
+    monkeypatch.setattr(genai, "Client", lambda **kw: SimpleNamespace(models=Models()))
+    monkeypatch.setattr(settings, "gemini_model", "main-model")
+    monkeypatch.setattr(settings, "gemini_fallback_model", "lite-a, lite-b")
+    assert gemini.ask_json(system="규칙", contents="질문")[0] == '{"ok": 3}'
+    assert tried == ["main-model", "lite-a", "lite-b"]
 
 
 def test_대체_모델도_바쁘면_GeminiError(monkeypatch):
@@ -113,6 +144,8 @@ def test_대체_모델이_비었거나_같으면_기본_하나만(monkeypatch):
     assert gemini.models_to_try() == ["main-model"]
     monkeypatch.setattr(settings, "gemini_fallback_model", "main-model")
     assert gemini.models_to_try() == ["main-model"]
+    monkeypatch.setattr(settings, "gemini_fallback_model", " a , ,main-model, b ,a")   # 빈 칸 · 겹침은 뺌
+    assert gemini.models_to_try() == ["main-model", "a", "b"]
 
 
 def test_빈_답은_빈_글(monkeypatch):
