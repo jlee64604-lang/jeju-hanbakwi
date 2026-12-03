@@ -9,6 +9,8 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
   AI 에게 묻기 → 아래 get_ai_asker · get_key_checker · get_tamra_oracle_asker · get_menu_reader
 """
 
+from functools import partial
+
 from config import settings
 from services import menu_decode, menu_decode_ai, plan_ai, tamra_oracle_ai, weather
 
@@ -37,5 +39,5 @@ def get_menu_reader():
     """메뉴판 사진을 읽는 함수를 돌려줍니다. 가상 모드(MENU_DECODE_MOCK=1)면 AI 를 부르지 않는 샘플 함수.
     (테스트에서는 가짜 AI 로 바꿉니다)"""
     if settings.menu_decode_mock:
-        return menu_decode.ask_mock
+        return partial(menu_decode.ask_mock, delay=settings.menu_decode_mock_delay)
     return menu_decode_ai.ask_claude_menu

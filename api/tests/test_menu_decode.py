@@ -162,27 +162,49 @@ def test_AI_연결_오류는_AIUnavailable(monkeypatch):
 # ---------- 가상 모드 (MENU_DECODE_MOCK=1, 비용 0원) ----------
 @pytest.fixture
 def mock_mode(monkeypatch):
+    """가상 모드 켜기. 차례는 테스트마다 처음(1번째)부터."""
     monkeypatch.setattr(settings, "menu_decode_mock", True)
+    monkeypatch.setattr(menu_decode.ask_mock, "calls", 0)
 
 
-def test_가상_모드는_키_없이_샘플_메뉴를_준다(client, mock_mode):
-    res = post(client)
-    assert res.status_code == 200
-    body = res.json()
-    assert body["mode"] == "mock"
-    assert [i["original"] for i in body["items"]][:2] == ["몸국", "고기국수"]
-    assert body["items"][-1] == {"original": "빙떡", "price": None}
+def test_가상_모드는_키_없이_성공과_실패를_차례로_준다(client, mock_mode):
+    first, second, third = post(client), post(client), post(client)
+    assert first.status_code == 200 and first.json()["mode"] == "mock"
+    assert [i["original"] for i in first.json()["items"]] == ["몸국", "고기국수", "돔베고기 (중)", "빙떡"]
+    assert first.json()["items"][-1] == {"original": "빙떡", "price": None}
+    assert second.status_code == 422 and second.json()["detail"] == "메뉴판을 다시 찍어 주세요"
+    assert third.status_code == 200
 
 
-def test_가상_모드도_사진은_검사한다(client, mock_mode):
+def test_가상_모드도_사진은_검사하고_차례를_쓰지_않는다(client, mock_mode):
     assert post(client, image="이건 사진이 아님!!").status_code == 422
+    assert post(client).status_code == 200  # 틀린 사진은 차례에 들지 않아 다음은 여전히 1번째(성공)
 
 
-def test_가상_모드면_진짜_AI_대신_샘플_함수를_쓴다(mock_mode):
+def test_가상_모드는_정한_시간만큼_기다린다():
+    waited = []
+    reader = menu_decode.MockReader(sleep=waited.append)
+    reader(PHOTO, "image/jpeg", delay=1.5)
+    with pytest.raises(menu_decode.NotAMenu):
+        reader(PHOTO, "image/jpeg", delay=1.5)
+    reader(PHOTO, "image/jpeg")  # delay 0 이면 기다리지 않음
+    assert waited == [1.5, 1.5]
+
+
+def test_가상_모드면_진짜_AI_대신_가짜_AI를_쓴다(mock_mode, monkeypatch):
     from deps import get_menu_reader
-    assert get_menu_reader() is menu_decode.ask_mock
+    monkeypatch.setattr(settings, "menu_decode_mock_delay", 2.0)
+    reader = get_menu_reader()
+    assert reader.func is menu_decode.ask_mock and reader.keywords == {"delay": 2.0}
 
 
 def test_가상_모드가_꺼져_있으면_진짜_AI를_쓴다():
     from deps import get_menu_reader
     assert get_menu_reader() is menu_decode_ai.ask_claude_menu
+
+
+@pytest.mark.parametrize("raw, expected", [("", 1.5), ("3", 3.0), ("abc", 1.5), ("-1", 0.0), ("99", 10.0)])
+def test_기다리는_시간_설정은_0에서_10초(monkeypatch, raw, expected):
+    from config import _seconds
+    monkeypatch.setenv("MENU_DECODE_MOCK_DELAY", raw)
+    assert _seconds("MENU_DECODE_MOCK_DELAY", 1.5) == expected

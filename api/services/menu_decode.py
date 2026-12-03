@@ -9,6 +9,8 @@ DB · 네트워크를 직접 부르지 않으므로 AI 없이 테스트할 수 �
 import base64
 import binascii
 import json
+import threading
+import time
 
 from pydantic import ValidationError
 
@@ -73,9 +75,28 @@ def parse_items(text: str) -> list[dict]:
     return items[:MAX_ITEMS]
 
 
-def ask_mock(image_b64: str, media_type: str) -> str:
-    """가상 모드의 '가짜 AI'. 사진을 보지 않고 늘 같은 샘플 메뉴를 돌려줍니다(비용 0원)."""
-    return MOCK_ANSWER
+class MockReader:
+    """가상 모드의 '가짜 AI'(비용 0원). 사진은 보지 않고, 실제처럼 겪어 보도록
+    부를 때마다 성공 → 실패 → 성공 … 차례로 답하고, 답하기 전에 delay 초 기다립니다(AI 가 읽는 시간 흉내).
+    차례는 이 서버가 켜져 있는 동안 셉니다. 여러 요청이 동시에 와도 차례가 꼬이지 않게 잠급니다."""
+
+    def __init__(self, sleep=time.sleep):
+        self.calls = 0
+        self._lock = threading.Lock()
+        self._sleep = sleep
+
+    def __call__(self, image_b64: str, media_type: str, delay: float = 0.0) -> str:
+        with self._lock:
+            self.calls += 1
+            turn = self.calls
+        if delay > 0:
+            self._sleep(delay)
+        if turn % 2 == 0:
+            raise NotAMenu()  # 짝수 번째는 "메뉴판을 다시 찍어 주세요"
+        return MOCK_ANSWER
+
+
+ask_mock = MockReader()
 
 
 def decode_menu(image_b64: str, media_type: str, ask) -> dict:

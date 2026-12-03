@@ -25,6 +25,7 @@ def no_real_keys(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "")
     monkeypatch.setattr(settings, "anthropic_api_key", "")
     monkeypatch.setattr(settings, "menu_decode_mock", False)
+    monkeypatch.setattr(settings, "menu_decode_mock_delay", 0.0)  # 테스트는 기다리지 않음
     monkeypatch.setattr(settings, "supabase_url", "")
     monkeypatch.setattr(settings, "supabase_service_role_key", "")
     monkeypatch.setattr(settings, "admin_emails", ["admin@example.com"])

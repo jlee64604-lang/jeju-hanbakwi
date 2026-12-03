@@ -17,6 +17,15 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
+def _seconds(name: str, default: float) -> float:
+    """초 단위 값(0 ~ 10). 비었거나 숫자가 아니면 기본값 — 값을 잘못 넣어도 서버가 멈추지 않게."""
+    try:
+        value = float(_env(name) or default)
+    except ValueError:
+        return default
+    return min(10.0, max(0.0, value))
+
+
 class Settings:
     # Supabase (DB + 로그인 확인)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
@@ -31,6 +40,8 @@ class Settings:
     anthropic_model = _env("ANTHROPIC_MODEL", "claude-opus-5-5")
     # 1 이면 메뉴판 읽기를 가상 모드로(AI 를 부르지 않고 샘플 메뉴, 비용 0원). 테스트용.
     menu_decode_mock = _env("MENU_DECODE_MOCK").lower() in ("1", "true", "yes")
+    # 가상 모드에서 답하기 전에 기다리는 초(AI 가 읽는 시간 흉내). 0 ~ 10, 기본 1.5
+    menu_decode_mock_delay = _seconds("MENU_DECODE_MOCK_DELAY", 1.5)
 
     # 한국관광공사 TourAPI (데이터 가져오기 도구에서만 씁니다)
     tour_api_key = _env("TOUR_API_KEY")
