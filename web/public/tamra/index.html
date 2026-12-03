@@ -313,6 +313,12 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .mini { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 700; }
 .mini:hover { border-color: var(--gold); }
 .mini.x { color: var(--muted); }
+/* AI 버튼 옆 한 줄: 로그인 필요 · 무료 n/5 남음 · 내 키로 이용 중 */
+.ai-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+.ai-bar a, .ai-note a { color: var(--gold); font-weight: 700; }
+.ai-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* 봇 확인(Turnstile) 상자 — 사람 확인이 필요할 때만 화면 아래에 나타남 */
+#botBox { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 60; }
 .list-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 /* 주문 카드의 재료 · 도수 안내 (직원 카드라 밝은 바탕 위) */
 .ing { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
@@ -418,13 +424,14 @@ footer p { margin: 2px 0; }
         <div id="steps"></div>
         <div class="step note-step">
           <h3><label for="oracleNote" data-t="noteLabel"></label></h3>
-          <textarea id="oracleNote" rows="2" maxlength="200"></textarea>
+          <textarea id="oracleNote" rows="2" maxlength="500"></textarea>
           <div class="note-chips" id="noteChips"></div>
         </div>
         <div class="oracle-go">
           <button type="button" class="btn btn-grad" id="oracleBtn"><span aria-hidden="true">✦</span> <span data-t="oracleBtn"></span></button>
           <p class="need" id="need" role="status"></p>
         </div>
+        <p class="ai-bar" data-ai-bar hidden></p>
         <div id="result" aria-live="polite"></div>
       </div>
     </div>
@@ -458,6 +465,7 @@ footer p { margin: 2px 0; }
       <div class="dishes" id="dishes"></div>
       <div class="card menu-scan" id="menuScan">
         <p class="hint" data-t="scanHint"></p>
+        <p class="ai-bar" data-ai-bar hidden></p>
         <button type="button" class="btn btn-grad" id="menuShot"><span aria-hidden="true">📷</span> <span data-t="scanBtn"></span></button>
         <!-- 휴대폰에서는 카메라가 바로 열림(capture). 고른 사진은 브라우저에서 줄여 보내고 어디에도 저장하지 않음 -->
         <input type="file" id="menuPhoto" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
@@ -518,10 +526,13 @@ footer p { margin: 2px 0; }
       <p data-t="footerTag"></p>
       <p data-t="footer1"></p>
       <p data-t="footer2"></p>
+      <p data-t="footerPrivacy"></p>
     </div>
     <p>Prototype · KR / 繁體中文 / EN</p>
   </div>
 </footer>
+
+<div id="botBox"></div>
 
 <!-- 라스트 마일 길찾기 -->
 <dialog id="lmDialog" aria-labelledby="lmTitle">
@@ -550,7 +561,7 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-03b"></script>
+<script src="/tamra/planner.js?v=2026-12-03c"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -1036,6 +1047,38 @@ Object.assign(UI.en, {
   myPlanBtn: "✨ Plan a course from My Tamra List", myPlanNote: "Uses only the places you ☆ saved, plus the STEP 4 notes above.",
 });
 
+// AI 이용 규칙 문구 (세 언어): 로그인 · 무료 횟수 · 개인 키 · 막혔을 때 · 개인정보
+Object.assign(UI.ko, {
+  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인",
+  aiLoginOff: "로그인 설정이 아직 없어 AI 기능을 쓸 수 없어요.",
+  aiFree: (r, l) => `무료 이용 ${r}/${l}회 남음`, aiOwnKey: "내 API 키로 이용 중",
+  aiFreeOut: "오늘 무료 이용을 모두 썼어요.", aiUseOwnKey: "내 Gemini API 키로 계속 이용하기",
+  aiLogin: "AI 기능은 로그인이 필요해요.", aiQuotaOut: "오늘 무료 이용을 모두 썼어요. 내 키로 계속 쓰거나 내일 다시 와 주세요.",
+  aiSlowDown: (n) => `요청이 너무 잦아요. ${n}초 뒤에 다시 시도해 주세요.`,
+  aiBotCheck: "사람인지 확인하지 못했어요. 다시 시도해 주세요.", aiBlocked: "이 주소에서는 AI 기능을 쓸 수 없어요.",
+  footerPrivacy: "개인정보: AI 기능은 구글 로그인이 필요해요. 서버에는 하루 이용 횟수(사용자 id · 날짜 · 횟수)와 1분 제한용 기록(되돌릴 수 없게 바꾼 값, 10분 뒤 삭제)만 남고, 사진 · 질문 글 · 개인 API 키는 저장하지 않아요.",
+});
+Object.assign(UI["zh-TW"], {
+  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入",
+  aiLoginOff: "尚未設定登入，暫時無法使用 AI 功能。",
+  aiFree: (r, l) => `免費次數剩 ${r}/${l} 次`, aiOwnKey: "正在使用我的 API 金鑰",
+  aiFreeOut: "今天的免費次數已用完。", aiUseOwnKey: "用我的 Gemini API 金鑰繼續使用",
+  aiLogin: "AI 功能需要登入。", aiQuotaOut: "今天的免費次數已用完。可改用自己的金鑰，或明天再來。",
+  aiSlowDown: (n) => `請求太頻繁了，請在 ${n} 秒後再試。`,
+  aiBotCheck: "無法確認你是真人，請再試一次。", aiBlocked: "此網址無法使用 AI 功能。",
+  footerPrivacy: "個人資料：AI 功能需以 Google 登入。伺服器只保存每日使用次數（使用者 id・日期・次數）與每分鐘限制用的紀錄（不可還原的雜湊值，10 分鐘後刪除）；不保存照片、提問內容或個人 API 金鑰。",
+});
+Object.assign(UI.en, {
+  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google",
+  aiLoginOff: "Sign-in isn’t set up yet, so AI features are unavailable.",
+  aiFree: (r, l) => `${r}/${l} free uses left`, aiOwnKey: "Using my own API key",
+  aiFreeOut: "You’ve used all of today’s free uses.", aiUseOwnKey: "Keep going with my Gemini API key",
+  aiLogin: "AI features need a sign-in.", aiQuotaOut: "You’ve used all of today’s free uses. Continue with your own key, or come back tomorrow.",
+  aiSlowDown: (n) => `Too many requests. Please try again in ${n} seconds.`,
+  aiBotCheck: "We couldn’t confirm you’re human. Please try again.", aiBlocked: "AI features aren’t available from this address.",
+  footerPrivacy: "Privacy: AI features need a Google sign-in. The server keeps only daily use counts (user id · date · count) and per-minute limit records (irreversibly hashed, deleted after 10 minutes). Photos, questions and personal API keys are never stored.",
+});
+
 // ───────── 상태 ─────────
 // 언어 · 스탬프는 이 브라우저에만 기억합니다(저장이 막힌 환경에서도 화면은 그대로 돌아가게 try/catch).
 const LANGS = ["ko", "zh-TW", "en"];
@@ -1102,6 +1145,11 @@ function renderPlan(where) {
   const box = $(PLAN_BOX[where]), plan = plans[where];
   if (plan.status === "idle") { box.innerHTML = ""; return; }
   if (plan.status === "loading") { box.innerHTML = `<div class="state" role="status">${esc(t("planLoading"))}</div>`; return; }
+  if (plan.status === "error" && plan.errorKey) { // 로그인 · 횟수 · 봇 확인으로 막힘 → 다음 행동 안내
+    box.innerHTML = `<div class="state error" role="alert">${aiNoticeHtml(plan.errorKey, plan.wait)}
+      ${["aiSlowDown", "aiBotCheck"].includes(plan.errorKey) ? `<button type="button" class="btn btn-ghost" data-plan-retry="${where}">${esc(t("planRetry"))}</button>` : ""}</div>`;
+    return;
+  }
   if (plan.status === "error") {
     box.innerHTML = `<div class="state error" role="alert"><span>${esc(t("loadError"))} (${esc(plan.error)})</span>
       <button type="button" class="btn btn-ghost" data-plan-retry="${where}">${esc(t("planRetry"))}</button></div>`;
@@ -1148,20 +1196,13 @@ function planHtml(d, where) {
 // 서버에 신탁을 받아 옵니다. 실패하면 오류 상태(다시 시도)로 — 화면은 멈추지 않습니다.
 async function runPlan(where, body) {
   const plan = plans[where], seq = ++plan.seq;
-  Object.assign(plan, { status: "loading", data: null, error: "", body });
+  Object.assign(plan, { status: "loading", data: null, error: "", errorKey: "", body });
   renderPlan(where);
-  try {
-    const res = await fetch(`${await getApiBase()}/tamra/oracle`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(json && typeof json.detail === "string" ? json.detail : `HTTP ${res.status}`);
-    if (seq !== plan.seq) return;
-    Object.assign(plan, { status: "done", data: json });
-  } catch (e) {
-    if (seq !== plan.seq) return;
-    Object.assign(plan, { status: "error", error: String(e.message || e) });
-  }
+  const r = await aiFetch("/tamra/oracle", body); // 로그인 · 봇 확인 · 개인 키를 붙여 부름(실패해도 던지지 않음)
+  if (seq !== plan.seq) return;
+  if (r.status === 200 && r.json) Object.assign(plan, { status: "done", data: r.json });
+  else Object.assign(plan, { status: "error", errorKey: r.errorKey, wait: r.wait,
+    error: r.json && typeof r.json.detail === "string" ? r.json.detail : r.status ? `HTTP ${r.status}` : t("scanOffline") });
   renderPlan(where);
 }
 
@@ -1355,15 +1396,118 @@ $("#passport").addEventListener("click", (e) => { if (e.target.closest("#souveni
 // ───────── 탐라 아카이브: 서버(/tamra/items)에서 받아 오기 ─────────
 // 서버 주소는 웹 서버가 /tamra/config.json 으로 알려 줍니다(.env 의 NEXT_PUBLIC_API_URL). 못 받으면 내 PC 의 서버.
 const archive = { category: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {} };
-let apiBase = null;
-async function getApiBase() {
-  if (apiBase) return apiBase;
+let config = null;
+async function getConfig() {
+  if (config) return config;
   try {
     const res = await fetch("/tamra/config.json", { cache: "no-store" });
-    apiBase = res.ok ? (await res.json()).apiUrl : "http://localhost:8000";
-  } catch (e) { apiBase = "http://localhost:8000"; }
-  return apiBase;
+    config = res.ok ? await res.json() : {};
+  } catch (e) { config = {}; }
+  config.apiUrl = config.apiUrl || "http://localhost:8000";
+  return config;
 }
+async function getApiBase() { return (await getConfig()).apiUrl; }
+
+// ───────── AI 이용 규칙: 구글 로그인 · 봇 확인 · 하루 무료 횟수 · 내 키 (docs/api.md "AI 공통 규칙") ─────────
+// 로그인은 본 사이트와 같은 Supabase 를 써서, 같은 주소(도메인)면 본 사이트에서 한 로그인이 여기서도 이어집니다.
+// AI 버튼만 로그인이 필요하고, 나머지(아카이브 · 패스포트 등)는 로그인 없이 그대로 씁니다.
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";
+const TURNSTILE_JS = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const ai = { ready: false, sb: null, session: null, quota: null, widget: null };
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const el = Object.assign(document.createElement("script"), { src, async: true });
+    el.onload = resolve; el.onerror = () => reject(new Error(`script ${src}`));
+    document.head.append(el);
+  });
+}
+function storage(name) { try { return window[name]; } catch (e) { return null; } } // 사생활 보호 창에서는 막힐 수 있음
+function userKey() { return P.readUserKey(storage("sessionStorage"), storage("localStorage")); } // 설정 화면에서 넣은 내 키
+async function initAuth() {
+  const c = await getConfig();
+  if (c.supabaseUrl && c.supabaseAnonKey) {
+    try {
+      await loadScript(SUPABASE_JS);
+      ai.sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey);
+      ai.session = (await ai.sb.auth.getSession()).data.session;
+      ai.sb.auth.onAuthStateChange((_event, session) => { ai.session = session; refreshQuota(); });
+    } catch (e) { ai.sb = null; } // 로그인 도구를 못 받아도 나머지 화면은 그대로
+  }
+  ai.ready = true;
+  refreshQuota();
+}
+async function signIn() {
+  if (!ai.sb) return;
+  await ai.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/tamra` } });
+}
+// 오늘 남은 무료 횟수. 내 키를 쓰면 차감하지 않으니 묻지 않습니다.
+async function refreshQuota() {
+  ai.quota = null;
+  if (ai.session && !userKey()) {
+    try {
+      const res = await fetch(`${await getApiBase()}/tamra/ai-quota`, { headers: P.aiHeaders({ token: ai.session.access_token }) });
+      ai.quota = res.ok ? await res.json() : null;
+    } catch (e) { ai.quota = null; }
+  }
+  renderAiBars();
+}
+// 봇 확인 토큰은 한 번 쓰면 끝이라 AI 를 부를 때마다 새로 받습니다. 사이트 키가 없으면(로컬 개발) 빈 값.
+async function botToken() {
+  const c = await getConfig();
+  if (!c.turnstileSiteKey) return "";
+  try {
+    if (!window.turnstile) await loadScript(TURNSTILE_JS);
+    return await new Promise((resolve) => {
+      let timer = null;
+      const done = (token) => {
+        clearTimeout(timer);
+        if (ai.widget !== null) { window.turnstile.remove(ai.widget); ai.widget = null; }
+        resolve(token || "");
+      };
+      timer = setTimeout(() => done(""), 30000); // 30초 안에 확인하지 못하면 빈 값(서버가 403 으로 안내)
+      ai.widget = window.turnstile.render("#botBox", {
+        sitekey: c.turnstileSiteKey, appearance: "interaction-only", language: lang === "zh-TW" ? "zh-tw" : lang,
+        callback: done, "error-callback": () => done(""),
+      });
+    });
+  } catch (e) { return ""; }
+}
+// AI 를 부르는 두 곳(신탁 · 메뉴판)이 함께 쓰는 문. 던지지 않고 { status, json, errorKey, wait } 를 돌려줍니다.
+async function aiFetch(path, body) {
+  const session = ai.sb ? (await ai.sb.auth.getSession()).data.session : null; // 만료가 가까우면 새 토큰으로 바뀜
+  ai.session = session;
+  if (!session) { renderAiBars(); return { status: 401, json: null, errorKey: "aiLogin", wait: 0 }; }
+  const headers = P.aiHeaders({ token: session.access_token, userKey: userKey(), botToken: await botToken() });
+  let status = 0, json = null;
+  try {
+    const res = await fetch(`${await getApiBase()}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+    status = res.status;
+    json = await res.json().catch(() => null);
+  } catch (e) { status = 0; } // 서버가 꺼졌거나 네트워크 오류 — 화면은 멈추지 않음
+  refreshQuota(); // 성공했으면 1회 줄었는지 다시 받음
+  return { status, json, errorKey: P.aiErrorKey(status, json && json.code), wait: P.waitSeconds(json) };
+}
+// 막혔을 때 문구 + 다음 행동(로그인 단추 · 내 키 설정 링크)
+function aiNoticeHtml(key, wait) {
+  const text = key === "aiSlowDown" ? t(key)(wait) : t(key);
+  const action = key === "aiLogin" && ai.sb ? `<button type="button" class="mini" data-ai-login>${esc(t("aiLoginBtn"))}</button>`
+    : key === "aiQuotaOut" ? `<a href="/settings#ai-key">🔑 ${esc(t("aiUseOwnKey"))} →</a>` : "";
+  return `<span class="ai-note"><span>${esc(key === "aiLogin" && !ai.sb ? t("aiLoginOff") : text)}</span>${action}</span>`;
+}
+function renderAiBars() {
+  const v = P.quotaView(ai.quota, { loggedIn: Boolean(ai.session), hasUserKey: Boolean(userKey()) });
+  let html = "";
+  if (!ai.ready) html = "";
+  else if (v.kind === "login") html = ai.sb ? `🔒 ${esc(t("aiNeedLogin"))} <button type="button" class="mini" data-ai-login>${esc(t("aiLoginBtn"))}</button>` : `🔒 ${esc(t("aiLoginOff"))}`;
+  else if (v.kind === "own") html = `🔑 ${esc(t("aiOwnKey"))}`;
+  else if (v.kind === "free") html = `✨ ${esc(t("aiFree")(v.remaining, v.limit))}`;
+  else if (v.kind === "out") html = `⏳ ${esc(t("aiFreeOut"))} <a href="/settings#ai-key">${esc(t("aiUseOwnKey"))} →</a>`;
+  document.querySelectorAll("[data-ai-bar]").forEach((el) => { el.innerHTML = html; el.hidden = !html; });
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-ai-login]")) signIn(); });
+// 설정 화면에서 키를 넣고 돌아오면 한 줄을 다시 그림
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ai.ready) refreshQuota(); });
+window.addEventListener("pageshow", (e) => { if (e.persisted && ai.ready) refreshQuota(); });
 async function fetchItems(query) {
   const res = await fetch(`${await getApiBase()}/tamra/items?${query}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -1658,20 +1802,12 @@ async function decodeMenuPhoto(file) {
   renderMenuScan();
   let body = null;
   try { body = P.menuDecodeRequest(await shrinkPhoto(file)); } catch (e) { body = null; }
-  let status = 0, json = null;
-  if (body) {
-    try {
-      const res = await fetch(`${await getApiBase()}/tamra/menu-decode`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-      });
-      status = res.status;
-      json = await res.json().catch(() => null);
-    } catch (e) { status = 0; } // 서버가 꺼졌거나 네트워크 오류 — 화면은 멈추지 않음
-  }
+  let status = 0, json = null, wait = 0;
+  if (body) ({ status, json, wait } = await aiFetch("/tamra/menu-decode", body));
   if (seq !== menuScan.seq) return;
   if (!body) Object.assign(menuScan, { status: "error", errorKey: "scanBadPhoto" });
   else if (status === 200 && json && Array.isArray(json.items)) Object.assign(menuScan, { status: "done", items: json.items, kind: json.kind, mode: json.mode === "mock" ? "mock" : "ai" });
-  else Object.assign(menuScan, { status: "error", errorKey: P.menuErrorKey(status) });
+  else Object.assign(menuScan, { status: "error", errorKey: P.menuErrorKey(status, json && json.code), wait });
   renderMenuScan();
 }
 function renderMenuScan() {
@@ -1679,7 +1815,10 @@ function renderMenuScan() {
   const box = $("#menuResult");
   if (menuScan.status === "idle") { box.innerHTML = ""; return; }
   if (menuScan.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("scanLoading"))}</p>`; return; }
-  if (menuScan.status === "error") { box.innerHTML = `<div class="state error" style="margin:0"><span>${esc(t(menuScan.errorKey))}</span></div>`; return; }
+  if (menuScan.status === "error") {
+    const msg = menuScan.errorKey.startsWith("ai") ? aiNoticeHtml(menuScan.errorKey, menuScan.wait) : `<span>${esc(t(menuScan.errorKey))}</span>`;
+    box.innerHTML = `<div class="state error" style="margin:0">${msg}</div>`; return;
+  }
   const food = menuScan.kind === "food";
   const price = (x) => (x.price ? `<span class="price">${esc(x.price)}</span>` : "");
   const raw = (x) => `<small>${esc(food ? t("scanGuess") : t("scanOriginal"))}: <span lang="ko">${esc(x.original)}</span></small>`;
@@ -1722,9 +1861,10 @@ $("#menuPhoto").addEventListener("change", (e) => {
   if (file) decodeMenuPhoto(file);
 });
 
-function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); }
+function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
 loadArchive();
+initAuth();
 updateCurrentNav();
 </script>
 </body>

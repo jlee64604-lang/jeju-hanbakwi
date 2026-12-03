@@ -92,14 +92,14 @@
   }
 
   // ───────── AI 신탁 플래너(POST /tamra/oracle) 요청 만들기 ─────────
-  const NOTE_MAX = 200; // 서버가 받는 자유 입력 길이
+  const NOTE_MAX = 500; // 서버가 받는 자유 입력 길이(api: MAX_CHAT_CHARS)
 
   /** 화면 언어 → 서버 언어(ko · en · zh). */
   function apiLang(lang) {
     return lang === "zh-TW" ? "zh" : lang === "en" ? "en" : "ko";
   }
 
-  /** 자유 입력을 한 줄로 다듬고 200자로 자릅니다. */
+  /** 자유 입력을 한 줄로 다듬고 500자로 자릅니다. */
   function cleanNote(note) {
     return String(note || "").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
   }
@@ -144,8 +144,11 @@
     return m ? { image: m[1], media_type: "image/jpeg" } : null;
   }
 
-  /** 서버의 응답 코드 → 화면에 보일 문구 이름. 0 은 서버에 닿지 못함(꺼짐 · 네트워크). */
-  function menuErrorKey(status) {
+  /** 서버의 응답 코드 → 화면에 보일 문구 이름. 0 은 서버에 닿지 못함(꺼짐 · 네트워크).
+   *  로그인 · 횟수 · 봇 확인으로 막힌 것은 aiErrorKey 가 먼저 고릅니다. */
+  function menuErrorKey(status, code) {
+    const blocked = aiErrorKey(status, code);
+    if (blocked) return blocked;
     if (status === 422) return "scanRetake";   // 메뉴판을 다시 찍어 주세요 (못 읽음 · 사진이 아님)
     if (status === 413) return "scanTooLarge";
     if (status === 503) return "scanNotReady"; // 서버에 AI 키가 없음
@@ -176,9 +179,56 @@
     return items.map((x, i) => (i === index ? { ...x, status: "unknown", menu: null, candidates: [] } : x));
   }
 
+  // ───────── AI 이용 규칙: 로그인 · 봇 확인 · 하루 무료 횟수 · 개인 키 (docs/api.md "AI 공통 규칙") ─────────
+  const AI_KEY_STORAGE = "jeju-hanbakwi:ai-key"; // 설정 화면(web/src/lib/aiKey.ts)이 쓰는 이름과 같아야 함
+
+  /** 설정 화면에서 넣은 내 Gemini 키를 읽습니다(이 탭 → 이 기기 순서). 없거나 모양이 틀리면 null. */
+  function readUserKey(session, local) {
+    for (const store of [session, local]) {
+      try {
+        const value = store && store.getItem(AI_KEY_STORAGE);
+        if (value && /^[A-Za-z0-9_.-]{20,200}$/.test(value)) return value;
+      } catch { /* 저장소를 쓸 수 없는 창(사생활 보호 등) */ }
+    }
+    return null;
+  }
+
+  /** AI 요청 헤더. 로그인 토큰 · 개인 키 · 봇 확인 토큰은 있을 때만 붙입니다. */
+  function aiHeaders({ token, userKey, botToken } = {}) {
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (userKey) headers["X-Gemini-Key"] = userKey;
+    if (botToken) headers["X-Turnstile-Token"] = botToken;
+    return headers;
+  }
+
+  /** 막힌 까닭(응답 코드 + 서버의 code) → 화면 문구 이름. AI 규칙 때문이 아니면 null. */
+  function aiErrorKey(status, code) {
+    if (status === 401) return "aiLogin";
+    if (status === 429) return code === "quota_exhausted" ? "aiQuotaOut" : "aiSlowDown";
+    if (status === 403) return code === "bot_check_failed" ? "aiBotCheck" : "aiBlocked";
+    return null;
+  }
+
+  /** "n초 뒤에 다시" 의 n. 서버가 주는 retry_after(초)를 쓰고, 없으면 60초. */
+  function waitSeconds(body) {
+    const n = Math.ceil(Number(body && body.retry_after));
+    return Number.isFinite(n) && n > 0 ? n : 60;
+  }
+
+  /** AI 버튼 옆 한 줄의 모양. login: 로그인 필요 · own: 내 키로 이용 중 · free: 무료 n/5 남음 · out: 다 씀 · unknown: 아직 모름. */
+  function quotaView(quota, { loggedIn, hasUserKey }) {
+    if (!loggedIn) return { kind: "login" };
+    if (hasUserKey) return { kind: "own" };
+    if (!quota || typeof quota.remaining !== "number" || typeof quota.limit !== "number") return { kind: "unknown" };
+    const remaining = Math.max(0, quota.remaining);
+    return { kind: remaining > 0 ? "free" : "out", remaining, limit: quota.limit };
+  }
+
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
+    AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

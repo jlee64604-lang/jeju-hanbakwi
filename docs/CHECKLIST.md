@@ -753,3 +753,22 @@ step-2/api 의 층 나누기(routers → services → repo.py, 테스트는 test
 | 자동 테스트 | ✅ vitest 181건(새 4건: 결과별 개수 · 후보 고르기 · 없는 후보 · 아니에요), lint · tsc · build 통과 |
 | 로컬 화면 | ✅ 3001 화면 + 8001 가상 모드 서버(② 코드): 메뉴판(✅ 3 · 🤔 1 · ❌ 1) → 음식(🤔 → 고기국수 고르면 ✅, 라벨 "사진 속 음식 추측") → 관계없음("메뉴판을 다시 찍어 주세요"), 후보 · 아니에요 버튼 |
 | ⏳ 확인 못 한 것 | 진짜 Gemini(키 없음), 앱 화면(④) |
+
+## AI 이용 규칙 — 웹 화면: 로그인 · 남은 횟수 · 내 키 · 막혔을 때 안내 (2026-12-03)
+
+서버(`claude/tamra-api` 의 AI 공통 규칙: 로그인 · 하루 무료 5회 · 분당 제한 · Turnstile · 출처 확인)에 맞춰 웹을 고칩니다(브랜치 `claude/tamra-web`).
+
+| 무엇 | 내용 |
+|---|---|
+| 설정 화면 `/settings#ai-key` | "내 Gemini API 키 입력" — 안내 문구(지정 문장 그대로) · Google AI Studio 링크 · "이 기기에 기억하기"(끄면 sessionStorage, 켜면 localStorage) · 저장하면 바로 확인 · 앞 4자만 보이기 · "키 삭제"(두 곳 모두 지움) |
+| TAMRA 로그인 | 본 사이트와 같은 Supabase 구글 로그인(CDN supabase-js 2.119.2). AI 버튼만 로그인 필요, 나머지는 그대로 |
+| AI 버튼 옆 한 줄 | 🔒 로그인 안내 + "구글로 로그인" · ✨ "무료 이용 2/5회 남음"(`GET /tamra/ai-quota`) · 🔑 "내 API 키로 이용 중" · ⏳ 다 씀 + "내 Gemini API 키로 계속 이용하기" 링크 |
+| 요청 헤더 | `Authorization`(로그인) · `X-Turnstile-Token`(부를 때마다 새로) · `X-Gemini-Key`(저장한 키가 있을 때만) |
+| 막혔을 때 | 401 로그인 안내 · 429 quota_exhausted → 설정 링크 · 429 rate_limited → "n초 뒤에" + 다시 시도 · 403 봇 확인 → 다시 시도 |
+| 글자 수 | 자유 입력 500자(`NOTE_MAX`, textarea maxlength) |
+| 개인정보 안내 | TAMRA 바닥글(세 언어) · 본 사이트 바닥글(`brand.ts` 의 `PRIVACY_NOTICE`) |
+| 설정 전달 | `/tamra/config.json` 에 `supabaseUrl` · `supabaseAnonKey` · `turnstileSiteKey`(모두 공개 값). 새 변수 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` 를 `.env.local.example` 에 이름만 추가 |
+| 계산 | `planner.js` 의 `readUserKey` · `aiHeaders` · `aiErrorKey` · `waitSeconds` · `quotaView`, `aiKey.ts` 의 `saveKey(remember)` · `clearKey` · `isRemembered` |
+| 자동 테스트 | ✅ vitest 190건(planner 새 6건, aiKey 12건), lint · tsc · build 통과 |
+| 로컬 화면 | ✅ 3001 + 8001 서버: 로그인 설정 없음 안내 · 바닥글 · 500자. 로그인 상태를 화면 안에서 흉내 내어 한 줄 4가지(로그인 안내 · 2/5 남음 · 다 씀 · 내 키) 확인. 가짜 토큰으로 8001 에 보내 **진짜 401 → 로그인 안내** 확인. 429(횟수 · 분당) · 403(봇) 답을 흉내 내어 안내 문구 · 설정 링크 · 다시 시도 확인. 내 키가 있을 때만 `X-Gemini-Key` 가 붙는 것 확인. 설정 화면에서 시험용 모양 값 저장(기억하기 → localStorage 만) → `TEST••••••••` → 자동 확인 "쓸 수 없는 키" → 키 삭제(두 곳 모두 비움) |
+| ⏳ 확인 못 한 것 | 진짜 구글 로그인 · 진짜 Turnstile · 진짜 Gemini(로컬 웹에 Supabase 설정 · 사이트 키 · Gemini 키가 없음) → 배포 뒤 "새 계정 3회 → 4회째 차단 → 내 키 → 로그아웃 차단" 순서로 확인. 앱 화면(나중 단계) |

@@ -27,11 +27,18 @@ type Planner = {
   PHOTO_MAX_SIDE: number;
   fitSize: (width: number, height: number, max?: number) => { width: number; height: number };
   menuDecodeRequest: (dataUrl: string) => { image: string; media_type: string } | null;
-  menuErrorKey: (status: number) => string;
+  menuErrorKey: (status: number, code?: string) => string;
   scanCounts: (items: ScanLine[]) => { matched: number; confirm: number; unknown: number };
   chooseCandidate: (items: ScanLine[], index: number, menuId: string) => ScanLine[];
   rejectCandidates: (items: ScanLine[], index: number) => ScanLine[];
+  AI_KEY_STORAGE: string;
+  readUserKey: (session: FakeStore | null, local: FakeStore | null) => string | null;
+  aiHeaders: (parts?: { token?: string | null; userKey?: string | null; botToken?: string | null }) => Record<string, string>;
+  aiErrorKey: (status: number, code?: string) => string | null;
+  waitSeconds: (body: unknown) => number;
+  quotaView: (quota: unknown, who: { loggedIn: boolean; hasUserKey: boolean }) => { kind: string; remaining?: number; limit?: number };
 };
+type FakeStore = { getItem: (name: string) => string | null };
 type ScanMenu = { id: string };
 type ScanLine = { original: string; status: string; menu: ScanMenu | null; candidates: ScanMenu[]; chosen?: boolean };
 
@@ -133,9 +140,9 @@ describe("AI 신탁 플래너 요청 만들기", () => {
   it("화면 언어를 서버 언어로", () => {
     expect([P.apiLang("ko"), P.apiLang("zh-TW"), P.apiLang("en"), P.apiLang("xx")]).toEqual(["ko", "zh", "en", "ko"]);
   });
-  it("자유 입력은 한 줄로 다듬고 200자까지", () => {
+  it("자유 입력은 한 줄로 다듬고 500자까지", () => {
     expect(P.cleanNote("  운전 못 해요\n\n 비 오는 날 ")).toBe("운전 못 해요 비 오는 날");
-    expect(P.cleanNote("가".repeat(250))).toHaveLength(200);
+    expect(P.cleanNote("가".repeat(600))).toHaveLength(500);
   });
   it("예시 칩은 끝에 쉼표로 붙이고, 이미 있으면 그대로", () => {
     expect(P.addNoteChip("", "부모님과")).toBe("부모님과");
@@ -192,6 +199,51 @@ describe("메뉴판 사진 읽기", () => {
     expect(P.menuErrorKey(502)).toBe("scanAiDown");
     expect(P.menuErrorKey(0)).toBe("scanOffline");
     expect(P.menuErrorKey(500)).toBe("scanOffline");
+  });
+  it("로그인 · 횟수 · 봇 확인으로 막힌 것은 AI 안내 문구가 먼저", () => {
+    expect(P.menuErrorKey(401)).toBe("aiLogin");
+    expect(P.menuErrorKey(429, "quota_exhausted")).toBe("aiQuotaOut");
+    expect(P.menuErrorKey(429, "rate_limited")).toBe("aiSlowDown");
+    expect(P.menuErrorKey(403, "bot_check_failed")).toBe("aiBotCheck");
+  });
+});
+
+describe("AI 이용 규칙(로그인 · 봇 확인 · 무료 횟수 · 개인 키)", () => {
+  const store = (value: string | null): FakeStore => ({ getItem: (name) => (name === P.AI_KEY_STORAGE ? value : null) });
+  const KEY = "AIza" + "x".repeat(30);
+
+  it("설정 화면과 같은 이름으로 키를 읽는다(이 탭 → 이 기기)", () => {
+    expect(P.AI_KEY_STORAGE).toBe("jeju-hanbakwi:ai-key");
+    expect(P.readUserKey(store(KEY), store(null))).toBe(KEY);
+    expect(P.readUserKey(store(null), store(KEY))).toBe(KEY);
+    expect(P.readUserKey(store("짧은 키"), store(null))).toBeNull();
+    expect(P.readUserKey(null, { getItem: () => { throw new Error("막힘"); } })).toBeNull();
+  });
+  it("헤더는 있는 것만 붙인다", () => {
+    expect(P.aiHeaders()).toEqual({ "Content-Type": "application/json" });
+    expect(P.aiHeaders({ token: "t", userKey: KEY, botToken: "b" })).toEqual({
+      "Content-Type": "application/json", Authorization: "Bearer t", "X-Gemini-Key": KEY, "X-Turnstile-Token": "b",
+    });
+    expect(P.aiHeaders({ token: "t", userKey: null, botToken: "" })).not.toHaveProperty("X-Gemini-Key");
+  });
+  it("막힌 까닭 → 문구 이름, AI 규칙과 상관없으면 null", () => {
+    expect(P.aiErrorKey(403, "bad_origin")).toBe("aiBlocked");
+    expect(P.aiErrorKey(429)).toBe("aiSlowDown");
+    expect(P.aiErrorKey(502)).toBeNull();
+    expect(P.aiErrorKey(200)).toBeNull();
+  });
+  it("기다릴 초는 retry_after, 없으면 60", () => {
+    expect(P.waitSeconds({ retry_after: 42.2 })).toBe(43);
+    expect(P.waitSeconds(null)).toBe(60);
+    expect(P.waitSeconds({ retry_after: "x" })).toBe(60);
+  });
+  it("남은 횟수 한 줄: 로그인 필요 · 내 키 · 무료 n/5 · 다 씀", () => {
+    const q = { limit: 5, used: 3, remaining: 2 };
+    expect(P.quotaView(q, { loggedIn: false, hasUserKey: true })).toEqual({ kind: "login" });
+    expect(P.quotaView(q, { loggedIn: true, hasUserKey: true })).toEqual({ kind: "own" });
+    expect(P.quotaView(q, { loggedIn: true, hasUserKey: false })).toEqual({ kind: "free", remaining: 2, limit: 5 });
+    expect(P.quotaView({ limit: 5, remaining: 0 }, { loggedIn: true, hasUserKey: false })).toEqual({ kind: "out", remaining: 0, limit: 5 });
+    expect(P.quotaView(null, { loggedIn: true, hasUserKey: false })).toEqual({ kind: "unknown" });
   });
 });
 
