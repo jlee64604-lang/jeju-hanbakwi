@@ -322,3 +322,12 @@ List<DialectEntry> filterDialect(List<DialectEntry> items, String group, String 
         i,
   ];
 }
+
+// ── 여행 제주어: 분류 · 거르기 (웹 planner.js 의 travelCategories · filterTravel 과 같은 규칙) ──
+
+/// 분류를 처음 나온 순서대로 한 번씩.
+List<String> travelCategories(List<TravelPhrase> items) => {for (final i in items) i.category}.toList();
+
+/// 분류(빈 값이면 전체)로 거릅니다.
+List<TravelPhrase> filterTravel(List<TravelPhrase> items, String category) =>
+    [for (final i in items) if (category.isEmpty || i.category == category) i];

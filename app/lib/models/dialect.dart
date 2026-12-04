@@ -52,3 +52,52 @@ class DialectList {
         items: [for (final e in j['items'] as List) DialectEntry.fromJson(e as Map<String, dynamic>)],
       );
 }
+
+/// 여행 중 써 보기 좋은 제주어(GET /tamra/dialect/travel). 서버가 출처로 확인한 것만 내보냅니다.
+class TravelPhrase {
+  const TravelPhrase({
+    required this.id,
+    required this.kind,
+    required this.category,
+    required this.jeju,
+    required this.standard,
+    required this.situation,
+    required this.en,
+    required this.zh,
+    this.sources = const [],
+  });
+  final String id;
+  final String kind; // sentence · word
+  final String category;
+  final String jeju;
+  final String standard;
+  final String situation; // 언제 쓰는지(한국어)
+  final String en;
+  final String zh; // 번체 중국어
+  final List<DialectSource> sources;
+
+  factory TravelPhrase.fromJson(Map<String, dynamic> j) => TravelPhrase(
+        id: j['id'] as String,
+        kind: (j['kind'] ?? 'word') as String,
+        category: (j['category'] ?? '') as String,
+        jeju: j['jeju'] as String,
+        standard: (j['standard'] ?? '') as String,
+        situation: (j['situation'] ?? '') as String,
+        en: (j['en'] ?? '') as String,
+        zh: (j['zh'] ?? '') as String,
+        sources: [for (final s in (j['sources'] as List? ?? const [])) DialectSource.fromJson(s as Map<String, dynamic>)],
+      );
+}
+
+class TravelList {
+  const TravelList({required this.notice, required this.checked, required this.items});
+  final String notice;
+  final String checked;
+  final List<TravelPhrase> items;
+
+  factory TravelList.fromJson(Map<String, dynamic> j) => TravelList(
+        notice: (j['notice'] ?? '') as String,
+        checked: (j['checked'] ?? '') as String,
+        items: [for (final e in j['items'] as List) TravelPhrase.fromJson(e as Map<String, dynamic>)],
+      );
+}

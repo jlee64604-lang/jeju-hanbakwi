@@ -54,6 +54,7 @@ Future<void> scrollTo(WidgetTester tester, Finder target) async {
 
 void main() {
   dialectScreenTests();
+  travelScreenTests();
   testWidgets('첫 칸: 제목과 브랜드 철학, 신탁 버튼을 누르면 신탁 칸으로', (tester) async {
     await pumpTamra(tester, FakeApi());
     expect(find.text('TAMRA JEJU'), findsOneWidget);
@@ -589,5 +590,37 @@ void dialectScreenTests() {
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
     expect(find.text('올레'), findsOneWidget);
+  });
+}
+
+void travelScreenTests() {
+  testWidgets('여행 제주어: 단추를 누르면 팝업, 분류로 거르고 출처 링크가 보인다', (tester) async {
+    final api = FakeApi();
+    await pumpTamra(tester, api);
+    await openTab(tester, '제주어 사전');
+    await tester.tap(find.text('🧳 여행 제주어'));
+    await tester.pumpAndSettle();
+    expect(find.text('혼저 옵서'), findsOneWidget);
+    expect(find.text('어서 오십시오'), findsOneWidget);
+    expect(find.text('제주도청 생활제주어 ↗'), findsOneWidget);
+    expect(api.travelCalls, 1);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '식당·음식'));
+    await tester.pumpAndSettle();
+    expect(find.text('혼저 옵서'), findsNothing);
+    expect(find.text('솔문 독새기 호나 줍서'), findsOneWidget);
+  });
+
+  testWidgets('여행 제주어: 서버가 꺼지면 오류와 다시 시도', (tester) async {
+    final api = FakeApi()..failTravel = true;
+    await pumpTamra(tester, api);
+    await openTab(tester, '제주어 사전');
+    await tester.tap(find.text('🧳 여행 제주어'));
+    await tester.pumpAndSettle();
+    expect(find.text('서버에 연결할 수 없어요.'), findsWidgets);
+    api.failTravel = false;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('혼저 옵서'), findsOneWidget);
   });
 }

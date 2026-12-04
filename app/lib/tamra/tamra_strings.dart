@@ -150,7 +150,7 @@ abstract class TamraStrings {
   Map<String, String> get brewFacts; // tour · tasting · buy
   String get catMaker;
   Map<String, String> get subCats; // '' · spirit · winery · brewery
-  Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license
+  Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license · travelBtn · travelTitle · travelLead · travelAll · travelWhen
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
   String get sampleHead;
@@ -653,6 +653,11 @@ class _Ko extends TamraStrings {
     'std': '뜻',
     'src': '출처',
     'also': '다른 표기',
+    'travelBtn': '🧳 여행 제주어',
+    'travelTitle': '여행 제주어',
+    'travelLead': '관광지 · 식당 · 길에서 써 보기 좋은 말이에요. 카드마다 출처 링크가 있어요.',
+    'travelAll': '전체',
+    'travelWhen': '쓰는 때',
     'license': "설명은 출처 내용을 우리 말로 풀어 쓴 것이고, 영어 문장은 우리가 옮겼어요. 제주특별자치도 자료는 공공누리 '출처표시' 조건을 따라요.",
   };
 
@@ -1249,6 +1254,11 @@ class _ZhTw extends TamraStrings {
     'std': '詞義',
     'src': '出處',
     'also': '其他寫法',
+    'travelBtn': '🧳 旅遊濟州語',
+    'travelTitle': '旅遊濟州語',
+    'travelLead': '在景點、餐廳、問路時很適合試著說的話。每張卡片附出處連結。',
+    'travelAll': '全部',
+    'travelWhen': '使用時機',
     'license': '解說為依出處內容以我們的話重新撰寫，英文為我們自行翻譯。濟州特別自治道資料依公共 Nuri「標示出處」條件使用。',
   };
 
@@ -1907,6 +1917,11 @@ class _En extends TamraStrings {
     'std': 'Meaning',
     'src': 'Source',
     'also': 'Also written',
+    'travelBtn': '🧳 Jeju for travelers',
+    'travelTitle': 'Jeju for travelers',
+    'travelLead': 'Handy words and phrases for sights, meals and asking the way. Every card links its source.',
+    'travelAll': 'All',
+    'travelWhen': 'When to use',
     'license': 'Explanations are our own wording of the sources, and the English lines are our translations. Jeju Province materials follow the KOGL ‘attribution’ condition.',
   };
 

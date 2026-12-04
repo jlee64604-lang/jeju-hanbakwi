@@ -16,6 +16,7 @@ TamraSaved saved(String id, String ko, {TamraLocation? location, String category
 
 void main() {
   dialectTests();
+  travelTests();
   group('조사와 카드 문장', () {
     test('받침에 따라 로/으로', () {
       expect(ro('성산일출봉'), '으로');
@@ -343,6 +344,20 @@ void dialectTests() {
       expect(filterDialect(items, '', ' 숨비질 ').map((i) => i.word), ['숨비소리']); // 다른 표기 · 앞뒤 공백
       expect(filterDialect(items, '', 'SWEET').map((i) => i.word), ['감저']); // 영어 · 대소문자 무시
       expect(filterDialect(items, '음식', '올레'), isEmpty);
+    });
+  });
+}
+
+void travelTests() {
+  group('여행 제주어', () {
+    final items = TravelList.fromJson(travelJson()).items;
+    test('분류는 처음 나온 순서대로 한 번씩만', () {
+      expect(travelCategories(items), ['인사', '식당·음식']);
+    });
+    test('분류를 고르면 그것만, 비우면 전체', () {
+      expect(filterTravel(items, '인사').map((i) => i.jeju), ['혼저 옵서', '안녕 하우꽈?']);
+      expect(filterTravel(items, '').length, 3);
+      expect(filterTravel(items, '없는분류'), isEmpty);
     });
   });
 }

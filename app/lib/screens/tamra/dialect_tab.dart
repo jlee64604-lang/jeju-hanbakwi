@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/tamra_dialect_controller.dart';
+import '../../controllers/tamra_travel_controller.dart';
 import '../../models/dialect.dart';
 import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
 import 'tamra_widgets.dart';
+import 'travel_sheet.dart';
 
 /// 제주어 사전 탭: 검색 + 분류 칩 + 카드(제주어 · 뜻 · 설명 · 출처 링크). 웹 "제주어 사전"과 같은 자료입니다.
 class DialectTab extends StatelessWidget {
-  const DialectTab({super.key, required this.s, required this.lang, required this.dialect});
+  const DialectTab({super.key, required this.s, required this.lang, required this.dialect, required this.travel});
   final TamraStrings s;
   final TamraLang lang;
   final TamraDialectController dialect;
+  final TamraTravelController travel;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +30,11 @@ class DialectTab extends StatelessWidget {
             Text(t['title']!, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             Text(t['lead']!, style: const TextStyle(color: TamraColors.muted, height: 1.5)),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton(onPressed: () => showTravelSheet(context, travel: travel, s: s, lang: lang), child: Text(t['travelBtn']!)),
+            ),
             const SizedBox(height: 12),
             TextField(
               onChanged: dialect.setQuery,

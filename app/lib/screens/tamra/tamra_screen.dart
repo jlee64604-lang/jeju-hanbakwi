@@ -7,6 +7,7 @@ import '../../controllers/tamra_controller.dart';
 import '../../controllers/tamra_dialect_controller.dart';
 import '../../controllers/tamra_menu_scan_controller.dart';
 import '../../controllers/tamra_oracle_controller.dart';
+import '../../controllers/tamra_travel_controller.dart';
 import '../../tamra/photo_picker.dart';
 import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_storage.dart';
@@ -42,6 +43,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
   late final TamraController _c = TamraController(storage: widget.storage ?? DeviceTamraStorage());
   TamraArchiveController? _archive;
   TamraDialectController? _dialect;
+  TamraTravelController? _travel;
 
   // AI 신탁 플래너 결과: 퀴즈로 짠 것(신탁 탭)과 담은 것으로 짠 것(내 탐라 리스트)을 따로 둡니다.
   TamraOracleController? _quizPlan;
@@ -70,6 +72,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
       _archive!.load();
       _archive!.loadBreweries();
       _dialect = TamraDialectController(api: api)..load();
+      _travel = TamraTravelController(api: api);
       _quota = AiQuotaController(api: api, auth: scope.auth, aiKey: scope.aiKey)..refresh();
       // 신탁을 받을 때마다(성공이면 1회 줄었을 수 있음) 남은 횟수를 다시 받습니다.
       _quizPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
@@ -84,6 +87,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
     _c.dispose();
     _archive?.dispose();
     _dialect?.dispose();
+    _travel?.dispose();
     _quizPlan?.dispose();
     _listPlan?.dispose();
     _menuScan?.dispose();
@@ -135,7 +139,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
                       TourTab(c: _c),
                       DecoderTab(c: _c, scan: _menuScan!, quota: _quota!, pick: widget.photoPicker),
                       ArchiveTab(c: _c, archive: archive, goTab: _goTab),
-                      DialectTab(s: s, lang: _c.lang, dialect: _dialect!),
+                      DialectTab(s: s, lang: _c.lang, dialect: _dialect!, travel: _travel!),
                       PassportTab(c: _c),
                     ],
                   ),

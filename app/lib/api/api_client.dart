@@ -152,6 +152,10 @@ class ApiClient {
   Future<DialectList> getTamraDialect() async =>
       DialectList.fromJson(await _get('/tamra/dialect') as Map<String, dynamic>);
 
+  /// 여행 제주어 추천. 로그인 없이.
+  Future<TravelList> getTamraDialectTravel() async =>
+      TravelList.fromJson(await _get('/tamra/dialect/travel') as Map<String, dynamic>);
+
   // ---- TAMRA AI 기능 (로그인 필요 — docs/api.md 의 "AI 기능 공통 규칙") ----
 
   /// AI 신탁 플래너. body 는 tamra_planner.oracleRequest / listRequest 가 만든 것.

@@ -62,6 +62,16 @@ class FakeApi extends ApiClient {
   bool failDialect = false;
   int dialectCalls = 0;
 
+  bool failTravel = false;
+  int travelCalls = 0;
+
+  @override
+  Future<TravelList> getTamraDialectTravel() async {
+    travelCalls++;
+    if (failTravel) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return TravelList.fromJson(travelJson());
+  }
+
   @override
   Future<DialectList> getTamraDialect() async {
     dialectCalls++;
@@ -303,6 +313,18 @@ Map<String, dynamic> dialectJson() => {
         {'id': 'sumbi', 'word': '숨비소리', 'category': '바다·해녀', 'standard': '해녀의 숨 내쉬는 소리', 'explain': '물 위로 올라온 해녀가 참았던 숨을 내쉬는 소리입니다.', 'en': 'Sumbi-sori: a diver’s breath.', 'also': ['숨비질'], 'sources': [{'name': '대백과 숨비소리', 'url': 'https://example.com/sumbi'}]},
         {'id': 'tewak', 'word': '테왁', 'category': '바다·해녀', 'standard': '해녀의 부표', 'explain': '해녀가 바다에서 붙잡는 둥근 부표입니다.', 'en': 'Tewak: a float.', 'also': <String>[], 'sources': [{'name': '대백과 테왁', 'url': 'https://example.com/tewak'}]},
         {'id': 'gamjeo', 'word': '감저', 'category': '음식·농사', 'standard': '고구마', 'explain': '제주에서 고구마를 부르는 말입니다.', 'en': 'Gamjeo: sweet potato.', 'also': <String>[], 'sources': [{'name': '제주어사전 감저', 'url': 'https://example.com/gamjeo'}]},
+      ],
+    };
+
+/// 여행 제주어 응답 — 분류 두 가지(인사 · 식당·음식)에 세 항목.
+Map<String, dynamic> travelJson() => {
+      'notice': '여행 중 써 보기 좋은 제주어입니다.',
+      'checked': '2026-12-04',
+      'total': 3,
+      'items': [
+        {'id': 'honjeo', 'kind': 'sentence', 'category': '인사', 'jeju': '혼저 옵서', 'standard': '어서 오십시오', 'situation': '가게에서 맞이받을 때 듣는 환영 인사.', 'en': 'Welcome!', 'zh': '歡迎光臨', 'sources': [{'name': '제주도청 생활제주어', 'url': 'https://example.com/honjeo'}]},
+        {'id': 'annyeong', 'kind': 'sentence', 'category': '인사', 'jeju': '안녕 하우꽈?', 'standard': '안녕하십니까?', 'situation': '처음 만난 어르신께 건네는 기본 인사.', 'en': 'Hello, how are you?', 'zh': '您好', 'sources': [{'name': '제주도청 사투리 인사들', 'url': 'https://example.com/annyeong'}]},
+        {'id': 'dokssagi', 'kind': 'sentence', 'category': '식당·음식', 'jeju': '솔문 독새기 호나 줍서', 'standard': '삶은 달걀 하나 주십시오', 'situation': '식당에서 주문할 때.', 'en': 'One boiled egg, please.', 'zh': '請給我一顆水煮蛋', 'sources': [{'name': '제주도청 목록 2쪽', 'url': 'https://example.com/egg'}]},
       ],
     };
 
