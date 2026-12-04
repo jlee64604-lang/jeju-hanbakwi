@@ -86,6 +86,7 @@ class FakeApi extends ApiClient {
 
   /// 신탁 요청을 AI 규칙으로 막고 싶을 때(예: 429 quota_exhausted). null 이면 막지 않습니다.
   ApiException? oracleBlock;
+  Completer<void>? oracleGate; // 있으면 이것이 끝날 때까지 답을 미룸(받는 중 화면을 보려고)
 
   /// STEP 4 답(type · message · quick_replies 등)을 차례로 덧씌웁니다. 비면 규칙 신탁 모양 그대로.
   final List<Map<String, dynamic>> oracleExtras = [];
@@ -104,6 +105,7 @@ class FakeApi extends ApiClient {
   @override
   Future<TamraOracle> postTamraOracle(Map<String, dynamic> body) async {
     oracleCalls.add(body);
+    await oracleGate?.future;
     if (failOracle) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
     if (oracleBlock != null) throw oracleBlock!;
     final extra = oracleExtras.isEmpty ? const <String, dynamic>{} : oracleExtras.removeAt(0);
