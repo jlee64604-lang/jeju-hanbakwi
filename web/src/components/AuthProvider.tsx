@@ -4,7 +4,9 @@
 // 보여 주기만 하는 컴포넌트가 아니라 "기능이 본질"인 예외입니다(Supabase 호출은 로그인에만 씁니다).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { ConsentDialog } from "./ConsentDialog";
 import { useMe } from "@/hooks/useMe";
+import { CONSENT_KEY, hasConsented, makeRecord } from "@/lib/consent";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
 import type { Me } from "@/lib/types";
 
@@ -49,7 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const signInWithGoogle = useCallback(async (next: string = "/my") => {
+  // 개인정보 동의를 아직 안 받았으면 구글로 가기 전에 동의창을 먼저 띄웁니다. 값은 돌아올 경로.
+  const [consentNext, setConsentNext] = useState<string | null>(null);
+
+  const startGoogle = useCallback(async (next: string) => {
     const supabase = getSupabase();
     if (!supabase) return;
     await supabase.auth.signInWithOAuth({
@@ -57,6 +62,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       options: { redirectTo: window.location.origin + next },
     });
   }, []);
+
+  const signInWithGoogle = useCallback(
+    async (next: string = "/my") => {
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(CONSENT_KEY);
+      } catch {
+        // 사생활 보호 창에서는 저장소를 못 읽을 수 있음 → 동의를 못 확인했으니 묻습니다.
+      }
+      if (hasConsented(raw)) await startGoogle(next);
+      else setConsentNext(next);
+    },
+    [startGoogle],
+  );
+
+  const agreeAndContinue = useCallback(() => {
+    try {
+      localStorage.setItem(CONSENT_KEY, makeRecord());
+    } catch {
+      // 저장하지 못해도 이번 로그인은 진행합니다(다음에 다시 묻게 됨).
+    }
+    const next = consentNext;
+    setConsentNext(null);
+    if (next) void startGoogle(next);
+  }, [consentNext, startGoogle]);
+  const cancelConsent = useCallback(() => setConsentNext(null), []);
 
   const signOut = useCallback(async () => {
     const supabase = getSupabase();
@@ -87,7 +118,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loading, session, token, me, meLoading, meError, reloadMe, signInWithGoogle, signOut],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {consentNext !== null && <ConsentDialog onAgree={agreeAndContinue} onCancel={cancelConsent} />}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthState {

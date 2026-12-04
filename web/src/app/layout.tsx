@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Header } from "@/components/Header";
-import { BRAND, PRIVACY_NOTICE } from "@/lib/brand";
+import { BRAND, PRIVACY_LINK_TEXT, PRIVACY_NOTICE } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -28,6 +28,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* 개인정보 안내. pb-24 는 좁은 화면의 하단 탭에 가리지 않게 하는 여백 */}
           <footer className="mx-auto w-full max-w-6xl px-4 pb-24 text-xs text-muted md:pb-8">
             <p>{PRIVACY_NOTICE}</p>
+            <p className="mt-1">
+              <a href="/privacy" className="underline">
+                {PRIVACY_LINK_TEXT}
+              </a>
+            </p>
           </footer>
         </AuthProvider>
       </body>

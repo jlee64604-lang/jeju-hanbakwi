@@ -290,11 +290,31 @@
     return digits ? `tel:${digits}` : null;
   }
 
+  // 개인정보 동의 기록. src/lib/consent.ts 와 같은 키 · 같은 버전을 씁니다(한쪽에서 동의하면 다른 쪽에서 다시 묻지 않게).
+  // 값이 같은지는 src/lib/consent.test.ts 가 확인합니다. 방침 글을 고치면 두 곳의 버전을 함께 올리세요.
+  const CONSENT_KEY = "tamra-privacy-consent";
+  const CONSENT_VERSION = "2026-12-04";
+
+  /** 저장된 글(JSON)이 지금 방침 버전에 대한 동의인가. 비었거나 깨졌거나 옛 버전이면 false. */
+  function consentOk(raw) {
+    if (!raw) return false;
+    try {
+      const record = JSON.parse(raw);
+      return !!record && record.version === CONSENT_VERSION && typeof record.at === "string" && record.at.length > 0;
+    } catch { return false; }
+  }
+
+  /** 동의 기록 한 줄(JSON 글). 언제 · 어느 버전인지만 남기고 이름 · 이메일은 넣지 않습니다. */
+  function consentRecord(now) {
+    return JSON.stringify({ version: CONSENT_VERSION, at: (now || new Date()).toISOString() });
+  }
+
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
     factState, breweriesFor, archiveView, placeType, breweryMapUrl, telHref,
+    CONSENT_KEY, consentOk, consentRecord,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
