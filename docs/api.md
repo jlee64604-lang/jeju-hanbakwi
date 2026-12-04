@@ -121,6 +121,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/topics/local` | - | 전통주 · 제철 특산품 · 양조장 — `month` = 1~12 (탐라아라길 · 로컬상품) |
 | GET | `/tamra/items` | - | TAMRA JEJU 샘플 — 신화 · 전통주 · 향토음식 · 장소 (`category` · `course` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 샘플 한 건 (없으면 404) |
+| GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 7곳 — 투어 · 시음 · 구매 · 주변 (출처 포함) |
 | POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
 | GET | `/tamra/ai-quota` | 로그인 | 오늘 남은 무료 AI 이용 횟수(AI 신탁 · 메뉴판 읽기 합산) |
 
@@ -465,6 +466,29 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 ### GET /tamra/items/{id}
 
 위 `items` 의 한 건. 없는 id 면 404 `{ "detail": "TAMRA 항목을 찾을 수 없습니다." }`.
+
+### GET /tamra/breweries — 술길 양조장 (2026-12-04 추가)
+
+자료는 `api/data/tamra_breweries.json` 한 파일입니다(손으로 출처를 확인한 곳만). 로그인 없이 누구나 받습니다.
+
+```json
+{ "checked": "2026-12-04", "course_note": "…", "notice": "…방문 전 전화로 확인…19세…운전…", "total": 7,
+  "breweries": [ { "id": "saemju", "name": "제주샘주", "kind": "traditional", "area": "제주시 애월읍",
+    "address": "…", "tel": "064-799-4225", "status": "open", "course": "jacheongbi",
+    "highlight": { "name": "고소리술", "note": "…" }, "summary": "…",
+    "tour":    { "ok": true, "text": "…", "source": "https://…" },
+    "tasting": { "ok": true, "text": "…", "source": "https://…" },
+    "buy":     { "ok": null, "text": "…", "source": "https://…" },
+    "hours": "…", "nearby_spots": [ { "name": "…", "note": "…" } ], "nearby_food": [ … ],
+    "sources": [ { "label": "…", "url": "https://…" } ] } ] }
+```
+
+- `kind`: `traditional`(전통주) · `soju` · `beer` · `fruit`(과실주) · `wine`.
+- `course`: 지역을 보고 어울리는 신화 코스에 임의로 배치한 값(`seolmundae` · `yeongdeung` · `jacheongbi`). 날씨 칸은 없습니다 — 양조장은 어느 날씨에도 방문할 수 있어, 화면은 날씨 거르기와 관계없이 보여 줍니다.
+- `status`: `open`(운영 확인) · `check`(방문 전 확인 필요) · `private`(상시 개방 안 함).
+- `tour` · `tasting` · `buy` 의 `ok`: `true` 가능 · `false` 안 함 · `null` 확인 못 함(⏳). 확정한 칸(`true`/`false`)에는 늘 `source` 가 있습니다.
+- `highlight` 는 카드 썸네일에 크게 보이는 대표 상품입니다. 사진은 없습니다(상품 사진은 업체 허락이 필요).
+- 주변 음식점의 콜키지(술 반입)는 확인하지 못해 넣지 않았습니다.
 
 
 ### POST /tamra/oracle — AI 신탁 플래너 (2026-12-02 추가)
