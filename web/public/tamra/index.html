@@ -32,6 +32,11 @@
   --clear: #ffd257;       /* 날씨: 맑음 — 햇빛 노랑 */
   --wrong: #f08c86;
   --right: #f0a04b;
+  --k-traditional: #e6b762; /* 술길 종류 색: 전통주 금 · 소주 하늘 · 맥주 호박 · 과실주 감귤 · 와인 포도 */
+  --k-soju: #8fd8e6;
+  --k-beer: #f0a04b;
+  --k-fruit: #e57a43;
+  --k-wine: #c77dab;
   --paper: #fffaf0;       /* 기사님·직원에게 보여 줄 카드(밝아야 잘 읽힘) */
   --radius: 20px;
   --radius-sm: 14px;
@@ -276,6 +281,42 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .prize { margin: 16px 0 0; padding: 14px 18px; border-radius: var(--radius-sm); background: var(--grad); color: #1d1206; font-weight: 700; }
 .reset { margin-top: 12px; background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; }
 
+.sub-head { font-size: 17px; margin: 26px 0 4px; }
+.filters[hidden], .brew-block[hidden], .sub-head[hidden] { display: none; }
+/* 술 빚는 곳 — 아카이브 안 (서버 /tamra/breweries) — 사진 대신 대표 상품을 종류 색(--kc)으로 그린 썸네일 */
+.brew-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
+@media (max-width: 1000px) { .brew-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .brew-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .brew-grid { grid-template-columns: 1fr; } .b-thumb { aspect-ratio: 16 / 7; } .b-thumb .emoji { font-size: 34px; } }
+.b-card { overflow: hidden; display: flex; flex-direction: column; text-align: left; color: var(--ink); padding: 0; cursor: pointer; transition: transform .15s, border-color .15s; }
+.b-card:hover, .b-card:focus-visible { transform: translateY(-2px); border-color: var(--kc); }
+.b-thumb { aspect-ratio: 4 / 3; position: relative; display: grid; place-content: center; text-align: center; gap: 4px; padding: 12px;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--kc) 38%, transparent), transparent 62%), linear-gradient(160deg, var(--surface-2), var(--bg)); }
+.b-thumb .emoji { font-size: 44px; line-height: 1; }
+.b-thumb .prod { font-family: var(--display); font-size: 24px; font-weight: 700; color: var(--kc); }
+.b-thumb .kind { position: absolute; left: 10px; top: 10px; background: rgb(13 18 25 / .78); color: var(--kc); border-radius: var(--pill); padding: 3px 10px; font-size: 11.5px; font-weight: 700; }
+.b-status { position: absolute; right: 10px; top: 10px; border-radius: var(--pill); padding: 3px 9px; font-size: 11px; font-weight: 700; background: rgb(13 18 25 / .78); }
+.b-status.open { color: var(--light); } .b-status.check { color: var(--clear); } .b-status.private { color: var(--wrong); }
+.b-info { padding: 12px 14px 14px; display: grid; gap: 4px; }
+.b-info h3 { margin: 0; font-size: 16px; }
+.b-info small { color: var(--muted); font-size: 12px; }
+.b-marks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.b-mark { font-size: 11.5px; font-weight: 700; border-radius: var(--pill); padding: 2px 8px; border: 1px solid var(--line); color: var(--muted); }
+.b-mark.yes { color: var(--light); border-color: rgb(111 211 184 / .45); }
+.b-mark.no { color: var(--wrong); border-color: rgb(240 140 134 / .45); }
+.brew-modal { max-height: calc(100vh - 48px); overflow: auto; }
+.brew-modal .hl { color: var(--kc); font-weight: 700; margin: 2px 0 10px; }
+.brew-modal .facts { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+.brew-modal .facts li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13.5px; }
+.brew-modal .facts b { font-size: 12.5px; }
+.brew-modal .facts a { color: var(--muted); font-size: 11.5px; }
+.brew-modal h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.brew-modal .near { display: flex; flex-wrap: wrap; gap: 6px; }
+.brew-modal .near span { background: var(--surface-2); border-radius: var(--pill); padding: 4px 10px; font-size: 12.5px; }
+.brew-modal .near small { color: var(--muted); }
+.brew-modal .src { font-size: 11.5px; color: var(--muted); display: grid; gap: 2px; margin-top: 12px; }
+.brew-modal .src a { color: var(--muted); }
+
 /* 탐라 아카이브 (서버 /tamra/items 에서 받아 옴) */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .filter { border: 1px solid var(--line); background: var(--surface); border-radius: var(--pill); padding: 7px 14px; font-size: 13.5px; font-weight: 700; color: #c9d1dc; }
@@ -501,6 +542,13 @@ footer p { margin: 2px 0; }
       <div class="filters" id="archiveCourses" role="group"></div>
       <div class="filters weather" id="archiveWeather" role="group"></div>
       <p class="note" id="archiveNotice"></p>
+      <div class="brew-block" id="brewBlock" hidden>
+        <h3 class="sub-head" id="brewHead"></h3>
+        <p class="note" id="brewNotice"></p>
+        <div id="brewState" role="status" aria-live="polite"></div>
+        <div class="brew-grid" id="brewGrid"></div>
+      </div>
+      <h3 class="sub-head" id="sampleHead" hidden></h3>
       <div id="archiveState" role="status" aria-live="polite"></div>
       <div class="archive-grid" id="archiveGrid"></div>
     </div>
@@ -553,6 +601,9 @@ footer p { margin: 2px 0; }
 <div id="botBox"></div>
 
 <!-- 라스트 마일 길찾기 -->
+<dialog id="brewDialog" aria-labelledby="brewName">
+  <div class="modal brew-modal" id="brewBody"></div>
+</dialog>
 <dialog id="lmDialog" aria-labelledby="lmTitle">
   <div class="modal" id="lmBody"></div>
 </dialog>
@@ -579,7 +630,7 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-03c"></script>
+<script src="/tamra/planner.js?v=2026-12-04b"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -1112,6 +1163,38 @@ Object.assign(UI.en, {
 // ───────── 상태 ─────────
 // 언어 · 스탬프는 이 브라우저에만 기억합니다(저장이 막힌 환경에서도 화면은 그대로 돌아가게 try/catch).
 const LANGS = ["ko", "zh-TW", "en"];
+// 아카이브의 "술 빚는 곳" 문구 (세 언어). 양조장 자료 자체는 한국어입니다.
+Object.assign(UI.ko, {
+  catsPlace: { winery: "와이너리", brewery: "브루어리" },
+  brewHead: "🍶 술 빚는 곳 — 직접 확인한 실제 장소 · 카드를 누르면 투어 · 시음 · 구매", sampleHead: "📜 신화 · 술 · 음식 · 장소 샘플",
+  kinds: { traditional: "전통주", soju: "소주", beer: "맥주", fruit: "과실주", wine: "와인" },
+  brewStatus: { open: "운영 확인", check: "방문 전 확인", private: "상시 개방 안 함" },
+  facts: { tour: "투어", tasting: "시음", buy: "구매" }, factMark: { yes: "가능", no: "안 함", unknown: "확인 못 함" },
+  brewHours: "운영", brewCall: "전화", brewMap: "지도", brewNearSpots: "주변 관광지", brewNearFood: "주변 음식점",
+  brewCorkage: "콜키지(술 반입)는 확인하지 못했어요. 가게에 먼저 물어보세요.", brewSources: "출처", brewSource: "출처",
+  brewChecked: (d) => `확인한 날 ${d}`, brewKo: "",
+});
+Object.assign(UI["zh-TW"], {
+  catsPlace: { winery: "酒莊", brewery: "啤酒廠" },
+  brewHead: "🍶 釀酒的地方 — 實際確認過的地點・點選卡片看導覽・試飲・購買", sampleHead: "📜 神話・酒・料理・景點範例",
+  kinds: { traditional: "傳統酒", soju: "燒酒", beer: "啤酒", fruit: "水果酒", wine: "葡萄酒" },
+  brewStatus: { open: "確認營業", check: "出發前請確認", private: "不對外開放" },
+  facts: { tour: "導覽", tasting: "試飲", buy: "購買" }, factMark: { yes: "可以", no: "不提供", unknown: "未確認" },
+  brewHours: "營業", brewCall: "電話", brewMap: "地圖", brewNearSpots: "周邊景點", brewNearFood: "周邊餐廳",
+  brewCorkage: "未確認是否可自帶酒水（開瓶費），請先詢問店家。", brewSources: "資料來源", brewSource: "來源",
+  brewChecked: (d) => `確認日期 ${d}`, brewKo: "詳細內容以韓文標示。",
+});
+Object.assign(UI.en, {
+  catsPlace: { winery: "Wineries", brewery: "Breweries" },
+  brewHead: "🍶 Where it’s made — real places we checked · tap a card for tour · tasting · buying", sampleHead: "📜 Myth · spirit · food · place samples",
+  kinds: { traditional: "Traditional", soju: "Soju", beer: "Beer", fruit: "Fruit wine", wine: "Wine" },
+  brewStatus: { open: "Open (checked)", check: "Check before visiting", private: "Not open to walk-ins" },
+  facts: { tour: "Tour", tasting: "Tasting", buy: "Buy" }, factMark: { yes: "Yes", no: "No", unknown: "Not checked" },
+  brewHours: "Hours", brewCall: "Call", brewMap: "Map", brewNearSpots: "Nearby sights", brewNearFood: "Nearby food",
+  brewCorkage: "BYOB (corkage) not checked — ask the restaurant first.", brewSources: "Sources", brewSource: "source",
+  brewChecked: (d) => `Checked ${d}`, brewKo: "Details are written in Korean.",
+});
+
 function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; } }
 function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
 function initialLang() {
@@ -1620,6 +1703,7 @@ async function fetchItems(query) {
 }
 async function loadArchive() {
   const seq = ++archive.seq; // 늦게 온 앞 요청의 답은 버립니다(필터를 빨리 바꿀 때)
+  if (isPlaceCat(archive.category)) { Object.assign(archive, { status: "done", items: [], error: "" }); renderArchive(); return; }
   archive.status = "loading"; renderArchive();
   try {
     const query = new URLSearchParams();
@@ -1644,7 +1728,7 @@ async function loadArchive() {
 const pick = (text) => text[lang === "zh-TW" ? "zh" : lang] || text.ko; // 서버 글은 ko · en · zh
 
 function renderArchiveFilters() {
-  const cats = [["", t("catAll")], ...Object.entries(t("cats"))];
+  const cats = [["", t("catAll")], ...Object.entries(t("cats")), ...Object.entries(t("catsPlace"))];
   $("#archiveCats").setAttribute("aria-label", t("archiveTitle"));
   $("#archiveCats").innerHTML = cats.map(([value, label]) =>
     `<button type="button" class="filter" data-cat="${value}" aria-pressed="${archive.category === value}">${esc(label)}</button>`).join("");
@@ -1703,6 +1787,12 @@ function archiveCard(item) {
 
 function renderArchive() {
   renderArchiveFilters();
+  renderBrew();
+  if (isPlaceCat(archive.category)) {
+    $("#archiveNotice").textContent = ""; $("#archiveState").innerHTML = ""; $("#archiveGrid").innerHTML = ""; $("#sampleHead").hidden = true;
+    return;
+  }
+  $("#sampleHead").hidden = $("#brewBlock").hidden; // 양조장 묶음이 같이 보일 때만 샘플에도 제목
   const hasGuide = archive.items.some((i) => i.guide && i.guide.length);
   $("#archiveNotice").textContent = archive.status === "done" && archive.notice
     ? `ⓘ ${archive.notice} · ${t("count")(archive.items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
@@ -1756,6 +1846,98 @@ $("#archive").addEventListener("click", (e) => {
   else if (courseGo) { courseId = courseGo.dataset.courseGo; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
   else if (e.target.closest("#archiveRetry")) loadArchive();
 });
+
+// ───────── 아카이브의 "술 빚는 곳" (서버 /tamra/breweries) ─────────
+const KIND_EMOJI = { traditional: "🍶", soju: "🥃", beer: "🍺", fruit: "🍊", wine: "🍷" };
+const isPlaceCat = (c) => c === "winery" || c === "brewery"; // 양조장만 보여 주는 분류
+const brew = { status: "loading", list: [], checked: "", notice: "", error: "", open: "" };
+async function loadBrew() {
+  brew.status = "loading"; renderBrew();
+  try {
+    const res = await fetch(`${await getApiBase()}/tamra/breweries`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    Object.assign(brew, { status: "done", list: body.breweries, checked: body.checked, notice: body.notice, error: "" });
+  } catch (e) {
+    Object.assign(brew, { status: "error", list: [], error: String(e.message || e) });
+  }
+  renderBrew();
+}
+function brewMark(b, key) {
+  const state = P.factState(b[key]);
+  const sign = { yes: "✓", no: "✕", unknown: "⏳" }[state];
+  return `<span class="b-mark ${state}">${sign} ${esc(t("facts")[key])}</span>`;
+}
+function brewCard(b) {
+  return `<button type="button" class="card b-card" data-brew="${esc(b.id)}" style="--kc: var(--k-${esc(b.kind)})" aria-haspopup="dialog">
+    <div class="b-thumb" aria-hidden="true">
+      <span class="kind">${esc(t("kinds")[b.kind])}</span><span class="b-status ${esc(b.status)}">${esc(t("brewStatus")[b.status])}</span>
+      <span class="emoji">${KIND_EMOJI[b.kind] || "🍶"}</span><span class="prod">${esc(b.highlight.name)}</span>
+    </div>
+    <div class="b-info"><h3>${esc(b.name)}</h3><small>${esc(b.area)}</small>
+      <div class="b-marks">${brewMark(b, "tour")}${brewMark(b, "tasting")}${brewMark(b, "buy")}</div></div>
+  </button>`;
+}
+function renderBrew() {
+  const category = archive.category;
+  // 코스로는 거르고, 날씨는 따지지 않음(양조장은 어느 날씨에도 방문 가능)
+  const shown = P.breweriesFor(brew.list, category, archive.course);
+  // 술과 무관한 분류(신화 · 음식 · 장소)면 묶음을 숨김
+  const related = isPlaceCat(category) || !category || category === "spirit";
+  $("#brewBlock").hidden = !related || (brew.status === "done" && !shown.length && !isPlaceCat(category));
+  $("#brewHead").textContent = t("brewHead");
+  $("#brewNotice").textContent = brew.status === "done" ? `ⓘ ${brew.notice}` : "";
+  if (brew.status === "loading") $("#brewState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
+  else if (brew.status === "error") $("#brewState").innerHTML = `<div class="state error"><span>${esc(t("loadError"))} (${esc(brew.error)})</span>
+      <button type="button" class="btn btn-ghost" id="brewRetry">${esc(t("retry"))}</button></div>`;
+  else if (!shown.length) $("#brewState").innerHTML = `<div class="state">${esc(t("empty"))}</div>`;
+  else $("#brewState").innerHTML = "";
+  $("#brewGrid").innerHTML = brew.status === "done" ? shown.map(brewCard).join("") : "";
+  if (brew.open && $("#brewDialog").open) renderBrewDetail(); // 언어를 바꾸면 열린 창도 다시 그림
+}
+function nearList(rows) {
+  return rows.map((r) => `<span>${esc(r.name)}${r.note ? ` <small>· ${esc(r.note)}</small>` : ""}</span>`).join("");
+}
+function renderBrewDetail() {
+  const b = brew.list.find((x) => x.id === brew.open);
+  if (!b) return;
+  const fact = (key) => {
+    const f = b[key]; const state = P.factState(f);
+    const sign = { yes: "✓", no: "✕", unknown: "⏳" }[state];
+    const src = f.source ? ` <a href="${esc(f.source)}" target="_blank" rel="noopener noreferrer">${esc(t("brewSource"))} ↗</a>` : "";
+    return `<li><b class="b-mark ${state}">${sign} ${esc(t("facts")[key])}</b><span>${esc(f.text)}${src}</span></li>`;
+  };
+  const tel = P.telHref(b.tel);
+  $("#brewBody").style.setProperty("--kc", `var(--k-${b.kind})`);
+  $("#brewBody").innerHTML = `
+    <small class="muted">${KIND_EMOJI[b.kind] || ""} ${esc(t("kinds")[b.kind])} · ${esc(b.area)} · ${esc(t("brewStatus")[b.status])}</small>
+    <h3 id="brewName">${esc(b.name)}</h3>
+    <p class="hl">${esc(b.highlight.name)} — ${esc(b.highlight.note)}</p>
+    <p style="margin:0">${esc(b.summary)}</p>
+    ${t("brewKo") ? `<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(t("brewKo"))}</p>` : ""}
+    <ul class="facts">${fact("tour")}${fact("tasting")}${fact("buy")}
+      <li><b>🕘 ${esc(t("brewHours"))}</b><span>${esc(b.hours)}</span></li></ul>
+    ${b.nearby_spots.length ? `<h4>${esc(t("brewNearSpots"))}</h4><div class="near">${nearList(b.nearby_spots)}</div>` : ""}
+    ${b.nearby_food.length ? `<h4>${esc(t("brewNearFood"))}</h4><div class="near">${nearList(b.nearby_food)}</div>` : ""}
+    <p class="muted" style="font-size:12px;margin:8px 0 0">🍾 ${esc(t("brewCorkage"))}</p>
+    <div class="row">
+      ${tel ? `<a class="btn btn-ghost" href="${esc(tel)}">📞 ${esc(t("brewCall"))} ${esc(b.tel)}</a>` : ""}
+      <a class="btn btn-ghost" href="${esc(P.breweryMapUrl(b))}" target="_blank" rel="noopener noreferrer">📍 ${esc(t("brewMap"))} ↗</a>
+      <button type="button" class="btn btn-grad" id="brewClose">${esc(t("close"))}</button>
+    </div>
+    <div class="src"><span>${esc(t("brewSources"))} · ${esc(t("brewChecked")(brew.checked))}</span>
+      ${b.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join("")}</div>`;
+}
+$("#archive").addEventListener("click", (e) => {
+  const card = e.target.closest("[data-brew]");
+  if (card) { brew.open = card.dataset.brew; renderBrewDetail(); openDialog($("#brewDialog")); }
+  else if (e.target.closest("#brewRetry")) loadBrew();
+});
+$("#brewDialog").addEventListener("click", (e) => {
+  // 바깥(어두운 배경)을 누르거나 닫기 단추를 누르면 닫고, 눌렀던 카드로 초점을 돌려줌
+  if (e.target === $("#brewDialog") || e.target.closest("#brewClose")) closeDialog($("#brewDialog"));
+});
+$("#brewDialog").addEventListener("close", () => { document.querySelector(`[data-brew="${brew.open}"]`)?.focus(); });
 
 // ───────── 내 탐라 리스트 ─────────
 function renderMyList() {
@@ -1969,6 +2151,7 @@ $("#menuPhoto").addEventListener("change", (e) => {
 function renderAll() { renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
 loadArchive();
+loadBrew();
 initAuth();
 updateCurrentNav();
 </script>

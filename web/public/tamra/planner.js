@@ -245,10 +245,39 @@
     return { kind: remaining > 0 ? "free" : "out", remaining, limit: quota.limit };
   }
 
+  /** 술길 양조장의 투어 · 시음 · 구매 한 칸 → yes(가능) · no(안 함) · unknown(확인 못 함). 값이 없으면 추측하지 않고 unknown. */
+  function factState(fact) {
+    if (!fact || fact.ok === null || fact.ok === undefined) return "unknown";
+    return fact.ok ? "yes" : "no";
+  }
+
+  /** 양조장 종류 → 아카이브 분류. 전통주 · 소주는 기존 "전통주"(spirit), 와인 · 과실주는 winery, 맥주는 brewery. */
+  const BREW_GROUP = { traditional: "spirit", soju: "spirit", wine: "winery", fruit: "winery", beer: "brewery" };
+
+  /** 아카이브에서 고른 분류 · 코스에 보여 줄 양조장. 분류가 전체("")면 모두, 신화 · 음식 · 장소처럼 술과 무관하면 없음.
+      코스가 비면 모든 코스. 날씨는 받지 않습니다 — 양조장은 어느 날씨에도 방문할 수 있어서. */
+  function breweriesFor(list, category, course) {
+    return (list || []).filter((b) =>
+      (!category || BREW_GROUP[b.kind] === category) && (!course || b.course === course));
+  }
+
+  /** 구글 지도 검색 주소. 주소가 있으면 주소로, 없으면(비공개) 이름 + 제주로. */
+  function breweryMapUrl(b) {
+    const query = b.address || `${b.name} 제주`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  }
+
+  /** 전화 걸기 링크. 숫자만 남깁니다. 번호가 없으면 null. */
+  function telHref(tel) {
+    const digits = String(tel || "").replace(/[^0-9+]/g, "");
+    return digits ? `tel:${digits}` : null;
+  }
+
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
+    factState, breweriesFor, breweryMapUrl, telHref,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

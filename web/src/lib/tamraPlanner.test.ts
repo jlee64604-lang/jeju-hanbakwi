@@ -40,6 +40,10 @@ type Planner = {
   aiErrorKey: (status: number, code?: string) => string | null;
   waitSeconds: (body: unknown) => number;
   quotaView: (quota: unknown, who: { loggedIn: boolean; hasUserKey: boolean }) => { kind: string; remaining?: number; limit?: number };
+  factState: (fact: { ok: boolean | null } | null | undefined) => "yes" | "no" | "unknown";
+  breweriesFor: (list: { id: string; kind: string; course?: string }[], category: string, course?: string) => { id: string; kind: string }[];
+  breweryMapUrl: (b: { name: string; address: string }) => string;
+  telHref: (tel: string) => string | null;
 };
 type FakeStore = { getItem: (name: string) => string | null };
 type ScanMenu = { id: string };
@@ -293,5 +297,47 @@ describe("메뉴판 읽기 결과 3가지", () => {
     const after = P.rejectCandidates(lines(), 1);
     expect(after[1]).toMatchObject({ status: "unknown", menu: null, candidates: [] });
     expect(P.scanCounts(after)).toEqual({ matched: 1, confirm: 0, unknown: 2 });
+  });
+});
+
+describe("술길 양조장", () => {
+  it("투어 · 시음 · 구매 칸은 확인한 것만 가능/안 함, 나머지는 확인 못 함", () => {
+    expect(P.factState({ ok: true })).toBe("yes");
+    expect(P.factState({ ok: false })).toBe("no");
+    expect(P.factState({ ok: null })).toBe("unknown");
+    expect(P.factState(undefined)).toBe("unknown");
+  });
+
+  it("아카이브 분류로 거른다: 전통주는 전통주 · 소주, 와이너리는 와인 · 과실주, 브루어리는 맥주", () => {
+    const list = [
+      { id: "t", kind: "traditional" }, { id: "s", kind: "soju" }, { id: "w", kind: "wine" },
+      { id: "f", kind: "fruit" }, { id: "b", kind: "beer" },
+    ];
+    const ids = (c: string) => P.breweriesFor(list, c).map((b) => b.id);
+    expect(ids("spirit")).toEqual(["t", "s"]);
+    expect(ids("winery")).toEqual(["w", "f"]);
+    expect(ids("brewery")).toEqual(["b"]);
+    expect(ids("")).toHaveLength(5);
+    expect(ids("myth")).toEqual([]);
+  });
+
+  it("코스로도 거르고, 코스가 비면 모든 코스", () => {
+    const list = [
+      { id: "a", kind: "wine", course: "seolmundae" }, { id: "b", kind: "beer", course: "yeongdeung" },
+      { id: "c", kind: "traditional", course: "jacheongbi" },
+    ];
+    expect(P.breweriesFor(list, "", "yeongdeung").map((b) => b.id)).toEqual(["b"]);
+    expect(P.breweriesFor(list, "winery", "jacheongbi")).toEqual([]);
+    expect(P.breweriesFor(list, "", "")).toHaveLength(3);
+  });
+
+  it("지도는 주소로, 주소가 비공개면 이름 + 제주로 찾는다", () => {
+    expect(P.breweryMapUrl({ name: "제주샘주", address: "제주시 애월읍 애원로 283" })).toContain(encodeURIComponent("애원로 283"));
+    expect(P.breweryMapUrl({ name: "벨라페트라", address: "" })).toContain(encodeURIComponent("벨라페트라 제주"));
+  });
+
+  it("전화 링크는 숫자만 남기고, 번호가 없으면 null", () => {
+    expect(P.telHref("064-799-4225")).toBe("tel:0647994225");
+    expect(P.telHref("")).toBeNull();
   });
 });
