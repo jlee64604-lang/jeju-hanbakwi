@@ -552,6 +552,30 @@ class TamraBreweryList(BaseModel):
     breweries: list[TamraBrewery]
 
 
+# ---------- TAMRA 제주어 사전 (GET /tamra/dialect) ----------
+class DialectSource(BaseModel):
+    name: str
+    url: str
+
+
+class DialectItem(BaseModel):
+    id: str
+    word: str
+    category: str
+    standard: str
+    explain: str
+    en: str
+    also: list[str] = []
+    sources: list[DialectSource]   # 열어 확인한 출처(1개 이상)
+
+
+class TamraDialect(BaseModel):
+    notice: str
+    checked: str
+    total: int
+    items: list[DialectItem]
+
+
 # ---------- TAMRA 술길 보드 (GET /tamra/board) ----------
 class BoardRegion(BaseModel):
     id: Literal["west", "east", "south"]

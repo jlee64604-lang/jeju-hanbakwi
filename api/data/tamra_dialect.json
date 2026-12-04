@@ -1,0 +1,444 @@
+{
+ "notice": "학습용 데이터. 항목마다 열어 확인한 출처만 적었고, 설명 문장은 출처 내용을 우리 말로 풀어 쓴 것입니다(영어 문장은 우리가 옮긴 것). 제주특별자치도 디지털콘텐츠는 공공누리 '출처표시' 조건입니다.",
+ "checked": "2026-12-04",
+ "count": 22,
+ "items": [
+  {
+   "id": "singugan",
+   "word": "신구간",
+   "category": "세시풍속",
+   "standard": "(신들이 비어 있는 기간 — 이사·집수리 철)",
+   "explain": "대한 후 5일부터 입춘 전 3일 사이(보통 일주일)에, 지상의 신들이 하늘로 올라가 새 임무를 받고 내려오기 전까지 비어 있다고 믿는 기간입니다. 평소 금기였던 이사·집수리·나무 베기를 이때는 해도 탈이 없다고 보아, 요즘은 이사철로 알려져 있습니다.",
+   "en": "Shingugan: a short period in late winter when Jeju’s household gods are believed to be away, so moving house and repairs are considered safe.",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '신구간'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0032687"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "新舊間"
+   ],
+   "note": "백과사전 정의문은 '음력 정월 초순경', 본문은 대한·입춘 기준으로 적혀 표현이 다름"
+  },
+  {
+   "id": "jeongnang",
+   "word": "정낭 · 정주석",
+   "category": "주거·생활",
+   "standard": "(대문 대신 걸치는 통나무 · 그것을 꽂는 기둥)",
+   "explain": "올레 입구 양옆에 구멍 뚫린 기둥(정주석, 나무면 정주목)을 세우고 그 구멍에 통나무(정낭)를 가로 걸쳐 대문 대신 썼습니다. 걸린 개수로 집주인이 얼마나 나갔는지 알렸는데, 하나면 잠깐, 둘이면 조금 길게, 셋이면 종일 나갔다는 뜻입니다.",
+   "en": "Jeongnang: logs laid across a gateway instead of a door; the number of logs shows how long the owner is away.",
+   "sources": [
+    {
+     "name": "제주특별자치도 문화/역사/체육 '마을속의 제주돌 — 정낭과 정주석'",
+     "url": "https://www.jeju.go.kr/culture/folklore/samda/stone/townDol.htm"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "정주목",
+    "살채기(나뭇가지로 엉성하게 만든 사립문)"
+   ],
+   "note": "걸린 개수의 뜻은 마을·자료마다 조금씩 다를 수 있음"
+  },
+  {
+   "id": "olle",
+   "word": "올레",
+   "category": "주거·생활",
+   "standard": "(집 대문에서 한길까지 이어지는 좁은 진입로)",
+   "explain": "한길에서 집 마당으로 들어가는 진입로로, 제주 전통 민가의 독특한 구조입니다. 폭 2m 안팎의 완만한 굽이를 돌담이 둘러 바람과 바깥 시선을 막고, 올레가 꺾이는 곳을 '올레목'이라 불렀습니다.",
+   "en": "Olle: the narrow stone-walled lane leading from the road to a house; today also the name of Jeju’s walking trails.",
+   "sources": [
+    {
+     "name": "제주특별자치도 문화/역사/체육 '올레'",
+     "url": "https://www.jeju.go.kr/culture/folklore/life/dwelling/dwelling02.htm"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "올레목"
+   ],
+   "note": "'제주올레' 걷기길 이름과 같은 말이나, 이 항목은 전통 민가의 진입로 뜻만 다룸"
+  },
+  {
+   "id": "hareubang",
+   "word": "하르방 · 돌하르방",
+   "category": "인륜 · 문화재",
+   "standard": "할아버지",
+   "explain": "'하르방'은 제주어로 할아버지입니다. 돌하르방은 '돌할아버지'라는 뜻으로, 옛 제주목·정의현·대정현 성문 앞에 세워 수호신·경계표지 구실을 한 석상입니다(1971년 제주도 민속자료 지정).",
+   "en": "Hareubang: ‘grandfather’ in Jeju speech. Dol-hareubang are the stone grandfather statues that once guarded the town gates.",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어사전 '하르방'",
+     "url": "https://www.jeju.go.kr/culture/dialect/dictionary.htm?act=view&seq=7568"
+    },
+    {
+     "name": "한국민족문화대백과사전 '돌하르방'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0016155"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "돌하르방",
+    "우석목"
+   ],
+   "note": "제주어사전은 공공누리 출처표시 조건"
+  },
+  {
+   "id": "halmang",
+   "word": "할망",
+   "category": "인륜",
+   "standard": "할머니",
+   "explain": "'할망'은 제주어로 할머니입니다.",
+   "en": "Halmang: ‘grandmother’ in Jeju speech.",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어사전 '할망'",
+     "url": "https://www.jeju.go.kr/culture/dialect/dictionary.htm?act=view&seq=7569"
+    }
+   ],
+   "verified": true
+  },
+  {
+   "id": "honjeo-opseo",
+   "word": "혼저 옵서",
+   "category": "인사말",
+   "standard": "어서 오십시오",
+   "explain": "손님을 맞는 인사입니다. 제주도 생활제주어 자료에서 '혼저 혼저 옵서게'가 '어서 어서 오십시오'로 옮겨져 있고, '옵서'는 제주어사전에서 '오다'의 뜻입니다(여기에 '예'를 붙이면 높임).",
+   "en": "Honjeo opseo: ‘Welcome / please come in.’",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '소랑이나 호게 마씀'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=92"
+    },
+    {
+     "name": "제주특별자치도 제주어사전 '옵서'",
+     "url": "https://www.jeju.go.kr/culture/dialect/dictionary.htm?act=view&seq=7564"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "혼저옵서예"
+   ],
+   "note": "'혼저'만의 사전 표제어는 확인하지 못해, 예문 속 대응('어서')으로 확인함. '-예'는 높임 어미(일반 설명)"
+  },
+  {
+   "id": "sok-da",
+   "word": "속다 (속았수다)",
+   "category": "방언 · 인사말",
+   "standard": "수고하다 · 고생하다 (표준어 '속다(기만당하다)'와 다름)",
+   "explain": "제주어 '속다'는 표준어의 '속임을 당하다'가 아니라 '수고하다·고생하다'로 쓰입니다. 생활제주어 자료에서 '일 호젠 호난 속았수다'가 '일 하려고 하니 수고 했습니다'로 옮겨져 있어, '속았수다'는 '수고하셨습니다'로 알아들어야 합니다.",
+   "en": "Soktaa (sogassuda): in Jeju speech means ‘to toil / work hard’, so ‘sogassuda’ is ‘thank you for your hard work’, not ‘you were fooled’.",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어(목록, 항목 '일 호젠 호난 속았수다')",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?pageSize=95"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "폭삭 속았수다"
+   ],
+   "note": "'폭삭'을 붙인 문장 자체는 이 자료에서 확인 못 함(드라마 제목으로 유명). 색인어사전에도 '욕보다·고생하다' 뜻이 있다는 정황은 있으나 원문 대조 전 ⏳"
+  },
+  {
+   "id": "gotjawal",
+   "word": "곶자왈",
+   "category": "자연",
+   "standard": "(용암 암괴 위에 숲과 덤불이 얽힌 곳)",
+   "explain": "화산 활동 때 흘러나온 용암이 만든 울퉁불퉁한 암괴 지대에 나무와 덩굴이 어우러진 숲입니다. '곶'(숲)과 '자왈'(얽힌 덤불)이 합쳐진 순수 제주어로, 빗물이 땅속으로 스며들어 지하수가 되는 곳이라 '제주의 허파'로 불립니다.",
+   "en": "Gotjawal: a forest growing on rough lava rock; a vital groundwater source nicknamed ‘the lungs of Jeju’.",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '곶자왈'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0068782"
+    }
+   ],
+   "verified": true
+  },
+  {
+   "id": "oreum",
+   "word": "오름",
+   "category": "자연",
+   "standard": "(작은 산 · 기생화산)",
+   "explain": "작은 산이나 산봉우리를 가리키는 제주어이자, 한라산 둘레에 흩어진 소형 화산체를 말합니다. 약 368개가 알려져 있고 대부분 화산 분석(송이)으로 이뤄져 있습니다.",
+   "en": "Oreum: a small volcanic cone; about 368 are scattered across Jeju.",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '오름'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0068824"
+    }
+   ],
+   "verified": true,
+   "note": "개수는 항목마다 집계 기준이 다름(제주도 항목은 360여 개)"
+  },
+  {
+   "id": "mulzil",
+   "word": "물질",
+   "category": "바다·해녀",
+   "standard": "(해녀가 바다에 들어가 해산물을 캐는 일)",
+   "explain": "해녀가 숨을 참고 바다에 들어가 소라·전복·미역 같은 해산물을 캐는 일입니다. 배를 타고 나가는 '벳물질'과 갯바위에서 바로 하는 방식이 있습니다.",
+   "en": "Mulzil: the diving work of Jeju’s haenyeo women divers who harvest seafood on a single breath.",
+   "sources": [
+    {
+     "name": "제주특별자치도 문화/역사/체육 '물질하는 여성'",
+     "url": "https://www.jeju.go.kr/culture/folklore/samda/women/diverWomen.htm"
+    },
+    {
+     "name": "제주해녀박물관 '해녀소개'",
+     "url": "https://www.jeju.go.kr/haenyeo/haenyeo/haenyeo.htm"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "벳물질"
+   ],
+   "note": "제주해녀문화는 2016년 유네스코 인류무형문화유산 등재"
+  },
+  {
+   "id": "sumbi-sori",
+   "word": "숨비소리",
+   "category": "바다·해녀",
+   "standard": "(해녀가 물 위로 올라와 몰아쉬는 숨소리)",
+   "explain": "해녀가 1~2분 잠수한 뒤 물 위로 올라와 참았던 숨을 한꺼번에 내쉬며 내는 휘파람 같은 소리입니다. 같은 소리를 '숨비질소리·솜비소리'라고도 부릅니다.",
+   "en": "Sumbi sori: the whistling breath a haenyeo lets out when she surfaces.",
+   "sources": [
+    {
+     "name": "제주해녀박물관 '해녀소개'",
+     "url": "https://www.jeju.go.kr/haenyeo/haenyeo/haenyeo.htm"
+    },
+    {
+     "name": "한국민족문화대백과사전 '해녀'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0062484"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "숨비질소리",
+    "솜비소리"
+   ]
+  },
+  {
+   "id": "tewak",
+   "word": "테왁",
+   "category": "바다·해녀",
+   "standard": "(해녀가 바다에 띄우는 부력 도구)",
+   "explain": "속이 빈 박(뒤웅박)을 엮어 만든 해녀의 부력 도구입니다. 바다에 띄워 놓고 채취한 해산물을 담는 그물주머니(망시리)를 매달며, 헤엄칠 때 가슴을 얹거나 물 위에서 숨을 고를 때 붙잡습니다.",
+   "en": "Tewak: the floating gourd a haenyeo rests on and hangs her catch net from.",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '태왁'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0072592"
+    },
+    {
+     "name": "한국민족문화대백과사전 '해녀'(표기 '테왁')",
+     "url": "https://encykorea.aks.ac.kr/Article/E0062484"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "테왁"
+   ],
+   "note": "백과사전 항목마다 '태왁/테왁' 표기가 다름"
+  },
+  {
+   "id": "mangsiri",
+   "word": "망시리",
+   "category": "바다·해녀",
+   "standard": "(채취한 해산물을 담는 그물주머니)",
+   "explain": "테왁 아래에 달아 캔 해산물을 담는 망 자루입니다. 지역에 따라 '망사리·망아리'라고도 합니다.",
+   "en": "Mangsiri: the mesh bag hung under the tewak to hold the catch.",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '해녀'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0062484"
+    },
+    {
+     "name": "제주특별자치도 문화/역사/체육 '물질하는 여성'",
+     "url": "https://www.jeju.go.kr/culture/folklore/samda/women/diverWomen.htm"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "망사리",
+    "망아리"
+   ]
+  },
+  {
+   "id": "sanggun",
+   "word": "상군",
+   "category": "바다·해녀",
+   "standard": "(기량이 가장 뛰어난 해녀)",
+   "explain": "해녀는 기량에 따라 상군·중군·하군으로 나뉩니다. 특히 뛰어난 상군은 '대상군'이라 부릅니다. 기량은 타고나는 것이 아니라 어릴 때부터 오래 수련한 결과라고 설명합니다.",
+   "en": "Sanggun: the top rank of haenyeo (above jungun and hagun).",
+   "sources": [
+    {
+     "name": "제주특별자치도 문화/역사/체육 '물질하는 여성'",
+     "url": "https://www.jeju.go.kr/culture/folklore/samda/women/diverWomen.htm"
+    },
+    {
+     "name": "한국민족문화대백과사전 '해녀'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0062484"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "대상군"
+   ]
+  },
+  {
+   "id": "teu",
+   "word": "테우 (떼배)",
+   "category": "바다·배",
+   "standard": "(통나무를 엮어 만든 전통 뗏목배)",
+   "explain": "나무를 뗏목처럼 엮은 원시적인 배로, 제주 것은 길이 5~8m로 크고 돛·키·삿대를 갖췄으며 본래 한라산 구상나무로 지었다고 합니다. 가까운 바다에서 해초를 거두거나 고기를 잡는 데 썼고, '제주테우문화'는 2022년 제주특별자치도 무형유산으로 등록됐습니다.",
+   "en": "Teu: Jeju’s traditional log raft boat for fishing and gathering seaweed near the shore.",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '떼배'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0017208"
+    },
+    {
+     "name": "국가유산포털 '제주테우문화'",
+     "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?pageNo=1_1_1_0&ccbaKdcd=22&ccbaAsno=00240000&ccbaCtcd=50&ccbaCpno=2225000240000"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "떼배"
+   ],
+   "note": "백과사전 항목에는 제주어 이름 '테우' 설명이 없고, 국가유산포털은 '테우' 명칭으로 등록(본문 설명은 읽히지 않음)"
+  },
+  {
+   "id": "momguk",
+   "word": "몸국",
+   "category": "음식",
+   "standard": "(모자반을 넣고 끓인 돼지고기 국물 국)",
+   "explain": "몸은 모자반이라는 바닷말입니다. 돼지 뼈 우린 국물에 모자반과 파·신김치를 넣어 끓이며, 느끼함 대신 구수하고 새콤한 맛이 난다고 합니다.",
+   "en": "Momguk: pork-bone broth with Jeju sargassum seaweed; savory and slightly tangy.",
+   "sources": [
+    {
+     "name": "제주특별자치도 문화/역사/체육 '음식문화'",
+     "url": "https://www.jeju.go.kr/culture/folklore/life/food/food01.htm"
+    }
+   ],
+   "verified": true
+  },
+  {
+   "id": "bingddeok",
+   "word": "빙떡",
+   "category": "음식",
+   "standard": "(메밀 전에 무채 소를 말아 만든 떡)",
+   "explain": "빙빙 말아서 '빙떡'입니다. 메밀가루를 얇게 부쳐 무·당근·파·참깨 등으로 만든 소를 넣고 둥글게 말며, 통째로 손에 들고 먹습니다. 좁쌀로 빚은 청주와 어울리는 안주로 소개됩니다.",
+   "en": "Bingddeok: a buckwheat crepe rolled around seasoned radish; eaten by hand.",
+   "sources": [
+    {
+     "name": "제주특별자치도 문화/역사/체육 '음식문화'",
+     "url": "https://www.jeju.go.kr/culture/folklore/life/food/food01.htm"
+    }
+   ],
+   "verified": true
+  },
+  {
+   "id": "gogi-guksu",
+   "word": "고기국수",
+   "category": "음식",
+   "standard": "(돼지고기 국물에 수육을 얹은 국수)",
+   "explain": "삶은 건면에 돼지고기 우린 국물을 붓고 수육을 썰어 얹은 제주 향토음식입니다. 미국 밀가루 원조와 혼분식 장려로 밀가루 국수가 퍼지고, 가정의례준칙 이후 잔치·경조사에 국수를 내면서 자리 잡았다고 합니다.",
+   "en": "Gogi-guksu: Jeju noodle soup in pork broth topped with boiled pork slices.",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '고기국수'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0080060"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "돼지국수"
+   ]
+  },
+  {
+   "id": "dang",
+   "word": "당 (신당)",
+   "category": "신앙",
+   "standard": "(마을의 신을 모시는 성소)",
+   "explain": "마을마다 1~5곳이 있던 신을 모시는 곳으로, 고목·바위·바위 굴 등을 신체로 삼았습니다. 마을 사람들이 안녕과 공동작업의 안전을 빌던 곳이며 '당 오백 절 오백'이라는 말이 전합니다. 2003년 기준 346개로 보고됐습니다.",
+   "en": "Dang: a village shrine to local gods, often a sacred tree, rock or cave.",
+   "sources": [
+    {
+     "name": "제주특별자치도 문화/역사/체육 '당'",
+     "url": "https://www.jeju.go.kr/culture/folklore/religious/religious02.htm"
+    }
+   ],
+   "verified": true,
+   "also": [
+    "당굿"
+   ]
+  },
+  {
+   "id": "gwendang",
+   "word": "괸당",
+   "category": "인륜·공동체",
+   "standard": "친척",
+   "explain": "친척을 뜻하는 제주어입니다. 제주도 방언사전은 같은 뜻의 말로 '방상'·'방담'을 함께 적어 두었습니다.",
+   "en": "Gwendang: ‘relatives / extended kin’ in Jeju speech.",
+   "sources": [
+    {
+     "name": "제주특별자치도 방언사전(목록, 항목 '괸당', seq=404)",
+     "url": "https://www.jeju.go.kr/culture/dialect/dictionary.htm?_layout=playout&_view=print&page=91&pageSize=75"
+    }
+   ],
+   "also": [
+    "궨당",
+    "방상",
+    "방담"
+   ],
+   "verified": true,
+   "note": "사전 목록에는 뜻풀이 '친척'과 동의어만 있음. 혼인으로 맺은 친척까지 포함한다는 설명은 학위논문 검색 요약에만 있어 미확인(싣지 않음). '궨당' 표기는 구술 자료의 용례"
+  },
+  {
+   "id": "samchun",
+   "word": "삼춘",
+   "category": "인륜·호칭",
+   "standard": "(친한 어른을 부르는 말 · 삼촌)",
+   "explain": "제주에서 '삼춘'은 표준어 '삼촌'보다 쓰임의 폭이 넓어, 아저씨·아주머니뻘의 친한 어른을 두루 부르는 말입니다. 어머니 친구분을 '○○삼춘'이라 부르고, 외숙모를 '예펜 삼춘'이라 부르기도 한다고 설명합니다.",
+   "en": "Samchun: a friendly title for any familiar adult, not only an uncle.",
+   "sources": [
+    {
+     "name": "제주특별자치도 색인어사전 '삼춘'(seq=453)",
+     "url": "https://www.jeju.go.kr/culture/dialect/keyword.htm?nameCodeP=IS07S&_layout=playout&_view=print&page=11"
+    }
+   ],
+   "also": [
+    "예펜삼춘"
+   ],
+   "verified": true,
+   "note": "원문 일부 글자가 깨져 보이나 뜻 설명은 읽힘. 성별 구분 없는 호칭이라는 점은 '아저씨/아주머니'를 함께 말하는 설명에서 확인"
+  },
+  {
+   "id": "gamjeo",
+   "word": "감저",
+   "category": "음식·농사",
+   "standard": "고구마",
+   "explain": "제주어 '감저'는 고구마입니다. 제주학연구센터 구술자료집에서 '감저밥'이 '고구마밥'으로 옮겨져 있고, 고구마를 썰어 익힌 뒤 좁쌀을 섞어 지은 밥 이야기가 나옵니다. 표준어 '감자'와 헷갈리기 쉬우니 주의하세요.",
+   "en": "Gamjeo: means ‘sweet potato’ in Jeju speech (not ‘potato’).",
+   "sources": [
+    {
+     "name": "제주어 교육 플랫폼 '구술로 보는 제주어'(제주학연구센터 구술자료집, 표선리 식생활 2017)",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=242"
+    }
+   ],
+   "verified": true,
+   "note": "뜻은 구술 원문과 번역으로 확인. '지슬=감자' 대응은 설명 페이지(페우다 아카이브)가 열리지 않아 확인 못 함 — 싣지 않음. 제주어사전 표제어로는 찾지 못함"
+  }
+ ],
+ "candidates": [
+  {
+   "word": "수눌음",
+   "hint": "이웃끼리 일손을 주고받는 품앗이",
+   "reason": "색인어사전(jeju.go.kr/culture/dialect/keyword.htm?nameCodeP=IS07S) 긴 목록의 요약 구간에서만 보여 원문 대조 못 함. ㅅ 색인을 쪼개 다시 읽으면 확정 가능",
+   "verified": false
+  }
+ ]
+}
