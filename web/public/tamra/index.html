@@ -282,6 +282,12 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .reset { margin-top: 12px; background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; }
 
 .sub-head { font-size: 17px; margin: 26px 0 4px; }
+.consent dl { display: grid; gap: 8px; margin: 12px 0; padding: 14px; background: var(--surface-2); border-radius: var(--radius-sm); font-size: 13.5px; }
+.consent dt { font-weight: 700; } .consent dd { margin: 0; color: var(--muted); }
+.consent label { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: 14px; }
+.consent input[type="checkbox"] { margin-top: 3px; width: 17px; height: 17px; }
+.consent .small { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.consent button[disabled] { opacity: .45; cursor: not-allowed; }
 .filters[hidden], .brew-block[hidden], .sub-head[hidden] { display: none; }
 /* 술 빚는 곳 — 아카이브 안 (서버 /tamra/breweries) — 사진 대신 대표 상품을 종류 색(--kc)으로 그린 썸네일 */
 .brew-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px; }
@@ -593,6 +599,7 @@ footer p { margin: 2px 0; }
       <p data-t="footer1"></p>
       <p data-t="footer2"></p>
       <p data-t="footerPrivacy"></p>
+      <p><a href="/privacy" target="_blank" rel="noopener noreferrer" data-t="privacyLink"></a></p>
     </div>
     <p>Prototype · KR / 繁體中文 / EN</p>
   </div>
@@ -601,6 +608,9 @@ footer p { margin: 2px 0; }
 <div id="botBox"></div>
 
 <!-- 라스트 마일 길찾기 -->
+<dialog id="consentDialog" aria-labelledby="consentTitle">
+  <div class="modal" id="consentBody"></div>
+</dialog>
 <dialog id="brewDialog" aria-labelledby="brewName">
   <div class="modal brew-modal" id="brewBody"></div>
 </dialog>
@@ -630,7 +640,7 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-04b"></script>
+<script src="/tamra/planner.js?v=2026-12-04c"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -1195,6 +1205,25 @@ Object.assign(UI.en, {
   brewChecked: (d) => `Checked ${d}`, brewKo: "Details are written in Korean.",
 });
 
+Object.assign(UI.ko, {
+  privacyLink: "개인정보 처리방침", consentTitle: "가입 전에 확인해 주세요",
+  consentRows: [["수집 항목", "구글 계정의 이메일 · 계정 id (이름 · 프로필 사진 주소는 로그인 서비스에 있을 수 있음)"], ["쓰는 곳", "로그인 · 찜과 일정 저장 · AI 하루 무료 횟수 관리와 남용 막기"], ["보관 기간", "계정 삭제를 요청할 때까지 (삭제하면 찜 · 일정 · 이용 기록도 함께 지워져요)"]],
+  consentFull: "개인정보 처리방침 전체 보기", consentAgree: "(필수) 개인정보 수집 · 이용에 동의합니다.", consentAdult: "(필수) 만 14세 이상입니다.",
+  consentNote: "동의하지 않아도 로그인이 필요 없는 기능은 쓸 수 있어요.", consentNo: "동의하지 않음", consentYes: "동의하고 구글로 계속",
+});
+Object.assign(UI["zh-TW"], {
+  privacyLink: "個人資料處理方針（韓文）", consentTitle: "註冊前請先確認",
+  consentRows: [["蒐集項目", "Google 帳號的電子郵件與帳號 id（姓名與大頭貼網址可能保存在登入服務中）"], ["用途", "登入・儲存收藏與行程・管理 AI 每日免費次數並防止濫用"], ["保存期間", "直到您要求刪除帳號為止（刪除後收藏、行程與使用紀錄也會一併刪除）"]],
+  consentFull: "查看完整個人資料處理方針（韓文）", consentAgree: "（必填）我同意蒐集與使用個人資料。", consentAdult: "（必填）我已年滿 14 歲。",
+  consentNote: "即使不同意，不需登入的功能仍可使用。", consentNo: "不同意", consentYes: "同意並繼續使用 Google 登入",
+});
+Object.assign(UI.en, {
+  privacyLink: "Privacy policy (Korean)", consentTitle: "Please check before signing up",
+  consentRows: [["What we collect", "Your Google account email and account id (name and profile-photo URL may be kept by the sign-in service)"], ["Why", "Sign-in · saving favorites and plans · managing the daily free AI uses and preventing abuse"], ["How long", "Until you ask us to delete your account (favorites, plans and usage records are deleted with it)"]],
+  consentFull: "Read the full privacy policy (Korean)", consentAgree: "(Required) I agree to the collection and use of my personal data.", consentAdult: "(Required) I am 14 or older.",
+  consentNote: "Features that don’t need sign-in still work if you decline.", consentNo: "Decline", consentYes: "Agree and continue with Google",
+});
+
 function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; } }
 function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
 function initialLang() {
@@ -1624,10 +1653,40 @@ async function initAuth() {
   ai.ready = true;
   refreshQuota();
 }
-async function signIn() {
+// 개인정보 동의: 구글로 가기 전에 한 번 받습니다. 기록은 웹 본 화면(/privacy 쪽 로그인)과 같은 키라, 한쪽에서 동의하면 다시 묻지 않습니다.
+function readConsent() { try { return localStorage.getItem(P.CONSENT_KEY); } catch (e) { return null; } }
+async function startGoogle() {
   if (!ai.sb) return;
   await ai.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/tamra` } });
 }
+async function signIn() {
+  if (!ai.sb) return;
+  if (P.consentOk(readConsent())) return startGoogle();
+  renderConsent();
+  openDialog($("#consentDialog"));
+}
+function renderConsent() {
+  $("#consentBody").innerHTML = `<div class="consent">
+    <h3 id="consentTitle">🛡️ ${esc(t("consentTitle"))}</h3>
+    <dl>${t("consentRows").map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <a href="/privacy" target="_blank" rel="noopener noreferrer">${esc(t("consentFull"))}</a>
+    <label><input type="checkbox" id="consentA"><span>${esc(t("consentAgree"))}</span></label>
+    <label><input type="checkbox" id="consentB"><span>${esc(t("consentAdult"))}</span></label>
+    <p class="small">${esc(t("consentNote"))}</p>
+    <div class="row"><button type="button" class="btn btn-ghost" id="consentNo">${esc(t("consentNo"))}</button>
+      <button type="button" class="btn btn-grad" id="consentYes" disabled>${esc(t("consentYes"))}</button></div></div>`;
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id === "consentA" || e.target.id === "consentB") $("#consentYes").disabled = !($("#consentA").checked && $("#consentB").checked);
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#consentNo")) closeDialog($("#consentDialog"));
+  else if (e.target.closest("#consentYes") && !$("#consentYes").disabled) {
+    try { localStorage.setItem(P.CONSENT_KEY, P.consentRecord()); } catch (err) { /* 저장 못 해도 이번 로그인은 진행 */ }
+    closeDialog($("#consentDialog"));
+    startGoogle();
+  }
+});
 // 오늘 남은 무료 횟수. 내 키를 쓰면 차감하지 않으니 묻지 않습니다.
 async function refreshQuota() {
   ai.quota = null;

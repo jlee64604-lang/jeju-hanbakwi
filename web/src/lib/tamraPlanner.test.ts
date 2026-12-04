@@ -44,6 +44,9 @@ type Planner = {
   breweriesFor: (list: { id: string; kind: string; course?: string }[], category: string, course?: string) => { id: string; kind: string }[];
   breweryMapUrl: (b: { name: string; address: string }) => string;
   telHref: (tel: string) => string | null;
+  CONSENT_KEY: string;
+  consentOk: (raw: string | null) => boolean;
+  consentRecord: (now?: Date) => string;
 };
 type FakeStore = { getItem: (name: string) => string | null };
 type ScanMenu = { id: string };
@@ -339,5 +342,19 @@ describe("술길 양조장", () => {
   it("전화 링크는 숫자만 남기고, 번호가 없으면 null", () => {
     expect(P.telHref("064-799-4225")).toBe("tel:0647994225");
     expect(P.telHref("")).toBeNull();
+  });
+});
+
+describe("개인정보 동의 기록 (TAMRA 화면)", () => {
+  it("동의 기록을 만들면 같은 버전으로 통과하고, 이름 · 이메일은 넣지 않는다", () => {
+    const raw = P.consentRecord(new Date("2026-12-04T01:00:00Z"));
+    expect(P.consentOk(raw)).toBe(true);
+    expect(Object.keys(JSON.parse(raw)).sort()).toEqual(["at", "version"]);
+  });
+
+  it("없거나 깨졌거나 옛 버전이면 다시 묻는다", () => {
+    expect(P.consentOk(null)).toBe(false);
+    expect(P.consentOk("not json")).toBe(false);
+    expect(P.consentOk(JSON.stringify({ version: "2020-01-01", at: "2020-01-01T00:00:00Z" }))).toBe(false);
   });
 });
