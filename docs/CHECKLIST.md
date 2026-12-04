@@ -1176,3 +1176,12 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 | 파일 | ✅ `portfolio/tamra_intro.mp4` · `tamra_portfolio.pdf` · `tamra_portfolio.pptx` · `qr_tamra.png` 존재 확인 |
 | 형식 확인 | ✅ `git diff --check` 통과 |
 | ⏳ 확인하지 않은 것 | README의 로컬 실행 명령을 처음부터 따라 하지는 않음. 문서 변경이므로 웹·서버·앱 테스트는 실행하지 않음 |
+
+## 앱에 웹 기능 맞추기 — ⑥-2 웹: 앱용 TAMRA 3D 지도 페이지 (2026-12-04)
+
+앱 웹뷰가 띄울 지도 한 장(`/tamra/map-embed.html`)을 만들었습니다. 웹 지도 팝업과 같은 MapLibre · 같은 지도 모양(`map.js`) · 같은 핀을 쓰고, 서버를 부르지 않습니다(장소 · 로그인 · 저장은 앱이 맡음).
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | `public/tamra/map-embed.html`(새). 앱 → 지도 `tamraApply({places, visited, kind, selected, padBottom})`, 지도 → 앱 `ready · select · deselect · error` 메시지(웹뷰 채널 `TamraMap`, 없으면 `parent.postMessage`). 핀 CSS 는 `map-pins.css` 로 빼서 웹 지도 팝업(`index.html`)과 함께 씀 | ✅ 크롬(헤드리스, 휴대폰 폭) + 실제 로컬 서버 장소 20곳: 핀 20개 · 다녀온 곳 ✓ · 핀 누르면 `select` 메시지 · 고르면 그 곳으로 확대 ✅ 웹 지도 팝업이 CSS 이동 뒤에도 그대로 ⏳ 앱 웹뷰 안에서의 모습은 ⑥-3 에서 |
+| 한계 | 이 페이지는 웹이 배포(main 머지)돼야 실제 앱이 불러올 수 있음. 그 전에는 로컬 웹 서버 주소로 시험 | ⏳ |
