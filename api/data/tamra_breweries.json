@@ -1,0 +1,193 @@
+{
+  "checked": "2026-12-04",
+  "course_note": "코스는 지역을 보고 어울리는 곳에 임의로 배치했습니다(설문대할망 = 서귀포 · 중산간, 영등할망 = 동쪽, 자청비 = 서쪽). 양조장은 날씨와 관계없이 방문할 수 있어 날씨 칸이 없습니다.",
+  "notice": "2026-12-04 에 공식 홈페이지 · 지자체 · 기사로 확인한 내용입니다. 요금 · 시간은 바뀔 수 있으니 방문 전 전화로 확인하세요. 만 19세 이상만 시음할 수 있고, 마셨다면 운전하지 마세요.",
+  "breweries": [
+    {
+      "id": "saemju",
+      "course": "jacheongbi",
+      "name": "제주샘주",
+      "kind": "traditional",
+      "area": "제주시 애월읍",
+      "address": "제주특별자치도 제주시 애월읍 애원로 283",
+      "tel": "064-799-4225",
+      "status": "open",
+      "highlight": { "name": "고소리술", "note": "제주 좁쌀로 빚는 전통 증류주" },
+      "summary": "오메기술 · 고소리술을 빚는 '찾아가는 양조장'. 술 빚기 체험을 단체로 운영합니다.",
+      "tour": { "ok": true, "text": "오메기떡 · 쉰다리 · 칵테일 체험 1인 30,000원, 10인 이상 단체, 3일 전 예약", "source": "https://www.ktriptips.com/kor/tourspot/2554570" },
+      "tasting": { "ok": true, "text": "체험 중 고소리술 · 오메기술 시음", "source": "https://www.ktriptips.com/kor/tourspot/2554570" },
+      "buy": { "ok": null, "text": "온라인 판매는 확인, 현장 구매는 확인 못 함", "source": "https://jejusaemju.co.kr" },
+      "hours": "09:30~18:00 (12~13시 휴게) · 설 · 추석 휴무",
+      "nearby_spots": [
+        { "name": "상가리야자숲", "note": "약 2km" },
+        { "name": "항파두리 항몽유적지", "note": "거리 확인 못 함" }
+      ],
+      "nearby_food": [
+        { "name": "꽁순이네", "note": "고기국수 · 화요일 휴무" },
+        { "name": "모들한상", "note": "한식 · 수요일 휴무" }
+      ],
+      "sources": [
+        { "label": "제주샘주 공식 홈페이지", "url": "https://jejusaemju.co.kr" },
+        { "label": "관광 정보 (2026-10-21 갱신)", "url": "https://www.ktriptips.com/kor/tourspot/2554570" }
+      ]
+    },
+    {
+      "id": "sulikneunjip",
+      "course": "seolmundae",
+      "name": "제주술익는집",
+      "kind": "traditional",
+      "area": "서귀포시 표선면",
+      "address": "제주특별자치도 서귀포시 표선면 중산간동로 4726",
+      "tel": "064-787-5046",
+      "status": "open",
+      "highlight": { "name": "고소리술", "note": "제주 무형문화재 기능 보유자가 빚는 술" },
+      "summary": "성읍민속마을 곁, 고소리술 명인의 양조장. 누룩 빚기 체험 뒤 시음합니다.",
+      "tour": { "ok": true, "text": "누룩 빚기 · 쉰다리 체험, 사전 예약 필수(당일 불가). 요금 확인 못 함", "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014102" },
+      "tasting": { "ok": true, "text": "체험 뒤 고소리술 · 오메기맑은술 시음", "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014102" },
+      "buy": { "ok": true, "text": "현장 구매 가능 (후기 기준)", "source": "https://polle.com/place/4VVZvZ/%EC%A0%9C%EC%A3%BC%20%EC%88%A0%EC%9D%B5%EB%8A%94%EC%A7%91" },
+      "hours": "매주 일요일 휴무 · 시간 확인 못 함",
+      "nearby_spots": [
+        { "name": "성읍민속마을", "note": "바로 곁" }
+      ],
+      "nearby_food": [
+        { "name": "성읍칠십리식당", "note": "흑돼지구이" },
+        { "name": "복돼지식당", "note": "고사리오겹살 · 예약제" }
+      ],
+      "sources": [
+        { "label": "비짓제주 (2026-10-02 갱신)", "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000014102" },
+        { "label": "농식품부 찾아가는 양조장 투어코스 (2026-07-30)", "url": "https://www.mafra.go.kr/bbs/home/792/578565/artclView.do" }
+      ]
+    },
+    {
+      "id": "hallasan",
+      "course": "jacheongbi",
+      "name": "한라산소주",
+      "kind": "soju",
+      "area": "제주시 한림읍",
+      "address": "제주특별자치도 제주시 한림읍 한림로 555",
+      "tel": "064-729-1954",
+      "status": "open",
+      "highlight": { "name": "한라산 소주", "note": "제주를 대표하는 소주" },
+      "summary": "소주 공장을 유리창 너머로 보고, 옥상정원에서 비양도를 바라봅니다.",
+      "tour": { "ok": true, "text": "금 · 토 · 일 13 · 14 · 15 · 16시, 공식 홈페이지 예약. 요금 확인 못 함", "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050" },
+      "tasting": { "ok": true, "text": "투어에 시음 포함 (못 마시면 감귤주스 · 조릿대차)", "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050" },
+      "buy": { "ok": null, "text": "기프트숍(13~17시)은 있음, 술 판매는 확인 못 함", "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050" },
+      "hours": "투어는 금 · 토 · 일만",
+      "nearby_spots": [
+        { "name": "비양도 조망 (옥상정원)", "note": "공장 안" },
+        { "name": "협재해수욕장", "note": "거리 확인 못 함" }
+      ],
+      "nearby_food": [
+        { "name": "한림칼국수", "note": "후기 기준 · 수요일 휴무" },
+        { "name": "협재 수우동", "note": "후기 기준" }
+      ],
+      "sources": [
+        { "label": "비짓제주 (2026-08-31 갱신)", "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050" }
+      ]
+    },
+    {
+      "id": "magpie",
+      "course": "yeongdeung",
+      "name": "맥파이 브루어리",
+      "kind": "beer",
+      "area": "제주시 회천동",
+      "address": "제주특별자치도 제주시 동회천1길 23",
+      "tel": "070-4228-5300",
+      "status": "open",
+      "highlight": { "name": "수제 맥주", "note": "양조장 탭룸에서 바로 한 잔" },
+      "summary": "제주 수제맥주 양조장. 투어 없이 탭룸만 들러도 됩니다.",
+      "tour": { "ok": true, "text": "투어 20,000원 (평일 18시, 주말 13 · 14 · 16 · 18시), 테이스팅 클래스 40,000원, 네이버 예약", "source": "https://www.magpiebrewing.com/tours" },
+      "tasting": { "ok": true, "text": "탭룸에서 바로 마실 수 있음", "source": "https://www.magpiebrewing.com/tours" },
+      "buy": { "ok": null, "text": "병 · 캔 현장 판매는 확인 못 함", "source": "https://shop.magpiebrewing.com" },
+      "hours": "수~일 12:00~20:00 · 월 · 화 휴무",
+      "nearby_spots": [
+        { "name": "절물자연휴양림", "note": "거리 확인 못 함" }
+      ],
+      "nearby_food": [],
+      "sources": [
+        { "label": "맥파이 공식 투어 안내", "url": "https://www.magpiebrewing.com/tours" },
+        { "label": "관광 정보 (2026-11-03 갱신)", "url": "https://www.ktriptips.com/kor/tourspot/2469467" }
+      ]
+    },
+    {
+      "id": "citrus",
+      "course": "seolmundae",
+      "name": "시트러스",
+      "kind": "fruit",
+      "area": "서귀포시 남원읍",
+      "address": "제주특별자치도 서귀포시 남원읍 신례천로 46",
+      "tel": "064-767-9800",
+      "status": "check",
+      "highlight": { "name": "혼디", "note": "누룩 없이 감귤만 발효한 술" },
+      "summary": "감귤밭 마을 신례리에서 남는 감귤로 술을 빚는 양조장. 평일에만 엽니다.",
+      "tour": { "ok": true, "text": "견학 가능. 예약 방법 · 요금은 전화로 확인", "source": "https://www.fnnews.com/news/202509291206395993" },
+      "tasting": { "ok": true, "text": "시음 가능", "source": "https://www.sooldalda.com/breweries/%EC%8B%9C%ED%8A%B8%EB%9F%AC%EC%8A%A4" },
+      "buy": { "ok": true, "text": "현장 구매 가능", "source": "https://www.sooldalda.com/breweries/%EC%8B%9C%ED%8A%B8%EB%9F%AC%EC%8A%A4" },
+      "hours": "평일 10:00~17:00 (12~13시 점심)",
+      "nearby_spots": [
+        { "name": "휴애리 자연생활공원", "note": "같은 신례리" },
+        { "name": "위미동백나무군락", "note": "12~2월 동백" }
+      ],
+      "nearby_food": [
+        { "name": "희야네식당", "note": "후기 기준" },
+        { "name": "범일분식", "note": "순대국 · 후기 기준" }
+      ],
+      "sources": [
+        { "label": "시트러스 공식 회사소개", "url": "https://www.ehondiju.com/service/company.php" },
+        { "label": "파이낸셜뉴스 방문 기사 (2025-09-30)", "url": "https://www.fnnews.com/news/202509291206395993" }
+      ]
+    },
+    {
+      "id": "wine1950",
+      "course": "yeongdeung",
+      "name": "1950 제주양조장",
+      "kind": "wine",
+      "area": "제주시 조천읍 교래리",
+      "address": "제주특별자치도 제주시 조천읍 남조로 2064",
+      "tel": "064-792-1950",
+      "status": "check",
+      "highlight": { "name": "감귤 와인 1950", "note": "제주 감귤 100% · 이름은 한라산 높이에서" },
+      "summary": "교래리의 감귤 와인 양조장. 방문 프로그램은 아직 확인하지 못했습니다.",
+      "tour": { "ok": null, "text": "공식 사이트에 견학 · 체험 안내 없음", "source": "https://wine1950.com" },
+      "tasting": { "ok": null, "text": "확인 못 함", "source": null },
+      "buy": { "ok": null, "text": "온라인 · 면세점 · 호텔에서 판매, 현장 구매는 확인 못 함", "source": "https://www.metroseoul.co.kr/article/20241015500170" },
+      "hours": "전화 상담 평일 09:00~18:00",
+      "nearby_spots": [
+        { "name": "제주돌문화공원", "note": "걸어서 닿는 거리" },
+        { "name": "교래자연휴양림", "note": "거리 확인 못 함" }
+      ],
+      "nearby_food": [
+        { "name": "원조교래손칼국수", "note": "토종닭 칼국수" },
+        { "name": "성미가든", "note": "토종닭" }
+      ],
+      "sources": [
+        { "label": "1950 공식 오시는 길", "url": "https://wine1950.com/location" },
+        { "label": "메트로신문 기사 (2024-10-15)", "url": "https://www.metroseoul.co.kr/article/20241015500170" }
+      ]
+    },
+    {
+      "id": "bellapetra",
+      "course": "seolmundae",
+      "name": "벨라페트라",
+      "kind": "wine",
+      "area": "서귀포시 안덕면 (주소 비공개)",
+      "address": "",
+      "tel": "010-3161-8867",
+      "status": "private",
+      "highlight": { "name": "절벽 위 와인", "note": "박수기정 절벽 위 포도원 · 2025년 식재" },
+      "summary": "바다 절벽 위 와이너리. 상시 개방하지 않고, 비정기 프라이빗 투어만 합니다.",
+      "tour": { "ok": false, "text": "상시 개방 안 함. 소규모 프라이빗 투어는 이메일 · 카카오톡으로 조율", "source": "https://bellapetra.com/contact" },
+      "tasting": { "ok": null, "text": "확인 못 함", "source": null },
+      "buy": { "ok": true, "text": "전화 · 이메일 주문 후 전국 배송", "source": "https://bellapetra.com/contact" },
+      "hours": "주문 상담 09:30~18:00",
+      "nearby_spots": [
+        { "name": "박수기정 · 대평포구", "note": "사유지 접근 제한 후기 있음" }
+      ],
+      "nearby_food": [],
+      "sources": [
+        { "label": "벨라페트라 공식 연락 안내", "url": "https://bellapetra.com/contact" },
+        { "label": "벨라페트라 이야기", "url": "https://bellapetra.com/story" }
+      ]
+    }
+  ]
+}

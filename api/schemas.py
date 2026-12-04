@@ -501,6 +501,57 @@ class TamraList(BaseModel):
     items: list[TamraItem]
 
 
+# ---------- TAMRA 술길 양조장 (GET /tamra/breweries) ----------
+class BreweryFact(BaseModel):
+    """투어 · 시음 · 구매 한 칸. ok 가 None 이면 '확인 못 함'(⏳) — 추측해 채우지 않습니다."""
+    ok: bool | None
+    text: str
+    source: str | None = None
+
+
+class BreweryHighlight(BaseModel):
+    name: str    # 썸네일에 크게 보이는 대표 상품
+    note: str
+
+
+class BreweryNear(BaseModel):
+    name: str
+    note: str = ""
+
+
+class BreweryLink(BaseModel):
+    label: str
+    url: str
+
+
+class TamraBrewery(BaseModel):
+    id: str
+    name: str
+    kind: Literal["traditional", "soju", "beer", "fruit", "wine"]
+    area: str
+    address: str
+    tel: str
+    status: Literal["open", "check", "private"]   # 운영 확인 · 방문 전 확인 필요 · 상시 개방 안 함
+    course: Literal["seolmundae", "yeongdeung", "jacheongbi"]   # 지역을 보고 임의로 배치한 신화 코스
+    highlight: BreweryHighlight
+    summary: str
+    tour: BreweryFact
+    tasting: BreweryFact
+    buy: BreweryFact
+    hours: str
+    nearby_spots: list[BreweryNear]
+    nearby_food: list[BreweryNear]
+    sources: list[BreweryLink]
+
+
+class TamraBreweryList(BaseModel):
+    checked: str    # 자료를 확인한 날
+    course_note: str
+    notice: str
+    total: int
+    breweries: list[TamraBrewery]
+
+
 class TamraOracleRequest(BaseModel):
     """AI 신탁 플래너 요청. 세 가지 선택(퀴즈) 또는 담은 항목(item_ids) 중 하나는 꼭 있어야 합니다."""
     flavor: Literal["citrus", "grain", "nutty"] | None = None
