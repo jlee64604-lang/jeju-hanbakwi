@@ -1068,3 +1068,14 @@ AI 응답을 기다리는 동안 화면이 멈춘 것처럼 보이지 않도록 
 | 자동 테스트 | ✅ 웹 `npm run lint`, `npx tsc --noEmit`, `vitest` 207건 통과, `npm run build` 성공 / 앱 `flutter test` 252건 통과(신탁 · 메뉴 디코더 로딩 위젯 테스트 포함) · 변경 파일 `flutter analyze` 새 경고 없음 |
 | 로컬 화면 | ✅ 웹 `http://localhost:3005/tamra`: AI 신탁 플래너 로딩 상태에서 `⏳` + 문구 + 금빛 진행 막대 렌더링 및 애니메이션(`hourglass-turn`, `loading-flow`) 확인, 콘솔 오류 없음 |
 | ⏳ 확인 못 한 것 | ① Android 에뮬레이터에서 실제 AI 신탁 응답 대기 중 `TamraLoadingBox` 시각 캡처(위젯 테스트 · 핫 리스타트 완료까지만 확인) ② 배포 웹 반영(이번 푸시 후 Vercel 자동 배포에서 확인 필요) |
+
+## README — TAMRA 소개와 제출물 안내 정리 (2026-12-04)
+
+GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루트 README를 TAMRA 프로젝트 중심으로 정리했습니다.
+
+| 무엇 | 확인 내용 |
+|---|---|
+| 내용 | ✅ TAMRA 기능 · 데이터 주의사항 · 구조 · 로컬 실행 · API · 보안 · 개발 명령 · 문서 링크 정리. 제출물 표에 소개 영상(1분 42초) · 포트폴리오 PDF(19쪽) · 배포 주소/QR · PPTX(15장) 기재 |
+| 파일 | ✅ `portfolio/tamra_intro.mp4` · `tamra_portfolio.pdf` · `tamra_portfolio.pptx` · `qr_tamra.png` 존재 확인 |
+| 형식 확인 | ✅ `git diff --check` 통과 |
+| ⏳ 확인하지 않은 것 | README의 로컬 실행 명령을 처음부터 따라 하지는 않음. 문서 변경이므로 웹·서버·앱 테스트는 실행하지 않음 |
