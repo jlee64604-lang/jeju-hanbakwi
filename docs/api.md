@@ -105,6 +105,9 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/me/favorites/{spot_id}` | 필요 | 이 한 곳을 찜했는지 |
 | POST | `/me/favorites` | 필요 | 찜 추가 |
 | DELETE | `/me/favorites/{spot_id}` | 필요 | 찜 삭제 |
+| GET | `/me/tamra/visits` | 필요 | TAMRA 지도에서 "다녀온 곳"으로 표시한 장소 id 목록 |
+| PUT | `/me/tamra/visits/{place_id}` | 필요 | 다녀온 곳으로 표시 |
+| DELETE | `/me/tamra/visits/{place_id}` | 필요 | 다녀온 곳 표시 지우기 |
 | GET | `/me/ai-usage` | 필요 | 내 AI 사용량(횟수 · 토큰 수) |
 | GET | `/me/trips` | 필요 | 저장한 일정 목록 |
 | POST | `/me/trips` | 필요 | 일정 저장 |
@@ -283,6 +286,14 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `GET /me/favorites/12` → `{ "spot_id": 12, "favorite": true }` (이 한 곳을 찜했는지. 상세 화면의 하트가 씁니다 — 목록이 나뉘어 오므로 목록에서 찾지 않습니다)
 - `POST /me/favorites` 요청 `{ "spot_id": 12 }` → `201` `{ "spot_id": 12 }` (이미 찜했어도 201, 없는 관광지면 404)
 - `DELETE /me/favorites/12` → `204` (본문 없음)
+
+### TAMRA 다녀온 곳 (2026-12-04 추가)
+
+TAMRA 3D 지도에서 장소를 "다녀왔어요"로 표시합니다. 장소 id 는 `GET /tamra/board` 의 `items[].id` 입니다. 표는 `supabase/migrations/008_tamra_visits.sql`.
+
+- `GET /me/tamra/visits` → `{ "place_ids": ["saemju", "…"] }` (표시한 순서)
+- `PUT /me/tamra/visits/saemju` → `200` `{ "place_id": "saemju" }` (이미 표시했어도 200, 없는 장소 id 면 404)
+- `DELETE /me/tamra/visits/saemju` → `204` (표시가 없어도 204)
 
 ### 저장한 일정
 
@@ -489,6 +500,30 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 - `tour` · `tasting` · `buy` 의 `ok`: `true` 가능 · `false` 안 함 · `null` 확인 못 함(⏳). 확정한 칸(`true`/`false`)에는 늘 `source` 가 있습니다.
 - `highlight` 는 카드 썸네일에 크게 보이는 대표 상품입니다. 사진은 없습니다(상품 사진은 업체 허락이 필요).
 - 주변 음식점의 콜키지(술 반입)는 확인하지 못해 넣지 않았습니다.
+
+
+### GET /tamra/board — 술길 보드 장소 (2026-12-04 추가, 이름은 가칭)
+
+술길 보드(주사위 → 칸 이야기 카드)의 칸이 될 장소 20곳입니다. 자료는 `api/data/tamra_board.json` 이고, 양조장 자료(`tamra_breweries.json`)와 겹치는 6곳은 읽을 때 채웁니다. 로그인 없이 누구나 받습니다. 목록 순서는 지역(서 → 동 → 남)을 따릅니다.
+
+```json
+{ "notice": "학습용 데이터입니다…", "safety": "만 19세 이상만 시음…마셨다면 운전하지 마세요…", "built": "2026-12-04", "total": 20,
+  "regions": [ { "id": "west", "label": "서부" }, { "id": "east", "label": "동부" }, { "id": "south", "label": "남부" } ],
+  "items": [ { "id": "saemju", "kind": "brewery", "region": "west", "name": "제주샘주",
+    "address": "…", "tel": "064-799-4225", "location": { "lat": 33.44, "lng": 126.33, "precision": "precise" },
+    "summary": "…", "hours": "…", "closed": null, "status": "open",
+    "image": null, "sources": [ { "label": "…", "url": "https://…" } ],
+    "drink": "traditional", "highlight": { "name": "고소리술", "note": "…" }, "experience": null, "menu": [],
+    "pairing": null } ] }
+```
+
+- `kind`: `brewery`(양조장 · 와이너리 · 브루어리) · `museum`(술 박물관) · `food`(식당) · `myth`(신화) · `history`(역사) · `citrus`(감귤밭).
+- `region`: `west` · `east` · `south`. 보드의 색 묶음(하루 코스)입니다.
+- `location.precision`: `precise`(공식 좌표) · `approx`(이름이 지도에 없어 도로 수준 — 지도에서 "대략"으로 표시).
+- `drink`: 술 장소(양조장 자료에서 온 곳)의 술 종류 `traditional` · `soju` · `beer` · `fruit` · `wine`. 없으면 `null`.
+- `pairing`(식당만): `{ "with": 술 장소 id, "with_name": 이름, "note": 편집 제안 문장 }`. 짝이 목록에 없으면 `null`. 문장은 편집 제안이지 확인된 사실이 아닙니다.
+- `image`: `{ "url": https 주소, "credit": 출처 }` 또는 `null`. `sources` 의 `url` 은 TourAPI 처럼 열 수 있는 주소가 없으면 `null` 입니다.
+- 없는 값은 `null`(목록은 빈 `[]`)입니다. `safety` 는 화면이 보드 위에 늘 보여 줄 안내입니다(음주운전 금지 · 논알코올).
 
 
 ### POST /tamra/oracle — AI 신탁 플래너 (2026-12-02 추가)

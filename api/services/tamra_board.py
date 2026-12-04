@@ -47,3 +47,63 @@ def pairing_partner(item: dict, items: list[dict]) -> dict | None:
     """식당의 페어링 짝(술 장소). 짝이 없거나 목록에 없으면 None."""
     partner_id = (item.get("pairing") or {}).get("with")
     return next((i for i in items if i["id"] == partner_id), None)
+
+
+REGION_LABELS = {"west": "서부", "east": "동부", "south": "남부"}
+
+# 화면이 보드 위에 늘 보여 주는 안내. 술을 부추기지 않고, 운전 금지와 논알코올 대안을 함께 말합니다.
+SAFETY = (
+    "만 19세 이상만 시음할 수 있습니다. 마셨다면 운전하지 마세요(택시 · 대리운전 · 걷기). "
+    "술 대신 감귤 음료 · 차 같은 논알코올로도 같은 길을 즐길 수 있습니다."
+)
+
+
+def to_spot(item: dict, items: list[dict]) -> dict:
+    """파일 한 칸을 응답 모양(schemas.BoardSpot)으로 바꿉니다. 없는 값은 None · 빈 목록으로 채웁니다."""
+    partner = pairing_partner(item, items)
+    pairing = item.get("pairing")
+    sources = item.get("sources")
+    if sources is None:
+        src = item.get("source") or {}
+        sources = [{"label": f"{src.get('name', '')} (콘텐츠 {src.get('id', '')})".strip(), "url": None}] if src else []
+    image = item.get("image")
+    return {
+        "id": item["id"],
+        "kind": item["kind"],
+        "region": item["region"],
+        "name": item["name"],
+        "address": item["address"],
+        "tel": item.get("tel") or None,
+        "location": {**item["location"], "precision": (item.get("location_note") or {}).get("precision", "precise")},
+        "summary": item["summary"],
+        "hours": item.get("hours"),
+        "closed": item.get("closed"),
+        "status": item.get("status"),
+        "image": {"url": image["url"], "credit": image.get("credit", "")} if image else None,
+        "sources": sources,
+        "drink": item.get("drink"),
+        "highlight": item.get("highlight"),
+        "experience": item.get("experience"),
+        "menu": item.get("menu") or [],
+        "pairing": {"with": pairing["with"], "with_name": partner["name"], "note": pairing["note"]} if pairing and partner else None,
+    }
+
+
+def board_response() -> dict:
+    """GET /tamra/board 의 몸. 지역 순서(서 → 동 → 남)로 정렬합니다."""
+    board = load_board()
+    items = board["items"]
+    ordered = [i for region in REGIONS for i in items if i["region"] == region]
+    return {
+        "notice": board["notice"],
+        "safety": SAFETY,
+        "built": board["built"],
+        "total": len(ordered),
+        "regions": [{"id": r, "label": REGION_LABELS[r]} for r in REGIONS],
+        "items": [to_spot(i, items) for i in ordered],
+    }
+
+
+def place_ids() -> set[str]:
+    """장소 id 모음. 다녀온 곳 표시가 실제 장소만 가리키는지 확인할 때 씁니다."""
+    return {i["id"] for i in load_board()["items"]}

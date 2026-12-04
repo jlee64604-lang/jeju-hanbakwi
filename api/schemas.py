@@ -552,6 +552,67 @@ class TamraBreweryList(BaseModel):
     breweries: list[TamraBrewery]
 
 
+# ---------- TAMRA 술길 보드 (GET /tamra/board) ----------
+class BoardRegion(BaseModel):
+    id: Literal["west", "east", "south"]
+    label: str
+
+
+class BoardLocation(BaseModel):
+    lat: float
+    lng: float
+    precision: Literal["precise", "approx"]   # approx = 도로 수준 대략 좌표
+
+
+class BoardImage(BaseModel):
+    url: str
+    credit: str = ""
+
+
+class BoardPairing(BaseModel):
+    """식당 ↔ 술 장소 짝. 문장은 편집 제안(확인된 사실이 아님)."""
+    with_: str = Field(alias="with")
+    with_name: str
+    note: str
+
+    model_config = {"populate_by_name": True}
+
+
+class BoardSource(BaseModel):
+    label: str
+    url: str | None = None   # TourAPI 처럼 열 수 있는 주소가 없는 출처는 None
+
+
+class BoardSpot(BaseModel):
+    id: str
+    kind: Literal["brewery", "museum", "food", "myth", "history", "citrus"]
+    region: Literal["west", "east", "south"]
+    name: str
+    address: str
+    tel: str | None = None
+    location: BoardLocation
+    summary: str
+    hours: str | None = None
+    closed: str | None = None
+    status: Literal["open", "check", "private"] | None = None
+    image: BoardImage | None = None
+    sources: list[BoardSource]
+    drink: Literal["traditional", "soju", "beer", "fruit", "wine"] | None = None
+    highlight: BreweryHighlight | None = None
+    experience: str | None = None
+    menu: list[str]
+    pairing: BoardPairing | None = None
+
+
+class TamraBoard(BaseModel):
+    notice: str
+    safety: str
+    built: str
+    total: int
+    regions: list[BoardRegion]
+    items: list[BoardSpot]
+
+
 class TamraOracleRequest(BaseModel):
     """AI 신탁 플래너 요청. 세 가지 선택(퀴즈) 또는 담은 항목(item_ids) 중 하나는 꼭 있어야 합니다."""
     flavor: Literal["citrus", "grain", "nutty"] | None = None

@@ -19,6 +19,7 @@ class FakeRepo:
             self.spots.append({"id": index, "hidden": False, **row})
         self.favorites: list[dict] = []      # {"id", "user_id", "spot_id"}
         self._favorite_id = 0
+        self.visits: list[tuple[str, str]] = []   # (user_id, place_id)
         self.trips: list[dict] = []
         self._trip_id = 0
         self.profiles: list[dict] = []       # {"no", "id", "email", "suspended", "created_at"}
@@ -118,6 +119,17 @@ class FakeRepo:
 
     def remove_favorite(self, user_id, spot_id):
         self.favorites = [f for f in self.favorites if not (f["user_id"] == user_id and f["spot_id"] == spot_id)]
+
+    # ---------- TAMRA 다녀온 곳 ----------
+    def list_visits(self, user_id):
+        return [p for u, p in self.visits if u == user_id]
+
+    def add_visit(self, user_id, place_id):
+        if (user_id, place_id) not in self.visits:
+            self.visits.append((user_id, place_id))
+
+    def remove_visit(self, user_id, place_id):
+        self.visits = [v for v in self.visits if v != (user_id, place_id)]
 
     # ---------- 저장한 일정 ----------
     def list_trips(self, user_id, before_id=None, size=20):
