@@ -318,6 +318,14 @@
   function dialectGroups(items) {
     return [...new Set(items.map((i) => dialectGroup(i.category)))];
   }
+  /** 여행 제주어의 분류를 처음 나온 순서대로. */
+  function travelCategories(items) {
+    return [...new Set(items.map((i) => i.category))];
+  }
+  /** 분류(빈 값이면 전체)로 거릅니다. */
+  function filterTravel(items, category) {
+    return category ? items.filter((i) => i.category === category) : items.slice();
+  }
   /** 묶음(빈 값이면 전체)과 검색어(제주어 · 표기 · 표준어 뜻 · 설명 · 영어 어디든)로 거릅니다. 대소문자 · 앞뒤 공백은 무시. */
   function filterDialect(items, group, query) {
     const q = String(query || "").trim().toLowerCase();
@@ -353,6 +361,6 @@
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
     factState, breweriesFor, archiveView, placeType, breweryMapUrl, telHref,
     CONSENT_KEY, consentOk, consentRecord,
-    dialectGroup, dialectGroups, filterDialect,
+    dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
