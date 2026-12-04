@@ -31,3 +31,14 @@ def load_aux() -> dict:
         "endings": [e for e in data["endings"] if e.get("verified") and e.get("meaning")],
         "phrases": [p for p in data["phrases"] if p.get("verified") and p.get("jeju") and p.get("standard")],
     }
+
+
+TRAVEL_FILE = Path(__file__).parent.parent / "data" / "tamra_dialect_travel.json"
+TRAVEL_FIELDS = ("id", "kind", "category", "jeju", "standard", "situation", "en", "zh", "sources")
+
+
+def load_travel() -> dict:
+    """여행 중 쓰기 좋은 제주어. 출처로 확인된(verified) 것만, 화면에 보여 줄 칸만 돌려줍니다."""
+    data = json.loads(TRAVEL_FILE.read_text(encoding="utf-8"))
+    items = [{k: i[k] for k in TRAVEL_FIELDS} for i in data["items"] if i.get("verified") and i.get("sources")]
+    return {"notice": data["notice"], "checked": data["checked"], "total": len(items), "items": items}

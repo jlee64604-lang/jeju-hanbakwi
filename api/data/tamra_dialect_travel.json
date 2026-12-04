@@ -1,0 +1,396 @@
+{
+ "notice": "여행 중 써 보기 좋은 제주어입니다. 제주어-표준어 짝은 제주특별자치도 누리집 등 출처에서 확인한 것만 보여 주고, 영어·중국어 뜻은 우리가 옮긴 것입니다. 존댓말이 아닌 표현은 어르신께 쓰지 마세요.",
+ "checked": "2026-12-04",
+ "items": [
+  {
+   "id": "honjeo-opseo",
+   "kind": "sentence",
+   "category": "인사",
+   "jeju": "혼저 옵서",
+   "standard": "어서 오십시오",
+   "situation": "가게·숙소·식당에서 맞이받을 때 듣게 되는 환영 인사.",
+   "en": "Welcome! (Please come in.)",
+   "zh": "歡迎光臨（請快進來）",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 '소랑이나 호게 마씀'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=92"
+    },
+    {
+     "name": "제주특별자치도 제주어사전 '옵서'",
+     "url": "https://www.jeju.go.kr/culture/dialect/dictionary.htm?act=view&seq=7564"
+    }
+   ],
+   "verified": true,
+   "note": "목록 5쪽에는 '혼저 옵서', 다른 자료에는 '혼저 옵서게'·'혼저옵서예'로도 적힘(끝 '게'·'예'는 덧붙임)."
+  },
+  {
+   "id": "annyeong-haukkwa",
+   "kind": "sentence",
+   "category": "인사",
+   "jeju": "안녕 하우꽈?",
+   "standard": "안녕하십니까?",
+   "situation": "처음 만난 어르신이나 가게 주인에게 건네는 기본 인사.",
+   "en": "Hello, how are you?",
+   "zh": "您好，請問您好嗎？",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "출처 표기는 띄어 쓴 '안녕 하우꽈?'. 붙여 쓴 '안녕하우꽈'로도 흔히 적음."
+  },
+  {
+   "id": "nuge-isusgwa",
+   "kind": "sentence",
+   "category": "인사",
+   "jeju": "누게 있수과?",
+   "standard": "누구 있습니까?",
+   "situation": "문 닫힌 집·가게 앞에서 사람을 부를 때(안녕하세요, 계세요).",
+   "en": "Is anyone there? (Hello, anybody home?)",
+   "zh": "請問有人在嗎？",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "같은 페이지에 '사롬 있수과?'도 병기됨."
+  },
+  {
+   "id": "gomapsuda",
+   "kind": "word",
+   "category": "감사·사과",
+   "jeju": "고맙수다",
+   "standard": "고맙습니다",
+   "situation": "도움을 받거나 음식을 받았을 때 감사 인사.",
+   "en": "Thank you.",
+   "zh": "謝謝您。",
+   "sources": [],
+   "verified": false,
+   "note": "-수다는 -습니다에 대응하는 제주어 어미라는 설명은 보조 자료에서만 봄. 공식 누리집에서 '고맙수다' 표제는 확인하지 못함(생활제주어 99쪽·95건 목록에 없음)."
+  },
+  {
+   "id": "sok-asuda",
+   "kind": "sentence",
+   "category": "감사·사과",
+   "jeju": "일 호젠 호난 속았수다",
+   "standard": "일을 하려다 보니 수고했습니다",
+   "situation": "수고하신 분께 고마움을 전할 때 쓰는 제주식 표현으로 알려짐.",
+   "en": "Thank you for all your hard work.",
+   "zh": "辛苦您了，謝謝。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "출처는 풀이('수고했다는 뜻')만 제공하고 감사 인사로 쓰인다는 용도 설명은 없음. 짧게 '속았수다'로 쓰는 말은 출처 미확인."
+  },
+  {
+   "id": "homkkom-mianhaudo",
+   "kind": "sentence",
+   "category": "감사·사과",
+   "jeju": "호꼼 미안하우다",
+   "standard": "좀 실례합니다 / 조금 미안합니다",
+   "situation": "길을 비켜 달라고 하거나 가볍게 사과할 때.",
+   "en": "Excuse me / Sorry about that.",
+   "zh": "不好意思，借過一下。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록(전체 95건)",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?pageSize=95"
+    }
+   ],
+   "verified": true,
+   "note": "목록 풀이는 '약간 송구하다는 인사'(3쪽)·'좀 실례합니다'로 나뉨."
+  },
+  {
+   "id": "homkkom",
+   "kind": "word",
+   "category": "인사",
+   "jeju": "호꼼",
+   "standard": "조금",
+   "situation": "주문·부탁할 때 '조금'이라는 뜻으로 붙이는 말.",
+   "en": "A little / a bit.",
+   "zh": "一點點、稍微。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록(전체 95건)",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?pageSize=95"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 '사랑하는 비바리에게'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=99"
+    }
+   ],
+   "verified": true,
+   "note": "출처마다 표기가 다름(호꼼 / ᄒᆞ꼼, 아래아 표기)."
+  },
+  {
+   "id": "hayeong",
+   "kind": "word",
+   "category": "식당·음식",
+   "jeju": "하영",
+   "standard": "많이",
+   "situation": "시장·식당에서 '많이 주세요'라고 할 때(하영 줍서).",
+   "en": "A lot / plenty.",
+   "zh": "很多、多多。",
+   "sources": [
+    {
+     "name": "하퍼스바자 코리아 '우리들의 블루스' 제주 방언 소개 (보조: 잡지 기사)",
+     "url": "https://www.harpersbazaar.co.kr/article/66891"
+    }
+   ],
+   "verified": false,
+   "note": "공식 누리집 사전에서 표제를 찾지 못해 보조 자료(잡지)의 '하영줍써=많이 주세요'만 확인. '하영 줍서' 표기는 추정."
+  },
+  {
+   "id": "maendorong",
+   "kind": "word",
+   "category": "식당·음식",
+   "jeju": "맨도롱",
+   "standard": "따뜻한",
+   "situation": "국물·차를 따뜻할 때 먹으라고 권할 때 나오는 말.",
+   "en": "Warm.",
+   "zh": "溫熱的、暖暖的。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 '사랑하는 비바리에게'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=99"
+    }
+   ],
+   "verified": true,
+   "note": "요청하신 '맨도롱 또똣'의 '또똣'은 출처에서 확인하지 못함. 같은 말을 '멘도롱'으로도 적음(맨도롱/멘도롱, 홀 때/혼 때)."
+  },
+  {
+   "id": "gwendang",
+   "kind": "word",
+   "category": "인사",
+   "jeju": "괸당",
+   "standard": "친척",
+   "situation": "현지인이 가족·이웃·아는 사이를 가리킬 때 듣는 말.",
+   "en": "Relatives / kin (close community).",
+   "zh": "親戚、親友鄰里。",
+   "sources": [
+    {
+     "name": "제주특별자치도 방언사전(목록, 항목 '괸당')",
+     "url": "https://www.jeju.go.kr/culture/dialect/dictionary.htm?_layout=playout&_view=print&page=91&pageSize=75"
+    }
+   ],
+   "verified": true,
+   "note": "방언사전 풀이는 '친척'. 이웃까지 넓게 쓴다는 설명은 확인하지 못해 싣지 않음. '궨당'으로도 적힘."
+  },
+  {
+   "id": "bading",
+   "kind": "word",
+   "category": "날씨·자연",
+   "jeju": "바당",
+   "standard": "바다",
+   "situation": "해변·바다 이야기를 할 때.",
+   "en": "Sea / ocean.",
+   "zh": "大海。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록(전체 95건)",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?pageSize=95"
+    }
+   ],
+   "verified": true,
+   "note": "예문 '서귀포 바당에 강 봅서'(서귀포 바다에 가 보십시오)로 확인."
+  },
+  {
+   "id": "oreum",
+   "kind": "word",
+   "category": "관광지",
+   "jeju": "오름",
+   "standard": "(작은 화산체 산, 기생화산)",
+   "situation": "오름 트레킹 안내판·지도에서 만나는 말.",
+   "en": "Oreum: a small volcanic cone, a Jeju hiking spot.",
+   "zh": "오름：濟州的小型火山錐，適合健行。",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '오름'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0068824"
+    }
+   ],
+   "verified": true,
+   "note": "표준어와 쌍으로 대응하는 낱말이 아니라 제주 고유 지형 이름. 백과사전에서 뜻을 확인."
+  },
+  {
+   "id": "gotjawal",
+   "kind": "word",
+   "category": "관광지",
+   "jeju": "곶자왈",
+   "standard": "(용암 암괴 위 숲·덤불이 얽힌 곳)",
+   "situation": "곶자왈 숲길 산책 때 안내 표지판에서.",
+   "en": "Gotjawal: a forest growing on lava rock.",
+   "zh": "곶자왈：生長在熔岩石上的原始森林。",
+   "sources": [
+    {
+     "name": "한국민족문화대백과사전 '곶자왈'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0068782"
+    }
+   ],
+   "verified": true,
+   "note": "표준어 대응어가 없는 고유 지명 낱말. 백과사전에서 뜻을 확인."
+  },
+  {
+   "id": "dolhareubang",
+   "kind": "word",
+   "category": "관광지",
+   "jeju": "돌하르방",
+   "standard": "돌로 만든 할아버지 (제주의 돌 수호 조각상)",
+   "situation": "기념사진·기념품 가게에서 듣는 제주 상징 조각상 이름.",
+   "en": "Dol hareubang: Jeju's stone grandfather statue.",
+   "zh": "돌하르방：濟州的石頭爺爺雕像。",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어사전 '하르방'",
+     "url": "https://www.jeju.go.kr/culture/dialect/dictionary.htm?act=view&seq=7568"
+    },
+    {
+     "name": "한국민족문화대백과사전 '돌하르방'",
+     "url": "https://encykorea.aks.ac.kr/Article/E0016155"
+    }
+   ],
+   "verified": true,
+   "note": "'하르방'은 제주어사전에서 '할아버지'로 풀이됨. 돌하르방 설명은 백과사전에서 확인."
+  },
+  {
+   "id": "eodre-gamdi",
+   "kind": "sentence",
+   "category": "길·이동",
+   "jeju": "어드레 감디?",
+   "standard": "어디로 가느냐?",
+   "situation": "어디로 가는지 묻는 말. 반말이라 어르신께는 쓰지 않는 편이 안전.",
+   "en": "Where are you going?",
+   "zh": "你要去哪裡？",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "-디 어미는 평대(반말)로 보임(작성자 추정). 정중한 '어드레 가멘 마씸' 같은 길 묻기 문장은 출처에서 확인하지 못해 싣지 않음."
+  },
+  {
+   "id": "mengsim-gatdang-opseo",
+   "kind": "sentence",
+   "category": "길·이동",
+   "jeju": "멩심허영 갔당 옵서",
+   "standard": "조심해서 갔다 오십시오",
+   "situation": "길 떠나는 손님에게 건네는 배웅 인사.",
+   "en": "Take care and come back safely.",
+   "zh": "請小心慢走，早點回來。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "'멩심허영'(조심해서) 표기 그대로."
+  },
+  {
+   "id": "hanrasan-olrang-bopseo",
+   "kind": "sentence",
+   "category": "관광지",
+   "jeju": "한라산에 올랑 봅서",
+   "standard": "한라산에 올라 보십시오",
+   "situation": "관광지를 권할 때. '~에 강 봅서'(~에 가 보세요) 꼴로 다른 곳에도 쓸 수 있음.",
+   "en": "Go up Hallasan and see it.",
+   "zh": "請去爬爬看漢拏山。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "같은 쪽에 '서귀포 바당에 강 봅서'(서귀포 바다에 가 보십시오)도 있음."
+  },
+  {
+   "id": "sol-mun-dok-saegi",
+   "kind": "sentence",
+   "category": "식당·음식",
+   "jeju": "솔문 독새기 호나 줍서",
+   "standard": "삶은 달걀 하나 주십시오",
+   "situation": "'~ 호나 줍서'(하나 주세요) 꼴로 식당·가게에서 주문할 때.",
+   "en": "Please give me one boiled egg.",
+   "zh": "請給我一顆水煮蛋。",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    }
+   ],
+   "verified": true,
+   "note": "'독새기'는 달걀. 출처는 '삶은 달걀이나 하나 주십시오'로 풀이."
+  },
+  {
+   "id": "mat-jokkwa",
+   "kind": "sentence",
+   "category": "식당·음식",
+   "jeju": "맛 조꽈?",
+   "standard": "맛 좋아?",
+   "situation": "음식 맛이 어떤지 물을 때. 반말이니 친한 사이에서만.",
+   "en": "Is it tasty?",
+   "zh": "好吃嗎？",
+   "sources": [
+    {
+     "name": "하퍼스바자 코리아 '우리들의 블루스' 제주 방언 소개 (보조: 잡지 기사)",
+     "url": "https://www.harpersbazaar.co.kr/article/66891"
+    }
+   ],
+   "verified": false,
+   "note": "보조 자료(잡지)의 예시. 공식 누리집에서는 '좋수과?'(좋습니까?)만 확인(seq=91). 정중형 '맛 좋수과?'는 추정이라 싣지 않음."
+  },
+  {
+   "id": "samchun",
+   "kind": "word",
+   "category": "인사",
+   "jeju": "삼춘",
+   "standard": "(친한 어른을 부르는 말, 삼촌)",
+   "situation": "식당·가게에서 성별 상관없이 어른을 부를 때.",
+   "en": "Samchun: friendly term for an older local.",
+   "zh": "삼춘：對年長鄉親的親切稱呼。",
+   "sources": [
+    {
+     "name": "제주특별자치도 색인어사전 '삼춘'",
+     "url": "https://www.jeju.go.kr/culture/dialect/keyword.htm?nameCodeP=IS07S&_layout=playout&_view=print&page=11"
+    }
+   ],
+   "verified": true,
+   "note": "성별 구분 없는 호칭이라는 설명은 색인어사전의 '아저씨/아주머니' 풀이로 확인."
+  }
+ ],
+ "notes": [
+  "출처: 제주특별자치도 누리집 생활제주어(목록 1~5쪽·95건 목록·seq=91/92/99)와 제주어사전, 한국민족문화대백과사전. 일부 URL은 전달받은 기존 자료(jeju_aux_draft.json, tamra_dialect.json)에서 재사용했고 이번 조사에서 다시 열어 본 것은 seq=91, seq=99, pageSize=95 목록, 하퍼스바자 기사.",
+  "visitjeju.net 두 페이지(/u/7CF, /u/2jS)는 본문 없이 빈 메뉴만 가져와져 근거로 쓰지 못함. 우리말샘·제주어 교육 플랫폼은 새로 찾지 못했고 medium 글은 403. 블로그·카페는 쓰지 않음.",
+  "확인 못 한 것: 고맙수다(공식 표제 없음), 하영(공식 사전 표제 없음, 잡지 보조), 맨도롱 또똣의 '또똣', 길 묻기 '어떵 가멘 마씸' 계열, 괸당의 '이웃' 확장 뜻. 지어내지 않고 verified=false 또는 note 로 표시함.",
+  "en/zh 는 출처가 아니라 작성자 번역입니다. 제주어 표기는 출처 그대로이며 쪽마다 표기가 달라 note 에 적음.",
+  "공공누리 '출처표시' 조건 자료이므로 앱에서 출처를 함께 보여 줄 것."
+ ]
+}

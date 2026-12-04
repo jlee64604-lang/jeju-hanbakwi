@@ -41,3 +41,33 @@ def test_unverified_items_are_dropped(monkeypatch, tmp_path):
     f.write_text(json.dumps({"notice": "n", "checked": "c", "items": [ok, {**ok, "id": "b", "verified": False}, {**ok, "id": "c", "sources": []}]}), encoding="utf-8")
     monkeypatch.setattr(tamra_dialect, "DATA_FILE", f)
     assert [i["id"] for i in tamra_dialect.load()["items"]] == ["a"]
+
+
+# ───────── 여행 제주어 추천: GET /tamra/dialect/travel ─────────
+def test_travel_is_public_and_counts(client):
+    body = client.get("/tamra/dialect/travel").json()
+    assert body["total"] == len(body["items"]) >= 10
+    assert body["notice"] and body["checked"]
+
+
+def test_travel_items_are_verified_with_sources_and_three_languages(client):
+    for item in client.get("/tamra/dialect/travel").json()["items"]:
+        assert item["jeju"] and item["standard"] and item["situation"] and item["en"] and item["zh"], item["id"]
+        assert item["kind"] in ("sentence", "word") and item["sources"], item["id"]
+        for src in item["sources"]:
+            assert src["name"] and src["url"].startswith("https://"), item["id"]
+
+
+def test_travel_hides_unverified_and_internal_fields(client):
+    body = client.get("/tamra/dialect/travel").json()
+    jeju = {i["jeju"] for i in body["items"]}
+    assert "고맙수다" not in jeju and "하영" not in jeju   # 출처로 확인 못 한 항목은 안 나간다
+    for item in body["items"]:
+        assert "verified" not in item and "note" not in item
+
+
+def test_travel_ids_unique_and_categories_known(client):
+    items = client.get("/tamra/dialect/travel").json()["items"]
+    assert len({i["id"] for i in items}) == len(items)
+    known = {"인사", "식당·음식", "길·이동", "관광지", "감사·사과", "날씨·자연"}
+    assert {i["category"] for i in items} <= known

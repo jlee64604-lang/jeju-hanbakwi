@@ -125,6 +125,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/tamra/items` | - | TAMRA JEJU 샘플 — 신화 · 전통주 · 향토음식 · 장소 (`category` · `course` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 샘플 한 건 (없으면 404) |
 | GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 7곳 — 투어 · 시음 · 구매 · 주변 (출처 포함) |
+| GET | `/tamra/dialect/travel` | 없음 | 여행 중 쓰기 좋은 제주어 문장 · 낱말(분류 · 상황 · 영어 · 중국어 뜻 · 출처) |
 | POST | `/tamra/dialect/translate` | 로그인 | 제주 말 글 → AI 가 표준어 · 영어 · 중국어로 번역(추정, 사전 낱말 근거) |
 | POST | `/tamra/dialect/listen` | 로그인 | 짧은 말 소리 → AI 가 들은 글 + 표준어 · 영어 · 중국어 · 제주어 번역(추정, 소리는 저장하지 않음) |
 | POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
@@ -518,6 +519,22 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 - `explain` 은 출처 내용을 우리 말로 풀어 쓴 설명, `en` 은 우리가 옮긴 영어 한 줄입니다. `standard` 는 표준어 뜻이고, 표준어 단어가 아니라 풀이일 수 있습니다.
 - `sources` 는 항목마다 1개 이상이며 화면이 항상 링크로 보여 줍니다. `also` 는 다른 표기 · 같은 뜻의 말(없으면 빈 목록).
 - 제주특별자치도 디지털콘텐츠는 "공공누리 출처표시" 조건이라 화면이 출처를 반드시 밝힙니다. 확인하지 못한 후보(`candidates`)와 내부 메모(`note`)는 응답에 넣지 않습니다.
+
+### GET /tamra/dialect/travel — 여행 제주어 추천 (2026-12-04 추가)
+
+관광지 · 식당 · 길에서 써 보기 좋은 제주어 문장과 낱말. 자료는 `api/data/tamra_dialect_travel.json` 이고, 출처에서 제주어-표준어 짝을 확인한(`verified`) 것만 내보냅니다. 로그인 없이 누구나 받습니다. 화면(웹 · 앱)은 제주어 사전의 "여행 제주어" 단추를 누르면 팝업으로 보여 줍니다.
+
+```json
+{ "notice": "여행 중 써 보기 좋은 제주어입니다…", "checked": "2026-12-04", "total": 17,
+  "items": [ { "id": "honjeo-opseo", "kind": "sentence", "category": "인사", "jeju": "혼저 옵서",
+    "standard": "어서 오십시오", "situation": "가게 · 숙소 · 식당에서 맞이받을 때 듣게 되는 환영 인사.",
+    "en": "Welcome! (Please come in.)", "zh": "歡迎光臨（請快進來）",
+    "sources": [ { "name": "제주특별자치도 생활제주어", "url": "https://www.jeju.go.kr/…" } ] } ] }
+```
+
+- `kind` 는 `sentence`(문장) 또는 `word`(낱말). `category` 는 인사 · 식당·음식 · 길·이동 · 관광지 · 감사·사과 · 날씨·자연 중 하나입니다.
+- `en` · `zh`(번체) 는 출처가 아니라 우리가 옮긴 뜻입니다. `sources` 는 항목마다 1개 이상이며 화면이 링크로 보여 줍니다(공공누리 "출처표시").
+- 확인하지 못한 항목과 내부 메모(`note`, `notes`)는 응답에 넣지 않습니다.
 
 ### POST /tamra/dialect/translate — 제주어 글자 번역 (2026-12-04 추가)
 
