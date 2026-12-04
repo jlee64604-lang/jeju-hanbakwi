@@ -666,7 +666,8 @@ footer p { margin: 2px 0; }
         <p class="hint" data-t="dtrHint"></p>
         <p class="ai-bar" data-ai-bar hidden></p>
         <textarea id="dtrText" maxlength="500" rows="3" autocomplete="off"></textarea>
-        <div class="dtr-row"><button type="button" class="btn btn-grad" id="dtrBtn" data-t="dtrBtn"></button><span class="muted" id="dtrCount">0/500</span></div>
+        <div class="dtr-row"><button type="button" class="btn btn-grad" id="dtrBtn" data-t="dtrBtn"></button><button type="button" class="btn btn-ghost" id="dtrMic"></button><span class="muted" id="dtrCount">0/500</span></div>
+        <p class="hint" style="margin:0" data-t="dtrVoiceNote"></p>
         <div id="dtrResult" role="status" aria-live="polite"></div>
       </div>
       <input type="search" class="dialect-search" id="dialectQ" autocomplete="off">
@@ -760,7 +761,7 @@ footer p { margin: 2px 0; }
 </dialog>
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-04c"></script>
+<script src="/tamra/planner.js?v=2026-12-04d"></script>
 <script src="/tamra/map.js?v=2026-12-04a"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
@@ -2082,7 +2083,12 @@ Object.assign(UI.ko, {
   dtrTitle: "제주 말 번역기", dtrHint: "제주 말을 적으면 표준어 · 영어 · 중국어로, 표준어(한국어 · 영어 · 중국어)를 적으면 제주어로 옮겨 줘요. 아래 사전의 낱말이 나오면 함께 알려 드려요.",
   dtrPlace: "예: 혼저 옵서예. 삼춘 어디 감수광? / 어서 오세요, 어디 가세요?", dtrBtn: "번역하기", dtrLoading: "번역하는 중…", dtrStd: "표준 한국어", dtrJeju: "제주어", dtrEn: "English", dtrZh: "中文（繁體）",
   dtrEstimate: "AI 가 추정한 번역이라 틀릴 수 있어요. 정확한 뜻은 아래 사전의 출처로 확인하세요.", dtrMatched: "사전에 있는 낱말", dtrMock: "가상 모드: 실제 AI 가 아니라 사전 낱말로 대강 풀어 줬어요.",
-  dtrBad: "글을 적어 주세요(500자까지).", dtrNotReady: "번역 기능이 아직 준비되지 않았어요.", dtrDown: "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.", dtrOffline: "서버에 연결할 수 없어요.",
+  dtrBad: "글을 적어 주세요(500자까지).",
+  dtrMic: "🎤 말하기", dtrMicStop: (n) => `⏹ 끝내기 (${n}초)`, dtrListening: "소리를 듣고 번역하는 중…",
+  dtrVoiceNote: "🎤 말 소리는 번역을 위해 Google AI 서버로 보내져요. 서버에 저장하지 않아요. 30초까지 · 하루 무료 횟수에 글자 번역과 함께 세요.",
+  dtrHeard: "들은 대로 위 칸에 적었어요. 틀렸다면 고친 뒤 '번역하기'를 눌러 주세요.",
+  dtrMicDenied: "마이크를 쓸 수 없어요. 브라우저에서 마이크 사용을 허용해 주세요.", dtrMicNone: "이 브라우저에서는 녹음을 쓸 수 없어요.",
+  dtrNoVoice: "말소리를 알아듣지 못했어요. 조용한 곳에서 다시 말해 주세요.", dtrVoiceLong: "소리가 너무 길어요. 30초 이하로 말해 주세요.", dtrVoiceBad: "녹음을 처리하지 못했어요. 다시 시도해 주세요.", dtrNotReady: "번역 기능이 아직 준비되지 않았어요.", dtrDown: "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.", dtrOffline: "서버에 연결할 수 없어요.",
   dialectSearch: "제주어 · 뜻으로 찾기 (예: 올레, 고구마, 수고)", dialectAll: "전체", dialectEmpty: "찾는 말이 아직 없어요.",
   dialectStd: "뜻", dialectSrc: "출처", dialectAlso: "다른 표기",
   dialectLicense: "설명은 출처 내용을 우리 말로 풀어 쓴 것이고, 영어 문장은 우리가 옮겼어요. 제주특별자치도 자료는 공공누리 '출처표시' 조건을 따라요.",
@@ -2093,7 +2099,12 @@ Object.assign(UI["zh-TW"], {
   dtrTitle: "濟州話翻譯機", dtrHint: "輸入濟州話會翻成標準韓語、英文與中文；輸入標準語（韓語、英文、中文）則會翻成濟州話。出現下方詞典的詞時會一併標示。",
   dtrPlace: "例：혼저 옵서예. 삼춘 어디 감수광? / 歡迎光臨，您要去哪裡？", dtrBtn: "翻譯", dtrLoading: "翻譯中…", dtrStd: "標準韓語", dtrJeju: "濟州話", dtrEn: "English", dtrZh: "中文（繁體）",
   dtrEstimate: "此為 AI 推測的翻譯，可能有誤。正確詞義請以下方詞典的出處為準。", dtrMatched: "詞典中的詞", dtrMock: "模擬模式：並非真正的 AI，僅依詞典大致解釋。",
-  dtrBad: "請輸入文字（最多 500 字）。", dtrNotReady: "翻譯功能尚未準備好。", dtrDown: "無法連線到 AI 伺服器，請稍後再試。", dtrOffline: "無法連線到伺服器。",
+  dtrBad: "請輸入文字（最多 500 字）。",
+  dtrMic: "🎤 說話", dtrMicStop: (n) => `⏹ 結束 (${n} 秒)`, dtrListening: "正在聽取並翻譯…",
+  dtrVoiceNote: "🎤 語音會傳送到 Google AI 伺服器進行翻譯，不會儲存在我們的伺服器。最長 30 秒，與文字翻譯共用每日免費次數。",
+  dtrHeard: "已依聽到的內容填入上方欄位。若有誤，請修改後按「翻譯」。",
+  dtrMicDenied: "無法使用麥克風。請在瀏覽器中允許使用麥克風。", dtrMicNone: "此瀏覽器無法錄音。",
+  dtrNoVoice: "沒有聽清楚。請在安靜的地方再說一次。", dtrVoiceLong: "錄音太長，請控制在 30 秒內。", dtrVoiceBad: "無法處理錄音，請再試一次。", dtrNotReady: "翻譯功能尚未準備好。", dtrDown: "無法連線到 AI 伺服器，請稍後再試。", dtrOffline: "無法連線到伺服器。",
   dialectSearch: "以濟州語・詞義搜尋（例：올레、고구마）", dialectAll: "全部", dialectEmpty: "目前還沒有這個詞。",
   dialectStd: "詞義", dialectSrc: "出處", dialectAlso: "其他寫法",
   dialectLicense: "解說為依出處內容以我們的話重新撰寫，英文為我們自行翻譯。濟州特別自治道資料依公共 Nuri「標示出處」條件使用。",
@@ -2104,7 +2115,12 @@ Object.assign(UI.en, {
   dtrTitle: "Jeju dialect translator", dtrHint: "Type Jeju dialect to get standard Korean, English and Chinese — or type standard Korean, English or Chinese to get the Jeju dialect. Words from the dictionary below are flagged.",
   dtrPlace: "e.g. 혼저 옵서예. 삼춘 어디 감수광? / Welcome, where are you going?", dtrBtn: "Translate", dtrLoading: "Translating…", dtrStd: "Standard Korean", dtrJeju: "Jeju dialect", dtrEn: "English", dtrZh: "中文 (Traditional)",
   dtrEstimate: "This is an AI estimate and may be wrong. Check the dictionary sources below for exact meanings.", dtrMatched: "Dictionary words", dtrMock: "Mock mode: not a real AI — a rough gloss from dictionary words.",
-  dtrBad: "Please enter some text (up to 500 characters).", dtrNotReady: "Translation isn’t ready yet.", dtrDown: "Couldn’t reach the AI server. Please try again shortly.", dtrOffline: "Can’t reach the server.",
+  dtrBad: "Please enter some text (up to 500 characters).",
+  dtrMic: "🎤 Speak", dtrMicStop: (n) => `⏹ Stop (${n}s)`, dtrListening: "Listening and translating…",
+  dtrVoiceNote: "🎤 Your voice is sent to Google’s AI servers for translation and is not stored on our server. Up to 30 s; counts toward the same daily free uses as text.",
+  dtrHeard: "Filled in above as heard. If it’s wrong, fix it and press Translate.",
+  dtrMicDenied: "Can’t use the microphone. Please allow microphone access in your browser.", dtrMicNone: "Recording isn’t available in this browser.",
+  dtrNoVoice: "Couldn’t make out any speech. Please try again somewhere quiet.", dtrVoiceLong: "That recording is too long. Keep it under 30 seconds.", dtrVoiceBad: "Couldn’t process the recording. Please try again.", dtrNotReady: "Translation isn’t ready yet.", dtrDown: "Couldn’t reach the AI server. Please try again shortly.", dtrOffline: "Can’t reach the server.",
   dialectSearch: "Search by Jeju word or meaning (e.g. olle, sweet potato)", dialectAll: "All", dialectEmpty: "No matching word yet.",
   dialectStd: "Meaning", dialectSrc: "Source", dialectAlso: "Also written",
   dialectLicense: "Explanations are our own wording of the sources, and the English lines are our translations. Jeju Province materials follow the KOGL ‘attribution’ terms.",
@@ -2420,12 +2436,12 @@ $("#dialect").addEventListener("click", (e) => {
 
 // ───────── 제주 말 번역기: 글 → 서버(POST /tamra/dialect/translate, AI 문 · 횟수는 메뉴판 읽기와 같음) ─────────
 // 글은 이 요청에만 쓰고 저장하지 않습니다. 결과는 늘 "AI 추정" 문구와 함께 보입니다.
-const dtr = { status: "idle", result: null, errorKey: "", wait: 0, seq: 0 };
+const dtr = { status: "idle", result: null, errorKey: "", wait: 0, seq: 0, rec: "idle", secs: 0, heard: false };
 async function translateDialect() {
   const text = $("#dtrText").value.trim();
   if (!text) { Object.assign(dtr, { status: "error", errorKey: "dtrBad" }); renderDtr(); return; }
   const seq = ++dtr.seq;
-  Object.assign(dtr, { status: "loading", errorKey: "" }); renderDtr();
+  Object.assign(dtr, { status: "loading", errorKey: "", heard: false }); renderDtr();
   const { status, json, errorKey, wait } = await aiFetch("/tamra/dialect/translate", { text });
   if (seq !== dtr.seq) return;
   if (status === 200 && json && json.standard) Object.assign(dtr, { status: "done", result: json });
@@ -2434,10 +2450,12 @@ async function translateDialect() {
 }
 function renderDtr() {
   $("#dtrText").placeholder = t("dtrPlace");
-  $("#dtrBtn").disabled = dtr.status === "loading";
+  $("#dtrBtn").disabled = dtr.status === "loading" || dtr.rec !== "idle";
+  $("#dtrMic").disabled = dtr.status === "loading" || dtr.rec === "processing";
+  $("#dtrMic").textContent = dtr.rec === "recording" ? t("dtrMicStop")(dtr.secs) : t("dtrMic");
   const box = $("#dtrResult");
   if (dtr.status === "idle") { box.innerHTML = ""; return; }
-  if (dtr.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("dtrLoading"))}</p>`; return; }
+  if (dtr.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t(dtr.rec === "processing" ? "dtrListening" : "dtrLoading"))}</p>`; return; }
   if (dtr.status === "error") {
     const msg = dtr.errorKey.startsWith("ai") ? aiNoticeHtml(dtr.errorKey, dtr.wait) : `<span>${esc(t(dtr.errorKey))}</span>`;
     box.innerHTML = `<div class="state error" style="margin:0">${msg}</div>`; return;
@@ -2447,8 +2465,50 @@ function renderDtr() {
   const chips = words.length ? `<div class="dtr-chips"><small>${esc(t("dtrMatched"))}:</small>${words.map((w) => `<button type="button" class="mini" data-dtr-word="${esc(w.word)}">${esc(w.word)}</button>`).join("")}</div>` : "";
   box.innerHTML = `<div class="dtr-out">${r.mode === "mock" ? `<p class="note" style="margin:0">🧪 ${esc(t("dtrMock"))}</p>` : ""}
     ${row(t("dtrStd"), r.standard, "ko")}${r.jeju ? row(t("dtrJeju"), r.jeju, "ko") : ""}${row(t("dtrEn"), r.en, "en")}${row(t("dtrZh"), r.zh, "zh-Hant")}${chips}
+    ${dtr.heard ? `<p class="note" style="margin:0">🎤 ${esc(t("dtrHeard"))}</p>` : ""}
     <p class="note" style="margin:0">⚠️ ${esc(t("dtrEstimate"))}</p></div>`;
 }
+// 🎤 말하기: 녹음 → 16kHz 모노 WAV → 서버(POST /tamra/dialect/listen). 소리는 이 화면에서 줄이는 동안만 있고 저장하지 않습니다.
+const voice = { recorder: null, stream: null, chunks: [], timer: null };
+function stopVoiceTracks() { clearInterval(voice.timer); if (voice.stream) voice.stream.getTracks().forEach((tr) => tr.stop()); voice.stream = null; }
+function toBase64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+async function blobToWavBase64(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close();
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * P.VOICE_RATE)), P.VOICE_RATE); // 16kHz 모노로 줄임
+  const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
+  const rendered = await off.startRendering();
+  return toBase64(P.wavFromSamples(rendered.getChannelData(0), P.VOICE_RATE));
+}
+async function startVoice() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) { Object.assign(dtr, { status: "error", errorKey: "dtrMicNone" }); renderDtr(); return; }
+  try { voice.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { Object.assign(dtr, { status: "error", errorKey: "dtrMicDenied" }); renderDtr(); return; }
+  voice.chunks = []; voice.recorder = new MediaRecorder(voice.stream);
+  voice.recorder.ondataavailable = (e) => { if (e.data && e.data.size) voice.chunks.push(e.data); };
+  voice.recorder.onstop = () => finishVoice(new Blob(voice.chunks, { type: voice.recorder.mimeType || "audio/webm" }));
+  voice.recorder.start();
+  Object.assign(dtr, { rec: "recording", secs: 0, status: "idle", result: null }); renderDtr();
+  voice.timer = setInterval(() => { dtr.secs += 1; renderDtr(); if (dtr.secs >= P.VOICE_MAX_SECONDS) stopVoice(); }, 1000);
+}
+function stopVoice() { if (voice.recorder && voice.recorder.state === "recording") voice.recorder.stop(); stopVoiceTracks(); }
+async function finishVoice(blob) {
+  const seq = ++dtr.seq;
+  Object.assign(dtr, { rec: "processing", status: "loading", errorKey: "" }); renderDtr();
+  let audio = "";
+  try { audio = await blobToWavBase64(blob); } catch (e) { audio = ""; }
+  if (!audio) { Object.assign(dtr, { rec: "idle", status: "error", errorKey: "dtrVoiceBad" }); renderDtr(); return; }
+  const { status, json, errorKey, wait } = await aiFetch("/tamra/dialect/listen", { audio, media_type: "audio/wav" });
+  if (seq !== dtr.seq) return;
+  dtr.rec = "idle";
+  if (status === 200 && json && json.standard) {
+    $("#dtrText").value = json.heard; $("#dtrCount").textContent = `${json.heard.length}/500`;
+    Object.assign(dtr, { status: "done", result: json, heard: true });
+  } else Object.assign(dtr, { status: "error", wait, errorKey: errorKey || (status === 503 ? "dtrNotReady" : status === 502 ? "dtrDown" : status === 422 ? "dtrNoVoice" : status === 413 ? "dtrVoiceLong" : "dtrOffline") });
+  renderDtr();
+}
+$("#dtrMic").addEventListener("click", () => { if (dtr.rec === "recording") stopVoice(); else if (dtr.rec === "idle") startVoice(); });
 $("#dtrBtn").addEventListener("click", translateDialect);
 $("#dtrText").addEventListener("input", (e) => { $("#dtrCount").textContent = `${e.target.value.length}/500`; });
 $("#dtrText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) translateDialect(); });

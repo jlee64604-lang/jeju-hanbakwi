@@ -38,3 +38,15 @@ describe("제주어 사전", () => {
     expect(T.filterDialect(ITEMS, "음식", "올레")).toEqual([]);
   });
 });
+
+describe("음성 → WAV", () => {
+  it("16kHz 모노 16비트 WAV 머리말과 표본 크기가 맞다", () => {
+    const W = (T as unknown as { wavFromSamples: (s: number[], r: number) => Uint8Array }).wavFromSamples;
+    const wav = W([0, 1, -1, 2, -2], 16000), v = new DataView(wav.buffer);
+    const tag = (at: number) => String.fromCharCode(...wav.slice(at, at + 4));
+    expect([tag(0), tag(8), tag(12), tag(36)]).toEqual(["RIFF", "WAVE", "fmt ", "data"]);
+    expect(wav.length).toBe(44 + 5 * 2);
+    expect([v.getUint32(24, true), v.getUint16(22, true), v.getUint16(34, true)]).toEqual([16000, 1, 16]);
+    expect([v.getInt16(44, true), v.getInt16(46, true), v.getInt16(48, true), v.getInt16(50, true), v.getInt16(52, true)]).toEqual([0, 32767, -32768, 32767, -32768]); // 범위 밖은 잘라 냄
+  });
+});

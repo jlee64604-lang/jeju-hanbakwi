@@ -13,9 +13,9 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from config import settings
 from auth import get_current_user
-from deps import AiTicket, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
+from deps import AiTicket, get_dialect_listener, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
-from schemas import AiQuota, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraOracle, TamraOracleRequest, User
+from schemas import AiQuota, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraOracle, TamraOracleRequest, User
 from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
@@ -131,6 +131,31 @@ def translate_dialect(body: DialectTranslateRequest, ticket: AiTicket = Depends(
     asker = partial(translate, api_key=ticket.user_key) if ticket.user_key else translate
     try:
         result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.translate(body.text, asker)}
+    except tamra_dialect_ai.AIUnavailable:
+        raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
+    if ticket.free:   # 성공했을 때만 차감
+        ai_guard.consume(repo, ticket.user.id, ticket.now)
+    return result
+
+
+@router.post("/dialect/listen", response_model=DialectListened)
+def listen_dialect(body: DialectListenRequest, ticket: AiTicket = Depends(guard_ai), repo=Depends(get_repo),
+                   listener=Depends(get_dialect_listener)):
+    # 소리(body.audio)는 이 요청 안에서만 쓰고 저장 · 로그하지 않습니다.
+    mock = settings.dialect_translate_mock
+    if not mock and ticket.free and not settings.gemini_api_key:
+        raise HTTPException(status_code=503, detail="제주어 번역이 아직 준비되지 않았어요.")
+    if ticket.free:
+        ai_guard.check_quota(repo, ticket.user.id, ticket.now)
+    asker = partial(listener, api_key=ticket.user_key) if ticket.user_key else listener
+    try:
+        result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.listen(body.audio, body.media_type, asker)}
+    except tamra_dialect_ai.BadAudio:
+        raise HTTPException(status_code=422, detail="소리를 읽을 수 없어요.") from None
+    except tamra_dialect_ai.AudioTooLarge:
+        raise HTTPException(status_code=413, detail="소리가 너무 길어요. 30초 이하로 말해 주세요.") from None
+    except tamra_dialect_ai.NothingHeard:
+        raise HTTPException(status_code=422, detail="말소리를 알아듣지 못했어요. 다시 말해 주세요.") from None
     except tamra_dialect_ai.AIUnavailable:
         raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
     if ticket.free:   # 성공했을 때만 차감

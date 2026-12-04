@@ -77,6 +77,13 @@ def get_dialect_translator():
     return tamra_dialect_ai.ask_gemini_translate
 
 
+def get_dialect_listener():
+    """말 소리를 듣고 번역하는 함수(Gemini). 가상 모드(DIALECT_TRANSLATE_MOCK=1)면 소리를 듣지 않는 함수. (테스트에서는 가짜로 바꿉니다)"""
+    if settings.dialect_translate_mock:
+        return partial(tamra_dialect_ai.ask_mock_listen, delay=settings.dialect_translate_mock_delay)
+    return tamra_dialect_ai.ask_gemini_listen
+
+
 @dataclass
 class AiTicket:
     """AI 기능의 문을 통과한 요청 — 누가(user) · 어떤 키로(user_key, 없으면 서버 공통 키) · 언제(now)."""

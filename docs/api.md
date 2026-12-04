@@ -126,6 +126,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/tamra/items/{id}` | - | TAMRA 샘플 한 건 (없으면 404) |
 | GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 7곳 — 투어 · 시음 · 구매 · 주변 (출처 포함) |
 | POST | `/tamra/dialect/translate` | 로그인 | 제주 말 글 → AI 가 표준어 · 영어 · 중국어로 번역(추정, 사전 낱말 근거) |
+| POST | `/tamra/dialect/listen` | 로그인 | 짧은 말 소리 → AI 가 들은 글 + 표준어 · 영어 · 중국어 · 제주어 번역(추정, 소리는 저장하지 않음) |
 | POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
 | GET | `/tamra/ai-quota` | 로그인 | 오늘 남은 무료 AI 이용 횟수(AI 신탁 · 메뉴판 읽기 합산) |
 
@@ -549,6 +550,33 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 - `jeju`: 제주어로 옮긴 글. 입력이 이미 제주 말이면 입력 그대로. 자신 없는 낱말은 표준어로 둡니다(지어내지 않음). 사전의 낱말이 맞으면 그 낱말을 씁니다. AI 가 만든 글이라 어색할 수 있어 `ai_estimate` 로 밝힙니다.
 - `matched`: 사전 항목의 `id` 만. 사전에 없는 id 는 서버가 버립니다.
 - 오류: 401(로그인 필요) · 422(빈 글 · 500자 초과) · 429(오늘 무료 횟수 소진) · 503(서버에 AI 키 없음) · 502(AI 연결 실패, 횟수 차감 없음).
+
+### POST /tamra/dialect/listen — 제주 말 음성 번역 (2026-12-04 추가)
+
+짧은 말 소리(30초 이하)를 AI(**Google Gemini**)가 **들은 대로 글로 옮기고**(`heard`), 같은 호출에서 `POST /tamra/dialect/translate` 와 **같은 번역 네 칸**(표준어 · 영어 · 중국어 · 제주어)까지 돌려줍니다. 호출 한 번 = 무료 횟수 1회.
+**소리는 번역하는 이 요청 안에서만 쓰고 저장하지 않으며 로그에도 남기지 않습니다.** 소리는 Google 의 AI 서버로 보내지므로 화면이 녹음 전에 알립니다. 들은 글은 AI 추정이라 틀릴 수 있어, 화면은 `heard` 를 입력칸에 채워 사용자가 고친 뒤 글자 번역으로 다시 번역할 수 있게 합니다.
+
+`/tamra/dialect/translate` 와 같은 문(로그인 · 봇 확인 · 하루 무료 횟수 · 개인 키)을 지납니다. 횟수는 성공했을 때만 차감합니다.
+
+요청 (JSON):
+
+```json
+{ "audio": "<base64 로 바꾼 소리, data: 머리말 없이>", "media_type": "audio/wav" }
+```
+
+- `media_type`: `audio/wav` · `audio/mpeg` · `audio/ogg`. 화면은 브라우저에서 **16kHz 모노 WAV** 로 바꿔 보냅니다(브라우저마다 녹음 형식이 달라서).
+- 소리는 2MB 이하(WAV 16kHz 모노 약 60초). base64 로 읽을 수 없거나 비어 있으면 422, 너무 크면 413.
+
+응답 200 (번역 응답 + `heard`):
+
+```json
+{ "mode": "ai", "ai_estimate": true, "heard": "혼저 옵서예",
+  "original": "혼저 옵서예", "standard": "어서 오세요", "en": "Welcome", "zh": "歡迎光臨",
+  "jeju": "혼저 옵서예", "matched": ["honjeo-opseo"] }
+```
+
+- `original` 은 `heard` 와 같습니다. `mode`: `ai` 또는 `mock`(`DIALECT_TRANSLATE_MOCK=1` — 소리를 듣지 않고 샘플 문장).
+- 오류: 401 · 429 · 503 · 502 는 글자 번역과 같습니다. 422(소리를 알아듣지 못함 · 소리 형식 이상) · 413(소리가 너무 큼).
 
 ### GET /tamra/board — 술길 보드 장소 (2026-12-04 추가, 이름은 가칭)
 
