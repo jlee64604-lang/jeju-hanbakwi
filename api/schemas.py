@@ -595,6 +595,7 @@ class DialectTranslation(BaseModel):
     standard: str
     en: str
     zh: str
+    jeju: str = ""
     matched: list[str] = []
 
 
