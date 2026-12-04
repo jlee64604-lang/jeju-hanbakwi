@@ -114,12 +114,14 @@ class FakeApi extends ApiClient {
   final List<String> menuScanCalls = [];
   final List<String> menuScanTypes = [];
   ApiException? menuScanError;
+  Completer<void>? menuScanGate; // 있으면 이것이 끝날 때까지 답을 미룸(읽는 중 화면을 보려고)
   Map<String, dynamic>? menuScanResult;
 
   @override
   Future<TamraMenuResult> postTamraMenuDecode(String imageBase64, {String mediaType = 'image/jpeg'}) async {
     menuScanCalls.add(imageBase64);
     menuScanTypes.add(mediaType);
+    await menuScanGate?.future;
     if (menuScanError != null) throw menuScanError!;
     return TamraMenuResult.fromJson(menuScanResult ?? tamraMenuScanJson());
   }

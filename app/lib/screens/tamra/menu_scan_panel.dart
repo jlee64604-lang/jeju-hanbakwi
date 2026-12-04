@@ -64,7 +64,14 @@ class MenuScanPanel extends StatelessWidget {
       case ScanStatus.idle:
         return const SizedBox.shrink();
       case ScanStatus.loading:
-        return TamraStateBox(message: t['loading']!);
+        // 읽는 데 몇 초 걸려서, 글자 옆에 돌아가는 표시를 붙여 멈춘 것이 아님을 보여 줍니다.
+        return TamraBox(
+          child: Row(children: [
+            const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, key: Key('menuScanSpinner'))),
+            const SizedBox(width: 12),
+            Expanded(child: Text('⏳ ${t['loading']!}', style: const TextStyle(color: TamraColors.muted))),
+          ]),
+        );
       case ScanStatus.error:
         if (scan.block != null) return AiBlockNotice(block: scan.block!, wait: scan.wait, s: s, onRetry: scan.retry);
         final key = switch (scan.failure) {

@@ -1,4 +1,5 @@
 // TAMRA 화면을 가짜 서버로 띄워 눌러 봅니다(AI 신탁 플래너 · 언어 · 아카이브 담기 · 리스트 · 주문 카드 · 오류 상태).
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -441,6 +442,20 @@ void main() {
     await tester.tap(find.text('혹시 전복죽인가요?'));
     await tester.pumpAndSettle();
     expect(find.text('✅ 성공 2 · 🤔 확인 필요 0 · ❌ 사전에 없음 1'), findsOneWidget);
+  });
+
+  testWidgets('메뉴 디코더: 읽는 동안 돌아가는 표시와 문구가 보이고, 끝나면 사라진다', (tester) async {
+    final gate = Completer<void>();
+    final api = FakeApi()..menuScanGate = gate;
+    await pumpTamra(tester, api, picker: (_) async => Uint8List.fromList([0xFF, 0xD8, 0xFF, 0x00]));
+    await openTab(tester, '메뉴 디코더');
+    await tester.tap(find.text('📷 메뉴판 찍기'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('menuScanSpinner')), findsOneWidget);
+    expect(find.text('⏳ 신탁을 해독하는 중…'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('menuScanSpinner')), findsNothing);
   });
 
   testWidgets('메뉴 디코더: 로그인이 필요하면 안내가 나오고, 사진을 안 고르면(취소) 서버를 부르지 않는다', (tester) async {
