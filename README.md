@@ -1,15 +1,32 @@
-# 제주 한 바퀴
+# TAMRA JEJU — 신의 술을 마시고, 전설을 걷다
 
-날씨와 취향에 맞춰 제주 여행 일정을 짜 주는 AI 여행 플래너.
-웹과 앱이 **같은 서버, 같은 DB** 를 쓰는 구조를 처음부터 끝까지 따라 만들어 보는 수업용 샘플입니다.
+제주 신화와 전통주를 엮은 여행 서비스입니다. 유럽 와이너리 투어처럼 **술을 따라 걷는 여행**을 제주에 옮겨, 외국인과 제주가 낯선 여행자가 신화 코스 · 양조장 · 향토 음식을 한 번에 찾고 즐기도록 돕습니다.
+
+강사님의 수업 샘플 [제주 한 바퀴](https://github.com/lsy3709/jeju-hanbakwi)(AI 제주 여행 플래너)를 바탕으로 만들었습니다. 웹과 앱이 **같은 서버, 같은 DB** 를 쓰는 구조는 그대로 두고, 그 위에 TAMRA 화면과 서버 주소를 더했습니다.
 
 ```
-[web  Next.js] ─┐                     ┌─ Supabase (PostgreSQL · 구글 로그인)
-                ├─→ [api  FastAPI] ───┼─ Gemini (AI 일정)
-[app  Flutter] ─┘                     └─ Open-Meteo (날씨)
+[web  Next.js · /tamra] ─┐                     ┌─ Supabase (PostgreSQL · 구글 로그인)
+                         ├─→ [api  FastAPI] ───┼─ Gemini (AI 신탁 플래너 · 메뉴판 읽기)
+[app  Flutter · TAMRA 탭] ┘                     └─ Open-Meteo (날씨)
 
-[api/tools/sync_spots.py]  한국관광공사 TourAPI → 우리 기준으로 고치기 → DB 에 넣기
+[api/tools/sync_tamra.py]  TAMRA 샘플(신화 · 전통주 · 향토음식 · 장소) → DB 에 넣기
+[api/data/tamra_breweries.json]  직접 확인한 양조장 · 와이너리 · 브루어리 (출처 포함)
 ```
+
+## TAMRA JEJU 기능
+
+웹은 `/tamra` 주소, 앱은 아래 탭의 TAMRA 칸에서 엽니다. 한국어 · 繁體中文 · English 를 고를 수 있습니다.
+
+| 메뉴 | 하는 일 | 서버 주소 |
+|---|---|---|
+| 브랜드 유래 | 탐라(TAMRA)의 이름과 철학 | - |
+| AI 신탁 플래너 | 취향 3가지와 바라는 조건(자유 문장)을 받아 제주 수호신의 신탁과 함께 코스를 짜 줌. 구글 로그인 뒤 하루 무료 횟수 · 내 Gemini 키 | `POST /tamra/oracle` · `/oracle-chat` · `GET /tamra/ai-quota` |
+| 신화×핫플 투어 | 설문대할망 · 영등할망 · 자청비 세 신화 코스(술 · 음식 · 장소), 음주운전 금지 안내 | - |
+| 메뉴 디코더 | 오역되기 쉬운 향토 음식의 뜻 · 유래 · 어울리는 술, 메뉴판 사진을 AI 가 읽어 사전과 비교 | `POST /tamra/menu-decode` |
+| 아카이브 | 신화 · 전통주 · 향토음식 · 장소 샘플과 **술 빚는 곳**(양조장 · 와이너리 · 브루어리 7곳). 분류 · 코스 · 날씨로 거르고 ☆ 담기 | `GET /tamra/items` · `GET /tamra/breweries` |
+| 주신 패스포트 | 코스마다 들른 곳을 도장으로 모으기(브라우저 · 기기에만 저장) | - |
+
+> TAMRA 아카이브의 신화 · 술 · 음식 · 장소 20건은 **학습용 샘플**입니다(신화 이름만 공공데이터). 술 빚는 곳 7곳은 2026-12-04 에 공식 홈페이지 · 비짓제주 · 기사로 확인한 실제 장소이며, 확인하지 못한 것은 ⏳ 로 표시합니다. 만 19세 이상만 시음할 수 있고, 마셨다면 운전하지 마세요.
 
 | 폴더 | 내용 |
 |---|---|
@@ -20,18 +37,27 @@
 | `docs/` | 문서 (아래 "문서" 표) |
 | `dev/` | (강사용) Docker 로 띄우는 로컬 DB |
 
+## 배포 주소
+
+| 무엇 | 주소 |
+|---|---|
+| TAMRA JEJU 웹 | <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra> |
+| 서버 (API 문서) | <https://jeju-hanbakwi-api-jlee.vercel.app/docs> |
+
 ## 제출물 — 영상 · 포트폴리오 · 배포 주소
 
-최종 프로젝트에서 내는 것과 같은 묶음입니다. 파일은 [portfolio/](portfolio/README.md) 폴더에 있습니다.
+최종 프로젝트에서 내는 것과 같은 묶음입니다. 파일은 [portfolio/](portfolio/README.md) 폴더에 있습니다. (같은 폴더의 `jeju_*` 파일과 `qr_web.png` 는 바탕이 된 수업 샘플 「제주 한 바퀴」의 제출물 예시입니다.)
 
 | 번호 | 무엇 | 어디 |
 |---|---|---|
-| 1 | 기능 구현 · 소개 영상 (1분 47초, 음성 해설 · 자막) | [portfolio/jeju_intro.mp4](portfolio/jeju_intro.mp4) |
-| 2 | 포트폴리오 (PDF 31쪽) | [portfolio/jeju_portfolio.pdf](portfolio/jeju_portfolio.pdf) |
-| 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-hanbakwi-jlee64604-5451.vercel.app> · 서버 <https://jeju-hanbakwi-api-jlee.vercel.app/docs> · [QR 그림](portfolio/qr_web.png) |
-| 4 | 포트폴리오 pptx (38장) | [portfolio/jeju_portfolio.pptx](portfolio/jeju_portfolio.pptx) |
+| 1 | 기능 구현 · 소개 영상 (1분 42초, 음성해설, 자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
+| 2 | 포트폴리오 (PDF, 19쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
+| 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra> · 서버 <https://jeju-hanbakwi-api-jlee.vercel.app/docs> · [QR 그림](portfolio/qr_tamra.png) |
+| 4 | 포트폴리오 pptx (15장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
 
-<img src="portfolio/qr_web.png" alt="웹으로 가는 QR 코드" width="180">
+<img src="portfolio/qr_tamra.png" alt="TAMRA JEJU 웹으로 가는 QR 코드" width="180">
+
+> 제출물의 숫자(테스트 건수 등)는 `docs/CHECKLIST.md` 의 마지막 기록이며, 확인하지 못한 내용은 각 문서 안에 ⏳ 로 표시했습니다. 영상의 목소리는 사람이 아니라 합성 음성이고, 앱(에뮬레이터) 화면은 들어 있지 않습니다.
 
 ## 문서
 
@@ -51,6 +77,7 @@
 | [코드 분석 기록](docs/code-analysis-2026-11-20.md) | 고친 것, 보류·기각한 것과 이유 |
 | [편의 시설 데이터](docs/places.md) | 숙소 · 게스트하우스 · 병원 · 약국 · 편의점 · 교통 120곳 — 넣는 방법, 지켜지는 규칙, 출처와 한계 |
 | [추천 식당 데이터](docs/restaurants.md) | 한식 · 해산물 · 고기구이 · 국수 · 카페 100곳과 상세 화면의 "근처 추천 식당" — 중복을 빼는 방법, 넣는 방법, 출처와 한계 |
+| [TAMRA 진행 기록](docs/CHECKLIST.md#tamra-jeju-프로토타입--신화--전통주--미식-페어링-2026-11-30) | TAMRA 화면 · 서버 · 앱을 하나씩 만들며 확인한 것과 남은 것(체크리스트의 TAMRA 부분부터) |
 | [기업 주제 샘플](docs/topics.md) | 기업이 낸 질문 세 가지(해안 미리 보기 · 외국인용 소개 · 술과 특산품)를 지금 데이터로 풀어 본 샘플 — 좁힌 방법, 코드 위치, 한계 |
 | [사진 출처](docs/photo-credits.md) | 샘플 사진의 저작자와 라이선스 |
 | [관리자 화면에서 사진 바꾸기](docs/CHECKLIST.md#관리자-웹-화면에서-사진-바꾸기-2026-11-26) | 여행지 수정 창에서 지금 사진을 다른 사진으로 — 미리 보기, 출처 함께 교체, 화면 그림 |
@@ -84,7 +111,7 @@
 
 ### 1. DB 만들기
 
-Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 002) 붙여 넣고 실행합니다.
+Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 007) 붙여 넣고 실행합니다. TAMRA 표는 005 · 006, AI 무료 횟수 표는 007 입니다.
 
 ### 2. 서버 (api)
 
@@ -95,6 +122,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 copy .env.example .env            # 그다음 .env 를 열어 값을 채웁니다
 python -m tools.sync_spots --sample   # 샘플 관광지 68건 넣기 (사진 포함)
+python -m tools.sync_tamra            # TAMRA 샘플 20건 넣기 (아카이브 · AI 신탁 플래너가 씀)
 uvicorn main:app --reload
 ```
 
@@ -109,7 +137,7 @@ copy .env.local.example .env.local
 npm run dev
 ```
 
-`http://localhost:3000`
+`http://localhost:3000` · TAMRA 는 `http://localhost:3000/tamra`
 
 ### 4. 앱 (app)
 
