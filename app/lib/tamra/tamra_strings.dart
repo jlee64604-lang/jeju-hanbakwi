@@ -141,6 +141,13 @@ abstract class TamraStrings {
   String orderMeaning(String korean);
   List<String> get stampKinds;
   Map<String, String> get cats;
+  Map<String, String> get kinds; // 술 종류: traditional · soju · beer · fruit · wine
+  Map<String, String> get placeTypes; // 장소 이름 갈래: maker · winery · brewery
+  Map<String, String> get brewStatus; // open · check · private
+  Map<String, String> get brewFacts; // tour · tasting · buy
+  String get brewHead;
+  String get sampleHead;
+  String brewChecked(String date);
   String count(int n);
   Map<String, String> get weathers;
   Map<String, (String, String)> get guides;
@@ -591,6 +598,27 @@ class _Ko extends TamraStrings {
     'food': '향토음식',
     'place': '장소',
   };
+
+  @override
+  Map<String, String> get kinds => {'traditional': '전통주', 'soju': '소주', 'beer': '맥주', 'fruit': '과실주', 'wine': '와인'};
+
+  @override
+  Map<String, String> get placeTypes => {'maker': '양조장', 'winery': '와이너리', 'brewery': '브루어리'};
+
+  @override
+  Map<String, String> get brewStatus => {'open': '운영 확인', 'check': '방문 전 확인', 'private': '상시 개방 안 함'};
+
+  @override
+  Map<String, String> get brewFacts => {'tour': '투어', 'tasting': '시음', 'buy': '구매'};
+
+  @override
+  String get brewHead => '🍶 술 빚는 곳 — 직접 확인한 실제 장소';
+
+  @override
+  String get sampleHead => '📜 신화 · 술 · 음식 · 장소 샘플';
+
+  @override
+  String brewChecked(String date) => '확인한 날 $date';
 
   @override
   String count(int n) => '$n건';
@@ -1120,6 +1148,27 @@ class _ZhTw extends TamraStrings {
     'food': '鄉土料理',
     'place': '景點',
   };
+
+  @override
+  Map<String, String> get kinds => {'traditional': '傳統酒', 'soju': '燒酒', 'beer': '啤酒', 'fruit': '水果酒', 'wine': '葡萄酒'};
+
+  @override
+  Map<String, String> get placeTypes => {'maker': '酒廠', 'winery': '酒莊', 'brewery': '啤酒廠'};
+
+  @override
+  Map<String, String> get brewStatus => {'open': '確認營業', 'check': '出發前請確認', 'private': '不對外開放'};
+
+  @override
+  Map<String, String> get brewFacts => {'tour': '導覽', 'tasting': '試飲', 'buy': '購買'};
+
+  @override
+  String get brewHead => '🍶 釀酒的地方 — 實際確認過的地點';
+
+  @override
+  String get sampleHead => '📜 神話・酒・料理・景點範例';
+
+  @override
+  String brewChecked(String date) => '確認日期 $date';
 
   @override
   String count(int n) => '$n 筆';
@@ -1711,6 +1760,27 @@ class _En extends TamraStrings {
     'food': 'Local food',
     'place': 'Places',
   };
+
+  @override
+  Map<String, String> get kinds => {'traditional': 'Traditional', 'soju': 'Soju', 'beer': 'Beer', 'fruit': 'Fruit wine', 'wine': 'Wine'};
+
+  @override
+  Map<String, String> get placeTypes => {'maker': 'Distillery', 'winery': 'Winery', 'brewery': 'Brewery'};
+
+  @override
+  Map<String, String> get brewStatus => {'open': 'Open (checked)', 'check': 'Check before visiting', 'private': 'Not open to walk-ins'};
+
+  @override
+  Map<String, String> get brewFacts => {'tour': 'Tour', 'tasting': 'Tasting', 'buy': 'Buy'};
+
+  @override
+  String get brewHead => '🍶 Where it’s made — real places we checked';
+
+  @override
+  String get sampleHead => '📜 Myth · spirit · food · place samples';
+
+  @override
+  String brewChecked(String date) => 'Checked $date';
 
   @override
   String count(int n) => '$n items';

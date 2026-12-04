@@ -7,6 +7,7 @@ import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'brewery_card.dart';
 import 'tamra_widgets.dart';
 
 /// 탐라 아카이브: 서버(GET /tamra/items)의 신화 · 술 · 음식 · 장소를 분류 · 코스 · 날씨로 골라 봅니다.
@@ -79,9 +80,50 @@ class _ArchiveTabState extends State<ArchiveTab> {
             ),
           ),
         const SizedBox(height: 8),
+        ..._breweries(a, s),
         ..._body(a, c, s),
       ],
     );
+  }
+
+  /// 술 빚는 곳 묶음(서버 GET /tamra/breweries). 술과 무관한 분류면 숨기고, 양조장 자료는 한국어로만 적혀 있습니다.
+  List<Widget> _breweries(TamraArchiveController a, TamraStrings s) {
+    if (!a.showsBreweries) return const [];
+    final shown = a.shownBreweries;
+    final head = Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(s.brewHead, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+    );
+    switch (a.breweryStatus) {
+      case ArchiveStatus.loading:
+        return [head, TamraStateBox(message: s.loading)];
+      case ArchiveStatus.error:
+        return [
+          head,
+          TamraStateBox(
+            message: '${s.loadError} (${a.breweryError})',
+            error: true,
+            action: OutlinedButton(onPressed: a.loadBreweries, child: Text(s.retryLoad)),
+          ),
+        ];
+      case ArchiveStatus.done:
+        if (shown.isEmpty) return const []; // 이 코스에 양조장이 없으면 묶음 없이 샘플만
+        return [
+          head,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              'ⓘ ${a.breweryNotice} · ${s.brewChecked(a.breweryChecked)}',
+              style: const TextStyle(color: TamraColors.muted, fontSize: 12.5),
+            ),
+          ),
+          for (final b in shown) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s)),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(s.sampleHead, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          ),
+        ];
+    }
   }
 
   List<Widget> _body(TamraArchiveController a, TamraController c, TamraStrings s) {

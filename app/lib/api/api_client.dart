@@ -143,6 +143,10 @@ class ApiClient {
     return TamraList.fromJson(await _get('/tamra/items', query: query) as Map<String, dynamic>);
   }
 
+  /// 술 빚는 곳(양조장 · 와이너리 · 브루어리) 목록. 로그인 없이.
+  Future<TamraBreweryList> getTamraBreweries() async =>
+      TamraBreweryList.fromJson(await _get('/tamra/breweries') as Map<String, dynamic>);
+
   // ---- TAMRA AI 기능 (로그인 필요 — docs/api.md 의 "AI 기능 공통 규칙") ----
 
   /// AI 신탁 플래너. body 는 tamra_planner.oracleRequest / listRequest 가 만든 것.

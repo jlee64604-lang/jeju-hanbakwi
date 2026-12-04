@@ -83,6 +83,23 @@ List<TamraItem> relatedItems(TamraItem item, Map<String, TamraItem> index) => [
     if (index[id] != null) index[id]!,
 ];
 
+/// 술 종류 → 장소 이름 갈래. 카드 딱지에 "📍 와이너리 · 와인"처럼 장소임을 보이려는 것.
+/// 전통주 · 소주 = maker(양조장), 와인 · 과실주 = winery(와이너리), 맥주 = brewery(브루어리). 모르는 종류는 maker.
+String placeType(String kind) => switch (kind) { 'wine' || 'fruit' => 'winery', 'beer' => 'brewery', _ => 'maker' };
+
+/// 투어 · 시음 · 구매 한 칸의 상태: yes(✓) · no(✕) · unknown(⏳ 확인 못 함).
+String factState(TamraBreweryFact fact) => switch (fact.ok) { true => 'yes', false => 'no', null => 'unknown' };
+
+/// 술 종류 → 아카이브의 하위 분류. 전통주 · 소주는 spirit, 와인 · 과실주는 winery, 맥주는 brewery.
+const _breweryGroup = {'traditional': 'spirit', 'soju': 'spirit', 'wine': 'winery', 'fruit': 'winery', 'beer': 'brewery'};
+
+/// 고른 하위 분류([group], 빈 글이면 전체) · 코스([course], 빈 글이면 모든 코스)에 맞는 술 빚는 곳.
+/// 날씨는 받지 않습니다 — 양조장은 어느 날씨에도 방문할 수 있어서.
+List<TamraBrewery> breweriesFor(List<TamraBrewery> list, String group, String course) => [
+  for (final b in list)
+    if ((group.isEmpty || _breweryGroup[b.kind] == group) && (course.isEmpty || b.course == course)) b,
+];
+
 /// 기념 카드의 한 줄: 어느 신의 코스에서 무엇을 찍었는지.
 class StampRow {
   const StampRow({

@@ -44,13 +44,25 @@ Map<String, dynamic> weatherJson({bool rainy = true}) => {
 
 /// 서버 없이 화면을 시험하기 위한 가짜 ApiClient. 어떤 조건으로 불렸는지 기록합니다.
 class FakeApi extends ApiClient {
-  FakeApi({this.spots = const [], this.total, this.rainy = true, this.failSpots = false, this.tamraItems, this.failTamra = false})
+  FakeApi({this.spots = const [], this.total, this.rainy = true, this.failSpots = false, this.tamraItems, this.failTamra = false, this.tamraBreweries = const []})
     : super(baseUrl: 'http://fake');
 
   /// TAMRA 아카이브가 받을 항목(json). null 이면 [tamraSampleJson] 세 건.
   final List<Map<String, dynamic>>? tamraItems;
   bool failTamra;
   final List<Map<String, String?>> tamraCalls = [];
+
+  /// 술 빚는 곳(json). 기본은 비어 있어서 기존 아카이브 테스트는 그대로입니다. failBreweries 면 서버가 꺼진 것처럼 실패합니다.
+  final List<Map<String, dynamic>> tamraBreweries;
+  bool failBreweries = false;
+  int breweryCalls = 0;
+
+  @override
+  Future<TamraBreweryList> getTamraBreweries() async {
+    breweryCalls++;
+    if (failBreweries) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return TamraBreweryList.fromJson({'checked': '2026-12-04', 'notice': '확인한 내용입니다.', 'breweries': tamraBreweries});
+  }
 
   @override
   Future<TamraList> getTamraItems({String? category, String? course, String? weather}) async {
@@ -248,6 +260,41 @@ List<Map<String, dynamic>> tamraSampleJson() => [
   tamraItemJson(id: 'food-momguk', ko: '몸국', category: 'food', course: 'seolmundae', weather: ['rain'], guide: ['corkage'], related: ['spirit-omegi']),
   tamraItemJson(id: 'spirit-omegi', ko: '오메기술', category: 'spirit', course: 'seolmundae', weather: ['rain'], guide: ['transit']),
   tamraItemJson(id: 'place-gimnyeong', ko: '김녕 해안', category: 'place', course: 'yeongdeung', location: const TamraLocation(33.55, 126.75), weather: ['wind', 'clear']),
+];
+
+/// 술 빚는 곳 한 곳(서버 TamraBrewery 모양).
+Map<String, dynamic> tamraBreweryJson({
+  String id = 'saemju',
+  String name = '제주샘주',
+  String kind = 'traditional',
+  String course = 'jacheongbi',
+  String status = 'open',
+  bool? tasting = true,
+}) => {
+  'id': id,
+  'name': name,
+  'kind': kind,
+  'area': '제주시 애월읍',
+  'address': '제주특별자치도 제주시 애월읍 애원로 283',
+  'tel': '064-799-4225',
+  'status': status,
+  'course': course,
+  'highlight': {'name': '고소리술', 'note': '제주 좁쌀로 빚는 증류주'},
+  'summary': '$name 소개',
+  'tour': {'ok': true, 'text': '체험 가능', 'source': 'https://example.com'},
+  'tasting': {'ok': tasting, 'text': '시음', 'source': null},
+  'buy': {'ok': null, 'text': '확인 못 함', 'source': null},
+  'hours': '09:30~18:00',
+  'nearby_spots': [],
+  'nearby_food': [],
+  'sources': [],
+};
+
+/// 아카이브 화면 테스트용 세 곳: 전통주 · 와인(자청비 코스 밖) · 맥주.
+List<Map<String, dynamic>> tamraBrewerySamples() => [
+  tamraBreweryJson(),
+  tamraBreweryJson(id: 'wine1950', name: '1950 제주양조장', kind: 'wine', course: 'yeongdeung', tasting: null),
+  tamraBreweryJson(id: 'magpie', name: '맥파이 브루어리', kind: 'beer', course: 'yeongdeung'),
 ];
 
 /// POST /tamra/oracle 의 가짜 답(규칙 방식 모양). [ids] 가 있으면 그 항목만(신화 · 없는 id 는 skipped),

@@ -117,6 +117,118 @@ class TamraList {
       );
 }
 
+/// 술 빚는 곳(양조장 · 와이너리 · 브루어리)의 투어 · 시음 · 구매 한 칸. ok 가 null 이면 "확인 못 함"(⏳) — 추측해 채우지 않습니다.
+class TamraBreweryFact {
+  const TamraBreweryFact({required this.ok, required this.text, this.source});
+  final bool? ok;
+  final String text;
+  final String? source;
+
+  factory TamraBreweryFact.fromJson(Map<String, dynamic> j) =>
+      TamraBreweryFact(ok: j['ok'] as bool?, text: (j['text'] ?? '') as String, source: j['source'] as String?);
+}
+
+class TamraBreweryNear {
+  const TamraBreweryNear({required this.name, this.note = ''});
+  final String name;
+  final String note;
+
+  factory TamraBreweryNear.fromJson(Map<String, dynamic> j) =>
+      TamraBreweryNear(name: j['name'] as String, note: (j['note'] ?? '') as String);
+}
+
+class TamraBreweryLink {
+  const TamraBreweryLink({required this.label, required this.url});
+  final String label;
+  final String url;
+
+  factory TamraBreweryLink.fromJson(Map<String, dynamic> j) =>
+      TamraBreweryLink(label: j['label'] as String, url: j['url'] as String);
+}
+
+/// 서버(GET /tamra/breweries)의 술 빚는 곳 한 곳. docs/api.md · api/schemas.py 의 TamraBrewery 와 같습니다.
+/// 양조장 자료는 한국어로만 적혀 있습니다(세 언어 글이 아님).
+class TamraBrewery {
+  const TamraBrewery({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.area,
+    required this.address,
+    required this.tel,
+    required this.status,
+    required this.course,
+    required this.highlightName,
+    required this.highlightNote,
+    required this.summary,
+    required this.tour,
+    required this.tasting,
+    required this.buy,
+    required this.hours,
+    this.nearbySpots = const [],
+    this.nearbyFood = const [],
+    this.sources = const [],
+  });
+
+  final String id;
+  final String name;
+  final String kind; // traditional · soju · beer · fruit · wine
+  final String area;
+  final String address; // 비공개 곳은 빈 글
+  final String tel;
+  final String status; // open · check · private
+  final String course; // seolmundae · yeongdeung · jacheongbi
+  final String highlightName; // 썸네일에 크게 보이는 대표 상품
+  final String highlightNote;
+  final String summary;
+  final TamraBreweryFact tour;
+  final TamraBreweryFact tasting;
+  final TamraBreweryFact buy;
+  final String hours;
+  final List<TamraBreweryNear> nearbySpots;
+  final List<TamraBreweryNear> nearbyFood;
+  final List<TamraBreweryLink> sources;
+
+  factory TamraBrewery.fromJson(Map<String, dynamic> j) {
+    final highlight = j['highlight'] as Map<String, dynamic>;
+    List<T> list<T>(Object? v, T Function(Map<String, dynamic>) make) =>
+        v is List ? [for (final e in v) make(e as Map<String, dynamic>)] : <T>[];
+    return TamraBrewery(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      kind: j['kind'] as String,
+      area: (j['area'] ?? '') as String,
+      address: (j['address'] ?? '') as String,
+      tel: (j['tel'] ?? '') as String,
+      status: j['status'] as String,
+      course: j['course'] as String,
+      highlightName: highlight['name'] as String,
+      highlightNote: (highlight['note'] ?? '') as String,
+      summary: (j['summary'] ?? '') as String,
+      tour: TamraBreweryFact.fromJson(j['tour'] as Map<String, dynamic>),
+      tasting: TamraBreweryFact.fromJson(j['tasting'] as Map<String, dynamic>),
+      buy: TamraBreweryFact.fromJson(j['buy'] as Map<String, dynamic>),
+      hours: (j['hours'] ?? '') as String,
+      nearbySpots: list(j['nearby_spots'], TamraBreweryNear.fromJson),
+      nearbyFood: list(j['nearby_food'], TamraBreweryNear.fromJson),
+      sources: list(j['sources'], TamraBreweryLink.fromJson),
+    );
+  }
+}
+
+class TamraBreweryList {
+  const TamraBreweryList({required this.checked, required this.notice, required this.breweries});
+  final String checked; // 자료를 확인한 날
+  final String notice;
+  final List<TamraBrewery> breweries;
+
+  factory TamraBreweryList.fromJson(Map<String, dynamic> j) => TamraBreweryList(
+        checked: (j['checked'] ?? '') as String,
+        notice: (j['notice'] ?? '') as String,
+        breweries: [for (final e in j['breweries'] as List) TamraBrewery.fromJson(e as Map<String, dynamic>)],
+      );
+}
+
 /// "내 탐라 리스트"에 담는 한 줄. 서버가 꺼져도 리스트가 보이도록 이름 · 위치까지 기기에 저장합니다.
 class TamraSaved {
   const TamraSaved({required this.id, required this.category, required this.course, required this.name, this.location});
