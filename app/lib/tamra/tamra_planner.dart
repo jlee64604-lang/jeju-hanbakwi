@@ -245,3 +245,46 @@ QuotaView quotaView(AiQuota? quota, {required bool loggedIn, required bool hasUs
   final remaining = quota.remaining < 0 ? 0 : quota.remaining;
   return (kind: remaining > 0 ? QuotaKind.free : QuotaKind.out, remaining: remaining, limit: quota.limit);
 }
+
+// ---- 메뉴판 읽기 결과 다루기 — 웹 planner.js 의 scanCounts · chooseCandidate · rejectCandidates · menuErrorKey 와 같은 규칙 ----
+
+/// 결과별 개수. 화면 위쪽 "✅ 3 · 🤔 1 · ❌ 1" 에 씁니다.
+({int matched, int confirm, int unknown}) scanCounts(List<TamraMenuLine> items) => (
+      matched: items.where((x) => x.status == 'matched').length,
+      confirm: items.where((x) => x.status == 'confirm').length,
+      unknown: items.where((x) => x.status == 'unknown').length,
+    );
+
+/// "혹시 ○○인가요?" 에서 후보를 고르면 그 줄을 성공으로. 후보에 없는 id 면 그대로(원래 목록은 바꾸지 않음).
+List<TamraMenuLine> chooseCandidate(List<TamraMenuLine> items, int index, String menuId) {
+  if (index < 0 || index >= items.length) return items;
+  final line = items[index];
+  final menu = line.candidates.where((c) => c.id == menuId).firstOrNull;
+  if (menu == null) return items;
+  return [
+    for (var i = 0; i < items.length; i++)
+      i == index ? TamraMenuLine(original: line.original, price: line.price, status: 'matched', menu: menu) : items[i],
+  ];
+}
+
+/// "아니에요"를 누르면 그 줄을 실패(사전에 없는 메뉴)로.
+List<TamraMenuLine> rejectCandidates(List<TamraMenuLine> items, int index) {
+  if (index < 0 || index >= items.length) return items;
+  final line = items[index];
+  return [
+    for (var i = 0; i < items.length; i++)
+      i == index ? TamraMenuLine(original: line.original, price: line.price, status: 'unknown') : items[i],
+  ];
+}
+
+/// AI 규칙(로그인 · 횟수 · 봇)이 아닌 메뉴판 읽기 오류의 갈래. 화면이 갈래마다 다른 안내를 보여 줍니다.
+/// retake: 못 읽음 · 사진이 아님(422) · tooLarge(413) · notReady: 서버에 AI 키 없음(503) · aiDown(502) · offline: 서버에 닿지 못함.
+enum ScanError { retake, tooLarge, notReady, aiDown, offline }
+
+ScanError scanErrorOf(int? status) => switch (status) {
+      422 => ScanError.retake,
+      413 => ScanError.tooLarge,
+      503 => ScanError.notReady,
+      502 => ScanError.aiDown,
+      _ => ScanError.offline,
+    };

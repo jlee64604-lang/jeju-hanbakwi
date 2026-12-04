@@ -269,4 +269,42 @@ void main() {
       expect(breweriesFor(list, '', ''), hasLength(2));
     });
   });
+
+  group('메뉴판 읽기 결과', () {
+    List<TamraMenuLine> lines() => TamraMenuResult.fromJson(tamraMenuScanJson()).items;
+
+    test('결과별 개수', () {
+      expect(scanCounts(lines()), (matched: 1, confirm: 1, unknown: 1));
+      expect(scanCounts(const []), (matched: 0, confirm: 0, unknown: 0));
+    });
+
+    test('후보를 고르면 그 줄만 성공으로, 없는 후보 · 범위 밖은 그대로', () {
+      final before = lines();
+      final after = chooseCandidate(before, 1, 'jeonbok-gui');
+      expect(after[1].status, 'matched');
+      expect(after[1].menu!.id, 'jeonbok-gui');
+      expect(after[1].candidates, isEmpty);
+      expect(after[0].status, 'matched');
+      expect(before[1].status, 'confirm'); // 원래 목록은 그대로
+      expect(chooseCandidate(before, 1, 'nope'), same(before));
+      expect(chooseCandidate(before, 9, 'jeonbok-gui'), same(before));
+    });
+
+    test('"아니에요"는 그 줄을 실패로', () {
+      final after = rejectCandidates(lines(), 1);
+      expect(after[1].status, 'unknown');
+      expect(after[1].menu, isNull);
+      expect(after[1].original, '전복밥');
+      expect(scanCounts(after), (matched: 1, confirm: 0, unknown: 2));
+    });
+
+    test('오류 갈래: 422 다시 찍기 · 413 너무 큼 · 503 서버 키 없음 · 502 AI 실패 · 그 밖은 연결 안 됨', () {
+      expect(scanErrorOf(422), ScanError.retake);
+      expect(scanErrorOf(413), ScanError.tooLarge);
+      expect(scanErrorOf(503), ScanError.notReady);
+      expect(scanErrorOf(502), ScanError.aiDown);
+      expect(scanErrorOf(null), ScanError.offline);
+      expect(scanErrorOf(500), ScanError.offline);
+    });
+  });
 }

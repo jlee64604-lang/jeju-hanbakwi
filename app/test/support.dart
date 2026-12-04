@@ -110,6 +110,18 @@ class FakeApi extends ApiClient {
     return TamraOracle.fromJson({...tamraOracleJson(ids: (body['item_ids'] as List?)?.cast<String>()), ...extra});
   }
 
+  // 메뉴판 사진 읽기
+  final List<String> menuScanCalls = [];
+  ApiException? menuScanError;
+  Map<String, dynamic>? menuScanResult;
+
+  @override
+  Future<TamraMenuResult> postTamraMenuDecode(String imageBase64, {String mediaType = 'image/jpeg'}) async {
+    menuScanCalls.add(imageBase64);
+    if (menuScanError != null) throw menuScanError!;
+    return TamraMenuResult.fromJson(menuScanResult ?? tamraMenuScanJson());
+  }
+
   final List<Spot> spots;
   final int? total;
   final bool rainy;
@@ -362,3 +374,29 @@ class LoginAuth extends AuthService {
   @override
   Future<void> signOut() async => loggedInNow = false;
 }
+
+Map<String, dynamic> _menuEntryJson(String id, String ko) => {
+  'id': id,
+  'group': 'jeju',
+  'name': {'ko': ko, 'en': '$ko-en', 'zh': '$ko-zh'},
+  'summary': {'ko': '$ko 소개', 'en': '', 'zh': ''},
+  'tamra_id': null,
+};
+
+/// POST /tamra/menu-decode 의 가짜 답: 성공 1 · 확인 필요 1 · 실패 1.
+Map<String, dynamic> tamraMenuScanJson() => {
+  'mode': 'ai',
+  'kind': 'menu',
+  'items': [
+    {'original': '궤기국수', 'price': '9,000원', 'status': 'matched', 'score': 1.0, 'menu': _menuEntryJson('gogi-guksu', '고기국수'), 'candidates': []},
+    {
+      'original': '전복밥',
+      'price': '15,000원',
+      'status': 'confirm',
+      'score': 0.67,
+      'menu': null,
+      'candidates': [_menuEntryJson('jeonbok-juk', '전복죽'), _menuEntryJson('jeonbok-gui', '전복구이')],
+    },
+    {'original': '한라산 짜장면', 'price': null, 'status': 'unknown', 'score': 0.2, 'menu': null, 'candidates': []},
+  ],
+};

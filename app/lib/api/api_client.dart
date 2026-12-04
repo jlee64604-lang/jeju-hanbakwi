@@ -159,6 +159,14 @@ class ApiClient {
     return TamraOracle.fromJson(await _send('POST', path, body: body, headers: headers) as Map<String, dynamic>);
   }
 
+  /// 메뉴판 사진 읽기. [imageBase64] 는 `data:` 머리말 없는 base64, 사진은 서버에 저장되지 않습니다.
+  /// 로그인이 필요하고, 내 AI 키가 있으면 함께 보냅니다(무료 횟수를 차감하지 않음).
+  Future<TamraMenuResult> postTamraMenuDecode(String imageBase64, {String mediaType = 'image/jpeg'}) async {
+    final body = {'image': imageBase64, 'media_type': mediaType};
+    return TamraMenuResult.fromJson(
+        await _send('POST', '/tamra/menu-decode', body: body, headers: _aiKeyHeader()) as Map<String, dynamic>);
+  }
+
   /// 오늘 남은 무료 AI 이용 횟수(신탁 · 메뉴판 읽기 합산).
   Future<AiQuota> getAiQuota() async => AiQuota.fromJson(await _get('/tamra/ai-quota') as Map<String, dynamic>);
 

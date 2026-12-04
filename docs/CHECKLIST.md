@@ -1009,3 +1009,13 @@ PR #9 · #10 · #11 을 main 에 합친 뒤 배포된 주소에서 사람이 직
 | 파일 | `portfolio/tamra_portfolio.pptx`(15장) · `tamra_portfolio.pdf`(A4 19쪽) · `tamra_intro.mp4`(1분 42초, 합성 음성 · 자막) · `qr_tamra.png`(웹 `/tamra`) |
 | 확인 | ✅ 배포 웹을 로그인 없이 캡처 · 녹화(키 · 토큰 · 이메일 패턴 검사 결과 없음) / ✅ PDF 19쪽 · 쪽 안 넘침 검사 / ✅ pptx 일부 슬라이드 미리보기 |
 | ⏳ 확인 못 한 것 | 소속 미정 · 테스트 숫자는 이 기록의 마지막 값(다시 돌리지 않음) · QR 을 휴대폰으로 찍어 열리는지 · pptx 를 파워포인트에서 열어 본 모습 · 앱(에뮬레이터) 화면과 로그인 필요한 AI 결과 화면은 넣지 못함 |
+
+## 앱 — 메뉴 디코더 "메뉴판 찍기" ① 서버 호출 · 결과 로직 (2026-12-04)
+
+웹에만 있던 메뉴판 사진 읽기를 앱에도. 이번 단계는 화면 없이 기능만(화면 · 카메라는 ② 단계).
+
+| 무엇 | 내용 |
+|---|---|
+| 구현 | ✅ 모델(`TamraMenuResult` · `TamraMenuLine` · `TamraMenuEntry`) · `postTamraMenuDecode`(로그인 토큰 + 내 AI 키 헤더, 앱은 Origin 이 없어 봇 확인 건너뜀) · 순수 함수 `scanCounts` · `chooseCandidate` · `rejectCandidates` · `scanErrorOf`(웹 `planner.js` 와 같은 규칙) · 컨트롤러 `TamraMenuScanController`(보내기 · 후보 고르기 · 아니에요 · 다시 시도 · 다시 찍기 · 늦게 온 답 버림) |
+| 자동 테스트 | ✅ `flutter test` 246 통과(새 9: 순수 함수 4 · 컨트롤러 3 · 기존 포함 합계). analyze 새 오류 없음 |
+| ⏳ 다음 | ② `image_picker` 설치(카메라 · 갤러리, 긴 변 1500px · JPEG 로 줄임) · 버튼 · 결과 카드 · 한/중/영 문구 · 안드로이드 설정 ③ 배포본에서 실제 사진 시험(로그인 · 무료 횟수 포함) |
