@@ -153,6 +153,7 @@ abstract class TamraStrings {
   TamraLang get lang; // 이 글 묶음의 언어(로그인 동의 창 같은 곳이 같은 언어로 열리게)
   Map<String, String> get consentText; // 로그인 동의 창 글: title · k1 v1 k2 v2 k3 v3 · full · agree · adult · note · no · yes · logout
   Map<String, String> get translateText; // 제주어 번역 상자 글: title · hint · place · btn · loading · std · jeju · en · zh · estimate · matched · mock · bad · notReady · down · offline · mic · micStop · sec · listening · voiceNote · heard · micDenied · noVoice · voiceLong
+  Map<String, String> get mapText; // TAMRA 3D 지도 글: link · title · all · k_(종류) · count({n}/{total}) · hint · mark · unmark · needLogin · login · noLogin · addr · approx · hours · tel · visit · best · openMap · src · empty · libFail · saveFail · loading · loadFail · close · webNote · webOpen
   Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license · travelBtn · travelTitle · travelLead · travelAll · travelWhen
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
@@ -693,6 +694,18 @@ class _Ko extends TamraStrings {
     'micDenied': '마이크를 쓸 수 없어요. 설정에서 마이크 사용을 허용해 주세요.',
     'noVoice': '말소리를 알아듣지 못했어요. 조용한 곳에서 다시 말해 주세요.',
     'voiceLong': '소리가 너무 길어요. 30초 이하로 말해 주세요.',
+  };
+
+  @override
+  Map<String, String> get mapText => {
+    'link': '🗺️ 3D 지도로 보기', 'title': '탐라 3D 지도', 'all': '전체',
+    'k_brewery': '술 빚는 곳', 'k_museum': '술 박물관', 'k_food': '식당', 'k_myth': '신화', 'k_history': '역사', 'k_citrus': '감귤밭',
+    'count': '다녀온 곳 {n} / {total}', 'hint': '핀을 누르면 정보가 나와요 · ✓ = 다녀온 곳 · 점선 = 대략 위치',
+    'mark': '✓ 다녀왔어요', 'unmark': '다녀온 곳 (취소)', 'needLogin': '구글 로그인하면 다녀온 곳을 계정에 저장해요.', 'login': '구글로 로그인', 'noLogin': '로그인 설정이 없어 표시를 저장할 수 없어요.',
+    'addr': '주소', 'approx': '대략 위치', 'hours': '시간', 'tel': '전화', 'visit': '방문', 'best': '대표', 'openMap': '지도 앱', 'src': '출처',
+    'empty': '이 종류의 장소가 아직 없어요.', 'libFail': '지도 도구를 불러오지 못했어요.', 'saveFail': '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.',
+    'loading': '지도를 불러오는 중…', 'loadFail': '장소를 불러오지 못했어요.', 'close': '닫기',
+    'webNote': '3D 지도는 휴대폰 앱에서 볼 수 있어요. 웹 화면에서는 아래 단추로 웹 지도를 열어 주세요.', 'webOpen': '웹에서 3D 지도 열기',
   };
 
   @override
@@ -1344,6 +1357,18 @@ class _ZhTw extends TamraStrings {
     'micDenied': '無法使用麥克風。請在設定中允許使用麥克風。',
     'noVoice': '沒有聽清楚。請在安靜的地方再說一次。',
     'voiceLong': '錄音太長，請控制在 30 秒內。',
+  };
+
+  @override
+  Map<String, String> get mapText => {
+    'link': '🗺️ 3D 地圖檢視', 'title': '耽羅 3D 地圖', 'all': '全部',
+    'k_brewery': '釀酒處', 'k_museum': '酒類博物館', 'k_food': '餐廳', 'k_myth': '神話', 'k_history': '歷史', 'k_citrus': '橘子園',
+    'count': '去過 {n} / {total}', 'hint': '點選圖釘看資訊・✓ = 去過・虛線 = 大略位置',
+    'mark': '✓ 我去過了', 'unmark': '去過（取消）', 'needLogin': '使用 Google 登入後，可將去過的地方存到帳號。', 'login': '使用 Google 登入', 'noLogin': '尚未設定登入，無法儲存標記。',
+    'addr': '地址', 'approx': '大略位置', 'hours': '時間', 'tel': '電話', 'visit': '參訪', 'best': '代表', 'openMap': '地圖 App', 'src': '出處',
+    'empty': '此類別目前沒有地點。', 'libFail': '無法載入地圖工具。', 'saveFail': '儲存失敗，請稍後再試。',
+    'loading': '正在載入地圖…', 'loadFail': '無法載入地點。', 'close': '關閉',
+    'webNote': '3D 地圖請在手機 App 中查看。網頁版請按下方按鈕開啟網頁地圖。', 'webOpen': '在網頁開啟 3D 地圖',
   };
 
   @override
@@ -2057,6 +2082,18 @@ class _En extends TamraStrings {
     'micDenied': 'Can’t use the microphone. Please allow microphone access in Settings.',
     'noVoice': 'Couldn’t make out any speech. Please try again somewhere quiet.',
     'voiceLong': 'That recording is too long. Keep it under 30 seconds.',
+  };
+
+  @override
+  Map<String, String> get mapText => {
+    'link': '🗺️ View on 3D map', 'title': 'TAMRA 3D Map', 'all': 'All',
+    'k_brewery': 'Breweries', 'k_museum': 'Liquor museums', 'k_food': 'Restaurants', 'k_myth': 'Myth', 'k_history': 'History', 'k_citrus': 'Tangerine farms',
+    'count': 'Visited {n} / {total}', 'hint': 'Tap a pin for details · ✓ = visited · dashed = approximate spot',
+    'mark': '✓ I’ve been here', 'unmark': 'Visited (undo)', 'needLogin': 'Sign in with Google to save visited places to your account.', 'login': 'Sign in with Google', 'noLogin': 'Sign-in isn’t set up, so marks can’t be saved.',
+    'addr': 'Address', 'approx': 'approximate', 'hours': 'Hours', 'tel': 'Tel', 'visit': 'Visit', 'best': 'Signature', 'openMap': 'Map app', 'src': 'Source',
+    'empty': 'No places of this kind yet.', 'libFail': 'Couldn’t load the map library.', 'saveFail': 'Couldn’t save. Please try again shortly.',
+    'loading': 'Loading the map…', 'loadFail': 'Couldn’t load the places.', 'close': 'Close',
+    'webNote': 'The 3D map is available in the phone app. On the web version, use the button below to open the web map.', 'webOpen': 'Open the 3D map on the web',
   };
 
   @override

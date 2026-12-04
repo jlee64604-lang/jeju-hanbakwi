@@ -9,6 +9,7 @@ import 'package:jeju_hanbakwi/models/dialect.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
+import 'package:jeju_hanbakwi/models/tamra_board.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
 import 'package:jeju_hanbakwi/models/trip.dart';
 import 'package:jeju_hanbakwi/models/weather.dart';
@@ -91,6 +92,40 @@ class FakeApi extends ApiClient {
     await listenGate?.future;
     if (listenError != null) throw listenError!;
     return DialectTranslation.fromJson({...translateJson(heardText), 'heard': heardText});
+  }
+
+  /// TAMRA 지도(장소 · 다녀온 곳). failBoard 면 장소를 못 받고, visitError 가 있으면 저장 · 목록이 그 오류로 실패합니다.
+  bool failBoard = false;
+  int boardCalls = 0;
+  Set<String> visits = {};
+  ApiException? visitError;
+  final List<String> visitCalls = []; // 'PUT id' · 'DELETE id'
+
+  @override
+  Future<BoardList> getTamraBoard() async {
+    boardCalls++;
+    if (failBoard) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return BoardList.fromJson(boardJson());
+  }
+
+  @override
+  Future<Set<String>> getMyTamraVisits() async {
+    if (visitError != null) throw visitError!;
+    return {...visits};
+  }
+
+  @override
+  Future<void> markTamraVisit(String placeId) async {
+    visitCalls.add('PUT $placeId');
+    if (visitError != null) throw visitError!;
+    visits.add(placeId);
+  }
+
+  @override
+  Future<void> unmarkTamraVisit(String placeId) async {
+    visitCalls.add('DELETE $placeId');
+    if (visitError != null) throw visitError!;
+    visits.remove(placeId);
   }
 
   bool failTravel = false;
@@ -543,3 +578,30 @@ class FakeRecorder implements VoiceRecorder {
   @override
   void dispose() => disposed = true;
 }
+
+
+/// GET /tamra/board 응답 모양(장소 3곳: 양조장 · 식당 · 대략 좌표의 신화).
+Map<String, dynamic> boardJson() => {
+      'notice': '학습용 데이터입니다.',
+      'safety': '만 19세 이상만 시음하세요. 마셨다면 운전하지 마세요.',
+      'built': '2026-12-04',
+      'total': 3,
+      'items': [
+        {
+          'id': 'saemju', 'kind': 'brewery', 'region': 'west', 'name': '제주샘주', 'address': '제주 한경면', 'tel': '064-799-4225',
+          'location': {'lat': 33.44, 'lng': 126.33, 'precision': 'precise'}, 'summary': '고소리술을 빚는 곳', 'hours': '10:00~17:00',
+          'status': 'open', 'highlight': {'name': '고소리술', 'note': '대표'},
+          'sources': [{'label': '공식 안내', 'url': 'https://example.com/saemju'}],
+        },
+        {
+          'id': 'momguk', 'kind': 'food', 'region': 'east', 'name': '몸국집', 'address': '제주시', 'tel': null,
+          'location': {'lat': 33.5, 'lng': 126.5, 'precision': 'precise'}, 'summary': '몸국', 'hours': null,
+          'status': null, 'highlight': null, 'sources': [],
+        },
+        {
+          'id': 'sol', 'kind': 'myth', 'region': 'south', 'name': '솔하르방', 'address': '', 'tel': null,
+          'location': {'lat': 33.25, 'lng': 126.56, 'precision': 'approx'}, 'summary': '신화', 'hours': null,
+          'status': null, 'highlight': null, 'sources': [{'label': '이야기', 'url': null}],
+        },
+      ],
+    };

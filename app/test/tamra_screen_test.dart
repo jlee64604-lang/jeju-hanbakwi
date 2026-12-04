@@ -312,6 +312,12 @@ void main() {
     expect(find.text('Drink the Spirits of Gods,\nWalk the Legends'), findsOneWidget);
   });
 
+  testWidgets('아카이브: 웹과 같은 자리에 "3D 지도로 보기" 단추가 있다(언어를 바꾸면 그 언어 문구)', (tester) async {
+    await pumpTamra(tester, FakeApi());
+    await openTab(tester, '아카이브');
+    expect(find.text('🗺️ 3D 지도로 보기'), findsOneWidget);
+  });
+
   testWidgets('아카이브: 담으면 ★ 수가 늘고, 리스트에서 주문 카드 수량을 바꾼다', (tester) async {
     final storage = await pumpTamra(tester, FakeApi());
     await openTab(tester, '아카이브');
