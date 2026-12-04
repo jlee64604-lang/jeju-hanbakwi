@@ -80,7 +80,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
       _quizPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
       _listPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
       _menuScan = TamraMenuScanController(api: api, onFinished: _quota!.refresh);
-      _translate = TamraTranslateController(api: api, onFinished: _quota!.refresh);
+      _translate = TamraTranslateController(api: api, onFinished: _quota!.refresh, recorder: scope.recorderFactory?.call());
     }
   }
 

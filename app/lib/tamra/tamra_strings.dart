@@ -152,7 +152,7 @@ abstract class TamraStrings {
   Map<String, String> get subCats; // '' · spirit · winery · brewery
   TamraLang get lang; // 이 글 묶음의 언어(로그인 동의 창 같은 곳이 같은 언어로 열리게)
   Map<String, String> get consentText; // 로그인 동의 창 글: title · k1 v1 k2 v2 k3 v3 · full · agree · adult · note · no · yes · logout
-  Map<String, String> get translateText; // 제주어 번역 상자 글: title · hint · place · btn · loading · std · jeju · en · zh · estimate · matched · mock · bad · notReady · down · offline
+  Map<String, String> get translateText; // 제주어 번역 상자 글: title · hint · place · btn · loading · std · jeju · en · zh · estimate · matched · mock · bad · notReady · down · offline · mic · micStop · sec · listening · voiceNote · heard · micDenied · noVoice · voiceLong
   Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license · travelBtn · travelTitle · travelLead · travelAll · travelWhen
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
@@ -684,6 +684,15 @@ class _Ko extends TamraStrings {
     'notReady': '번역 기능이 아직 준비되지 않았어요.',
     'down': 'AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
     'offline': '서버에 연결할 수 없어요.',
+    'mic': '🎤 말하기',
+    'micStop': '⏹ 끝내기',
+    'sec': '초',
+    'listening': '소리를 듣고 번역하는 중…',
+    'voiceNote': '🎤 말 소리는 번역을 위해 Google AI 서버로 보내져요. 서버에 저장하지 않아요. 30초까지 · 하루 무료 횟수에 글자 번역과 함께 세요.',
+    'heard': '들은 대로 위 칸에 적었어요. 틀렸다면 고친 뒤 \'번역하기\'를 눌러 주세요.',
+    'micDenied': '마이크를 쓸 수 없어요. 설정에서 마이크 사용을 허용해 주세요.',
+    'noVoice': '말소리를 알아듣지 못했어요. 조용한 곳에서 다시 말해 주세요.',
+    'voiceLong': '소리가 너무 길어요. 30초 이하로 말해 주세요.',
   };
 
   @override
@@ -1326,6 +1335,15 @@ class _ZhTw extends TamraStrings {
     'notReady': '翻譯功能尚未準備好。',
     'down': '無法連線到 AI 伺服器，請稍後再試。',
     'offline': '無法連線到伺服器。',
+    'mic': '🎤 說話',
+    'micStop': '⏹ 結束',
+    'sec': ' 秒',
+    'listening': '正在聽取並翻譯…',
+    'voiceNote': '🎤 語音會傳送到 Google AI 伺服器進行翻譯，不會儲存在我們的伺服器。最長 30 秒，與文字翻譯共用每日免費次數。',
+    'heard': '已依聽到的內容填入上方欄位。若有誤，請修改後按「翻譯」。',
+    'micDenied': '無法使用麥克風。請在設定中允許使用麥克風。',
+    'noVoice': '沒有聽清楚。請在安靜的地方再說一次。',
+    'voiceLong': '錄音太長，請控制在 30 秒內。',
   };
 
   @override
@@ -2030,6 +2048,15 @@ class _En extends TamraStrings {
     'notReady': 'Translation isn’t ready yet.',
     'down': 'Couldn’t reach the AI server. Please try again in a moment.',
     'offline': 'Can’t reach the server.',
+    'mic': '🎤 Speak',
+    'micStop': '⏹ Stop',
+    'sec': 's',
+    'listening': 'Listening and translating…',
+    'voiceNote': '🎤 Your voice is sent to Google’s AI servers for translation and is not stored on our server. Up to 30 s; counts toward the same daily free uses as text.',
+    'heard': 'Filled in above as heard. If it’s wrong, fix it and press Translate.',
+    'micDenied': 'Can’t use the microphone. Please allow microphone access in Settings.',
+    'noVoice': 'Couldn’t make out any speech. Please try again somewhere quiet.',
+    'voiceLong': 'That recording is too long. Keep it under 30 seconds.',
   };
 
   @override

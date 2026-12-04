@@ -2,6 +2,7 @@
 // 새 서버 주소를 쓰려면 docs/api.md 를 먼저 고치고 이 파일에 메서드를 하나 더하세요.
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -180,6 +181,11 @@ class ApiClient {
   /// 글은 번역에만 쓰고 서버에 저장하지 않습니다.
   Future<DialectTranslation> postTamraDialectTranslate(String text) async =>
       DialectTranslation.fromJson(await _send('POST', '/tamra/dialect/translate', body: {'text': text}, headers: _aiKeyHeader()) as Map<String, dynamic>);
+
+  /// 제주 말 음성 번역: 16kHz 모노 WAV 를 보내면 AI 가 들은 글(`heard`)과 번역을 돌려줍니다.
+  /// 소리는 번역에만 쓰고 서버에 저장하지 않으며, 무료 횟수는 글자 번역과 함께 셉니다.
+  Future<DialectTranslation> postTamraDialectListen(Uint8List wav) async => DialectTranslation.fromJson(
+      await _send('POST', '/tamra/dialect/listen', body: {'audio': base64Encode(wav), 'media_type': 'audio/wav'}, headers: _aiKeyHeader()) as Map<String, dynamic>);
 
   /// 오늘 남은 무료 AI 이용 횟수(신탁 · 메뉴판 읽기 합산).
   Future<AiQuota> getAiQuota() async => AiQuota.fromJson(await _get('/tamra/ai-quota') as Map<String, dynamic>);

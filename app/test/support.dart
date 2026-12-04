@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/audio/voice_recorder.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/consent.dart';
 import 'package:jeju_hanbakwi/models/dialect.dart';
@@ -75,6 +77,20 @@ class FakeApi extends ApiClient {
     await translateGate?.future;
     if (translateError != null) throw translateError!;
     return DialectTranslation.fromJson(translateResult ?? translateJson(text));
+  }
+
+  /// 제주어 음성 번역(말하기). listenError 가 있으면 그 오류로 실패합니다.
+  final List<Uint8List> listenCalls = [];
+  ApiException? listenError;
+  Completer<void>? listenGate;
+  String heardText = '혼저 옵서예. 올레 앞이우다.';
+
+  @override
+  Future<DialectTranslation> postTamraDialectListen(Uint8List wav) async {
+    listenCalls.add(wav);
+    await listenGate?.future;
+    if (listenError != null) throw listenError!;
+    return DialectTranslation.fromJson({...translateJson(heardText), 'heard': heardText});
   }
 
   bool failTravel = false;
@@ -488,4 +504,42 @@ Map<String, dynamic> tamraMenuScanJson() => {
 /// 로그인 설정이 없는 앱(수업 초반)의 가짜.
 class FakeAuthOff extends AuthService {
   FakeAuthOff() : super.disabled();
+}
+
+
+/// 마이크 없이 말하기를 시험하는 가짜 녹음기.
+class FakeRecorder implements VoiceRecorder {
+  FakeRecorder({this.allowed = true, this.wav});
+  final bool allowed; // false 면 마이크 권한이 없는 것처럼 굽니다.
+  final Uint8List? wav; // stop() 이 돌려줄 소리(기본: 아주 짧은 가짜 바이트)
+  bool recording = false;
+  int starts = 0;
+  int cancels = 0;
+  bool disposed = false;
+
+  @override
+  bool get supported => true;
+
+  @override
+  Future<bool> start() async {
+    starts++;
+    if (!allowed) return false;
+    recording = true;
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> stop() async {
+    recording = false;
+    return wav ?? Uint8List.fromList([1, 2, 3, 4]);
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    recording = false;
+  }
+
+  @override
+  void dispose() => disposed = true;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
+import 'audio/voice_recorder.dart';
 import 'auth/ai_key_store.dart';
 import 'auth/auth_service.dart';
 import 'auth/favorites_store.dart';
@@ -54,6 +55,7 @@ class AppScope extends InheritedWidget {
     required this.favorites,
     required this.shell,
     required this.aiKey,
+    this.recorderFactory,
     required super.child,
   });
 
@@ -62,6 +64,9 @@ class AppScope extends InheritedWidget {
   final FavoritesStore favorites;
   final ShellController shell;
   final AiKeyStore aiKey; // 설정 화면에 넣은 내 AI 키
+
+  /// 말하기 녹음기를 만드는 함수. 비어 있으면(테스트 등) 말하기 단추를 보이지 않습니다.
+  final VoiceRecorder Function()? recorderFactory;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();

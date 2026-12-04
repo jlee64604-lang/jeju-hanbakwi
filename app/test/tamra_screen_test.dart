@@ -17,7 +17,7 @@ import 'package:jeju_hanbakwi/tamra/tamra_storage.dart';
 
 import 'support.dart';
 
-Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900), AuthService? auth, PhotoPicker? picker}) async {
+Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900), AuthService? auth, PhotoPicker? picker, FakeRecorder? recorder}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -29,6 +29,7 @@ Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size s
     favorites: FavoritesStore(api: api, auth: login),
     shell: ShellController(),
     aiKey: AiKeyStore(MemoryKeyVault()),
+    recorderFactory: recorder == null ? null : () => recorder,
     child: MaterialApp(home: TamraScreen(storage: storage, photoPicker: picker ?? (_) async => null)),
   ));
   await tester.pumpAndSettle();
@@ -646,6 +647,51 @@ void travelScreenTests() {
 }
 
 void translateScreenTests() {
+  testWidgets('말하기: 녹음기가 없으면 말하기 단추가 없다', (tester) async {
+    await pumpTamra(tester, FakeApi(), size: tallScreen);
+    await openTab(tester, '제주어 사전');
+    expect(find.byKey(const Key('voiceButton')), findsNothing);
+  });
+
+  testWidgets('말하기: 누르면 녹음 중 · 다시 누르면 들은 글이 입력칸에 채워지고 번역이 나온다 + 안내 문구', (tester) async {
+    final api = FakeApi();
+    final rec = FakeRecorder();
+    await pumpTamra(tester, api, size: tallScreen, recorder: rec);
+    await openTab(tester, '제주어 사전');
+    expect(find.textContaining('Google AI 서버로 보내져요'), findsOneWidget); // 녹음 전에 알림
+    await tester.tap(find.byKey(const Key('voiceButton')));
+    await tester.pump();
+    expect(rec.recording, isTrue);
+    expect(find.textContaining('끝내기'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('voiceButton')));
+    await tester.pumpAndSettle();
+    expect(api.listenCalls.length, 1);
+    expect(tester.widget<TextField>(translateField()).controller!.text, api.heardText);
+    expect(find.text('어서 오세요. 올레 앞입니다.'), findsOneWidget);
+    expect(find.textContaining('들은 대로 위 칸에'), findsOneWidget);
+  });
+
+  testWidgets('말하기: 마이크 권한이 없으면 안내만 하고 서버를 부르지 않는다', (tester) async {
+    final api = FakeApi();
+    await pumpTamra(tester, api, size: tallScreen, recorder: FakeRecorder(allowed: false));
+    await openTab(tester, '제주어 사전');
+    await tester.tap(find.byKey(const Key('voiceButton')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('마이크를 쓸 수 없어요'), findsOneWidget);
+    expect(api.listenCalls, isEmpty);
+  });
+
+  testWidgets('말하기: 말소리를 못 알아들으면(422) 다시 말하라는 안내', (tester) async {
+    final api = FakeApi()..listenError = const ApiException('x', statusCode: 422);
+    await pumpTamra(tester, api, size: tallScreen, recorder: FakeRecorder());
+    await openTab(tester, '제주어 사전');
+    await tester.tap(find.byKey(const Key('voiceButton')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('voiceButton')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('말소리를 알아듣지 못했어요'), findsOneWidget);
+  });
+
   testWidgets('제주 말 번역기: 글을 번역하면 네 칸 · AI 추정 · 사전 낱말 칩, 칩을 누르면 사전에서 찾아 준다', (tester) async {
     final api = FakeApi();
     await pumpTamra(tester, api, size: tallScreen);

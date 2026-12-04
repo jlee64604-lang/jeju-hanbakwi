@@ -343,5 +343,19 @@ TranslateError translateErrorOf(int? status) => switch (status) {
       _ => TranslateError.offline,
     };
 
+/// 말하기 번역의 오류 갈래(422 는 "말소리를 못 알아들음", 413 은 "너무 김").
+enum ListenError { noVoice, tooLong, notReady, aiDown, offline }
+
+ListenError listenErrorOf(int? status) => switch (status) {
+      422 => ListenError.noVoice,
+      413 => ListenError.tooLong,
+      503 => ListenError.notReady,
+      502 => ListenError.aiDown,
+      _ => ListenError.offline,
+    };
+
+/// 말하기 녹음의 최대 길이(초) — 서버 · 웹과 같음.
+const voiceMaxSeconds = 30;
+
 /// 번역할 글의 최대 글자 수(서버와 같음).
 const translateMaxChars = 500;

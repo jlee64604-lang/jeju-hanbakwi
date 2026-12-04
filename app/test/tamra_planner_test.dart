@@ -370,6 +370,11 @@ void translateTests() {
     expect(translateErrorOf(502), TranslateError.aiDown);
     expect(translateErrorOf(null), TranslateError.offline);
     expect(translateErrorOf(500), TranslateError.offline);
+    expect(listenErrorOf(422), ListenError.noVoice);
+    expect(listenErrorOf(413), ListenError.tooLong);
+    expect(listenErrorOf(503), ListenError.notReady);
+    expect(listenErrorOf(502), ListenError.aiDown);
+    expect(listenErrorOf(null), ListenError.offline);
     expect(translateMaxChars, 500);
   });
 }

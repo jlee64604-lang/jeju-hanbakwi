@@ -29,9 +29,27 @@ class TranslatePanel extends StatefulWidget {
 
 class _TranslatePanelState extends State<TranslatePanel> {
   final _text = TextEditingController();
+  DialectTranslation? _filled; // 들은 글을 이미 입력칸에 채운 결과(같은 결과를 두 번 채우지 않음)
+
+  @override
+  void initState() {
+    super.initState();
+    widget.translate.addListener(_fillHeard);
+  }
+
+  /// 말하기 결과가 오면 AI 가 들은 글을 입력칸에 적습니다. 틀렸으면 고쳐서 '번역하기'로 다시 번역합니다.
+  void _fillHeard() {
+    final c = widget.translate;
+    final r = c.result;
+    if (c.heard && c.status == TranslateStatus.done && r != null && !identical(r, _filled)) {
+      _filled = r;
+      _text.text = r.heard;
+    }
+  }
 
   @override
   void dispose() {
+    widget.translate.removeListener(_fillHeard);
     _text.dispose();
     super.dispose();
   }
@@ -45,6 +63,7 @@ class _TranslatePanelState extends State<TranslatePanel> {
       listenable: c,
       builder: (context, _) {
         final busy = c.status == TranslateStatus.loading;
+        final rec = c.stage == VoiceStage.recording;
         return Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -63,8 +82,17 @@ class _TranslatePanelState extends State<TranslatePanel> {
                   decoration: InputDecoration(hintText: t['place']),
                 ),
                 Row(children: [
-                  FilledButton(onPressed: busy ? null : () => c.translate(_text.text), child: Text(t['btn']!)),
+                  FilledButton(onPressed: busy || rec ? null : () => c.translate(_text.text), child: Text(t['btn']!)),
+                  if (c.voiceSupported) ...[
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      key: const Key('voiceButton'),
+                      onPressed: busy && !rec ? null : c.toggleVoice,
+                      child: Text(rec ? '${t['micStop']} (${c.secs}${t['sec']})' : t['mic']!),
+                    ),
+                  ],
                 ]),
+                if (c.voiceSupported) Padding(padding: const EdgeInsets.only(top: 6), child: Text(t['voiceNote']!, style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5))),
                 AiBar(quota: widget.quota, s: s),
                 const SizedBox(height: 10),
                 _result(context, c, s, t),
@@ -81,9 +109,24 @@ class _TranslatePanelState extends State<TranslatePanel> {
       case TranslateStatus.idle:
         return const SizedBox.shrink();
       case TranslateStatus.loading:
-        return Semantics(liveRegion: true, child: TamraLoadingBox(indicatorKey: const Key('translateSpinner'), message: t['loading']!));
+        return Semantics(
+            liveRegion: true,
+            child: TamraLoadingBox(indicatorKey: const Key('translateSpinner'), message: c.stage == VoiceStage.processing ? t['listening']! : t['loading']!));
       case TranslateStatus.error:
         if (c.block != null) return AiBlockNotice(block: c.block!, wait: c.wait, s: s, onRetry: c.retry);
+        if (c.micDenied || c.listenFailure != null) {
+          // 말하기 오류는 다시 말하면 되므로 "다시 시도" 단추 없이 안내만 합니다.
+          final vkey = c.micDenied
+              ? 'micDenied'
+              : switch (c.listenFailure!) {
+                  planner.ListenError.noVoice => 'noVoice',
+                  planner.ListenError.tooLong => 'voiceLong',
+                  planner.ListenError.notReady => 'notReady',
+                  planner.ListenError.aiDown => 'down',
+                  planner.ListenError.offline => 'offline',
+                };
+          return TamraStateBox(error: true, message: t[vkey]!);
+        }
         final key = switch (c.failure) {
           planner.TranslateError.bad => 'bad',
           planner.TranslateError.notReady => 'notReady',
@@ -105,6 +148,7 @@ class _TranslatePanelState extends State<TranslatePanel> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (c.heard) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('🎤 ${t['heard']}', style: const TextStyle(color: TamraColors.gold, fontSize: 12.5, height: 1.5))),
             if (r.mode == 'mock') Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('🧪 ${t['mock']}', style: const TextStyle(color: TamraColors.gold, fontSize: 12.5))),
             _Row(label: t['std']!, text: r.standard),
             if (r.jeju.isNotEmpty) _Row(label: t['jeju']!, text: r.jeju),
