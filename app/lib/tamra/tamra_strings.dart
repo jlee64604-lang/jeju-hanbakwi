@@ -145,6 +145,8 @@ abstract class TamraStrings {
   Map<String, String> get placeTypes; // 장소 이름 갈래: maker · winery · brewery
   Map<String, String> get brewStatus; // open · check · private
   Map<String, String> get brewFacts; // tour · tasting · buy
+  String get catMaker;
+  Map<String, String> get subCats; // '' · spirit · winery · brewery
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
   String get sampleHead;
@@ -611,6 +613,12 @@ class _Ko extends TamraStrings {
 
   @override
   Map<String, String> get brewFacts => {'tour': '투어', 'tasting': '시음', 'buy': '구매'};
+
+  @override
+  String get catMaker => '양조장';
+
+  @override
+  Map<String, String> get subCats => {'': '전체', 'spirit': '전통주 · 소주', 'winery': '와인 · 과실주', 'brewery': '맥주'};
 
   @override
   Map<String, String> get brewSheet => {
@@ -1169,6 +1177,12 @@ class _ZhTw extends TamraStrings {
 
   @override
   Map<String, String> get brewFacts => {'tour': '導覽', 'tasting': '試飲', 'buy': '購買'};
+
+  @override
+  String get catMaker => '酒廠';
+
+  @override
+  Map<String, String> get subCats => {'': '全部', 'spirit': '傳統酒・燒酒', 'winery': '葡萄酒・水果酒', 'brewery': '啤酒'};
 
   @override
   Map<String, String> get brewSheet => {
@@ -1789,6 +1803,12 @@ class _En extends TamraStrings {
 
   @override
   Map<String, String> get brewFacts => {'tour': 'Tour', 'tasting': 'Tasting', 'buy': 'Buy'};
+
+  @override
+  String get catMaker => 'Makers';
+
+  @override
+  Map<String, String> get subCats => {'': 'All', 'spirit': 'Traditional · Soju', 'winery': 'Wine · Fruit wine', 'brewery': 'Beer'};
 
   @override
   Map<String, String> get brewSheet => {

@@ -100,6 +100,17 @@ List<TamraBrewery> breweriesFor(List<TamraBrewery> list, String group, String co
     if ((group.isEmpty || _breweryGroup[b.kind] == group) && (course.isEmpty || b.course == course)) b,
 ];
 
+/// 아카이브 분류(큰 분류 + 양조장 하위 분류) → 무엇을 보여 줄지. 웹 planner.js 의 archiveView 와 같습니다.
+/// 큰 분류: '' 전체 · maker 양조장 · myth · food · place. 하위: '' · spirit(전통주·소주) · winery(와인·과실주) · brewery(맥주).
+/// [fetchCategory] 가 null 이면 서버 샘플 목록을 받지 않습니다(와인 · 맥주 샘플은 없어서).
+({String? fetchCategory, bool showMakers, String makerGroup}) archiveView(String category, String sub) {
+  if (category == 'maker') {
+    final noSamples = sub == 'winery' || sub == 'brewery';
+    return (fetchCategory: noSamples ? null : 'spirit', showMakers: true, makerGroup: sub);
+  }
+  return (fetchCategory: category, showMakers: category.isEmpty, makerGroup: '');
+}
+
 /// 기념 카드의 한 줄: 어느 신의 코스에서 무엇을 찍었는지.
 class StampRow {
   const StampRow({

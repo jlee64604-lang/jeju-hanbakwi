@@ -392,6 +392,23 @@ void main() {
     expect(find.textContaining('064-799-4225', findRichText: true), findsNothing);
   });
 
+  testWidgets('아카이브: 양조장을 고르면 하위(전통주 · 와인 · 맥주)가 나오고, 와인 하위는 와인 카드만', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '아카이브');
+    expect(find.text('와인 · 과실주'), findsNothing); // 하위는 양조장을 골라야 나옴
+    await tester.tap(find.text('양조장').first);
+    await tester.pumpAndSettle();
+    expect(find.text('와인 · 과실주'), findsOneWidget);
+    await tester.tap(find.text('와인 · 과실주'));
+    await tester.pumpAndSettle();
+    expect(find.text('📍 와이너리 · 와인'), findsOneWidget);
+    expect(find.text('📍 양조장 · 전통주'), findsNothing);
+    expect(find.text('몸국'), findsNothing);
+    await tester.tap(find.text('신화'));
+    await tester.pumpAndSettle();
+    expect(find.text('와인 · 과실주'), findsNothing); // 큰 분류를 바꾸면 하위 줄이 사라짐
+  });
+
   testWidgets('아카이브: 술 빚는 곳을 못 받아도 샘플은 보이고, 다시 시도하면 불러온다', (tester) async {
     final api = FakeApi(tamraBreweries: tamraBrewerySamples())..failBreweries = true;
     await pumpTamra(tester, api);

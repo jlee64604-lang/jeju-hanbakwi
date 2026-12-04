@@ -145,8 +145,15 @@ void main() {
       final a = TamraArchiveController(api: FakeApi(tamraBreweries: tamraBrewerySamples()));
       await a.loadBreweries();
       expect(a.shownBreweries.map((b) => b.id), ['saemju', 'wine1950', 'magpie']); // 전체
-      await a.setCategory('spirit');
+      await a.setCategory('maker');
+      expect(a.shownBreweries.map((b) => b.id), ['saemju', 'wine1950', 'magpie']); // 양조장 · 하위 전체
+      await a.setSub('spirit');
       expect(a.shownBreweries.map((b) => b.id), ['saemju']); // 전통주 · 소주만
+      await a.setSub('winery');
+      expect(a.shownBreweries.map((b) => b.id), ['wine1950']);
+      expect(a.items, isEmpty); // 샘플 없는 하위: 서버를 부르지 않음
+      await a.setCategory('maker');
+      expect(a.sub, ''); // 큰 분류를 다시 고르면 하위는 전체로
       await a.setCategory('myth');
       expect(a.showsBreweries, isFalse);
       expect(a.shownBreweries, isEmpty);

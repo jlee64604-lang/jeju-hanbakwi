@@ -53,8 +53,15 @@ class _ArchiveTabState extends State<ArchiveTab> {
         TamraHeader(eyebrow: 'TAMRA Archive · Live from API', title: s.archiveTitle, lead: s.archiveLead),
         _FilterRow(children: [
           TamraFilter(label: s.catAll, selected: a.category.isEmpty, onTap: () => a.setCategory('')),
-          for (final e in s.cats.entries) TamraFilter(label: e.value, selected: a.category == e.key, onTap: () => a.setCategory(e.key)),
+          TamraFilter(label: s.catMaker, selected: a.category == 'maker', onTap: () => a.setCategory('maker')),
+          for (final e in s.cats.entries)
+            if (e.key != 'spirit') TamraFilter(label: e.value, selected: a.category == e.key, onTap: () => a.setCategory(e.key)),
         ]),
+        // 양조장을 고르면 술 종류로 한 번 더 거릅니다(와이너리 · 브루어리는 카드 딱지에 적힘).
+        if (a.category == 'maker')
+          _FilterRow(children: [
+            for (final e in s.subCats.entries) TamraFilter(label: e.value, selected: a.sub == e.key, onTap: () => a.setSub(e.key)),
+          ]),
         _FilterRow(children: [
           TamraFilter(label: s.courseAll, selected: a.course.isEmpty, onTap: () => a.setCourse('')),
           for (final course in tamraCourses)
@@ -71,7 +78,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
           for (final e in s.weathers.entries)
             TamraFilter(label: e.value, selected: a.weather == e.key, tone: weatherTone[e.key], onTap: () => a.setWeather(e.key)),
         ]),
-        if (a.status == ArchiveStatus.done && a.notice.isNotEmpty)
+        if (a.status == ArchiveStatus.done && a.notice.isNotEmpty && a.view.fetchCategory != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
@@ -118,6 +125,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
             ),
           ),
           for (final b in shown) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s, checked: a.breweryChecked)),
+          if (a.view.fetchCategory != null) // 샘플 없는 하위 분류면 제목도 숨김
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: Text(s.sampleHead, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
@@ -139,6 +147,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
           ),
         ];
       case ArchiveStatus.done:
+        if (a.view.fetchCategory == null) return const []; // 샘플 없는 하위 분류: 양조장 카드만
         if (a.items.isEmpty) return [TamraStateBox(message: s.empty)];
         return [
           for (final item in a.items)

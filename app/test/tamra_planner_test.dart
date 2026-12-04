@@ -252,6 +252,16 @@ void main() {
       expect(ids('myth'), isEmpty);
     });
 
+    test('archiveView: 양조장은 하위로 거르고(와인 · 맥주 하위는 샘플을 받지 않음), 나머지는 큰 분류 그대로', () {
+      expect(archiveView('', ''), (fetchCategory: '', showMakers: true, makerGroup: ''));
+      expect(archiveView('maker', ''), (fetchCategory: 'spirit', showMakers: true, makerGroup: ''));
+      expect(archiveView('maker', 'spirit'), (fetchCategory: 'spirit', showMakers: true, makerGroup: 'spirit'));
+      expect(archiveView('maker', 'winery'), (fetchCategory: null, showMakers: true, makerGroup: 'winery'));
+      expect(archiveView('maker', 'brewery'), (fetchCategory: null, showMakers: true, makerGroup: 'brewery'));
+      expect(archiveView('myth', ''), (fetchCategory: 'myth', showMakers: false, makerGroup: ''));
+      expect(archiveView('food', 'winery'), (fetchCategory: 'food', showMakers: false, makerGroup: '')); // 하위는 양조장에서만
+    });
+
     test('코스로도 거르고, 코스가 비면 모든 코스', () {
       final list = [brewery('a', 'wine', course: 'seolmundae'), brewery('b', 'beer', course: 'yeongdeung')];
       expect(breweriesFor(list, '', 'yeongdeung').map((b) => b.id), ['b']);

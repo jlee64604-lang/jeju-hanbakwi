@@ -14,7 +14,8 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
 
   final ApiClient api;
 
-  String category = '';
+  String category = ''; // '' 전체 · maker · myth · food · place
+  String sub = ''; // 양조장의 하위: '' · spirit · winery · brewery
   String course = '';
   String weather = '';
   ArchiveStatus status = ArchiveStatus.loading;
@@ -36,12 +37,14 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
 
   bool get hasGuide => items.any((i) => i.guide.isNotEmpty);
 
+  ({String? fetchCategory, bool showMakers, String makerGroup}) get view => planner.archiveView(category, sub);
+
   /// 술 빚는 곳 묶음을 보일 분류인지. 신화 · 음식 · 장소처럼 술과 무관하면 숨깁니다.
-  bool get showsBreweries => category.isEmpty || category == 'spirit';
+  bool get showsBreweries => view.showMakers;
 
   /// 지금 분류 · 코스에 보여 줄 술 빚는 곳.
   List<TamraBrewery> get shownBreweries =>
-      showsBreweries ? planner.breweriesFor(breweries, category == 'spirit' ? 'spirit' : '', course) : const [];
+      showsBreweries ? planner.breweriesFor(breweries, view.makerGroup, course) : const [];
 
   Future<void> loadBreweries() async {
     breweryStatus = ArchiveStatus.loading;
@@ -67,9 +70,18 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
     final seq = ++_seq; // 필터를 빨리 바꿀 때 늦게 온 앞 요청의 답은 버립니다.
     status = ArchiveStatus.loading;
     notifyListeners();
+    final fetchCategory = view.fetchCategory;
+    if (fetchCategory == null) {
+      // 와인 · 맥주 하위에는 샘플이 없어서 서버를 부르지 않고, 양조장 카드만 보입니다.
+      items = [];
+      error = '';
+      status = ArchiveStatus.done;
+      notifyListeners();
+      return;
+    }
     try {
-      final body = await api.getTamraItems(category: category, course: course, weather: weather);
-      final filtered = category.isNotEmpty || course.isNotEmpty || weather.isNotEmpty;
+      final body = await api.getTamraItems(category: fetchCategory, course: course, weather: weather);
+      final filtered = fetchCategory.isNotEmpty || course.isNotEmpty || weather.isNotEmpty;
       if (!filtered) {
         index = {for (final i in body.items) i.id: i};
       } else if (index.isEmpty) {
@@ -92,6 +104,12 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
 
   Future<void> setCategory(String value) {
     category = value;
+    sub = ''; // 큰 분류를 바꾸면 하위는 "전체"로
+    return load();
+  }
+
+  Future<void> setSub(String value) {
+    sub = value;
     return load();
   }
 
@@ -109,6 +127,7 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
   Future<void> reveal(String id) async {
     if (items.any((i) => i.id == id)) return;
     category = '';
+    sub = '';
     course = '';
     weather = '';
     await load();
