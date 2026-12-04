@@ -22,7 +22,7 @@
 | 제출 항목 | 파일 | 설명 |
 |---|---|---|
 | 기능 소개 영상 | [tamra_intro.mp4](tamra_intro.mp4) | 약 2분 · 1280×720. 양조장 중심의 취향 선택 · 신화와 미식 코스 · 양조장/와이너리/브루어리 아카이브 · 메뉴 스토리텔링을 한국어 음성·자막으로 소개 |
-| 포트폴리오 | [tamra_portfolio.pptx](tamra_portfolio.pptx) | 16:9 · 15장 |
+| 포트폴리오 | [tamra_portfolio.pptx](tamra_portfolio.pptx) | 16:9 · 37장 (개요 · 설계 · 명세 · 화면 · DB · 기능 · 테스트 · 배포) |
 | 영상 제작 스크립트 | [make_tamra_intro.py](../tools/make_tamra_intro.py) | 새 브라우저 세션에서 로그인 없이 녹화. AI 번역은 실행하지 않음 |
 
 - 영상에 이메일 · 키 · 토큰 문자열이 있는지 프레임을 OCR로 확인했고, 패턴이 발견되지 않았습니다.
