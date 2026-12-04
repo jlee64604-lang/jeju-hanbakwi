@@ -5,6 +5,7 @@ import '../../controllers/ai_quota_controller.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import '../consent_dialog.dart';
 import '../settings_screen.dart';
 
 /// AI 버튼 옆 한 줄: 로그인 안내 · "무료 이용 n/5회 남음" · "내 API 키로 이용 중" · 다 썼을 때 내 키 설정으로.
@@ -43,6 +44,12 @@ class AiBar extends StatelessWidget {
           children: [
             Text(text, style: const TextStyle(color: TamraColors.muted, fontSize: 13.5)),
             if (action != null) action,
+            if (quota.auth.loggedIn)
+              TextButton(
+                onPressed: quota.auth.signOut,
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: TamraColors.muted),
+                child: Text(s.consentText['logout']!),
+              ),
           ],
         ),
       );
@@ -101,7 +108,7 @@ class LoginLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OutlinedButton(
-        onPressed: () => AppScope.of(context).auth.signInWithGoogle(),
+        onPressed: () => signInWithConsent(context, s.lang),
         child: Text(s.aiLoginBtn),
       );
 }

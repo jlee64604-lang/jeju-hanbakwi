@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/audio/voice_recorder.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
+import 'package:jeju_hanbakwi/auth/consent.dart';
+import 'package:jeju_hanbakwi/models/dialect.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
@@ -56,6 +60,55 @@ class FakeApi extends ApiClient {
   final List<Map<String, dynamic>> tamraBreweries;
   bool failBreweries = false;
   int breweryCalls = 0;
+
+  /// 제주어 사전(json). failDialect 면 서버가 꺼진 것처럼 실패합니다.
+  bool failDialect = false;
+  int dialectCalls = 0;
+
+  /// 제주어 글자 번역. translateError 가 있으면 그 오류로 실패, translateGate 가 있으면 끝날 때까지 답을 미룸.
+  final List<String> translateCalls = [];
+  ApiException? translateError;
+  Completer<void>? translateGate;
+  Map<String, dynamic>? translateResult;
+
+  @override
+  Future<DialectTranslation> postTamraDialectTranslate(String text) async {
+    translateCalls.add(text);
+    await translateGate?.future;
+    if (translateError != null) throw translateError!;
+    return DialectTranslation.fromJson(translateResult ?? translateJson(text));
+  }
+
+  /// 제주어 음성 번역(말하기). listenError 가 있으면 그 오류로 실패합니다.
+  final List<Uint8List> listenCalls = [];
+  ApiException? listenError;
+  Completer<void>? listenGate;
+  String heardText = '혼저 옵서예. 올레 앞이우다.';
+
+  @override
+  Future<DialectTranslation> postTamraDialectListen(Uint8List wav) async {
+    listenCalls.add(wav);
+    await listenGate?.future;
+    if (listenError != null) throw listenError!;
+    return DialectTranslation.fromJson({...translateJson(heardText), 'heard': heardText});
+  }
+
+  bool failTravel = false;
+  int travelCalls = 0;
+
+  @override
+  Future<TravelList> getTamraDialectTravel() async {
+    travelCalls++;
+    if (failTravel) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return TravelList.fromJson(travelJson());
+  }
+
+  @override
+  Future<DialectList> getTamraDialect() async {
+    dialectCalls++;
+    if (failDialect) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return DialectList.fromJson(dialectJson());
+  }
 
   @override
   Future<TamraBreweryList> getTamraBreweries() async {
@@ -281,6 +334,43 @@ List<Map<String, dynamic>> tamraSampleJson() => [
 ];
 
 /// 술 빚는 곳 한 곳(서버 TamraBrewery 모양).
+/// 제주어 사전 응답 — 분류 세 가지(주거 · 바다 · 음식)에 네 낱말.
+Map<String, dynamic> dialectJson() => {
+      'notice': '학습용 데이터입니다.',
+      'checked': '2026-12-04',
+      'total': 4,
+      'items': [
+        {'id': 'olle', 'word': '올레', 'category': '주거·생활', 'standard': '골목길', 'explain': '큰길에서 집 대문까지 이어지는 좁은 골목입니다.', 'en': 'Olle: a narrow lane to the gate.', 'also': <String>[], 'sources': [{'name': '제주도청 올레', 'url': 'https://example.com/olle'}]},
+        {'id': 'sumbi', 'word': '숨비소리', 'category': '바다·해녀', 'standard': '해녀의 숨 내쉬는 소리', 'explain': '물 위로 올라온 해녀가 참았던 숨을 내쉬는 소리입니다.', 'en': 'Sumbi-sori: a diver’s breath.', 'also': ['숨비질'], 'sources': [{'name': '대백과 숨비소리', 'url': 'https://example.com/sumbi'}]},
+        {'id': 'tewak', 'word': '테왁', 'category': '바다·해녀', 'standard': '해녀의 부표', 'explain': '해녀가 바다에서 붙잡는 둥근 부표입니다.', 'en': 'Tewak: a float.', 'also': <String>[], 'sources': [{'name': '대백과 테왁', 'url': 'https://example.com/tewak'}]},
+        {'id': 'gamjeo', 'word': '감저', 'category': '음식·농사', 'standard': '고구마', 'explain': '제주에서 고구마를 부르는 말입니다.', 'en': 'Gamjeo: sweet potato.', 'also': <String>[], 'sources': [{'name': '제주어사전 감저', 'url': 'https://example.com/gamjeo'}]},
+      ],
+    };
+
+/// 여행 제주어 응답 — 분류 두 가지(인사 · 식당·음식)에 세 항목.
+Map<String, dynamic> travelJson() => {
+      'notice': '여행 중 써 보기 좋은 제주어입니다.',
+      'checked': '2026-12-04',
+      'total': 3,
+      'items': [
+        {'id': 'honjeo', 'kind': 'sentence', 'category': '인사', 'jeju': '혼저 옵서', 'standard': '어서 오십시오', 'situation': '가게에서 맞이받을 때 듣는 환영 인사.', 'en': 'Welcome!', 'zh': '歡迎光臨', 'sources': [{'name': '제주도청 생활제주어', 'url': 'https://example.com/honjeo'}]},
+        {'id': 'annyeong', 'kind': 'sentence', 'category': '인사', 'jeju': '안녕 하우꽈?', 'standard': '안녕하십니까?', 'situation': '처음 만난 어르신께 건네는 기본 인사.', 'en': 'Hello, how are you?', 'zh': '您好', 'sources': [{'name': '제주도청 사투리 인사들', 'url': 'https://example.com/annyeong'}]},
+        {'id': 'dokssagi', 'kind': 'sentence', 'category': '식당·음식', 'jeju': '솔문 독새기 호나 줍서', 'standard': '삶은 달걀 하나 주십시오', 'situation': '식당에서 주문할 때.', 'en': 'One boiled egg, please.', 'zh': '請給我一顆水煮蛋', 'sources': [{'name': '제주도청 목록 2쪽', 'url': 'https://example.com/egg'}]},
+      ],
+    };
+
+/// 글자 번역 응답 — 사전 낱말(올레)이 나온 것으로.
+Map<String, dynamic> translateJson(String text) => {
+      'mode': 'ai',
+      'ai_estimate': true,
+      'original': text,
+      'standard': '어서 오세요. 올레 앞입니다.',
+      'en': 'Welcome. This is the olle.',
+      'zh': '歡迎光臨。這裡是巷口。',
+      'jeju': '혼저 옵서예. 올레 앞이우다.',
+      'matched': ['olle', 'nope'],
+    };
+
 Map<String, dynamic> tamraBreweryJson({
   String id = 'saemju',
   String name = '제주샘주',
@@ -355,10 +445,11 @@ Map<String, dynamic> tamraOracleJson({List<String>? ids}) {
 class LoginAuth extends AuthService {
   LoginAuth({bool loggedIn = false})
       : _in = loggedIn,
-        super(configured: true);
+        super(configured: true, consentStore: MemoryConsentStore());
 
   bool _in;
   int signInCalls = 0;
+  int signOutCalls = 0;
 
   @override
   bool get loggedIn => _in;
@@ -378,7 +469,10 @@ class LoginAuth extends AuthService {
   }
 
   @override
-  Future<void> signOut() async => loggedInNow = false;
+  Future<void> signOut() async {
+    signOutCalls++;
+    loggedInNow = false;
+  }
 }
 
 Map<String, dynamic> _menuEntryJson(String id, String ko) => {
@@ -406,3 +500,46 @@ Map<String, dynamic> tamraMenuScanJson() => {
     {'original': '한라산 짜장면', 'price': null, 'status': 'unknown', 'score': 0.2, 'menu': null, 'candidates': []},
   ],
 };
+
+/// 로그인 설정이 없는 앱(수업 초반)의 가짜.
+class FakeAuthOff extends AuthService {
+  FakeAuthOff() : super.disabled();
+}
+
+
+/// 마이크 없이 말하기를 시험하는 가짜 녹음기.
+class FakeRecorder implements VoiceRecorder {
+  FakeRecorder({this.allowed = true, this.wav});
+  final bool allowed; // false 면 마이크 권한이 없는 것처럼 굽니다.
+  final Uint8List? wav; // stop() 이 돌려줄 소리(기본: 아주 짧은 가짜 바이트)
+  bool recording = false;
+  int starts = 0;
+  int cancels = 0;
+  bool disposed = false;
+
+  @override
+  bool get supported => true;
+
+  @override
+  Future<bool> start() async {
+    starts++;
+    if (!allowed) return false;
+    recording = true;
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> stop() async {
+    recording = false;
+    return wav ?? Uint8List.fromList([1, 2, 3, 4]);
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    recording = false;
+  }
+
+  @override
+  void dispose() => disposed = true;
+}

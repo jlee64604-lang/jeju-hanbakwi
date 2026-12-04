@@ -150,6 +150,10 @@ abstract class TamraStrings {
   Map<String, String> get brewFacts; // tour · tasting · buy
   String get catMaker;
   Map<String, String> get subCats; // '' · spirit · winery · brewery
+  TamraLang get lang; // 이 글 묶음의 언어(로그인 동의 창 같은 곳이 같은 언어로 열리게)
+  Map<String, String> get consentText; // 로그인 동의 창 글: title · k1 v1 k2 v2 k3 v3 · full · agree · adult · note · no · yes · logout
+  Map<String, String> get translateText; // 제주어 번역 상자 글: title · hint · place · btn · loading · std · jeju · en · zh · estimate · matched · mock · bad · notReady · down · offline · mic · micStop · sec · listening · voiceNote · heard · micDenied · noVoice · voiceLong
+  Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license · travelBtn · travelTitle · travelLead · travelAll · travelWhen
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
   String get sampleHead;
@@ -209,6 +213,9 @@ abstract class TamraStrings {
 
 class _Ko extends TamraStrings {
   const _Ko();
+
+  @override
+  TamraLang get lang => TamraLang.ko;
 
   @override
   String get notice =>
@@ -642,6 +649,72 @@ class _Ko extends TamraStrings {
   Map<String, String> get subCats => {'': '전체', 'spirit': '전통주 · 소주', 'winery': '와인 · 과실주', 'brewery': '맥주'};
 
   @override
+  Map<String, String> get consentText => {
+    'title': '가입 전에 확인해 주세요',
+    'k1': '수집 항목',
+    'v1': '구글 계정의 이메일 · 계정 id (이름 · 프로필 사진 주소는 로그인 서비스에 있을 수 있음)',
+    'k2': '쓰는 곳',
+    'v2': '로그인 · 찜과 일정 저장 · AI 하루 무료 횟수 관리와 남용 막기',
+    'k3': '보관 기간',
+    'v3': '계정 삭제를 요청할 때까지 (삭제하면 찜 · 일정 · 이용 기록도 함께 지워져요)',
+    'full': '개인정보 처리방침 전체 보기',
+    'agree': '(필수) 개인정보 수집 · 이용에 동의합니다.',
+    'adult': '(필수) 만 14세 이상입니다.',
+    'note': '동의하지 않아도 로그인이 필요 없는 기능은 쓸 수 있어요.',
+    'no': '동의하지 않음',
+    'yes': '동의하고 구글로 계속',
+    'logout': '로그아웃',
+  };
+
+  @override
+  Map<String, String> get translateText => {
+    'title': '제주 말 번역기',
+    'hint': '제주 말을 적으면 표준어 · 영어 · 중국어로, 표준어(한국어 · 영어 · 중국어)를 적으면 제주어로 옮겨 줘요. 아래 사전의 낱말이 나오면 함께 알려 드려요.',
+    'place': '예: 혼저 옵서예. 삼춘 어디 감수광? / 어서 오세요, 어디 가세요?',
+    'btn': '번역하기',
+    'loading': '번역하는 중…',
+    'std': '표준 한국어',
+    'jeju': '제주어',
+    'en': 'English',
+    'zh': '中文（繁體）',
+    'estimate': 'AI 가 추정한 번역이라 틀릴 수 있어요. 정확한 뜻은 아래 사전의 출처로 확인하세요.',
+    'matched': '사전에 있는 낱말',
+    'mock': '가상 모드: 실제 AI 가 아니라 사전 낱말로 대강 풀어 줬어요.',
+    'bad': '글을 적어 주세요(500자까지).',
+    'notReady': '번역 기능이 아직 준비되지 않았어요.',
+    'down': 'AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+    'offline': '서버에 연결할 수 없어요.',
+    'mic': '🎤 말하기',
+    'micStop': '⏹ 끝내기',
+    'sec': '초',
+    'listening': '소리를 듣고 번역하는 중…',
+    'voiceNote': '🎤 말 소리는 번역을 위해 Google AI 서버로 보내져요. 서버에 저장하지 않아요. 30초까지 · 하루 무료 횟수에 글자 번역과 함께 세요.',
+    'heard': '들은 대로 위 칸에 적었어요. 틀렸다면 고친 뒤 \'번역하기\'를 눌러 주세요.',
+    'micDenied': '마이크를 쓸 수 없어요. 설정에서 마이크 사용을 허용해 주세요.',
+    'noVoice': '말소리를 알아듣지 못했어요. 조용한 곳에서 다시 말해 주세요.',
+    'voiceLong': '소리가 너무 길어요. 30초 이하로 말해 주세요.',
+  };
+
+  @override
+  Map<String, String> get dialectText => {
+    'nav': '제주어 사전',
+    'title': '제주어 사전 : 제주에만 있는 말',
+    'lead': '신구간 · 올레 · 숨비소리처럼 제주에서만 쓰는 말을 공식 자료로 확인해 풀이했어요. 카드마다 출처 링크가 있어요.',
+    'search': '제주어 · 뜻으로 찾기 (예: 올레, 고구마, 수고)',
+    'all': '전체',
+    'empty': '찾는 말이 아직 없어요.',
+    'std': '뜻',
+    'src': '출처',
+    'also': '다른 표기',
+    'travelBtn': '🧳 여행 제주어',
+    'travelTitle': '여행 제주어',
+    'travelLead': '관광지 · 식당 · 길에서 써 보기 좋은 말이에요. 카드마다 출처 링크가 있어요.',
+    'travelAll': '전체',
+    'travelWhen': '쓰는 때',
+    'license': "설명은 출처 내용을 우리 말로 풀어 쓴 것이고, 영어 문장은 우리가 옮겼어요. 제주특별자치도 자료는 공공누리 '출처표시' 조건을 따라요.",
+  };
+
+  @override
   Map<String, String> get brewSheet => {
         'address': '주소', 'tel': '전화', 'hours': '운영 시간', 'spots': '가까운 볼거리', 'food': '가까운 식당',
         'corkage': '식당에 가져가 마시는 것(콜키지)은 확인하지 못했어요. 식당에 먼저 물어보세요.',
@@ -812,6 +885,9 @@ class _Ko extends TamraStrings {
 
 class _ZhTw extends TamraStrings {
   const _ZhTw();
+
+  @override
+  TamraLang get lang => TamraLang.zhTw;
 
   @override
   String get notice => '本頁為學習用作品，並非官方資訊。路線與店家資訊僅為範例，出發前請再次確認。';
@@ -1224,6 +1300,72 @@ class _ZhTw extends TamraStrings {
   Map<String, String> get subCats => {'': '全部', 'spirit': '傳統酒・燒酒', 'winery': '葡萄酒・水果酒', 'brewery': '啤酒'};
 
   @override
+  Map<String, String> get consentText => {
+    'title': '註冊前請先確認',
+    'k1': '蒐集項目',
+    'v1': 'Google 帳號的電子郵件與帳號 id（姓名與大頭貼網址可能保存在登入服務中）',
+    'k2': '用途',
+    'v2': '登入・儲存收藏與行程・管理 AI 每日免費次數並防止濫用',
+    'k3': '保存期間',
+    'v3': '直到您要求刪除帳號為止（刪除後收藏、行程與使用紀錄也會一併刪除）',
+    'full': '查看完整個人資料處理方針（韓文）',
+    'agree': '（必填）我同意蒐集與使用個人資料。',
+    'adult': '（必填）我已年滿 14 歲。',
+    'note': '即使不同意，不需登入的功能仍可使用。',
+    'no': '不同意',
+    'yes': '同意並繼續使用 Google 登入',
+    'logout': '登出',
+  };
+
+  @override
+  Map<String, String> get translateText => {
+    'title': '濟州話翻譯',
+    'hint': '輸入濟州話可譯成標準韓語、英語、中文；輸入標準韓語、英語或中文則譯成濟州話。若出現下方詞典中的詞，也會一併告知。',
+    'place': '例：혼저 옵서예. 삼춘 어디 감수광? / 歡迎光臨，您要去哪裡？',
+    'btn': '翻譯',
+    'loading': '翻譯中…',
+    'std': '標準韓語',
+    'jeju': '濟州話',
+    'en': 'English',
+    'zh': '中文（繁體）',
+    'estimate': '此為 AI 推測的翻譯，可能有誤。正確詞義請以下方詞典的出處為準。',
+    'matched': '詞典中的詞',
+    'mock': '模擬模式：並非真正的 AI，僅依詞典大致解釋。',
+    'bad': '請輸入文字（最多 500 字）。',
+    'notReady': '翻譯功能尚未準備好。',
+    'down': '無法連線到 AI 伺服器，請稍後再試。',
+    'offline': '無法連線到伺服器。',
+    'mic': '🎤 說話',
+    'micStop': '⏹ 結束',
+    'sec': ' 秒',
+    'listening': '正在聽取並翻譯…',
+    'voiceNote': '🎤 語音會傳送到 Google AI 伺服器進行翻譯，不會儲存在我們的伺服器。最長 30 秒，與文字翻譯共用每日免費次數。',
+    'heard': '已依聽到的內容填入上方欄位。若有誤，請修改後按「翻譯」。',
+    'micDenied': '無法使用麥克風。請在設定中允許使用麥克風。',
+    'noVoice': '沒有聽清楚。請在安靜的地方再說一次。',
+    'voiceLong': '錄音太長，請控制在 30 秒內。',
+  };
+
+  @override
+  Map<String, String> get dialectText => {
+    'nav': '濟州語辭典',
+    'title': '濟州語辭典：只有濟州才有的話',
+    'lead': '新舊間・올레・숨비소리等濟州獨有的詞，依官方資料確認後解說。每張卡片附出處連結。',
+    'search': '以濟州語・詞義搜尋（例：올레、고구마）',
+    'all': '全部',
+    'empty': '目前還沒有這個詞。',
+    'std': '詞義',
+    'src': '出處',
+    'also': '其他寫法',
+    'travelBtn': '🧳 旅遊濟州語',
+    'travelTitle': '旅遊濟州語',
+    'travelLead': '在景點、餐廳、問路時很適合試著說的話。每張卡片附出處連結。',
+    'travelAll': '全部',
+    'travelWhen': '使用時機',
+    'license': '解說為依出處內容以我們的話重新撰寫，英文為我們自行翻譯。濟州特別自治道資料依公共 Nuri「標示出處」條件使用。',
+  };
+
+  @override
   Map<String, String> get brewSheet => {
         'address': '地址', 'tel': '電話', 'hours': '營業時間', 'spots': '附近景點', 'food': '附近餐廳',
         'corkage': '尚未確認能否自帶酒水到餐廳，請先詢問餐廳。',
@@ -1394,6 +1536,9 @@ class _ZhTw extends TamraStrings {
 
 class _En extends TamraStrings {
   const _En();
+
+  @override
+  TamraLang get lang => TamraLang.en;
 
   @override
   String get notice =>
@@ -1866,6 +2011,72 @@ class _En extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': 'All', 'spirit': 'Traditional · Soju', 'winery': 'Wine · Fruit wine', 'brewery': 'Beer'};
+
+  @override
+  Map<String, String> get consentText => {
+    'title': 'Please check before signing up',
+    'k1': 'What we collect',
+    'v1': 'Your Google account email and account id (name and profile-photo URL may be kept by the sign-in service)',
+    'k2': 'Why',
+    'v2': 'Sign-in · saving favorites and plans · managing the daily free AI uses and preventing abuse',
+    'k3': 'How long',
+    'v3': 'Until you ask us to delete your account (favorites, plans and usage records are deleted with it)',
+    'full': 'Read the full privacy policy (Korean)',
+    'agree': '(Required) I agree to the collection and use of my personal data.',
+    'adult': '(Required) I am 14 or older.',
+    'note': 'Features that don’t need sign-in still work if you decline.',
+    'no': 'Decline',
+    'yes': 'Agree and continue with Google',
+    'logout': 'Sign out',
+  };
+
+  @override
+  Map<String, String> get translateText => {
+    'title': 'Jeju dialect translator',
+    'hint': 'Type Jeju dialect to get standard Korean, English and Chinese — or type standard Korean, English or Chinese to get the Jeju version. Dictionary words that appear are pointed out too.',
+    'place': 'e.g. 혼저 옵서예. 삼춘 어디 감수광? / Welcome, where are you going?',
+    'btn': 'Translate',
+    'loading': 'Translating…',
+    'std': 'Standard Korean',
+    'jeju': 'Jeju dialect',
+    'en': 'English',
+    'zh': '中文 (Traditional)',
+    'estimate': 'This is an AI estimate and may be wrong. Check the dictionary sources below for exact meanings.',
+    'matched': 'Dictionary words',
+    'mock': 'Mock mode: not a real AI — a rough gloss from dictionary words.',
+    'bad': 'Please enter some text (up to 500 characters).',
+    'notReady': 'Translation isn’t ready yet.',
+    'down': 'Couldn’t reach the AI server. Please try again in a moment.',
+    'offline': 'Can’t reach the server.',
+    'mic': '🎤 Speak',
+    'micStop': '⏹ Stop',
+    'sec': 's',
+    'listening': 'Listening and translating…',
+    'voiceNote': '🎤 Your voice is sent to Google’s AI servers for translation and is not stored on our server. Up to 30 s; counts toward the same daily free uses as text.',
+    'heard': 'Filled in above as heard. If it’s wrong, fix it and press Translate.',
+    'micDenied': 'Can’t use the microphone. Please allow microphone access in Settings.',
+    'noVoice': 'Couldn’t make out any speech. Please try again somewhere quiet.',
+    'voiceLong': 'That recording is too long. Keep it under 30 seconds.',
+  };
+
+  @override
+  Map<String, String> get dialectText => {
+    'nav': 'Jeju Dictionary',
+    'title': 'Jeju Dictionary: words only Jeju has',
+    'lead': 'Words like singugan, olle and sumbi-sori, checked against official sources and explained. Every card links its source.',
+    'search': 'Search by Jeju word or meaning (e.g. olle, sweet potato)',
+    'all': 'All',
+    'empty': 'No matching word yet.',
+    'std': 'Meaning',
+    'src': 'Source',
+    'also': 'Also written',
+    'travelBtn': '🧳 Jeju for travelers',
+    'travelTitle': 'Jeju for travelers',
+    'travelLead': 'Handy words and phrases for sights, meals and asking the way. Every card links its source.',
+    'travelAll': 'All',
+    'travelWhen': 'When to use',
+    'license': 'Explanations are our own wording of the sources, and the English lines are our translations. Jeju Province materials follow the KOGL ‘attribution’ condition.',
+  };
 
   @override
   Map<String, String> get brewSheet => {

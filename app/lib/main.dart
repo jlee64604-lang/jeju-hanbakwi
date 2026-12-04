@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'api/api_client.dart';
 import 'app.dart';
+import 'audio/voice_recorder.dart';
 import 'auth/ai_key_store.dart';
 import 'auth/auth_service.dart';
 
@@ -23,7 +24,7 @@ Future<void> main() async {
   // 3) API 클라이언트. 요청마다 로그인 토큰을, 일정 요청에는 내 AI 키를 꺼내 붙입니다.
   final api = ApiClient(tokenProvider: () => auth.accessToken, aiKeyProvider: () => aiKey.key);
 
-  runApp(JejuApp(api: api, auth: auth, aiKey: aiKey));
+  runApp(JejuApp(api: api, auth: auth, aiKey: aiKey, recorderFactory: DeviceVoiceRecorder.new));
 }
 
 Future<void> _loadFonts() async {

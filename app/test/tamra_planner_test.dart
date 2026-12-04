@@ -1,6 +1,7 @@
 // TAMRA 계산(lib/tamra/tamra_planner.dart)을 화면 없이 확인합니다.
 // 웹 web/src/lib/tamraPlanner.test.ts 와 같은 경우를 옮겨, 웹과 앱이 같은 답을 내는지 봅니다.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/models/dialect.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_planner.dart';
@@ -14,6 +15,9 @@ TamraSaved saved(String id, String ko, {TamraLocation? location, String category
     TamraSaved.of(item(id, ko, location: location, category: category));
 
 void main() {
+  dialectTests();
+  travelTests();
+  translateTests();
   group('조사와 카드 문장', () {
     test('받침에 따라 로/으로', () {
       expect(ro('성산일출봉'), '으로');
@@ -315,5 +319,62 @@ void main() {
       expect(scanErrorOf(null), ScanError.offline);
       expect(scanErrorOf(500), ScanError.offline);
     });
+  });
+}
+
+// ── 제주어 사전: 분류 묶음 · 거르기 ──
+List<DialectEntry> _dialectItems() => DialectList.fromJson(dialectJson()).items;
+
+void dialectTests() {
+  group('제주어 사전', () {
+    test('분류 이름의 첫 마디로 묶는다', () {
+      expect(dialectGroup('바다·해녀'), '바다');
+      expect(dialectGroup('방언 · 인사말'), '방언');
+      expect(dialectGroup('자연'), '자연');
+    });
+
+    test('묶음은 처음 나온 순서대로 한 번씩만', () {
+      expect(dialectGroups(_dialectItems()), ['주거', '바다', '음식']);
+    });
+
+    test('묶음 · 검색어로 거르고, 비우면 전체', () {
+      final items = _dialectItems();
+      expect(filterDialect(items, '', '').length, 4);
+      expect(filterDialect(items, '바다', '').map((i) => i.word), ['숨비소리', '테왁']);
+      expect(filterDialect(items, '', '고구마').map((i) => i.word), ['감저']); // 뜻으로 찾기
+      expect(filterDialect(items, '', ' 숨비질 ').map((i) => i.word), ['숨비소리']); // 다른 표기 · 앞뒤 공백
+      expect(filterDialect(items, '', 'SWEET').map((i) => i.word), ['감저']); // 영어 · 대소문자 무시
+      expect(filterDialect(items, '음식', '올레'), isEmpty);
+    });
+  });
+}
+
+void travelTests() {
+  group('여행 제주어', () {
+    final items = TravelList.fromJson(travelJson()).items;
+    test('분류는 처음 나온 순서대로 한 번씩만', () {
+      expect(travelCategories(items), ['인사', '식당·음식']);
+    });
+    test('분류를 고르면 그것만, 비우면 전체', () {
+      expect(filterTravel(items, '인사').map((i) => i.jeju), ['혼저 옵서', '안녕 하우꽈?']);
+      expect(filterTravel(items, '').length, 3);
+      expect(filterTravel(items, '없는분류'), isEmpty);
+    });
+  });
+}
+
+void translateTests() {
+  test('번역 오류 갈래: 상태 번호로 나눈다', () {
+    expect(translateErrorOf(422), TranslateError.bad);
+    expect(translateErrorOf(503), TranslateError.notReady);
+    expect(translateErrorOf(502), TranslateError.aiDown);
+    expect(translateErrorOf(null), TranslateError.offline);
+    expect(translateErrorOf(500), TranslateError.offline);
+    expect(listenErrorOf(422), ListenError.noVoice);
+    expect(listenErrorOf(413), ListenError.tooLong);
+    expect(listenErrorOf(503), ListenError.notReady);
+    expect(listenErrorOf(502), ListenError.aiDown);
+    expect(listenErrorOf(null), ListenError.offline);
+    expect(translateMaxChars, 500);
   });
 }

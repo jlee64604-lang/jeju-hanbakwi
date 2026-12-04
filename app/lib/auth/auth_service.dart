@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config.dart';
+import 'consent.dart';
 
 /// 앱(안드로이드)이 로그인 뒤 돌아올 딥링크 주소.
 /// AndroidManifest.xml 의 intent-filter, Supabase 의 Redirect URLs 와 글자까지 같아야 합니다.
@@ -19,12 +20,18 @@ String loginRedirectUrl({required bool isWeb, required Uri base}) =>
 /// (데이터 조회·저장은 전부 API 서버를 거칩니다.)
 class AuthService extends ChangeNotifier {
   /// [configured] 가 false 면 Supabase 를 건드리지 않습니다(수업 초반, 설정 값이 비어 있을 때).
-  AuthService({required this.configured});
+  AuthService({required this.configured, ConsentStore? consentStore})
+      : consentStore = consentStore ?? (configured ? DeviceConsentStore() : MemoryConsentStore());
 
   /// 설정 값이 없는 상태(테스트나 수업 초반)용.
-  AuthService.disabled() : configured = false;
+  AuthService.disabled()
+      : configured = false,
+        consentStore = MemoryConsentStore();
 
   final bool configured;
+
+  /// 개인정보 수집 · 이용 동의 기록을 두는 곳.
+  final ConsentStore consentStore;
   Session? _session;
   StreamSubscription<AuthState>? _subscription;
 
@@ -59,6 +66,17 @@ class AuthService extends ChangeNotifier {
       OAuthProvider.google,
       redirectTo: loginRedirectUrl(isWeb: kIsWeb, base: Uri.base),
     );
+  }
+
+  /// 동의를 받은 뒤에 구글 로그인으로 갑니다. 지금 방침 버전에 동의한 기록이 있으면 묻지 않고 바로 갑니다.
+  /// [askConsent] 는 동의 창을 띄워 동의했는지(true)를 돌려줍니다. 거절하면 로그인하지 않습니다.
+  Future<void> signInWithConsent(Future<bool> Function() askConsent) async {
+    if (!configured) return;
+    if (!consentOk(await consentStore.read())) {
+      if (!await askConsent()) return;
+      await consentStore.write(consentRecord(DateTime.now()));
+    }
+    await signInWithGoogle();
   }
 
   Future<void> signOut() async {

@@ -1,6 +1,7 @@
 // TAMRA 화면의 계산만 모은 파일(화면 · 저장소 · 서버를 부르지 않는 순수 함수).
 // 웹의 web/public/tamra/planner.js 와 같은 규칙입니다. 화면 없이 test/tamra_planner_test.dart 로 확인합니다.
 
+import '../models/dialect.dart';
 import '../models/tamra.dart';
 import 'tamra_content.dart';
 
@@ -302,3 +303,59 @@ String? mediaTypeOf(List<int> bytes) {
 
 /// 서버가 받는 사진 크기 상한(4MB). 넘으면 보내지 않고 "너무 커요"를 보여 줍니다.
 const photoMaxBytes = 4 * 1024 * 1024;
+
+// ── 제주어 사전: 분류 묶음 · 거르기 (웹 planner.js 의 dialectGroup · filterDialect 와 같은 규칙) ──
+
+/// 분류 이름의 첫 마디('바다·해녀' → '바다'). 단추가 너무 많아지지 않게 묶습니다.
+String dialectGroup(String category) => category.split(RegExp(r'\s*[·・]\s*')).first;
+
+/// 항목에 실제로 있는 묶음을 처음 나온 순서대로.
+List<String> dialectGroups(List<DialectEntry> items) => {for (final i in items) dialectGroup(i.category)}.toList();
+
+/// 묶음(빈 값이면 전체)과 검색어(제주어 · 다른 표기 · 뜻 · 설명 · 영어 어디든)로 거릅니다. 대소문자 · 앞뒤 공백은 무시.
+List<DialectEntry> filterDialect(List<DialectEntry> items, String group, String query) {
+  final q = query.trim().toLowerCase();
+  return [
+    for (final i in items)
+      if ((group.isEmpty || dialectGroup(i.category) == group) &&
+          (q.isEmpty || [i.word, ...i.also, i.standard, i.explain, i.en].any((t) => t.toLowerCase().contains(q))))
+        i,
+  ];
+}
+
+// ── 여행 제주어: 분류 · 거르기 (웹 planner.js 의 travelCategories · filterTravel 과 같은 규칙) ──
+
+/// 분류를 처음 나온 순서대로 한 번씩.
+List<String> travelCategories(List<TravelPhrase> items) => {for (final i in items) i.category}.toList();
+
+/// 분류(빈 값이면 전체)로 거릅니다.
+List<TravelPhrase> filterTravel(List<TravelPhrase> items, String category) =>
+    [for (final i in items) if (category.isEmpty || i.category == category) i];
+
+// ── 제주어 글자 번역: 오류 갈래 ──
+enum TranslateError { bad, notReady, aiDown, offline }
+
+/// 서버 상태 번호 → 화면 문구 갈래(401 · 429 · 403 은 AI 이용 규칙이라 [aiBlockOf] 가 먼저 가려냅니다).
+TranslateError translateErrorOf(int? status) => switch (status) {
+      422 => TranslateError.bad,
+      503 => TranslateError.notReady,
+      502 => TranslateError.aiDown,
+      _ => TranslateError.offline,
+    };
+
+/// 말하기 번역의 오류 갈래(422 는 "말소리를 못 알아들음", 413 은 "너무 김").
+enum ListenError { noVoice, tooLong, notReady, aiDown, offline }
+
+ListenError listenErrorOf(int? status) => switch (status) {
+      422 => ListenError.noVoice,
+      413 => ListenError.tooLong,
+      503 => ListenError.notReady,
+      502 => ListenError.aiDown,
+      _ => ListenError.offline,
+    };
+
+/// 말하기 녹음의 최대 길이(초) — 서버 · 웹과 같음.
+const voiceMaxSeconds = 30;
+
+/// 번역할 글의 최대 글자 수(서버와 같음).
+const translateMaxChars = 500;
