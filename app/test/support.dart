@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
+import 'package:jeju_hanbakwi/models/dialect.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
@@ -56,6 +57,17 @@ class FakeApi extends ApiClient {
   final List<Map<String, dynamic>> tamraBreweries;
   bool failBreweries = false;
   int breweryCalls = 0;
+
+  /// 제주어 사전(json). failDialect 면 서버가 꺼진 것처럼 실패합니다.
+  bool failDialect = false;
+  int dialectCalls = 0;
+
+  @override
+  Future<DialectList> getTamraDialect() async {
+    dialectCalls++;
+    if (failDialect) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return DialectList.fromJson(dialectJson());
+  }
 
   @override
   Future<TamraBreweryList> getTamraBreweries() async {
@@ -281,6 +293,19 @@ List<Map<String, dynamic>> tamraSampleJson() => [
 ];
 
 /// 술 빚는 곳 한 곳(서버 TamraBrewery 모양).
+/// 제주어 사전 응답 — 분류 세 가지(주거 · 바다 · 음식)에 네 낱말.
+Map<String, dynamic> dialectJson() => {
+      'notice': '학습용 데이터입니다.',
+      'checked': '2026-12-04',
+      'total': 4,
+      'items': [
+        {'id': 'olle', 'word': '올레', 'category': '주거·생활', 'standard': '골목길', 'explain': '큰길에서 집 대문까지 이어지는 좁은 골목입니다.', 'en': 'Olle: a narrow lane to the gate.', 'also': <String>[], 'sources': [{'name': '제주도청 올레', 'url': 'https://example.com/olle'}]},
+        {'id': 'sumbi', 'word': '숨비소리', 'category': '바다·해녀', 'standard': '해녀의 숨 내쉬는 소리', 'explain': '물 위로 올라온 해녀가 참았던 숨을 내쉬는 소리입니다.', 'en': 'Sumbi-sori: a diver’s breath.', 'also': ['숨비질'], 'sources': [{'name': '대백과 숨비소리', 'url': 'https://example.com/sumbi'}]},
+        {'id': 'tewak', 'word': '테왁', 'category': '바다·해녀', 'standard': '해녀의 부표', 'explain': '해녀가 바다에서 붙잡는 둥근 부표입니다.', 'en': 'Tewak: a float.', 'also': <String>[], 'sources': [{'name': '대백과 테왁', 'url': 'https://example.com/tewak'}]},
+        {'id': 'gamjeo', 'word': '감저', 'category': '음식·농사', 'standard': '고구마', 'explain': '제주에서 고구마를 부르는 말입니다.', 'en': 'Gamjeo: sweet potato.', 'also': <String>[], 'sources': [{'name': '제주어사전 감저', 'url': 'https://example.com/gamjeo'}]},
+      ],
+    };
+
 Map<String, dynamic> tamraBreweryJson({
   String id = 'saemju',
   String name = '제주샘주',

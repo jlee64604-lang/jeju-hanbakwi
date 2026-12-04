@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/cursor_page.dart';
+import '../models/dialect.dart';
 import '../models/itinerary.dart';
 import '../models/spot.dart';
 import '../models/tamra.dart';
@@ -146,6 +147,10 @@ class ApiClient {
   /// 술 빚는 곳(양조장 · 와이너리 · 브루어리) 목록. 로그인 없이.
   Future<TamraBreweryList> getTamraBreweries() async =>
       TamraBreweryList.fromJson(await _get('/tamra/breweries') as Map<String, dynamic>);
+
+  /// 제주어 사전. 로그인 없이.
+  Future<DialectList> getTamraDialect() async =>
+      DialectList.fromJson(await _get('/tamra/dialect') as Map<String, dynamic>);
 
   // ---- TAMRA AI 기능 (로그인 필요 — docs/api.md 의 "AI 기능 공통 규칙") ----
 

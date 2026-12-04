@@ -1,0 +1,54 @@
+/// 제주어 사전(GET /tamra/dialect). 항목마다 열어 확인한 출처가 1개 이상 있습니다.
+class DialectSource {
+  const DialectSource({required this.name, required this.url});
+  final String name;
+  final String url;
+
+  factory DialectSource.fromJson(Map<String, dynamic> j) =>
+      DialectSource(name: (j['name'] ?? '') as String, url: (j['url'] ?? '') as String);
+}
+
+class DialectEntry {
+  const DialectEntry({
+    required this.id,
+    required this.word,
+    required this.category,
+    required this.standard,
+    required this.explain,
+    required this.en,
+    this.also = const [],
+    this.sources = const [],
+  });
+  final String id;
+  final String word; // 제주어
+  final String category;
+  final String standard; // 표준어 뜻(풀이일 수 있음)
+  final String explain;
+  final String en;
+  final List<String> also; // 다른 표기
+  final List<DialectSource> sources;
+
+  factory DialectEntry.fromJson(Map<String, dynamic> j) => DialectEntry(
+        id: j['id'] as String,
+        word: j['word'] as String,
+        category: (j['category'] ?? '') as String,
+        standard: (j['standard'] ?? '') as String,
+        explain: (j['explain'] ?? '') as String,
+        en: (j['en'] ?? '') as String,
+        also: [for (final a in (j['also'] as List? ?? const [])) a as String],
+        sources: [for (final s in (j['sources'] as List? ?? const [])) DialectSource.fromJson(s as Map<String, dynamic>)],
+      );
+}
+
+class DialectList {
+  const DialectList({required this.notice, required this.checked, required this.items});
+  final String notice;
+  final String checked;
+  final List<DialectEntry> items;
+
+  factory DialectList.fromJson(Map<String, dynamic> j) => DialectList(
+        notice: (j['notice'] ?? '') as String,
+        checked: (j['checked'] ?? '') as String,
+        items: [for (final e in j['items'] as List) DialectEntry.fromJson(e as Map<String, dynamic>)],
+      );
+}

@@ -150,6 +150,7 @@ abstract class TamraStrings {
   Map<String, String> get brewFacts; // tour · tasting · buy
   String get catMaker;
   Map<String, String> get subCats; // '' · spirit · winery · brewery
+  Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
   String get sampleHead;
@@ -640,6 +641,20 @@ class _Ko extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': '전체', 'spirit': '전통주 · 소주', 'winery': '와인 · 과실주', 'brewery': '맥주'};
+
+  @override
+  Map<String, String> get dialectText => {
+    'nav': '제주어 사전',
+    'title': '제주어 사전 : 제주에만 있는 말',
+    'lead': '신구간 · 올레 · 숨비소리처럼 제주에서만 쓰는 말을 공식 자료로 확인해 풀이했어요. 카드마다 출처 링크가 있어요.',
+    'search': '제주어 · 뜻으로 찾기 (예: 올레, 고구마, 수고)',
+    'all': '전체',
+    'empty': '찾는 말이 아직 없어요.',
+    'std': '뜻',
+    'src': '출처',
+    'also': '다른 표기',
+    'license': "설명은 출처 내용을 우리 말로 풀어 쓴 것이고, 영어 문장은 우리가 옮겼어요. 제주특별자치도 자료는 공공누리 '출처표시' 조건을 따라요.",
+  };
 
   @override
   Map<String, String> get brewSheet => {
@@ -1222,6 +1237,20 @@ class _ZhTw extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': '全部', 'spirit': '傳統酒・燒酒', 'winery': '葡萄酒・水果酒', 'brewery': '啤酒'};
+
+  @override
+  Map<String, String> get dialectText => {
+    'nav': '濟州語辭典',
+    'title': '濟州語辭典：只有濟州才有的話',
+    'lead': '新舊間・올레・숨비소리等濟州獨有的詞，依官方資料確認後解說。每張卡片附出處連結。',
+    'search': '以濟州語・詞義搜尋（例：올레、고구마）',
+    'all': '全部',
+    'empty': '目前還沒有這個詞。',
+    'std': '詞義',
+    'src': '出處',
+    'also': '其他寫法',
+    'license': '解說為依出處內容以我們的話重新撰寫，英文為我們自行翻譯。濟州特別自治道資料依公共 Nuri「標示出處」條件使用。',
+  };
 
   @override
   Map<String, String> get brewSheet => {
@@ -1866,6 +1895,20 @@ class _En extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': 'All', 'spirit': 'Traditional · Soju', 'winery': 'Wine · Fruit wine', 'brewery': 'Beer'};
+
+  @override
+  Map<String, String> get dialectText => {
+    'nav': 'Jeju Dictionary',
+    'title': 'Jeju Dictionary: words only Jeju has',
+    'lead': 'Words like singugan, olle and sumbi-sori, checked against official sources and explained. Every card links its source.',
+    'search': 'Search by Jeju word or meaning (e.g. olle, sweet potato)',
+    'all': 'All',
+    'empty': 'No matching word yet.',
+    'std': 'Meaning',
+    'src': 'Source',
+    'also': 'Also written',
+    'license': 'Explanations are our own wording of the sources, and the English lines are our translations. Jeju Province materials follow the KOGL ‘attribution’ condition.',
+  };
 
   @override
   Map<String, String> get brewSheet => {

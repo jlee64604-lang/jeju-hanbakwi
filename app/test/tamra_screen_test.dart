@@ -53,6 +53,7 @@ Future<void> scrollTo(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  dialectScreenTests();
   testWidgets('첫 칸: 제목과 브랜드 철학, 신탁 버튼을 누르면 신탁 칸으로', (tester) async {
     await pumpTamra(tester, FakeApi());
     expect(find.text('TAMRA JEJU'), findsOneWidget);
@@ -550,5 +551,43 @@ void main() {
     await tester.pumpAndSettle();
     await scrollTo(tester, find.text('다시 고르기'));
     expect(tester.takeException(), isNull);
+  });
+}
+
+// ── 제주어 사전 탭 ──
+void dialectScreenTests() {
+  testWidgets('제주어 사전: 카드 · 출처 · 분류와 검색으로 거르기', (tester) async {
+    await pumpTamra(tester, FakeApi());
+    await openTab(tester, '제주어 사전');
+    expect(find.text('올레'), findsOneWidget);
+    expect(find.text('뜻 · 골목길'), findsOneWidget);
+    expect(find.text('제주도청 올레 ↗'), findsOneWidget); // 출처 링크는 항상 보인다
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '바다'));
+    await tester.pumpAndSettle();
+    expect(find.text('올레'), findsNothing);
+    expect(find.text('테왁'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '전체'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '고구마');
+    await tester.pumpAndSettle();
+    expect(find.text('감저'), findsOneWidget);
+    expect(find.text('올레'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '없는말');
+    await tester.pumpAndSettle();
+    expect(find.text('찾는 말이 아직 없어요.'), findsOneWidget);
+  });
+
+  testWidgets('제주어 사전: 서버가 꺼지면 오류와 다시 시도', (tester) async {
+    final api = FakeApi()..failDialect = true;
+    await pumpTamra(tester, api);
+    await openTab(tester, '제주어 사전');
+    expect(find.text('서버에 연결할 수 없어요.'), findsWidgets);
+    api.failDialect = false;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('올레'), findsOneWidget);
   });
 }
