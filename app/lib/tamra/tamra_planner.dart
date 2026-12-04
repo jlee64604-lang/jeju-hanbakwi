@@ -279,7 +279,7 @@ List<TamraMenuLine> rejectCandidates(List<TamraMenuLine> items, int index) {
 
 /// AI 규칙(로그인 · 횟수 · 봇)이 아닌 메뉴판 읽기 오류의 갈래. 화면이 갈래마다 다른 안내를 보여 줍니다.
 /// retake: 못 읽음 · 사진이 아님(422) · tooLarge(413) · notReady: 서버에 AI 키 없음(503) · aiDown(502) · offline: 서버에 닿지 못함.
-enum ScanError { retake, tooLarge, notReady, aiDown, offline }
+enum ScanError { retake, tooLarge, notReady, aiDown, offline, badPhoto }
 
 ScanError scanErrorOf(int? status) => switch (status) {
       422 => ScanError.retake,
@@ -288,3 +288,17 @@ ScanError scanErrorOf(int? status) => switch (status) {
       502 => ScanError.aiDown,
       _ => ScanError.offline,
     };
+
+/// 사진 앞부분 바이트로 서버가 받는 종류(jpeg · png · webp)를 알아냅니다. 그 밖이면 null(사진이 아님 · 지원 안 함).
+/// 갤러리에서 고른 사진은 PNG · WEBP 일 수 있어서 이름이 아니라 내용으로 가립니다.
+String? mediaTypeOf(List<int> bytes) {
+  bool starts(List<int> sig, [int at = 0]) =>
+      bytes.length >= at + sig.length && [for (var i = 0; i < sig.length; i++) bytes[at + i] == sig[i]].every((x) => x);
+  if (starts([0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (starts([0x89, 0x50, 0x4E, 0x47])) return 'image/png';
+  if (starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
+  return null;
+}
+
+/// 서버가 받는 사진 크기 상한(4MB). 넘으면 보내지 않고 "너무 커요"를 보여 줍니다.
+const photoMaxBytes = 4 * 1024 * 1024;

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
@@ -29,15 +31,36 @@ class TamraMenuScanController extends ChangeNotifier with SafeNotifier {
 
   ({int matched, int confirm, int unknown}) get counts => planner.scanCounts(items);
 
-  Future<void> scan(String imageBase64) async {
+  String _lastType = 'image/jpeg';
+
+  /// 고른 사진의 바이트를 보냅니다. 사진이 아니거나(badPhoto) 4MB 를 넘으면(tooLarge) 서버를 부르지 않습니다.
+  Future<void> scanBytes(Uint8List bytes) {
+    final type = planner.mediaTypeOf(bytes);
+    if (type == null) return _fail(planner.ScanError.badPhoto);
+    if (bytes.length > planner.photoMaxBytes) return _fail(planner.ScanError.tooLarge);
+    return scan(base64Encode(bytes), mediaType: type);
+  }
+
+  Future<void> _fail(planner.ScanError error) async {
+    _seq++;
+    _last = null;
+    items = [];
+    block = null;
+    failure = error;
+    status = ScanStatus.error;
+    notifyListeners();
+  }
+
+  Future<void> scan(String imageBase64, {String mediaType = 'image/jpeg'}) async {
     final seq = ++_seq; // 버튼을 빨리 두 번 누르면 늦게 온 앞 요청의 답은 버립니다.
     _last = imageBase64;
+    _lastType = mediaType;
     status = ScanStatus.loading;
     block = null;
     failure = null;
     notifyListeners();
     try {
-      final result = await api.postTamraMenuDecode(imageBase64);
+      final result = await api.postTamraMenuDecode(imageBase64, mediaType: mediaType);
       if (isDisposed || seq != _seq) return;
       kind = result.kind;
       mode = result.mode;
@@ -55,7 +78,7 @@ class TamraMenuScanController extends ChangeNotifier with SafeNotifier {
     onFinished?.call();
   }
 
-  Future<void> retry() => _last == null ? Future.value() : scan(_last!);
+  Future<void> retry() => _last == null ? Future.value() : scan(_last!, mediaType: _lastType);
 
   /// "혹시 ○○인가요?" 에서 후보를 고름.
   void choose(int index, String menuId) {

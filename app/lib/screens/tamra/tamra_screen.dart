@@ -4,7 +4,9 @@ import '../../app_scope.dart';
 import '../../controllers/ai_quota_controller.dart';
 import '../../controllers/tamra_archive_controller.dart';
 import '../../controllers/tamra_controller.dart';
+import '../../controllers/tamra_menu_scan_controller.dart';
 import '../../controllers/tamra_oracle_controller.dart';
+import '../../tamra/photo_picker.dart';
 import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_storage.dart';
 import '../../tamra/tamra_strings.dart';
@@ -21,7 +23,10 @@ import 'tour_tab.dart';
 /// 웹은 한 페이지를 아래로 내려 보지만, 휴대폰에서는 칸이 길어 위쪽 탭(브랜드 · 신탁 · 투어 · 디코더 · 아카이브 · 패스포트)으로 나눴습니다.
 /// 머리말에는 언어(한국어 · 繁體中文 · EN)와 ★ 내 탐라 리스트(담은 수) 단추.
 class TamraScreen extends StatefulWidget {
-  const TamraScreen({super.key, this.storage});
+  const TamraScreen({super.key, this.storage, this.photoPicker = pickPhotoFromDevice});
+
+  /// 메뉴판 사진을 고르는 방법. 테스트는 가짜를 넣습니다.
+  final PhotoPicker photoPicker;
 
   /// 언어 · 스탬프 · 리스트를 둘 곳. 주지 않으면 기기 저장소(테스트는 메모리 저장소를 넣음).
   final TamraStorage? storage;
@@ -41,6 +46,9 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
 
   // AI 버튼 옆 한 줄(로그인 안내 · 남은 무료 횟수 · 내 키). 두 신탁 칸이 함께 씁니다.
   AiQuotaController? _quota;
+
+  // 메뉴 디코더의 메뉴판 찍기(AI 신탁과 같은 무료 횟수를 씁니다).
+  TamraMenuScanController? _menuScan;
 
   @override
   void initState() {
@@ -62,6 +70,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
       // 신탁을 받을 때마다(성공이면 1회 줄었을 수 있음) 남은 횟수를 다시 받습니다.
       _quizPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
       _listPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
+      _menuScan = TamraMenuScanController(api: api, onFinished: _quota!.refresh);
     }
   }
 
@@ -72,6 +81,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
     _archive?.dispose();
     _quizPlan?.dispose();
     _listPlan?.dispose();
+    _menuScan?.dispose();
     _quota?.dispose();
     super.dispose();
   }
@@ -118,7 +128,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
                       BrandTab(s: s, goTab: _goTab),
                       OracleTab(c: _c, plan: _quizPlan!, quota: _quota!, goTab: _goTab),
                       TourTab(c: _c),
-                      DecoderTab(c: _c),
+                      DecoderTab(c: _c, scan: _menuScan!, quota: _quota!, pick: widget.photoPicker),
                       ArchiveTab(c: _c, archive: archive, goTab: _goTab),
                       PassportTab(c: _c),
                     ],

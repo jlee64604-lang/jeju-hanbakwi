@@ -82,6 +82,9 @@ abstract class TamraStrings {
   String get close;
   String get decTitle;
   String get decLead;
+  Map<String, String> get scanText; // 메뉴판 찍기 문구(이름은 웹 index.html 의 scan* 와 같음)
+  String scanSummary(int matched, int confirm, int unknown);
+  String scanMaybe(String name);
   String get wrongTag;
   String get storyLabel;
   String get pairLabel;
@@ -365,6 +368,24 @@ class _Ko extends TamraStrings {
 
   @override
   String get decTitle => '스토리텔링 메뉴 디코더 (Menu Decoder)';
+
+  @override
+  Map<String, String> get scanText => {
+        'hint': '식당 메뉴판을 찍으면 AI 가 메뉴 이름과 가격을 읽어 드려요. (사진은 저장하지 않아요)',
+        'camera': '📷 메뉴판 찍기', 'gallery': '🖼️ 사진 고르기', 'loading': '신탁을 해독하는 중…', 'again': '다시 찍기',
+        'food': '음식 사진이라 무엇인지 추측했어요. 맞는 메뉴를 골라 주세요.', 'notThis': '아니에요',
+        'unknown': '아직 타무라 사전에 없는 메뉴예요', 'original': '인식된 원문', 'onMenu': '메뉴판 표기',
+        'order': '🗨️ 주문 카드', 'mock': '가상 결과 · AI 를 부르지 않은 샘플 메뉴예요', 'noPrice': '가격 없음',
+        'retake': '메뉴판을 다시 찍어 주세요', 'tooLarge': '사진이 너무 커요. 다시 찍어 주세요.',
+        'notReady': '메뉴판 해독이 아직 준비되지 않았어요.', 'aiDown': 'AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+        'offline': '서버에 연결할 수 없어요.', 'badPhoto': '이 사진을 열 수 없어요. 다른 사진으로 해 주세요.',
+      };
+
+  @override
+  String scanSummary(int matched, int confirm, int unknown) => '✅ 성공 $matched · 🤔 확인 필요 $confirm · ❌ 사전에 없음 $unknown';
+
+  @override
+  String scanMaybe(String name) => '혹시 $name인가요?';
 
   @override
   String get decLead =>
@@ -949,6 +970,24 @@ class _ZhTw extends TamraStrings {
   String get decTitle => '故事菜單解碼（Menu Decoder）';
 
   @override
+  Map<String, String> get scanText => {
+        'hint': '拍下餐廳菜單，AI 會幫你讀出菜名與價格。（照片不會被儲存）',
+        'camera': '📷 拍攝菜單', 'gallery': '🖼️ 選擇照片', 'loading': '正在解讀神諭…', 'again': '重新拍攝',
+        'food': '這是料理照片，我們推測了菜名，請選出正確的菜。', 'notThis': '都不是',
+        'unknown': '這道菜還不在 TAMRA 辭典中', 'original': '辨識出的原文', 'onMenu': '菜單上的寫法',
+        'order': '🗨️ 點餐卡', 'mock': '模擬結果・未使用 AI 的範例菜單', 'noPrice': '未標價',
+        'retake': '請重新拍攝菜單', 'tooLarge': '照片太大，請重新拍攝。',
+        'notReady': '菜單解讀尚未準備好。', 'aiDown': '無法連線到 AI 伺服器，請稍後再試。',
+        'offline': '無法連線到伺服器。', 'badPhoto': '無法開啟這張照片，請換一張試試。',
+      };
+
+  @override
+  String scanSummary(int matched, int confirm, int unknown) => '✅ 成功 $matched · 🤔 需確認 $confirm · ❌ 辭典中沒有 $unknown';
+
+  @override
+  String scanMaybe(String name) => '是「$name」嗎？';
+
+  @override
   String get decLead =>
       '為了被「Body Soup」這種誤譯嚇到的旅人，我們說明料理的由來與傳統酒搭配的理由，並提供可在餐廳直接出示的點餐卡。';
 
@@ -1518,6 +1557,24 @@ class _En extends TamraStrings {
 
   @override
   String get decTitle => 'Storytelling Menu Decoder';
+
+  @override
+  Map<String, String> get scanText => {
+        'hint': 'Snap a restaurant menu and AI reads the dish names and prices for you. (Photos are not stored)',
+        'camera': '📷 Snap a menu', 'gallery': '🖼️ Choose a photo', 'loading': 'Decoding the oracle…', 'again': 'Retake',
+        'food': 'This looks like a food photo, so we guessed the dish. Please pick the right one.', 'notThis': 'None of these',
+        'unknown': 'This dish isn’t in the TAMRA dictionary yet', 'original': 'Recognized text', 'onMenu': 'As written on the menu',
+        'order': '🗨️ Order card', 'mock': 'Mock result · sample menu, no AI used', 'noPrice': 'no price',
+        'retake': 'Please retake the menu photo', 'tooLarge': 'The photo is too large. Please retake it.',
+        'notReady': 'Menu decoding isn’t ready yet.', 'aiDown': 'Couldn’t reach the AI server. Please try again shortly.',
+        'offline': 'Can’t reach the server.', 'badPhoto': 'Can’t open this photo. Please try another one.',
+      };
+
+  @override
+  String scanSummary(int matched, int confirm, int unknown) => '✅ Matched $matched · 🤔 Check $confirm · ❌ Not in dictionary $unknown';
+
+  @override
+  String scanMaybe(String name) => 'Is it $name?';
 
   @override
   String get decLead =>

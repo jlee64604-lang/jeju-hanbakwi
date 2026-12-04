@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/controllers/tamra_menu_scan_controller.dart';
@@ -53,6 +55,22 @@ void main() {
       api.menuScanError = const ApiException('한도', statusCode: 429, code: 'quota_exhausted');
       await c.retry();
       expect(c.block, planner.AiBlock.quotaOut);
+    });
+
+    test('고른 사진은 내용으로 종류를 가려 보내고, 사진이 아니거나 4MB 를 넘으면 서버를 부르지 않는다', () async {
+      final api = FakeApi();
+      final c = TamraMenuScanController(api: api);
+      await c.scanBytes(Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 1, 2]));
+      expect(api.menuScanTypes, ['image/png']);
+      expect(c.status, ScanStatus.done);
+
+      await c.scanBytes(Uint8List.fromList([1, 2, 3, 4]));
+      expect(c.failure, planner.ScanError.badPhoto);
+      expect(c.status, ScanStatus.error);
+
+      await c.scanBytes(Uint8List(planner.photoMaxBytes + 1)..setRange(0, 3, [0xFF, 0xD8, 0xFF]));
+      expect(c.failure, planner.ScanError.tooLarge);
+      expect(api.menuScanCalls, hasLength(1)); // 위 두 번은 서버로 안 감
     });
   });
 }
