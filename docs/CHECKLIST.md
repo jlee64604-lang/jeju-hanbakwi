@@ -1205,3 +1205,12 @@ AI 응답을 기다리는 동안 화면이 멈춘 것처럼 보이지 않도록 
 |---|---|---|
 | 앱 | `models/tamra_board.dart`(장소 모델) · `tamra/tamra_map.dart`(종류 · 거르기 · 개수 · 켜고 끄기 — 웹 `map.js` 와 같은 규칙) · `ApiClient` 4개(`getTamraBoard` · `getMyTamraVisits` · `markTamraVisit` · `unmarkTamraVisit`) · `TamraMapController`(불러오기 · 종류 거르기 · 고르기 · 다녀왔어요 먼저 바꾸고 거절되면 되돌림 · 로그인 변화에 맞춰 내 표시 받기/비우기) | ✅ flutter test 새 11건 통과(모델 · 순수 계산 4, 컨트롤러 7) · 화면이 아직 없어 눈으로 볼 것은 없음 |
 | 다음 | ⑥-2 웹 지도 페이지 | ⏳ |
+
+## 앱에 웹 기능 맞추기 — ⑥-2 웹: 앱용 TAMRA 3D 지도 페이지 (2026-12-04)
+
+앱 웹뷰가 띄울 지도 한 장(`/tamra/map-embed.html`)을 만들었습니다. 웹 지도 팝업과 같은 MapLibre · 같은 지도 모양(`map.js`) · 같은 핀을 쓰고, 서버를 부르지 않습니다(장소 · 로그인 · 저장은 앱이 맡음).
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | `public/tamra/map-embed.html`(새). 앱 → 지도 `tamraApply({places, visited, kind, selected, padBottom})`, 지도 → 앱 `ready · select · deselect · error` 메시지(웹뷰 채널 `TamraMap`, 없으면 `parent.postMessage`). 핀 CSS 는 `map-pins.css` 로 빼서 웹 지도 팝업(`index.html`)과 함께 씀 | ✅ 크롬(헤드리스, 휴대폰 폭) + 실제 로컬 서버 장소 20곳: 핀 20개 · 다녀온 곳 ✓ · 핀 누르면 `select` 메시지 · 고르면 그 곳으로 확대 ✅ 웹 지도 팝업이 CSS 이동 뒤에도 그대로 ⏳ 앱 웹뷰 안에서의 모습은 ⑥-3 에서 |
+| 한계 | 이 페이지는 웹이 배포(main 머지)돼야 실제 앱이 불러올 수 있음. 그 전에는 로컬 웹 서버 주소로 시험 | ⏳ |
