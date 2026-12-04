@@ -15,7 +15,7 @@ from config import settings
 from auth import get_current_user
 from deps import AiTicket, get_dialect_listener, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
-from schemas import AiQuota, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraOracle, TamraOracleRequest, User
+from schemas import AiQuota, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraDialectTravel, TamraOracle, TamraOracleRequest, User
 from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
@@ -45,6 +45,12 @@ def get_item(item_id: str, repo=Depends(get_repo)):
 def get_dialect():
     """제주어 사전. 파일을 읽어 돌려주기만 합니다."""
     return tamra_dialect.load()
+
+
+@router.get("/dialect/travel", response_model=TamraDialectTravel)
+def get_dialect_travel():
+    """여행 제주어 추천. 파일을 읽어 돌려주기만 합니다."""
+    return tamra_dialect.load_travel()
 
 
 @router.get("/board", response_model=TamraBoard, response_model_by_alias=True)

@@ -575,6 +575,25 @@ class TamraDialect(BaseModel):
     total: int
     items: list[DialectItem]
 
+class TravelPhrase(BaseModel):
+    id: str
+    kind: Literal["sentence", "word"]
+    category: str
+    jeju: str
+    standard: str
+    situation: str
+    en: str
+    zh: str
+    sources: list[DialectSource]
+
+
+class TamraDialectTravel(BaseModel):
+    notice: str
+    checked: str
+    total: int
+    items: list[TravelPhrase]
+
+
 class DialectTranslateRequest(BaseModel):
     """제주 말 글 한 덩어리. 앞뒤 공백을 뺀 뒤 1~500자."""
     text: str = Field(min_length=1, max_length=500)
