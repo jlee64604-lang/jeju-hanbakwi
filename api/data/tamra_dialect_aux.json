@@ -1,0 +1,1227 @@
+{
+ "notice": "번역기가 어려운 제주어 문장을 풀 때 참고하는 보조 자료입니다(화면에는 내보내지 않음). verified=true 인 것만 쓰고, 조각 풀이(breakdown)와 어미 분석은 출처가 아니라 정리한 사람의 해석입니다. 출처 철자는 그대로 두었고 표기가 서로 다를 수 있습니다. 사전의 '고라'(조사: ~더러)와 '골다'(말하다) 활용형 고라/골라는 다른 낱말입니다.",
+ "endings": [
+  {
+   "form": "-ㅂ서/-읍서",
+   "meaning": "하십시오체 명령·권유(~하십시오)",
+   "example": "혼저 옵서게",
+   "example_standard": "어서 오십시오",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '높이는 말과 낮추는 말'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=96"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "모음 뒤 -ㅂ서(옵서·봅서·갑서), 자음 뒤 -읍서(먹읍서, DH). 끝에 '게'가 덧붙기도 함. 같은 말을 '혼저 옵서'(L5)로도 적음."
+  },
+  {
+   "form": "-줍서",
+   "meaning": "~해 주십시오(부탁)",
+   "example": "날 도랑 가 줍서",
+   "example_standard": "나를 데리고 가 주십시오",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    }
+   ],
+   "verified": true,
+   "note": "주-(주다)+-ㅂ서. '고라주-'의 '주-'와 같은 동사로 보이나 이 연결은 작성자 추정."
+  },
+  {
+   "form": "-크라",
+   "meaning": "추측·의지(~겠어)",
+   "example": "몰르크라",
+   "example_standard": "모르겠어",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어' 57쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=57"
+    }
+   ],
+   "verified": true,
+   "note": "페우다 풀이가 '모르겠어'. 의문형 -(으)카 / -(으)크냐는 DH 표 참고."
+  },
+  {
+   "form": "-키여",
+   "meaning": "~겠어/~겠다(곧 할 일·의지)",
+   "example": "뚜러메당 데껴 불키여",
+   "example_standard": "들러메어 던져 버리겠어",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    }
+   ],
+   "verified": true,
+   "note": "'숨 고끼키여!'(숨 넘어간다) 도 같은 어미. DH에는 '나 저레 감시키여'가 있음."
+  },
+  {
+   "form": "-켜",
+   "meaning": "미래·의지(~겠다)로 추정",
+   "example": "",
+   "example_standard": "",
+   "sources": [],
+   "verified": false,
+   "note": "조사한 출처에서 '-켜' 단독 용례를 찾지 못함. -크라/-키여와 같은 -크- 계열 변이로 추정. 사전·논문 확인 필요."
+  },
+  {
+   "form": "-앙/-엉",
+   "meaning": "~해서/~하고(앞 동작 연결)",
+   "example": "아기 저고리 멘들앙",
+   "example_standard": "아기 저고리를 만들어서",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어'(도련1동 의생활 2017) 29쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=29"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "양성모음 -앙, 음성모음 -엉. 예: 멩심허영(조심해서), 올랑(올라서). DH 표에는 -어서의 제주형으로 -엉/-언/-근에 등 여러 형이 함께 나옴."
+  },
+  {
+   "form": "-왕",
+   "meaning": "'오다'+-앙 = 와서",
+   "example": "왕 봅서",
+   "example_standard": "와서 보시라",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "오-+-앙. '이디왕'은 사용자 제공 예."
+  },
+  {
+   "form": "-주",
+   "meaning": "평서 '~지/~이지', 청유로도 쓰임",
+   "example": "허리끈이주",
+   "example_standard": "허리끈이지",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어'(도련1동 의생활 2017) 29쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=29"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "DH에는 '밥 먹주'가 청유문으로 나옴. 말끝에 '게'가 붙어 '-주게'가 되기도 함(젊엇주게, PE29)."
+  },
+  {
+   "form": "-우다",
+   "meaning": "높임 서술(~입니다)로 추정",
+   "example": "제주 바당은 소랑이우다",
+   "example_standard": "제주 바다는 사랑입니다",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    }
+   ],
+   "verified": false,
+   "note": "L4 풀이는 '제주 바다는 사랑이라는 뜻'이라 어미 뜻을 직접 풀지 않음. '호꼼 미안하우다'(L3, 약간 송구하다는 인사)도 같은 계열. DH는 선어말 '우'를 높임 표지로 설명. -이우다/-하우다 형태."
+  },
+  {
+   "form": "-수다",
+   "meaning": "높임 서술(~습니다)",
+   "example": "밥 먹엄수다",
+   "example_standard": "밥 먹고 있습니다",
+   "sources": [
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "DH는 문장 종류만 '진술'로 표시, 표준어 풀이는 작성자가 붙임. L4 '일 호젠 호난 속았수다'는 '수고했다는 뜻'. 모음 뒤 -우다, 자음/ㅆ 뒤 -수다로 갈리는 듯하나 출처가 규칙을 직접 설명하지는 않음."
+  },
+  {
+   "form": "-수과/-꽈",
+   "meaning": "높임 의문(~습니까)",
+   "example": "사롬 있수과?",
+   "example_standard": "사람 있습니까?(안녕하십니까?)",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "출처마다 표기가 다름: -수과(사롬 있수과), -쑤과(점쑤과), -꽈(급호꽈, 살미꽈), -우꽈(하우꽈), -쑤꽈(고람쑤꽈)."
+  },
+  {
+   "form": "-느냐/-(으)냐",
+   "meaning": "판정 의문(예/아니오로 답하는 물음)",
+   "example": "경 ᄒᆞ느냐",
+   "example_standard": "그렇게 하느냐",
+   "sources": [
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "DH 표: 판정 의문은 -느냐·-(으)냐, 설명 의문(의문사 있음)은 -느니·-(으)니. 표준어 풀이는 작성자가 붙임."
+  },
+  {
+   "form": "-ㅁ시냐/-ㅁ시니",
+   "meaning": "진행 의문(~하고 있느냐)",
+   "example": "무신 거 햄시니?",
+   "example_standard": "무엇을 하느냐?",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '높이는 말과 낮추는 말'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=96"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "DH: 판정 '뭐 햄시냐', 설명 '뭐 헴시니'. V96 낮추는 말 항목."
+  },
+  {
+   "form": "-암시-/-엄시-",
+   "meaning": "진행(~하고 있다)",
+   "example": "어디 갔단 왐수과?",
+   "example_standard": "어디 갔다 오십니까?",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "왐(수과)=오-+-암(시)-. DH: '나 저레 감시키여', '어데 감수까'. 표기 감시/감서/감쩌/햄수과/햄쑤과/햄시니 등 출처마다 다름."
+  },
+  {
+   "form": "-앗-/-엇-",
+   "meaning": "완료·과거(~했다)",
+   "example": "나, 잊어부러수다, 그거",
+   "example_standard": "나는 그것을 잊어버렸습니다",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어'(도련1동 의생활 2017) 29쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=29"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "DH는 -아시-/-어시- 로도 적음('일 다 ᄒᆞ여신가?'=일 다 했을까?)."
+  },
+  {
+   "form": "-젠",
+   "meaning": "의도·목적(~하려고), 인용·이유(~다고)로도 쓰임",
+   "example": "안아 보곡 소랑호젠",
+   "example_standard": "안아 보고 사랑하려고",
+   "sources": [
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    },
+    {
+     "name": "국어문학 제91집 '제주방언의 어미 -젠의 의미와 문법' 초록(교보스칼라)",
+     "url": "https://scholar.kyobobook.co.kr/article/detail/4010072007836"
+    }
+   ],
+   "verified": true,
+   "note": "L4 '일 호젠 호난 속았수다'. 종결어미로도 쓰여 반말 '-을래'(1인칭 평서·2인칭 의문)에 대응(KYOBO 초록). 구술에는 '모셔낫젠 허주'(모셨다고 하지, PE57)처럼 인용으로 나옴."
+  },
+  {
+   "form": "-렌",
+   "meaning": "인용(~라고, ~하라고)",
+   "example": "ᄃᆞᆺ게 허렌",
+   "example_standard": "따뜻하게 하라고",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어'(도련1동 의생활 2017) 29쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=29"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    }
+   ],
+   "verified": true,
+   "note": "'베 아프지 말렌'(배 아프지 말라고). '무싱거옌 햄시니?'(L2)의 -옌은 이(다)+-엔. DH 표는 -다고/-라고의 제주형으로 -엔/-덴/-젠 등을 나열."
+  },
+  {
+   "form": "-랭",
+   "meaning": "인용(~라고)로 추정",
+   "example": "",
+   "example_standard": "",
+   "sources": [],
+   "verified": false,
+   "note": "조사한 출처에서 '-랭' 표기를 찾지 못했고 -렌/-엔만 확인. -렌/-엔과 ㅇ 받침 변이(엔/엥 수의적 교체)일 가능성은 논문 초록 검색 결과로만 보았음(원문 미열람)."
+  },
+  {
+   "form": "이디",
+   "meaning": "여기",
+   "example": "그때 막 부제칩이엔 헤낫저게, 이디",
+   "example_standard": "그때 아주 부잣집이라고 했었어, 여기",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어' 57쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=57"
+    },
+    {
+     "name": "영어 위키낱말사전 '이디' (보조: 위키)",
+     "url": "https://en.wiktionary.org/wiki/%EC%9D%B4%EB%94%94"
+    }
+   ],
+   "verified": true,
+   "note": "WIKT는 이듸 표기도 적음. 뒤에 -왕이 붙어 '이디왕'(여기 와서)."
+  },
+  {
+   "form": "그디",
+   "meaning": "거기",
+   "example": "어퍼놩근에 그디 저 뭐 모셔낫젠 허주",
+   "example_standard": "엎어 놓고 거기에 무엇을 모셨다고 하지",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어' 57쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=57"
+    }
+   ],
+   "verified": true,
+   "note": "'거기에'로 풀린 용례 하나만 확인. '그디'만 따로 정의한 사전 항목은 못 열어 봄."
+  },
+  {
+   "form": "저디",
+   "meaning": "저기로 추정",
+   "example": "",
+   "example_standard": "",
+   "sources": [],
+   "verified": false,
+   "note": "검색 결과 요약에서만 보았고 직접 열어 확인하지 못함(미러 사이트 접근 거부). 이디·그디와 같은 3단 짝으로 보이나 용례 없음."
+  },
+  {
+   "form": "골다(ᄀᆞᆯ다): 골라/고람/고릅디",
+   "meaning": "말하다",
+   "example": "와리지 말앙 골라",
+   "example_standard": "너무 서두르지 말고 천천히 말해 보라",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    },
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어' 57쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=57"
+    }
+   ],
+   "verified": true,
+   "note": "활용 예: 무싱 거옌 고릅디가?(뭐라고 말하던가요?), 무사 경 고람쑤꽈?, ᄀᆞᆯ아봣자(말해 봐야, PE57). 주의: 제주어사전의 '고라'(seq 7565)는 조사 '라=려, 더러'로 별개 항목(D7565). '고라주-'는 골-+-아+주-로 보이나 이 분석은 작성자 추정."
+  },
+  {
+   "form": "보다: 봅서",
+   "meaning": "보십시오",
+   "example": "서귀포 바당에 강 봅서",
+   "example_standard": "서귀포 바다에 가서 보시라",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    }
+   ],
+   "verified": true,
+   "note": "'왕 봅서'(와서 보시라), '한림공원에 강 봅서'(L3). 보조동사처럼 '~해 보십시오' 뜻으로도 쓰임."
+  },
+  {
+   "form": "봥",
+   "meaning": "보-+-앙 = 보고/봐서",
+   "example": "",
+   "example_standard": "",
+   "sources": [],
+   "verified": false,
+   "note": "출처에서 '봥' 직접 용례를 찾지 못함. '올랑 봅서'의 -앙 규칙으로 보-+-앙이라 추정. '강봥고라주크라'는 사용자 제공 예."
+  },
+  {
+   "form": "강/갑서(가다)",
+   "meaning": "가서 / 가십시오",
+   "example": "놀당 갑서",
+   "example_standard": "놀다가 가십시오",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "강=가-+-앙('서귀포 바당에 강 봅서'). 갑서=가-+-ㅂ서."
+  },
+  {
+   "form": "감서/감쩌/감디(가다 진행)",
+   "meaning": "가고 있다/가네/가느냐",
+   "example": "아방, 어멍 혼디 감쩌",
+   "example_standard": "아버지, 어머니 함께 가네",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "'어드레 감디?'(어디로 가느냐?), '두 가시가 어드레 감서?'(두 부부가 어디로 가는가?). 표기 감서/감쩌는 출처마다 다름."
+  },
+  {
+   "form": "-당/-단",
+   "meaning": "~하다가",
+   "example": "어디 갔단 왐수과?",
+   "example_standard": "어디 갔다 오십니까?",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    },
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어' 57쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=57"
+    }
+   ],
+   "verified": true,
+   "note": "'놀당 갑서'(놀다가 가십시오), '경허단에'(그러다가, PE57)."
+  },
+  {
+   "form": "-난",
+   "meaning": "~니까/~하니",
+   "example": "물을 사당 들여 부난 난 몰르지",
+   "example_standard": "물을 사다가 들여 버리니 나는 모르지",
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어'(도련1동 의생활 2017) 29쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=29"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "DH 표: -니까의 제주형 -난/-난에. '일 호젠 호난 속았수다'."
+  },
+  {
+   "form": "-멍",
+   "meaning": "~하면서",
+   "example": "아는 질도 들으멍 가라",
+   "example_standard": "아는 길도 물으면서 가라",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "'도르멍 옵서'(빨리 오십시오, 달리면서 오십시오의 뜻). DH 표: -며/-면서의 제주형 -멍/-멍서."
+  },
+  {
+   "form": "마씀(마씸)",
+   "meaning": "높임 덧말(~요)",
+   "example": "소랑이나 호게 마씀",
+   "example_standard": "사랑이나 합시다요",
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "표기 차이: 마씀(L1, DH) / 마씸(V96 '게메 마씸'). '무상고 마씀'(무엇 때문인가요?, L4), '가카 마씀'(DH)."
+  }
+ ],
+ "phrases": [
+  {
+   "jeju": "강봥고라주크라",
+   "standard": "가서 보고 이야기해 주겠다",
+   "breakdown": [
+    "강(가서)",
+    "봥(보고)",
+    "고라주(이야기해 주다)",
+    "크라(겠다)"
+   ],
+   "sources": [
+    {
+     "name": "사용자 제공"
+    }
+   ],
+   "verified": true,
+   "note": "사용자 제공 정답. 봥·고라주 조각은 웹 출처에서 직접 확인하지 못함."
+  },
+  {
+   "jeju": "이디왕고라봅서",
+   "standard": "여기 와서 이야기해 주세요",
+   "breakdown": [
+    "이디(여기)",
+    "왕(와서)",
+    "고라(말해)",
+    "봅서(보십시오, '~해 주세요'의 뜻)"
+   ],
+   "sources": [
+    {
+     "name": "사용자 제공"
+    }
+   ],
+   "verified": true,
+   "note": "사용자 제공 정답. 조각 풀이는 작성자 분석."
+  },
+  {
+   "jeju": "혼저 옵서게",
+   "standard": "어서 오십시오",
+   "breakdown": [
+    "혼저(어서)",
+    "옵서(오십시오)",
+    "게(말끝 덧붙임)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '높이는 말과 낮추는 말'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=96"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "낮춤말은 '혼저 오라게'(어서 오너라). L5에는 '혼저 옵서'로 적힘. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "사롬 있수과?",
+   "standard": "사람 있습니까?(안녕하십니까?)",
+   "breakdown": [
+    "사롬(사람)",
+    "있수과(있습니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    },
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "집 앞에서 사람을 부르는 인사. 다른 표기 '누게 있수과?'(누구 있습니까?). 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "안녕 하우꽈?",
+   "standard": "안녕 하십니까?",
+   "breakdown": [
+    "안녕(안녕)",
+    "하우꽈(하십니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "다 펜안 했수과?",
+   "standard": "모두 편안하셨습니까?",
+   "breakdown": [
+    "다(모두)",
+    "펜안(편안)",
+    "했수과(하셨습니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "어디 갔당 왐쑤과?",
+   "standard": "어디 갔다가 오십니까?",
+   "breakdown": [
+    "어디(어디)",
+    "갔당(갔다가)",
+    "왐쑤과(오십니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "L2에는 '어디 갔단 왐수과?'로 적힘(갔당/갔단, 왐쑤과/왐수과 표기 차이). 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "요새 어떵 살미꽈?",
+   "standard": "요새 어떻게 사십니까?",
+   "breakdown": [
+    "요새(요새)",
+    "어떵(어떻게)",
+    "살미꽈(사십니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '제주도 사투리 인사들'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=91"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "어떵 살아 점쑤과?",
+   "standard": "어떻게 살고 있습니까?",
+   "breakdown": [
+    "어떵(어떻게)",
+    "살아(살아)",
+    "점쑤과(~고 있습니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "무신 거 햄쑤과?",
+   "standard": "무엇을 하십니까?",
+   "breakdown": [
+    "무신 거(무엇)",
+    "햄쑤과(하고 계십니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '높이는 말과 낮추는 말'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=96"
+    }
+   ],
+   "verified": true,
+   "note": "V96 표기는 '햄쑤과', 고어 표기로 '헴수과'를 병기. L2에는 '무싱거 하미꽈?'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "무사 경 급호꽈?",
+   "standard": "왜 그렇게 급하십니까?",
+   "breakdown": [
+    "무사(왜)",
+    "경(그렇게)",
+    "급호꽈(급하십니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '높이는 말과 낮추는 말'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=96"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "고만 십서게",
+   "standard": "잠깐 있으십시오",
+   "breakdown": [
+    "고만(가만히, 잠깐)",
+    "십서(있으십시오)",
+    "게(말끝 덧붙임)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 '높이는 말과 낮추는 말'",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?act=view&seq=96"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "날 도랑 가 줍서",
+   "standard": "나를 데리고 가 주십시오",
+   "breakdown": [
+    "날(나를)",
+    "도랑(데리고)",
+    "가(가)",
+    "줍서(주십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "놀당 갑서",
+   "standard": "놀다가 가십시오",
+   "breakdown": [
+    "놀당(놀다가)",
+    "갑서(가십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "서귀포 바당에 강 봅서",
+   "standard": "서귀포 바다에 가서 보십시오",
+   "breakdown": [
+    "서귀포(서귀포)",
+    "바당에(바다에)",
+    "강(가서)",
+    "봅서(보십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "한라산에 올랑 봅서",
+   "standard": "한라산에 올라 보십시오",
+   "breakdown": [
+    "한라산에(한라산에)",
+    "올랑(올라서)",
+    "봅서(보십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "왕 봅서",
+   "standard": "와서 보십시오",
+   "breakdown": [
+    "왕(와서)",
+    "봅서(보십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "한림공원에 강 봅서",
+   "standard": "한림공원에 가 보십시오",
+   "breakdown": [
+    "한림공원에(한림공원에)",
+    "강(가서)",
+    "봅서(보십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "호꼼 있당 와 줍서",
+   "standard": "잠시 있다가 와 주십시오",
+   "breakdown": [
+    "호꼼(조금)",
+    "있당(있다가)",
+    "와(와)",
+    "줍서(주십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '잠시 기다렸다가 와 달라는 부탁'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "멩심허영 갔당 옵서",
+   "standard": "조심해서 갔다 오십시오",
+   "breakdown": [
+    "멩심허영(조심해서)",
+    "갔당(갔다가)",
+    "옵서(오십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "도르멍 옵서",
+   "standard": "빨리 오십시오",
+   "breakdown": [
+    "도르멍(달리면서)",
+    "옵서(오십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "어드레 감디?",
+   "standard": "어디로 가느냐?",
+   "breakdown": [
+    "어드레(어디로)",
+    "감디(가느냐)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "호꼼 미안하우다",
+   "standard": "조금 미안합니다",
+   "breakdown": [
+    "호꼼(조금)",
+    "미안하우다(미안합니다)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '약간 송구하다는 인사'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "제주 바당은 소랑이우다",
+   "standard": "제주 바다는 사랑입니다",
+   "breakdown": [
+    "제주 바당은(제주 바다는)",
+    "소랑이우다(사랑입니다)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '제주 바다는 사랑이라는 뜻'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "일 호젠 호난 속았수다",
+   "standard": "일을 하려다 보니 수고했습니다",
+   "breakdown": [
+    "일(일)",
+    "호젠(하려고)",
+    "호난(하니까)",
+    "속았수다(수고했습니다)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '일을 하려다 보니 수고했다는 뜻'. 감사 인사로 쓰이는 표현으로 보이나 출처가 용도를 설명하지는 않음. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "무싱 거옌 고릅디가?",
+   "standard": "뭐라고 말하던가요?",
+   "breakdown": [
+    "무싱 거(무엇)",
+    "옌(이라고)",
+    "고릅디가(말하던가요)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "무사 경 고람쑤꽈?",
+   "standard": "왜 그렇게 말씀하십니까?",
+   "breakdown": [
+    "무사(왜)",
+    "경(그렇게)",
+    "고람쑤꽈(말씀하십니까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '왜 그렇게 말씀하시냐고 묻는 말'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "무신 걸 먹으코?",
+   "standard": "무엇을 먹을까?",
+   "breakdown": [
+    "무신 걸(무엇을)",
+    "먹으코(먹을까)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '무엇을 먹을지 묻는 말'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "소랑이나 호게 마씀",
+   "standard": "사랑이나 합시다요",
+   "breakdown": [
+    "소랑이나(사랑이나)",
+    "호게(하자)",
+    "마씀(~요)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "촘앙 삽서",
+   "standard": "참으면서 사십시오",
+   "breakdown": [
+    "촘앙(참고/참으면서)",
+    "삽서(사십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 1쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "소도리 호지 맙서",
+   "standard": "소문을 옮기지 마십시오",
+   "breakdown": [
+    "소도리(소문 옮기기)",
+    "호지 맙서(하지 마십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '소문을 옮기며 다니지 말라는 뜻'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "와리지 말앙 골라",
+   "standard": "서두르지 말고 천천히 말해 보라",
+   "breakdown": [
+    "와리지 말앙(서두르지 말고)",
+    "골라(말해라)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "허천 베레지 말라",
+   "standard": "한눈팔지 말아라",
+   "breakdown": [
+    "허천 베레지(한눈팔아 딴 데 보지)",
+    "말라(말아라)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "DH 풀이는 '한눈 팔아서 가지 말아라'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "맨도롱 홀 때 호로록 들여 싸붑서",
+   "standard": "따뜻할 때 후루룩 드십시오",
+   "breakdown": [
+    "맨도롱(따뜻한)",
+    "홀 때(할 때)",
+    "호로록(후루룩)",
+    "들여 싸붑서(들이마셔 버리십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    },
+    {
+     "name": "한국학중앙연구원 디지털인문학 위키 '제주도방언' (보조: 위키 문서)",
+     "url": "https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EC%A0%9C%EC%A3%BC%EB%8F%84%EB%B0%A9%EC%96%B8"
+    }
+   ],
+   "verified": true,
+   "note": "DH 풀이는 '따뜻할 때 후루룩 마셔 버리십시오'. 음식을 권하는 말. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "솔문 독새기 호나 줍서",
+   "standard": "삶은 달걀 하나 주십시오",
+   "breakdown": [
+    "솔문(삶은)",
+    "독새기(달걀)",
+    "호나(하나)",
+    "줍서(주십시오)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 2쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=2"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '삶은 달걀이나 하나 주십시오'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "제주도에서 살게 마씀",
+   "standard": "제주도에서 살자요",
+   "breakdown": [
+    "제주도에서(제주도에서)",
+    "살게(살자)",
+    "마씀(~요)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 4쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=4"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '제주도에서 살자는 뜻'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "동 텃저, 어서 글라",
+   "standard": "날이 밝았으니 서둘러 가자",
+   "breakdown": [
+    "동 텃저(날이 밝았다)",
+    "어서(어서)",
+    "글라(가자)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 5쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=5"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '날이 밝았으니 서둘러 가자'. 원 표기는 '동 텃저, 어서 글라'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "그땐 나가 ᄒᆞ꼼 젊엇주게",
+   "standard": "그때는 내가 조금 젊었지",
+   "breakdown": [
+    "그땐(그때는)",
+    "나가(내가)",
+    "ᄒᆞ꼼(조금)",
+    "젊엇주게(젊었지)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어'(도련1동 의생활 2017) 29쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=29"
+    }
+   ],
+   "verified": true,
+   "note": "구술 자료의 짧은 구절. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "몰르크라",
+   "standard": "모르겠어",
+   "breakdown": [
+    "몰르(모르-)",
+    "크라(겠어)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 제주어 교육 플랫폼 페우다 '구술로 보는 제주어' 57쪽",
+     "url": "https://www.jeju.go.kr/jedu/map/record.htm?page=57"
+    }
+   ],
+   "verified": true,
+   "note": "구술 자료의 짧은 구절. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  },
+  {
+   "jeju": "경 호곡 말곡",
+   "standard": "그렇고말고",
+   "breakdown": [
+    "경(그렇게)",
+    "호곡(하고)",
+    "말곡(말고)"
+   ],
+   "sources": [
+    {
+     "name": "제주특별자치도 생활제주어 목록 3쪽",
+     "url": "https://www.jeju.go.kr/culture/dialect/lifeDialect.htm?page=3"
+    }
+   ],
+   "verified": true,
+   "note": "출처 풀이는 '그렇고 말고 하는 맞장구 표현'. 조각 풀이는 작성자 분석(출처는 문장-풀이 쌍만 제공)."
+  }
+ ],
+ "unverified_notes": [
+  "-켜, -랭, 저디, 봥은 출처에서 직접 용례를 찾지 못해 verified=false 로 두고 example 을 비웠다. 뜻은 추정이다.",
+  "-우다는 예문의 풀이가 '~라는 뜻' 수준이라 어미 뜻을 직접 확인하지 못해 verified=false.",
+  "제주어사전(jeju.go.kr dictionary.htm)은 표제어·뜻풀이 위주이고 용례가 대부분 없다. 검색 매개변수(search=)가 걸러내지 않아 이디·그디·보다·가다 항목을 직접 찾지 못했다. 사전에서 찾은 항목은 '고라'(조사)와 '옵서'뿐이다.",
+  "'고라'(사전 7565)는 조사 '라=려, 더러'. 동사 '골다(말하다)'의 활용형 고라/골라와는 다른 항목처럼 보이므로 번역기 규칙에서 둘을 섞지 말 것.",
+  "표기가 출처마다 다르다: 햄쑤과/헴수과/하미꽈, 감서/감쩌, 마씀/마씸, 혼저 옵서/혼저 옵서게, 갔당/갔단 등. 구술(PE)은 아래아(ᄒᆞ, ᄀᆞ)를 쓰고 생활제주어 목록은 쓰지 않는 경우가 많다.",
+  "조사에 쓴 웹 읽기 도구는 페이지를 요약해서 돌려주므로 철자·뜻풀이가 원문과 미세하게 다를 수 있다. 특히 생활제주어 3쪽·4쪽·5쪽 항목은 뜻풀이가 '~라는 뜻' 식으로 요약되어 있어, 실제 반영 전에 해당 페이지에서 한 번 더 대조하길 권한다.",
+  "생활제주어 항목의 breakdown(조각 풀이)과 어미 분석(예: 줍서=주-+-ㅂ서, 고라주=골-+-아+주-)은 출처가 아닌 작성자 분석이다. 출처가 확인해 준 것은 제주어-표준어 문장 쌍이다.",
+  "열어 보았으나 쓰지 못한 곳: 우리말샘('혼저옵서예' 검색 결과 0건), 국립국어원 국어생활 1998_4 PDF(글자 인식 불가), 제주대 학위논문 PDF(접속 불가), 영어 위키낱말사전 '저디' 미러(401), 한국민족문화대백과사전(제주어 어미 문서를 찾지 못함), 한국어 위키백과 '제주어'(개요뿐, 어미 정보 없음).",
+  "KYOBO(-젠 논문 초록)는 초록 수준이므로 문법 설명의 근거로만 썼다. 이디·그디의 두 용례는 구술 전사에서 따와 문맥이 길어, 번역기 예문으로 쓸 때는 더 짧은 용례로 바꾸는 것이 좋다.",
+  "'혼저옵서예'는 사전에서 직접 확인하지 못했다. 확인된 것은 '혼저 옵서(게)'(어서 오십시오)이다."
+ ]
+}

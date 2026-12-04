@@ -67,7 +67,18 @@ class _AiRead(BaseModel):
 
 
 def _glossary() -> str:
-    return "\n".join(f"{i['id']}: {i['word']} — {i['standard']}" for i in tamra_dialect.load()["items"])
+    """사전 낱말 + 보조 자료(어미 · 어려운 예문). 어려운 문장은 낱말보다 어미에서 틀리기 쉬워서 함께 줍니다."""
+    lines = [f"{i['id']}: {i['word']} — {i['standard']}" for i in tamra_dialect.load()["items"]]
+    aux = tamra_dialect.load_aux()
+    lines.append("\n말 조각·어미 풀이(제주어 문장을 풀 때 이 풀이를 우선한다):")
+    for e in aux["endings"]:
+        sample = f" (예: {e['example']} → {e['example_standard']})" if e.get("example") and e.get("example_standard") else ""
+        lines.append(f"- {e['form']}: {e['meaning']}{sample}")
+    lines.append("\n어려운 예문(제주어 → 표준어 [조각 풀이]):")
+    for p in aux["phrases"]:
+        parts = f" [{' '.join(p['breakdown'])}]" if p.get("breakdown") else ""
+        lines.append(f"- {p['jeju']} → {p['standard']}{parts}")
+    return "\n".join(lines)
 
 
 def ask_gemini_translate(text: str, api_key: str | None = None) -> str:
