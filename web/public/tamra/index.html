@@ -381,6 +381,14 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 /* 제주어 사전 */
 .dialect-search { width: 100%; max-width: 420px; margin: 0 0 12px; padding: 11px 16px; border-radius: var(--pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; }
 .dialect-search::placeholder { color: var(--muted); }
+.dialect-tr { margin: 0 0 20px; display: grid; gap: 10px; }
+.dialect-tr h3 { margin: 0; }
+.dialect-tr textarea { width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
+.dtr-row { display: flex; align-items: center; gap: 12px; }
+.dtr-out { display: grid; gap: 8px; }
+.dtr-out .row { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
+.dtr-out .row small { display: block; color: var(--muted); margin-bottom: 2px; }
+.dtr-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .dialect-grid { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 900px) { .dialect-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .dialect-grid { grid-template-columns: 1fr; } }
@@ -637,6 +645,14 @@ footer p { margin: 2px 0; }
       <div class="eyebrow">Jeju Dialect Dictionary</div>
       <h2 id="dialectTitle" data-t="dialectTitle"></h2>
       <p class="lead" data-t="dialectLead"></p>
+      <div class="card dialect-tr" id="dialectTr">
+        <h3 data-t="dtrTitle"></h3>
+        <p class="hint" data-t="dtrHint"></p>
+        <p class="ai-bar" data-ai-bar hidden></p>
+        <textarea id="dtrText" maxlength="500" rows="3" autocomplete="off"></textarea>
+        <div class="dtr-row"><button type="button" class="btn btn-grad" id="dtrBtn" data-t="dtrBtn"></button><span class="muted" id="dtrCount">0/500</span></div>
+        <div id="dtrResult" role="status" aria-live="polite"></div>
+      </div>
       <input type="search" class="dialect-search" id="dialectQ" autocomplete="off">
       <div class="filters" id="dialectGroups" role="group"></div>
       <p class="note" id="dialectNotice"></p>
@@ -2037,6 +2053,10 @@ Object.assign(UI.en, {
 Object.assign(UI.ko, {
   navDialect: "제주어 사전", dialectTitle: "제주어 사전 : 제주에만 있는 말",
   dialectLead: "신구간 · 올레 · 숨비소리처럼 제주에서만 쓰는 말을 공식 자료로 확인해 풀이했어요. 카드마다 출처 링크가 있어요.",
+  dtrTitle: "제주 말 번역기", dtrHint: "제주 말 한 문장을 적으면 AI 가 표준어 · 영어 · 중국어로 옮겨 줘요. 아래 사전의 낱말이 나오면 함께 알려 드려요.",
+  dtrPlace: "예: 혼저 옵서예. 삼춘 어디 감수광?", dtrBtn: "번역하기", dtrLoading: "번역하는 중…", dtrStd: "표준 한국어", dtrEn: "English", dtrZh: "中文（繁體）",
+  dtrEstimate: "AI 가 추정한 번역이라 틀릴 수 있어요. 정확한 뜻은 아래 사전의 출처로 확인하세요.", dtrMatched: "사전에 있는 낱말", dtrMock: "가상 모드: 실제 AI 가 아니라 사전 낱말로 대강 풀어 줬어요.",
+  dtrBad: "글을 적어 주세요(500자까지).", dtrNotReady: "번역 기능이 아직 준비되지 않았어요.", dtrDown: "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.", dtrOffline: "서버에 연결할 수 없어요.",
   dialectSearch: "제주어 · 뜻으로 찾기 (예: 올레, 고구마, 수고)", dialectAll: "전체", dialectEmpty: "찾는 말이 아직 없어요.",
   dialectStd: "뜻", dialectSrc: "출처", dialectAlso: "다른 표기",
   dialectLicense: "설명은 출처 내용을 우리 말로 풀어 쓴 것이고, 영어 문장은 우리가 옮겼어요. 제주특별자치도 자료는 공공누리 '출처표시' 조건을 따라요.",
@@ -2044,6 +2064,10 @@ Object.assign(UI.ko, {
 Object.assign(UI["zh-TW"], {
   navDialect: "濟州語辭典", dialectTitle: "濟州語辭典：只有濟州才有的話",
   dialectLead: "新舊間・올레・숨비소리等濟州獨有的詞，依官方資料確認後解說。每張卡片附出處連結。",
+  dtrTitle: "濟州話翻譯機", dtrHint: "輸入一句濟州話，AI 會翻成標準韓語、英文與中文。出現下方詞典的詞時會一併標示。",
+  dtrPlace: "例：혼저 옵서예. 삼춘 어디 감수광?", dtrBtn: "翻譯", dtrLoading: "翻譯中…", dtrStd: "標準韓語", dtrEn: "English", dtrZh: "中文（繁體）",
+  dtrEstimate: "此為 AI 推測的翻譯，可能有誤。正確詞義請以下方詞典的出處為準。", dtrMatched: "詞典中的詞", dtrMock: "模擬模式：並非真正的 AI，僅依詞典大致解釋。",
+  dtrBad: "請輸入文字（最多 500 字）。", dtrNotReady: "翻譯功能尚未準備好。", dtrDown: "無法連線到 AI 伺服器，請稍後再試。", dtrOffline: "無法連線到伺服器。",
   dialectSearch: "以濟州語・詞義搜尋（例：올레、고구마）", dialectAll: "全部", dialectEmpty: "目前還沒有這個詞。",
   dialectStd: "詞義", dialectSrc: "出處", dialectAlso: "其他寫法",
   dialectLicense: "解說為依出處內容以我們的話重新撰寫，英文為我們自行翻譯。濟州特別自治道資料依公共 Nuri「標示出處」條件使用。",
@@ -2051,6 +2075,10 @@ Object.assign(UI["zh-TW"], {
 Object.assign(UI.en, {
   navDialect: "Jeju Dictionary", dialectTitle: "Jeju Dictionary: words only Jeju has",
   dialectLead: "Words like singugan, olle and sumbi-sori, checked against official sources and explained. Every card links its source.",
+  dtrTitle: "Jeju dialect translator", dtrHint: "Type a Jeju-dialect sentence and AI renders it in standard Korean, English and Chinese. Words from the dictionary below are flagged.",
+  dtrPlace: "e.g. 혼저 옵서예. 삼춘 어디 감수광?", dtrBtn: "Translate", dtrLoading: "Translating…", dtrStd: "Standard Korean", dtrEn: "English", dtrZh: "中文 (Traditional)",
+  dtrEstimate: "This is an AI estimate and may be wrong. Check the dictionary sources below for exact meanings.", dtrMatched: "Dictionary words", dtrMock: "Mock mode: not a real AI — a rough gloss from dictionary words.",
+  dtrBad: "Please enter some text (up to 500 characters).", dtrNotReady: "Translation isn’t ready yet.", dtrDown: "Couldn’t reach the AI server. Please try again shortly.", dtrOffline: "Can’t reach the server.",
   dialectSearch: "Search by Jeju word or meaning (e.g. olle, sweet potato)", dialectAll: "All", dialectEmpty: "No matching word yet.",
   dialectStd: "Meaning", dialectSrc: "Source", dialectAlso: "Also written",
   dialectLicense: "Explanations are our own wording of the sources, and the English lines are our translations. Jeju Province materials follow the KOGL ‘attribution’ terms.",
@@ -2351,6 +2379,47 @@ $("#dialect").addEventListener("click", (e) => {
   else if (e.target.closest("#dialectRetry")) loadDialect();
 });
 
+// ───────── 제주 말 번역기: 글 → 서버(POST /tamra/dialect/translate, AI 문 · 횟수는 메뉴판 읽기와 같음) ─────────
+// 글은 이 요청에만 쓰고 저장하지 않습니다. 결과는 늘 "AI 추정" 문구와 함께 보입니다.
+const dtr = { status: "idle", result: null, errorKey: "", wait: 0, seq: 0 };
+async function translateDialect() {
+  const text = $("#dtrText").value.trim();
+  if (!text) { Object.assign(dtr, { status: "error", errorKey: "dtrBad" }); renderDtr(); return; }
+  const seq = ++dtr.seq;
+  Object.assign(dtr, { status: "loading", errorKey: "" }); renderDtr();
+  const { status, json, errorKey, wait } = await aiFetch("/tamra/dialect/translate", { text });
+  if (seq !== dtr.seq) return;
+  if (status === 200 && json && json.standard) Object.assign(dtr, { status: "done", result: json });
+  else Object.assign(dtr, { status: "error", wait, errorKey: errorKey || (status === 503 ? "dtrNotReady" : status === 502 ? "dtrDown" : status === 422 ? "dtrBad" : "dtrOffline") });
+  renderDtr();
+}
+function renderDtr() {
+  $("#dtrText").placeholder = t("dtrPlace");
+  $("#dtrBtn").disabled = dtr.status === "loading";
+  const box = $("#dtrResult");
+  if (dtr.status === "idle") { box.innerHTML = ""; return; }
+  if (dtr.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("dtrLoading"))}</p>`; return; }
+  if (dtr.status === "error") {
+    const msg = dtr.errorKey.startsWith("ai") ? aiNoticeHtml(dtr.errorKey, dtr.wait) : `<span>${esc(t(dtr.errorKey))}</span>`;
+    box.innerHTML = `<div class="state error" style="margin:0">${msg}</div>`; return;
+  }
+  const r = dtr.result, row = (label, text, l) => `<div class="row"><small>${esc(label)}</small><span lang="${l}">${esc(text)}</span></div>`;
+  const words = r.matched.map((id) => dialect.items.find((i) => i.id === id)).filter(Boolean);
+  const chips = words.length ? `<div class="dtr-chips"><small>${esc(t("dtrMatched"))}:</small>${words.map((w) => `<button type="button" class="mini" data-dtr-word="${esc(w.word)}">${esc(w.word)}</button>`).join("")}</div>` : "";
+  box.innerHTML = `<div class="dtr-out">${r.mode === "mock" ? `<p class="note" style="margin:0">🧪 ${esc(t("dtrMock"))}</p>` : ""}
+    ${row(t("dtrStd"), r.standard, "ko")}${row(t("dtrEn"), r.en, "en")}${row(t("dtrZh"), r.zh, "zh-Hant")}${chips}
+    <p class="note" style="margin:0">⚠️ ${esc(t("dtrEstimate"))}</p></div>`;
+}
+$("#dtrBtn").addEventListener("click", translateDialect);
+$("#dtrText").addEventListener("input", (e) => { $("#dtrCount").textContent = `${e.target.value.length}/500`; });
+$("#dtrText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) translateDialect(); });
+$("#dtrResult").addEventListener("click", (e) => { // 사전 낱말 단추: 아래 사전을 그 말로 거름
+  const w = e.target.closest("[data-dtr-word]");
+  if (!w) return;
+  dialect.q = w.dataset.dtrWord; dialect.group = ""; $("#dialectQ").value = dialect.q; renderDialect();
+  $("#dialectQ").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
 // ───────── 내 탐라 리스트 ─────────
 function renderMyList() {
   $("#myTitle").textContent = `${t("myTitle")} (${myList.length})`;
@@ -2560,7 +2629,7 @@ $("#menuPhoto").addEventListener("change", (e) => {
   if (file) decodeMenuPhoto(file);
 });
 
-function renderAll() { renderDialect(); renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
+function renderAll() { renderDialect(); renderDtr(); renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
 loadArchive();
 loadBrew();

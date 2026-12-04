@@ -125,6 +125,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/tamra/items` | - | TAMRA JEJU 샘플 — 신화 · 전통주 · 향토음식 · 장소 (`category` · `course` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 샘플 한 건 (없으면 404) |
 | GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 7곳 — 투어 · 시음 · 구매 · 주변 (출처 포함) |
+| POST | `/tamra/dialect/translate` | 로그인 | 제주 말 글 → AI 가 표준어 · 영어 · 중국어로 번역(추정, 사전 낱말 근거) |
 | POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
 | GET | `/tamra/ai-quota` | 로그인 | 오늘 남은 무료 AI 이용 횟수(AI 신탁 · 메뉴판 읽기 합산) |
 
@@ -516,6 +517,36 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 - `explain` 은 출처 내용을 우리 말로 풀어 쓴 설명, `en` 은 우리가 옮긴 영어 한 줄입니다. `standard` 는 표준어 뜻이고, 표준어 단어가 아니라 풀이일 수 있습니다.
 - `sources` 는 항목마다 1개 이상이며 화면이 항상 링크로 보여 줍니다. `also` 는 다른 표기 · 같은 뜻의 말(없으면 빈 목록).
 - 제주특별자치도 디지털콘텐츠는 "공공누리 출처표시" 조건이라 화면이 출처를 반드시 밝힙니다. 확인하지 못한 후보(`candidates`)와 내부 메모(`note`)는 응답에 넣지 않습니다.
+
+### POST /tamra/dialect/translate — 제주어 글자 번역 (2026-12-04 추가)
+
+제주 말 한 문장을 AI(**Google Gemini**)가 **표준 한국어 · 영어 · 번체 중국어**로 옮깁니다. 제주어 사전(`GET /tamra/dialect`)의 22개 낱말을 AI 에게 근거로 주고, 문장에서 그 낱말이 나오면 `matched` 로 알려 줍니다(화면은 사전 카드 · 출처로 이어 줌).
+**AI 가 추정한 번역이라 틀릴 수 있습니다.** 응답에 `ai_estimate: true` 를 늘 붙이고 화면이 그대로 밝힙니다. 입력 글은 저장하지 않습니다.
+
+`/tamra/menu-decode` 와 **같은 문**(로그인 · 봇 확인 · 하루 무료 횟수 · 개인 키 `X-Gemini-Key`)을 지납니다. 횟수는 성공했을 때만 차감합니다.
+
+요청 (JSON):
+
+```json
+{ "text": "혼저 옵서예. 삼춘 어디 감수광?" }
+```
+
+- `text`: 1 ~ 500자. 앞뒤 공백을 뺀 뒤 비어 있으면 422. 입력 글은 번역할 **자료**로만 쓰고, 글 안의 지시는 따르지 않습니다.
+
+응답 200:
+
+```json
+{ "mode": "ai", "ai_estimate": true,
+  "original": "혼저 옵서예. 삼춘 어디 감수광?",
+  "standard": "어서 오세요. 삼촌(어르신), 어디 가세요?",
+  "en": "Welcome, come in. Where are you going, uncle?",
+  "zh": "歡迎光臨。長輩，您要去哪裡呢？",
+  "matched": ["samchun"] }
+```
+
+- `mode`: `ai` 또는 `mock`(`DIALECT_TRANSLATE_MOCK=1` 가상 모드 — AI 를 부르지 않고 사전 낱말로 대강 풀어 줌, 비용 0원).
+- `matched`: 사전 항목의 `id` 만. 사전에 없는 id 는 서버가 버립니다.
+- 오류: 401(로그인 필요) · 422(빈 글 · 500자 초과) · 429(오늘 무료 횟수 소진) · 503(서버에 AI 키 없음) · 502(AI 연결 실패, 횟수 차감 없음).
 
 ### GET /tamra/board — 술길 보드 장소 (2026-12-04 추가, 이름은 가칭)
 

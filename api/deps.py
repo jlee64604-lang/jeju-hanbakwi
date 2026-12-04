@@ -21,7 +21,7 @@ from auth import get_active_user
 from config import settings
 from repo import get_repo
 from schemas import User
-from services import ai_guard, menu_decode, menu_decode_ai, oracle_chat_ai, plan_ai, tamra_oracle_ai, weather
+from services import ai_guard, menu_decode, menu_decode_ai, oracle_chat_ai, plan_ai, tamra_dialect_ai, tamra_oracle_ai, weather
 
 # 사용자 개인 Gemini 키의 모양(영문 · 숫자 · _ · - · . 20~200자). 맞는 키인지는 Gemini 가 판단합니다.
 USER_KEY_PATTERN = r"^[A-Za-z0-9_.\-]{20,200}$"
@@ -68,6 +68,13 @@ def get_menu_reader():
     if settings.menu_decode_mock:
         return partial(menu_decode.ask_mock, delay=settings.menu_decode_mock_delay)
     return menu_decode_ai.ask_gemini_menu
+
+
+def get_dialect_translator():
+    """제주 말을 번역하는 함수(Gemini). 가상 모드(DIALECT_TRANSLATE_MOCK=1)면 AI 를 부르지 않는 함수. (테스트에서는 가짜로 바꿉니다)"""
+    if settings.dialect_translate_mock:
+        return partial(tamra_dialect_ai.ask_mock, delay=settings.dialect_translate_mock_delay)
+    return tamra_dialect_ai.ask_gemini_translate
 
 
 @dataclass
