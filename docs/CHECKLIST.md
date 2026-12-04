@@ -1081,3 +1081,24 @@ PR #9 · #10 · #11 을 main 에 합친 뒤 배포된 주소에서 사람이 직
 | 자동 테스트 | ✅ pytest 394건(새 6: 로그인 없이 · 출처 링크 · id 중복 없음 · 한 · 영 뜻 · 내부 메모 비공개 · 미확인 항목 제외) · ✅ web 219건(새 5) · lint · tsc 통과 |
 | 로컬 확인 | ✅ 22개 카드 · 분류 단추 10개 · "고구마" 검색 → 감저 카드 + 출처 링크 · 공공누리 출처표시 안내 문구 |
 | ⏳ | 수눌음 미확인(제외) · 공공누리 표시가 없는 출처 페이지의 이용 조건은 사람이 확인 필요 · 영어 문장은 우리가 옮긴 것(검수 필요) · 모바일 · build 미실행 · 앱 없음 · 문장 번역 기능 없음 |
+
+## 웹 · 앱 — AI 신탁 플래너 · 메뉴 디코더 모래시계 로딩 (2026-12-04)
+
+AI 응답을 기다리는 동안 화면이 멈춘 것처럼 보이지 않도록 두 곳에 같은 모래시계 회전(`⏳`)과 흐르는 금빛 진행 막대를 넣었습니다(브랜치 `feat/tamra-loading-hourglass`).
+
+| 무엇 | 내용 |
+|---|---|
+| 웹 (`web/public/tamra/index.html`) | ✅ 공통 함수 `loadingHtml()` · `@keyframes hourglass-turn` · `loading-flow` · `prefers-reduced-motion` 대응. `renderPlan()`(AI 신탁 플래너 · 내 탐라 리스트)과 `renderMenuScan()`(메뉴 디코더) 모두 적용 |
+| 앱 (`app/lib/screens/tamra/`) | ✅ 공통 위젯 `TamraLoadingBox`(`tamra_widgets.dart`) — `OraclePlanView`(`oraclePlanSpinner`)와 `MenuScanPanel`(`menuScanSpinner`) 함께 사용 · `MediaQuery.disableAnimationsOf` 대응 |
+| 자동 테스트 | ✅ 웹 `npm run lint`, `npx tsc --noEmit`, `vitest` 207건 통과, `npm run build` 성공 / 앱 `flutter test` 252건 통과(신탁 · 메뉴 디코더 로딩 위젯 테스트 포함) · 변경 파일 `flutter analyze` 새 경고 없음 |
+| 로컬 화면 | ✅ 웹 `http://localhost:3005/tamra`: AI 신탁 플래너 로딩 상태에서 `⏳` + 문구 + 금빛 진행 막대 렌더링 및 애니메이션(`hourglass-turn`, `loading-flow`) 확인, 콘솔 오류 없음 |
+| ⏳ 확인 못 한 것 | ① Android 에뮬레이터에서 실제 AI 신탁 응답 대기 중 `TamraLoadingBox` 시각 캡처(위젯 테스트 · 핫 리스타트 완료까지만 확인) ② 배포 웹 반영(이번 푸시 후 Vercel 자동 배포에서 확인 필요) |
+
+## 웹 로그아웃 · 지도 토큰 갱신 (2026-12-04)
+
+"다녀왔어요"가 401로 실패한 원인은 오래 열어 둔 창의 낡은 로그인 정보였습니다(새 시크릿 창에서는 저장됨).
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | 로그인한 사람의 AI 한 줄 옆에 "로그아웃" 단추(3개 언어). 누르면 `signOut` | ⏳ 실제 화면 클릭은 아직 못 봄 |
+| 웹 | 지도의 다녀온 곳 요청(`mapFetch`): 보낼 때마다 로그인 정보를 새로 확인하고, 401 이면 갱신해 한 번 더 시도 | ✅ 가짜 응답으로 3경우(401→재시도 성공 / 갱신 불가 / 정상) 확인 · `npm test` 214건 통과 ⏳ 운영 화면 확인 |

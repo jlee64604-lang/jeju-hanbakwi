@@ -418,6 +418,22 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .a-meta a:hover { color: var(--gold); }
 .state { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 18px; margin-top: 16px; color: var(--muted); }
 .state.error { border-color: rgb(240 140 134 / .5); color: var(--wrong); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+/* AI 응답 기다림: 모래시계가 뒤집히고 금빛 막대가 흘러 멈춘 것처럼 보이지 않게 함 */
+.loading-box { display: grid; gap: 10px; }
+.loading-row { display: flex; align-items: center; gap: 10px; }
+.hourglass { display: inline-block; font-size: 20px; line-height: 1; transform-origin: center; animation: hourglass-turn 2.4s ease-in-out infinite; }
+.loading-track { position: relative; height: 6px; border-radius: var(--pill); background: rgb(230 183 98 / .18); overflow: hidden; }
+.loading-bar { position: absolute; inset: 0 auto 0 0; width: 45%; border-radius: var(--pill); background: var(--grad); animation: loading-flow 1.4s ease-in-out infinite; }
+@keyframes hourglass-turn {
+  0%, 35% { transform: rotate(0deg); }
+  50%, 85% { transform: rotate(180deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes loading-flow {
+  0% { transform: translateX(-35%); }
+  100% { transform: translateX(225%); }
+}
+@media (prefers-reduced-motion: reduce) { .loading-bar { transform: none; width: 45%; } }
 /* 날씨 퀵 필터 — 날씨마다 제 색(--wc). 안 눌렸을 땐 점선 테두리 · 글자만, 누르면 그 색으로 채움 */
 /* 양조장 하위 분류: 큰 분류 줄보다 들여 쓰고 작게 — "양조장 안의 갈래"임이 보이게 */
 .filters.sub { margin-left: 18px; padding-left: 12px; border-left: 2px solid var(--gold); margin-top: -2px; }
@@ -1245,7 +1261,7 @@ Object.assign(UI.en, {
 
 // AI 이용 규칙 문구 (세 언어): 로그인 · 무료 횟수 · 개인 키 · 막혔을 때 · 개인정보
 Object.assign(UI.ko, {
-  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인",
+  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인", aiLogout: "로그아웃",
   aiLoginOff: "로그인 설정이 아직 없어 AI 기능을 쓸 수 없어요.",
   aiFree: (r, l) => `무료 이용 ${r}/${l}회 남음`, aiOwnKey: "내 API 키로 이용 중",
   aiFreeOut: "오늘 무료 이용을 모두 썼어요.", aiUseOwnKey: "내 Gemini API 키로 계속 이용하기",
@@ -1255,7 +1271,7 @@ Object.assign(UI.ko, {
   footerPrivacy: "개인정보: AI 기능은 구글 로그인이 필요해요. 서버에는 하루 이용 횟수(사용자 id · 날짜 · 횟수)와 1분 제한용 기록(되돌릴 수 없게 바꾼 값, 10분 뒤 삭제)만 남고, 사진 · 질문 글 · 개인 API 키는 저장하지 않아요.",
 });
 Object.assign(UI["zh-TW"], {
-  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入",
+  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入", aiLogout: "登出",
   aiLoginOff: "尚未設定登入，暫時無法使用 AI 功能。",
   aiFree: (r, l) => `免費次數剩 ${r}/${l} 次`, aiOwnKey: "正在使用我的 API 金鑰",
   aiFreeOut: "今天的免費次數已用完。", aiUseOwnKey: "用我的 Gemini API 金鑰繼續使用",
@@ -1265,7 +1281,7 @@ Object.assign(UI["zh-TW"], {
   footerPrivacy: "個人資料：AI 功能需以 Google 登入。伺服器只保存每日使用次數（使用者 id・日期・次數）與每分鐘限制用的紀錄（不可還原的雜湊值，10 分鐘後刪除）；不保存照片、提問內容或個人 API 金鑰。",
 });
 Object.assign(UI.en, {
-  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google",
+  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google", aiLogout: "Sign out",
   aiLoginOff: "Sign-in isn’t set up yet, so AI features are unavailable.",
   aiFree: (r, l) => `${r}/${l} free uses left`, aiOwnKey: "Using my own API key",
   aiFreeOut: "You’ve used all of today’s free uses.", aiUseOwnKey: "Keep going with my Gemini API key",
@@ -1404,10 +1420,15 @@ function renderNoteAsk() {
 // ───────── AI 신탁 결과 그리기 ─────────
 function renderResult() { renderPlan("quiz"); renderPlan("list"); }
 
+// AI 신탁 · 메뉴판 해독에서 공통으로 쓰는 모래시계 + 흐르는 로딩 막대
+function loadingHtml(text) {
+  return `<div class="loading-box"><div class="loading-row"><span class="hourglass" aria-hidden="true">⏳</span><span>${esc(text)}</span></div><div class="loading-track" aria-hidden="true"><span class="loading-bar"></span></div></div>`;
+}
+
 function renderPlan(where) {
   const box = $(PLAN_BOX[where]), plan = plans[where];
   if (plan.status === "idle") { box.innerHTML = ""; return; }
-  if (plan.status === "loading") { box.innerHTML = `<div class="state" role="status">${esc(t("planLoading"))}</div>`; return; }
+  if (plan.status === "loading") { box.innerHTML = `<div class="state" role="status">${loadingHtml(t("planLoading"))}</div>`; return; }
   if (plan.status === "error" && plan.errorKey) { // 로그인 · 횟수 · 봇 확인으로 막힘 → 다음 행동 안내
     box.innerHTML = `<div class="state error" role="alert">${aiNoticeHtml(plan.errorKey, plan.wait)}
       ${["aiSlowDown", "aiBotCheck"].includes(plan.errorKey) ? `<button type="button" class="btn btn-ghost" data-plan-retry="${where}">${esc(t("planRetry"))}</button>` : ""}</div>`;
@@ -1857,9 +1878,14 @@ function renderAiBars() {
   else if (v.kind === "own") html = `🔑 ${esc(t("aiOwnKey"))}`;
   else if (v.kind === "free") html = `✨ ${esc(t("aiFree")(v.remaining, v.limit))}`;
   else if (v.kind === "out") html = `⏳ ${esc(t("aiFreeOut"))} <a href="/settings#ai-key">${esc(t("aiUseOwnKey"))} →</a>`;
+  // 로그인한 사람에게만 로그아웃 단추를 붙입니다. (낡은 로그인 정보를 스스로 지울 수 있게)
+  if (html && ai.session) html += ` <button type="button" class="mini" data-ai-logout>${esc(t("aiLogout"))}</button>`;
   document.querySelectorAll("[data-ai-bar]").forEach((el) => { el.innerHTML = html; el.hidden = !html; });
 }
-document.addEventListener("click", (e) => { if (e.target.closest("[data-ai-login]")) signIn(); });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-ai-login]")) signIn();
+  if (e.target.closest("[data-ai-logout]") && ai.sb) ai.sb.auth.signOut(); // 상태 변화는 onAuthStateChange 가 화면에 반영
+});
 // 설정 화면에서 키를 넣고 돌아오면 한 줄을 다시 그림
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ai.ready) refreshQuota(); });
 window.addEventListener("pageshow", (e) => { if (e.persisted && ai.ready) refreshQuota(); });
@@ -2205,14 +2231,27 @@ async function loadMapPlaces() {
   } catch (e) { tmap.status = "error"; }
   renderMap();
 }
-function mapAuthHeaders() { return { Authorization: `Bearer ${ai.session.access_token}` }; }
+// 지도 요청은 오래 열어 둔 화면에서 낡은 토큰을 보내기 쉬워서, 보낼 때마다 새로 확인하고
+// 서버가 401 로 거절하면 로그인 정보를 한 번 갱신해 다시 시도합니다.
+async function mapFetch(path, method = "GET") {
+  const send = async (session) => fetch(`${await getApiBase()}${path}`, { method, headers: { Authorization: `Bearer ${session.access_token}` } });
+  let session = (await ai.sb.auth.getSession()).data.session;
+  if (!session) throw new Error("no session");
+  ai.session = session;
+  let res = await send(session);
+  if (res.status === 401) {
+    session = (await ai.sb.auth.refreshSession()).data.session;
+    if (session) { ai.session = session; res = await send(session); }
+  }
+  return res;
+}
 // 로그인한 사람만: 내 다녀온 곳을 받아 옵니다. 못 받아도 지도는 그대로 보입니다.
 async function loadMapVisits() {
   const uid = ai.session ? ai.session.user.id : "";
   if (!uid) { tmap.visited = new Set(); tmap.visitsFor = ""; renderMap(); return; }
   if (tmap.visitsFor === uid) return;
   try {
-    const res = await fetch(`${await getApiBase()}/me/tamra/visits`, { headers: mapAuthHeaders() });
+    const res = await mapFetch("/me/tamra/visits");
     if (res.ok) { tmap.visited = new Set((await res.json()).place_ids); tmap.visitsFor = uid; }
   } catch (e) { /* 표시만 비어 보입니다 */ }
   renderMap();
@@ -2224,7 +2263,7 @@ async function toggleVisit(id) {
   const was = tmap.visited.has(id);
   tmap.visited = M.toggled(tmap.visited, id); renderMap(); // 바로 보이게 먼저 바꾸고, 서버가 거절하면 되돌립니다
   try {
-    const res = await fetch(`${await getApiBase()}/me/tamra/visits/${encodeURIComponent(id)}`, { method: was ? "DELETE" : "PUT", headers: mapAuthHeaders() });
+    const res = await mapFetch(`/me/tamra/visits/${encodeURIComponent(id)}`, was ? "DELETE" : "PUT");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
   } catch (e) { tmap.visited = M.toggled(tmap.visited, id); tmap.saveError = true; renderMap(); }
 }
@@ -2582,7 +2621,7 @@ function renderMenuScan() {
   $("#menuShot").disabled = menuScan.status === "loading";
   const box = $("#menuResult");
   if (menuScan.status === "idle") { box.innerHTML = ""; return; }
-  if (menuScan.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("scanLoading"))}</p>`; return; }
+  if (menuScan.status === "loading") { box.innerHTML = `<div class="state" role="status" style="margin:0">${loadingHtml(t("scanLoading"))}</div>`; return; }
   if (menuScan.status === "error") {
     const msg = menuScan.errorKey.startsWith("ai") ? aiNoticeHtml(menuScan.errorKey, menuScan.wait) : `<span>${esc(t(menuScan.errorKey))}</span>`;
     box.innerHTML = `<div class="state error" style="margin:0">${msg}</div>`; return;

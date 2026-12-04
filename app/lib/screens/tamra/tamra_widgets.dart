@@ -257,6 +257,101 @@ class TamraStateBox extends StatelessWidget {
   }
 }
 
+/// AI 신탁 · 메뉴판 해독에서 함께 쓰는 모래시계 + 흐르는 로딩 막대 상자.
+class TamraLoadingBox extends StatefulWidget {
+  const TamraLoadingBox({super.key, required this.message, this.indicatorKey});
+  final String message;
+  final Key? indicatorKey;
+
+  @override
+  State<TamraLoadingBox> createState() => _TamraLoadingBoxState();
+}
+
+class _TamraLoadingBoxState extends State<TamraLoadingBox> with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  late final Animation<double> _turns = TweenSequence<double>([
+    TweenSequenceItem(tween: ConstantTween<double>(0.0), weight: 35),
+    TweenSequenceItem(tween: Tween<double>(begin: 0.0, end: 0.5).chain(CurveTween(curve: Curves.easeInOut)), weight: 15),
+    TweenSequenceItem(tween: ConstantTween<double>(0.5), weight: 35),
+    TweenSequenceItem(tween: Tween<double>(begin: 0.5, end: 1.0).chain(CurveTween(curve: Curves.easeInOut)), weight: 15),
+  ]).animate(_ctrl);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ctrl.stop();
+    } else if (!_ctrl.isAnimating) {
+      _ctrl.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return TamraBox(
+      color: TamraColors.surface,
+      borderColor: TamraColors.line,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            RotationTransition(
+              key: widget.indicatorKey,
+              turns: reduced ? const AlwaysStoppedAnimation(0) : _turns,
+              child: const Text('⏳', style: TextStyle(fontSize: 18)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(widget.message, style: const TextStyle(color: TamraColors.muted))),
+          ]),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: Container(
+              height: 6,
+              color: TamraColors.gold.withValues(alpha: 0.18),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final barWidth = c.maxWidth * 0.45;
+                  return AnimatedBuilder(
+                    animation: _ctrl,
+                    builder: (context, child) {
+                      final start = -barWidth * 0.35;
+                      final dx = reduced ? 0.0 : start + (c.maxWidth - start) * Curves.easeInOut.transform(_ctrl.value);
+                      return Transform.translate(offset: Offset(dx, 0), child: child);
+                    },
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        width: barWidth,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          gradient: TamraColors.grad,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// 바깥 앱(지도 · 사진 출처)으로 엽니다. 열 수 없어도 화면은 그대로 둡니다.
 Future<void> openExternal(Uri url) async {
   try {

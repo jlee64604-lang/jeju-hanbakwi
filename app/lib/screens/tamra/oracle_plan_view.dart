@@ -37,7 +37,10 @@ class OraclePlanView extends StatelessWidget {
           case OracleStatus.idle:
             return const SizedBox.shrink();
           case OracleStatus.loading:
-            return Semantics(liveRegion: true, child: TamraStateBox(message: s.planLoading));
+            return Semantics(
+              liveRegion: true,
+              child: TamraLoadingBox(indicatorKey: const Key('oraclePlanSpinner'), message: s.planLoading),
+            );
           case OracleStatus.error:
             // AI 이용 규칙(로그인 · 횟수 · 분당 제한)에 막혔으면 까닭과 다음 행동을 고른 언어로.
             if (plan.block != null) {
