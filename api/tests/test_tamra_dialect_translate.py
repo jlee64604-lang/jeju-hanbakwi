@@ -29,8 +29,8 @@ def use_translator():
     main.app.dependency_overrides.pop(get_dialect_translator, None)
 
 
-def answer(standard="어서 오세요", en="Welcome", zh="歡迎", matched=()):
-    return json.dumps({"standard": standard, "en": en, "zh": zh, "matched": list(matched)}, ensure_ascii=False)
+def answer(standard="어서 오세요", en="Welcome", zh="歡迎", jeju="혼저 옵서예", matched=()):
+    return json.dumps({"standard": standard, "en": en, "zh": zh, "jeju": jeju, "matched": list(matched)}, ensure_ascii=False)
 
 
 def post(client, text="혼저 옵서예"):
@@ -44,7 +44,7 @@ def test_번역_결과와_AI_추정_표시(client, with_key, use_translator):
     body = res.json()
     assert body["mode"] == "ai" and body["ai_estimate"] is True
     assert body["original"] == "혼저 옵서예" and body["standard"] == "어서 오세요"
-    assert body["en"] == "Welcome" and body["zh"] == "歡迎" and body["matched"] == ["honjeo-opseo"]
+    assert body["en"] == "Welcome" and body["zh"] == "歡迎" and body["jeju"] == "혼저 옵서예" and body["matched"] == ["honjeo-opseo"]
 
 
 def test_사전에_없는_id와_중복은_버린다(client, with_key, use_translator):
@@ -135,3 +135,21 @@ def test_번역기_getter(monkeypatch):
     assert get_dialect_translator() is tamra_dialect_ai.ask_gemini_translate
     monkeypatch.setattr(settings, "dialect_translate_mock", True)
     assert get_dialect_translator().func is tamra_dialect_ai.ask_mock
+
+
+def test_표준어_입력도_제주어_칸을_채운다(client, with_key, use_translator):
+    use_translator(lambda text, api_key=None: answer(standard="어서 오세요", en="Welcome", jeju="혼저 옵서예"))
+    body = post(client, "어서 오세요").json()
+    assert body["jeju"] == "혼저 옵서예"
+
+
+def test_제주어_칸이_빠진_옛_모양의_답도_받는다(client, with_key, use_translator):
+    use_translator(lambda text, api_key=None: json.dumps({"standard": "a", "en": "b", "zh": "c", "matched": []}))
+    assert post(client).json()["jeju"] == ""
+
+
+def test_Gemini_에게_제주어_칸도_요구한다(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(tamra_dialect_ai.gemini, "ask_json", lambda **kw: (seen.update(kw) or answer(), {}))
+    tamra_dialect_ai.ask_gemini_translate("어서 오세요")
+    assert "jeju" in seen["schema"]["required"] and "지어내지 않는다" in seen["system"]
