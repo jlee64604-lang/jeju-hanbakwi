@@ -62,6 +62,20 @@ class FakeApi extends ApiClient {
   bool failDialect = false;
   int dialectCalls = 0;
 
+  /// 제주어 글자 번역. translateError 가 있으면 그 오류로 실패, translateGate 가 있으면 끝날 때까지 답을 미룸.
+  final List<String> translateCalls = [];
+  ApiException? translateError;
+  Completer<void>? translateGate;
+  Map<String, dynamic>? translateResult;
+
+  @override
+  Future<DialectTranslation> postTamraDialectTranslate(String text) async {
+    translateCalls.add(text);
+    await translateGate?.future;
+    if (translateError != null) throw translateError!;
+    return DialectTranslation.fromJson(translateResult ?? translateJson(text));
+  }
+
   bool failTravel = false;
   int travelCalls = 0;
 
@@ -326,6 +340,18 @@ Map<String, dynamic> travelJson() => {
         {'id': 'annyeong', 'kind': 'sentence', 'category': '인사', 'jeju': '안녕 하우꽈?', 'standard': '안녕하십니까?', 'situation': '처음 만난 어르신께 건네는 기본 인사.', 'en': 'Hello, how are you?', 'zh': '您好', 'sources': [{'name': '제주도청 사투리 인사들', 'url': 'https://example.com/annyeong'}]},
         {'id': 'dokssagi', 'kind': 'sentence', 'category': '식당·음식', 'jeju': '솔문 독새기 호나 줍서', 'standard': '삶은 달걀 하나 주십시오', 'situation': '식당에서 주문할 때.', 'en': 'One boiled egg, please.', 'zh': '請給我一顆水煮蛋', 'sources': [{'name': '제주도청 목록 2쪽', 'url': 'https://example.com/egg'}]},
       ],
+    };
+
+/// 글자 번역 응답 — 사전 낱말(올레)이 나온 것으로.
+Map<String, dynamic> translateJson(String text) => {
+      'mode': 'ai',
+      'ai_estimate': true,
+      'original': text,
+      'standard': '어서 오세요. 올레 앞입니다.',
+      'en': 'Welcome. This is the olle.',
+      'zh': '歡迎光臨。這裡是巷口。',
+      'jeju': '혼저 옵서예. 올레 앞이우다.',
+      'matched': ['olle', 'nope'],
     };
 
 Map<String, dynamic> tamraBreweryJson({

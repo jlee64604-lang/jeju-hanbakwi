@@ -150,6 +150,7 @@ abstract class TamraStrings {
   Map<String, String> get brewFacts; // tour · tasting · buy
   String get catMaker;
   Map<String, String> get subCats; // '' · spirit · winery · brewery
+  Map<String, String> get translateText; // 제주어 번역 상자 글: title · hint · place · btn · loading · std · jeju · en · zh · estimate · matched · mock · bad · notReady · down · offline
   Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license · travelBtn · travelTitle · travelLead · travelAll · travelWhen
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
@@ -641,6 +642,26 @@ class _Ko extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': '전체', 'spirit': '전통주 · 소주', 'winery': '와인 · 과실주', 'brewery': '맥주'};
+
+  @override
+  Map<String, String> get translateText => {
+    'title': '제주 말 번역기',
+    'hint': '제주 말을 적으면 표준어 · 영어 · 중국어로, 표준어(한국어 · 영어 · 중국어)를 적으면 제주어로 옮겨 줘요. 아래 사전의 낱말이 나오면 함께 알려 드려요.',
+    'place': '예: 혼저 옵서예. 삼춘 어디 감수광? / 어서 오세요, 어디 가세요?',
+    'btn': '번역하기',
+    'loading': '번역하는 중…',
+    'std': '표준 한국어',
+    'jeju': '제주어',
+    'en': 'English',
+    'zh': '中文（繁體）',
+    'estimate': 'AI 가 추정한 번역이라 틀릴 수 있어요. 정확한 뜻은 아래 사전의 출처로 확인하세요.',
+    'matched': '사전에 있는 낱말',
+    'mock': '가상 모드: 실제 AI 가 아니라 사전 낱말로 대강 풀어 줬어요.',
+    'bad': '글을 적어 주세요(500자까지).',
+    'notReady': '번역 기능이 아직 준비되지 않았어요.',
+    'down': 'AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+    'offline': '서버에 연결할 수 없어요.',
+  };
 
   @override
   Map<String, String> get dialectText => {
@@ -1242,6 +1263,26 @@ class _ZhTw extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': '全部', 'spirit': '傳統酒・燒酒', 'winery': '葡萄酒・水果酒', 'brewery': '啤酒'};
+
+  @override
+  Map<String, String> get translateText => {
+    'title': '濟州話翻譯',
+    'hint': '輸入濟州話可譯成標準韓語、英語、中文；輸入標準韓語、英語或中文則譯成濟州話。若出現下方詞典中的詞，也會一併告知。',
+    'place': '例：혼저 옵서예. 삼춘 어디 감수광? / 歡迎光臨，您要去哪裡？',
+    'btn': '翻譯',
+    'loading': '翻譯中…',
+    'std': '標準韓語',
+    'jeju': '濟州話',
+    'en': 'English',
+    'zh': '中文（繁體）',
+    'estimate': '此為 AI 推測的翻譯，可能有誤。正確詞義請以下方詞典的出處為準。',
+    'matched': '詞典中的詞',
+    'mock': '模擬模式：並非真正的 AI，僅依詞典大致解釋。',
+    'bad': '請輸入文字（最多 500 字）。',
+    'notReady': '翻譯功能尚未準備好。',
+    'down': '無法連線到 AI 伺服器，請稍後再試。',
+    'offline': '無法連線到伺服器。',
+  };
 
   @override
   Map<String, String> get dialectText => {
@@ -1905,6 +1946,26 @@ class _En extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': 'All', 'spirit': 'Traditional · Soju', 'winery': 'Wine · Fruit wine', 'brewery': 'Beer'};
+
+  @override
+  Map<String, String> get translateText => {
+    'title': 'Jeju dialect translator',
+    'hint': 'Type Jeju dialect to get standard Korean, English and Chinese — or type standard Korean, English or Chinese to get the Jeju version. Dictionary words that appear are pointed out too.',
+    'place': 'e.g. 혼저 옵서예. 삼춘 어디 감수광? / Welcome, where are you going?',
+    'btn': 'Translate',
+    'loading': 'Translating…',
+    'std': 'Standard Korean',
+    'jeju': 'Jeju dialect',
+    'en': 'English',
+    'zh': '中文 (Traditional)',
+    'estimate': 'This is an AI estimate and may be wrong. Check the dictionary sources below for exact meanings.',
+    'matched': 'Dictionary words',
+    'mock': 'Mock mode: not a real AI — a rough gloss from dictionary words.',
+    'bad': 'Please enter some text (up to 500 characters).',
+    'notReady': 'Translation isn’t ready yet.',
+    'down': 'Couldn’t reach the AI server. Please try again in a moment.',
+    'offline': 'Can’t reach the server.',
+  };
 
   @override
   Map<String, String> get dialectText => {

@@ -331,3 +331,17 @@ List<String> travelCategories(List<TravelPhrase> items) => {for (final i in item
 /// 분류(빈 값이면 전체)로 거릅니다.
 List<TravelPhrase> filterTravel(List<TravelPhrase> items, String category) =>
     [for (final i in items) if (category.isEmpty || i.category == category) i];
+
+// ── 제주어 글자 번역: 오류 갈래 ──
+enum TranslateError { bad, notReady, aiDown, offline }
+
+/// 서버 상태 번호 → 화면 문구 갈래(401 · 429 · 403 은 AI 이용 규칙이라 [aiBlockOf] 가 먼저 가려냅니다).
+TranslateError translateErrorOf(int? status) => switch (status) {
+      422 => TranslateError.bad,
+      503 => TranslateError.notReady,
+      502 => TranslateError.aiDown,
+      _ => TranslateError.offline,
+    };
+
+/// 번역할 글의 최대 글자 수(서버와 같음).
+const translateMaxChars = 500;

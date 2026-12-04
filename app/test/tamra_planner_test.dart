@@ -17,6 +17,7 @@ TamraSaved saved(String id, String ko, {TamraLocation? location, String category
 void main() {
   dialectTests();
   travelTests();
+  translateTests();
   group('조사와 카드 문장', () {
     test('받침에 따라 로/으로', () {
       expect(ro('성산일출봉'), '으로');
@@ -359,5 +360,16 @@ void travelTests() {
       expect(filterTravel(items, '').length, 3);
       expect(filterTravel(items, '없는분류'), isEmpty);
     });
+  });
+}
+
+void translateTests() {
+  test('번역 오류 갈래: 상태 번호로 나눈다', () {
+    expect(translateErrorOf(422), TranslateError.bad);
+    expect(translateErrorOf(503), TranslateError.notReady);
+    expect(translateErrorOf(502), TranslateError.aiDown);
+    expect(translateErrorOf(null), TranslateError.offline);
+    expect(translateErrorOf(500), TranslateError.offline);
+    expect(translateMaxChars, 500);
   });
 }

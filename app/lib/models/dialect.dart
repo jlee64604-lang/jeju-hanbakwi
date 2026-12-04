@@ -101,3 +101,36 @@ class TravelList {
         items: [for (final e in j['items'] as List) TravelPhrase.fromJson(e as Map<String, dynamic>)],
       );
 }
+
+/// 제주어 글자 번역 결과(POST /tamra/dialect/translate). AI 가 추정한 것이라 늘 [aiEstimate] 가 참입니다.
+class DialectTranslation {
+  const DialectTranslation({
+    required this.mode,
+    required this.original,
+    required this.standard,
+    required this.en,
+    required this.zh,
+    required this.jeju,
+    this.matched = const [],
+    this.heard = '',
+  });
+  final String mode; // ai · mock
+  final String original;
+  final String standard; // 표준 한국어
+  final String en;
+  final String zh; // 번체 중국어
+  final String jeju; // 제주어(자신 없는 낱말은 표준어 그대로)
+  final List<String> matched; // 글에 나온 사전 낱말의 id
+  final String heard; // 말하기 번역에서 AI 가 들은 글(글자 번역은 빈 값)
+
+  factory DialectTranslation.fromJson(Map<String, dynamic> j) => DialectTranslation(
+        mode: (j['mode'] ?? 'ai') as String,
+        original: (j['original'] ?? '') as String,
+        standard: (j['standard'] ?? '') as String,
+        en: (j['en'] ?? '') as String,
+        zh: (j['zh'] ?? '') as String,
+        jeju: (j['jeju'] ?? '') as String,
+        matched: [for (final m in (j['matched'] as List? ?? const [])) m as String],
+        heard: (j['heard'] ?? '') as String,
+      );
+}

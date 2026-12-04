@@ -7,6 +7,7 @@ import '../../controllers/tamra_controller.dart';
 import '../../controllers/tamra_dialect_controller.dart';
 import '../../controllers/tamra_menu_scan_controller.dart';
 import '../../controllers/tamra_oracle_controller.dart';
+import '../../controllers/tamra_translate_controller.dart';
 import '../../controllers/tamra_travel_controller.dart';
 import '../../tamra/photo_picker.dart';
 import '../../tamra/tamra_content.dart';
@@ -44,6 +45,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
   TamraArchiveController? _archive;
   TamraDialectController? _dialect;
   TamraTravelController? _travel;
+  TamraTranslateController? _translate;
 
   // AI 신탁 플래너 결과: 퀴즈로 짠 것(신탁 탭)과 담은 것으로 짠 것(내 탐라 리스트)을 따로 둡니다.
   TamraOracleController? _quizPlan;
@@ -78,6 +80,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
       _quizPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
       _listPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);
       _menuScan = TamraMenuScanController(api: api, onFinished: _quota!.refresh);
+      _translate = TamraTranslateController(api: api, onFinished: _quota!.refresh);
     }
   }
 
@@ -88,6 +91,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
     _archive?.dispose();
     _dialect?.dispose();
     _travel?.dispose();
+    _translate?.dispose();
     _quizPlan?.dispose();
     _listPlan?.dispose();
     _menuScan?.dispose();
@@ -139,7 +143,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
                       TourTab(c: _c),
                       DecoderTab(c: _c, scan: _menuScan!, quota: _quota!, pick: widget.photoPicker),
                       ArchiveTab(c: _c, archive: archive, goTab: _goTab),
-                      DialectTab(s: s, lang: _c.lang, dialect: _dialect!, travel: _travel!),
+                      DialectTab(s: s, lang: _c.lang, dialect: _dialect!, travel: _travel!, translate: _translate!, quota: _quota!),
                       PassportTab(c: _c),
                     ],
                   ),

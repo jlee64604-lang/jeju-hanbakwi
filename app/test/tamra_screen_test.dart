@@ -52,9 +52,17 @@ Future<void> scrollTo(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
+/// 제주어 사전 탭의 두 입력칸: 번역 상자(첫째)와 사전 검색(돋보기가 있는 칸).
+Finder dictSearch() => find.byWidgetPredicate((w) => w is TextField && w.decoration?.prefixIcon != null);
+Finder translateField() => find.byType(TextField).first;
+
+/// 사전 카드가 번역 상자 아래에 있어서, 스크롤 없이 보이도록 세로로 긴 화면을 씁니다.
+const tallScreen = Size(400, 2600);
+
 void main() {
   dialectScreenTests();
   travelScreenTests();
+  translateScreenTests();
   testWidgets('첫 칸: 제목과 브랜드 철학, 신탁 버튼을 누르면 신탁 칸으로', (tester) async {
     await pumpTamra(tester, FakeApi());
     expect(find.text('TAMRA JEJU'), findsOneWidget);
@@ -558,7 +566,7 @@ void main() {
 // ── 제주어 사전 탭 ──
 void dialectScreenTests() {
   testWidgets('제주어 사전: 카드 · 출처 · 분류와 검색으로 거르기', (tester) async {
-    await pumpTamra(tester, FakeApi());
+    await pumpTamra(tester, FakeApi(), size: tallScreen);
     await openTab(tester, '제주어 사전');
     expect(find.text('올레'), findsOneWidget);
     expect(find.text('뜻 · 골목길'), findsOneWidget);
@@ -571,19 +579,19 @@ void dialectScreenTests() {
 
     await tester.tap(find.widgetWithText(ChoiceChip, '전체'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '고구마');
+    await tester.enterText(dictSearch(), '고구마');
     await tester.pumpAndSettle();
     expect(find.text('감저'), findsOneWidget);
     expect(find.text('올레'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), '없는말');
+    await tester.enterText(dictSearch(), '없는말');
     await tester.pumpAndSettle();
     expect(find.text('찾는 말이 아직 없어요.'), findsOneWidget);
   });
 
   testWidgets('제주어 사전: 서버가 꺼지면 오류와 다시 시도', (tester) async {
     final api = FakeApi()..failDialect = true;
-    await pumpTamra(tester, api);
+    await pumpTamra(tester, api, size: tallScreen);
     await openTab(tester, '제주어 사전');
     expect(find.text('서버에 연결할 수 없어요.'), findsWidgets);
     api.failDialect = false;
@@ -622,5 +630,68 @@ void travelScreenTests() {
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
     expect(find.text('혼저 옵서'), findsOneWidget);
+  });
+}
+
+void translateScreenTests() {
+  testWidgets('제주 말 번역기: 글을 번역하면 네 칸 · AI 추정 · 사전 낱말 칩, 칩을 누르면 사전에서 찾아 준다', (tester) async {
+    final api = FakeApi();
+    await pumpTamra(tester, api, size: tallScreen);
+    await openTab(tester, '제주어 사전');
+    await tester.enterText(translateField(), '혼저 옵서예. 올레 앞이우다.');
+    await tester.tap(find.text('번역하기'));
+    await tester.pumpAndSettle();
+    expect(api.translateCalls, ['혼저 옵서예. 올레 앞이우다.']);
+    expect(find.text('어서 오세요. 올레 앞입니다.'), findsOneWidget);
+    expect(find.text('혼저 옵서예. 올레 앞이우다.'), findsWidgets); // 입력칸 + 제주어 칸
+    expect(find.textContaining('AI 가 추정한 번역'), findsOneWidget);
+    expect(find.text('올레'), findsWidgets); // 칩(사전에 없는 id 'nope' 는 칩이 되지 않는다)
+    final chip = find.widgetWithText(ActionChip, '올레');
+    expect(chip, findsOneWidget);
+
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(find.text('뜻 · 골목길'), findsOneWidget); // 사전 카드로 좁혀짐
+    expect(find.text('테왁'), findsNothing);
+  });
+
+  testWidgets('제주 말 번역기: 번역하는 동안 모래시계, 로그인이 필요하면 안내, 서버 오류는 다시 시도', (tester) async {
+    final gate = Completer<void>();
+    final api = FakeApi()..translateGate = gate;
+    await pumpTamra(tester, api, size: tallScreen);
+    await openTab(tester, '제주어 사전');
+    await tester.enterText(translateField(), '안녕');
+    await tester.tap(find.text('번역하기'));
+    await tester.pump();
+    expect(find.byKey(const Key('translateSpinner')), findsOneWidget);
+    expect(find.text('번역하기'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('translateSpinner')), findsNothing);
+
+    api.translateGate = null;
+    api.translateError = const ApiException('로그인', statusCode: 401);
+    await tester.tap(find.text('번역하기'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('로그인'), findsWidgets);
+
+    api.translateError = const ApiException('x', statusCode: 502);
+    await tester.tap(find.text('번역하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'), findsOneWidget);
+    api.translateError = null;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('어서 오세요. 올레 앞입니다.'), findsOneWidget);
+  });
+
+  testWidgets('제주 말 번역기: 빈 글은 서버를 부르지 않고 안내한다', (tester) async {
+    final api = FakeApi();
+    await pumpTamra(tester, api, size: tallScreen);
+    await openTab(tester, '제주어 사전');
+    await tester.tap(find.text('번역하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('글을 적어 주세요(500자까지).'), findsOneWidget);
+    expect(api.translateCalls, isEmpty);
   });
 }

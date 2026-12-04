@@ -176,6 +176,11 @@ class ApiClient {
         await _send('POST', '/tamra/menu-decode', body: body, headers: _aiKeyHeader()) as Map<String, dynamic>);
   }
 
+  /// 제주어 글자 번역(양방향). 로그인이 필요하고, 내 AI 키가 있으면 함께 보냅니다(무료 횟수를 차감하지 않음).
+  /// 글은 번역에만 쓰고 서버에 저장하지 않습니다.
+  Future<DialectTranslation> postTamraDialectTranslate(String text) async =>
+      DialectTranslation.fromJson(await _send('POST', '/tamra/dialect/translate', body: {'text': text}, headers: _aiKeyHeader()) as Map<String, dynamic>);
+
   /// 오늘 남은 무료 AI 이용 횟수(신탁 · 메뉴판 읽기 합산).
   Future<AiQuota> getAiQuota() async => AiQuota.fromJson(await _get('/tamra/ai-quota') as Map<String, dynamic>);
 

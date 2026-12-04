@@ -1,24 +1,53 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/ai_quota_controller.dart';
 import '../../controllers/tamra_dialect_controller.dart';
+import '../../controllers/tamra_translate_controller.dart';
 import '../../controllers/tamra_travel_controller.dart';
 import '../../models/dialect.dart';
 import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
 import 'tamra_widgets.dart';
+import 'translate_panel.dart';
 import 'travel_sheet.dart';
 
 /// 제주어 사전 탭: 검색 + 분류 칩 + 카드(제주어 · 뜻 · 설명 · 출처 링크). 웹 "제주어 사전"과 같은 자료입니다.
-class DialectTab extends StatelessWidget {
-  const DialectTab({super.key, required this.s, required this.lang, required this.dialect, required this.travel});
+class DialectTab extends StatefulWidget {
+  const DialectTab({super.key, required this.s, required this.lang, required this.dialect, required this.travel, required this.translate, required this.quota});
   final TamraStrings s;
   final TamraLang lang;
   final TamraDialectController dialect;
   final TamraTravelController travel;
+  final TamraTranslateController translate;
+  final AiQuotaController quota;
+
+  @override
+  State<DialectTab> createState() => _DialectTabState();
+}
+
+class _DialectTabState extends State<DialectTab> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// 번역 결과의 사전 낱말 칩: 전체 분류에서 그 낱말을 찾아 줍니다.
+  void _findWord(String word) {
+    widget.dialect.setGroup('');
+    widget.dialect.setQuery(word);
+    _search.text = word;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final s = widget.s;
+    final lang = widget.lang;
+    final dialect = widget.dialect;
+    final travel = widget.travel;
     final t = s.dialectText;
     return ListenableBuilder(
       listenable: dialect,
@@ -36,7 +65,10 @@ class DialectTab extends StatelessWidget {
               child: OutlinedButton(onPressed: () => showTravelSheet(context, travel: travel, s: s, lang: lang), child: Text(t['travelBtn']!)),
             ),
             const SizedBox(height: 12),
+            TranslatePanel(s: s, translate: widget.translate, quota: widget.quota, words: dialect.items, onWord: _findWord),
+            const SizedBox(height: 12),
             TextField(
+              controller: _search,
               onChanged: dialect.setQuery,
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: t['search']),
             ),
