@@ -4,10 +4,13 @@ import path from "node:path";
 import vm from "node:vm";
 import { beforeAll, describe, expect, it } from "vitest";
 
+type Style = { layers: { id: string; type: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> }[]; sources: Record<string, unknown>; terrain?: { source: string }; sky?: unknown };
 type Place = { id: string; kind: string; location: { lat: number; lng: number } };
 type Calc = {
   KINDS: string[];
   COLORS: Record<string, string>;
+  EMOJI: Record<string, string>;
+  themeStyle: (b: Style) => Style;
   kindsPresent: (p: Place[]) => string[];
   filterByKind: (p: Place[], k: string) => Place[];
   visitedCount: (p: Place[], v: Set<string>) => number;
@@ -48,5 +51,45 @@ describe("TamraMapCalc", () => {
     const s = C.mapStyle();
     expect(s.terrain.source).toBe("dem");
     expect(s.layers.map((l) => l.id)).toEqual(["base", "hills"]);
+  });
+  it("모든 종류에 이모지가 있다", () => C.KINDS.forEach((k) => expect(C.EMOJI[k]).toBeTruthy()));
+
+  describe("themeStyle", () => {
+    const base: Style = {
+      sources: { openmaptiles: {} },
+      layers: [
+        { id: "background", type: "background", paint: { "background-color": "#fff" } },
+        { id: "water", type: "fill", paint: { "fill-color": "#ccc" } },
+        { id: "waterway", type: "line", paint: {} },
+        { id: "building", type: "fill", paint: {} },
+        { id: "railway", type: "line", paint: {} },
+        { id: "label_city", type: "symbol", paint: { "text-color": "#000" }, layout: { "text-field": ["get", "name:latin"] } },
+      ],
+    };
+    it("원본은 건드리지 않고 새 스타일을 돌려준다", () => {
+      const before = JSON.stringify(base);
+      C.themeStyle(base);
+      expect(JSON.stringify(base)).toBe(before);
+    });
+    it("번잡한 층은 빼고, 해안선 빛 · 그림자 · 3D · 하늘을 더한다", () => {
+      const s = C.themeStyle(base);
+      const ids = s.layers.map((l) => l.id);
+      expect(ids).not.toContain("building");
+      expect(ids).not.toContain("railway");
+      expect(ids).toEqual(expect.arrayContaining(["coast", "hills"]));
+      expect(ids.indexOf("hills")).toBeLessThan(ids.indexOf("waterway"));
+      expect(s.terrain?.source).toBe("dem");
+      expect(s.sky).toBeTruthy();
+      expect(Object.keys(s.sources)).toEqual(expect.arrayContaining(["openmaptiles", "dem", "shade"]));
+    });
+    it("바탕 · 물을 탐라 어두운 색으로 칠한다", () => {
+      const s = C.themeStyle(base);
+      expect(s.layers.find((l) => l.id === "background")?.paint?.["background-color"]).not.toBe("#fff");
+      expect(s.layers.find((l) => l.id === "water")?.paint?.["fill-color"]).not.toBe("#ccc");
+    });
+    it("지명은 한글 이름을 먼저 쓴다", () => {
+      const label = C.themeStyle(base).layers.find((l) => l.id === "label_city");
+      expect(JSON.stringify(label?.layout?.["text-field"])).toContain("name:ko");
+    });
   });
 });

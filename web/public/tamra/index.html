@@ -336,7 +336,7 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .map-head .grow { flex: 1; }
 .map-count { color: var(--light); font-weight: 700; font-size: 13.5px; }
 .map-modal .filters { margin: 0; }
-.map-stage { position: relative; flex: 1; min-height: 300px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-2); }
+.map-stage { position: relative; flex: 1; min-height: 300px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #0d1219; box-shadow: inset 0 0 40px rgb(0 0 0 / .45); }
 #mapCanvas { position: absolute; inset: 0; }
 #mapState { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; }
 #mapState .state { pointer-events: auto; background: rgb(13 18 25 / .9); }
@@ -355,18 +355,26 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .map-info .login-hint { font-size: 12px; color: var(--muted); }
 .btn-on { background: rgb(111 211 184 / .16); border-color: var(--light); color: var(--light); }
 .map-safety { margin: 0; font-size: 11.5px; color: var(--muted); }
-.map-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 2px solid #0d1219; box-shadow: 0 0 0 2px rgb(255 255 255 / .35), 0 2px 8px rgb(0 0 0 / .6); cursor: pointer; display: flex; align-items: center; justify-content: center; font: 800 12px/1 var(--sans); color: #0d1219; padding: 0; transition: transform .15s; }
-.map-dot:hover, .map-dot.sel { transform: scale(1.35); }
-.map-dot.sel { box-shadow: 0 0 0 3px var(--gold), 0 0 16px var(--c); }
-.map-dot.approx { border-style: dashed; border-color: #fff; opacity: .85; }
-.map-dot.on { box-shadow: 0 0 0 3px var(--light), 0 0 12px rgb(111 211 184 / .7); }
-.maplibregl-ctrl-group { background: var(--surface) !important; }
+.map-pin-btn { background: none; border: 0; padding: 0; cursor: pointer; width: 38px; height: 46px; display: block; }
+.map-pin { position: relative; display: block; width: 38px; height: 46px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .5)); transform-origin: 50% 100%; transition: transform .2s cubic-bezier(.3, 1.7, .5, 1); }
+.map-pin .head { position: absolute; left: 2px; top: 0; width: 34px; height: 34px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: radial-gradient(circle at 30% 28%, color-mix(in srgb, var(--c) 55%, #fff) 0, var(--c) 62%); border: 2.5px solid #fff8e8; }
+.map-pin .emo { position: absolute; left: 0; top: 2px; width: 38px; text-align: center; font-size: 17px; line-height: 30px; z-index: 1; }
+.map-pin .shadow { position: absolute; left: 11px; bottom: -2px; width: 16px; height: 5px; border-radius: 50%; background: rgb(0 0 0 / .45); filter: blur(2px); }
+.map-pin-btn:hover .map-pin { transform: translateY(-4px) scale(1.12); }
+.map-pin-btn:focus-visible { outline: 2px solid var(--gold); border-radius: 12px; }
+.map-pin-btn.sel .map-pin { transform: scale(1.25); animation: pinBounce .5s cubic-bezier(.3, 1.7, .5, 1); }
+.map-pin-btn.sel .head { box-shadow: 0 0 0 3px rgb(230 183 98 / .55), 0 0 18px var(--c); }
+.map-pin-btn.approx .head { border-style: dashed; opacity: .88; }
+.map-pin .check { position: absolute; right: -3px; top: -5px; z-index: 2; width: 18px; height: 18px; border-radius: 50%; background: var(--light); color: #0d1219; font: 800 11px/18px var(--sans); text-align: center; border: 2px solid #fff8e8; box-shadow: 0 0 10px rgb(111 211 184 / .8); }
+@keyframes pinBounce { 0% { transform: translateY(-14px) scale(1.1); } 100% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .map-pin, .map-pin-btn.sel .map-pin { transition: none; animation: none; } }
+.maplibregl-ctrl-group { background: var(--surface) !important; border-radius: 14px !important; border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .4) !important; overflow: hidden; }
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
 .maplibregl-ctrl-attrib { background: rgb(13 18 25 / .75) !important; color: var(--muted) !important; }
 .maplibregl-ctrl-attrib a { color: var(--muted) !important; }
 @media (max-width: 720px) {
   #mapDialog { width: 100vw; max-width: 100vw; }
-  .map-info { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 52%; }
+  .map-info { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 44%; }
   .map-hint { display: none; }
 }
 
@@ -1978,7 +1986,7 @@ $("#archive").addEventListener("click", (e) => {
 Object.assign(UI.ko, {
   mapLink: "🗺️ 3D 지도로 보기", mapTitle: "탐라 3D 지도", mapAll: "전체",
   mapKinds: { brewery: "술 빚는 곳", museum: "술 박물관", food: "식당", myth: "신화", history: "역사", citrus: "감귤밭" },
-  mapCount: (n, total) => `다녀온 곳 ${n} / ${total}`, mapHint: "점을 누르면 정보가 나와요 · ✓ 초록 = 다녀온 곳 · 점선 = 대략 위치",
+  mapCount: (n, total) => `다녀온 곳 ${n} / ${total}`, mapHint: "핀을 누르면 정보가 나와요 · ✓ = 다녀온 곳 · 점선 = 대략 위치",
   mapMark: "✓ 다녀왔어요", mapUnmark: "다녀온 곳 (취소)", mapNeedLogin: "구글 로그인하면 다녀온 곳을 계정에 저장해요.", mapLogin: "구글로 로그인", mapNoLogin: "로그인 설정이 없어 표시를 저장할 수 없어요.",
   mapAddr: "주소", mapApprox: "대략 위치", mapHours: "시간", mapTel: "전화", mapVisit: "방문", mapBest: "대표", mapOpenMap: "지도 앱", mapSrc: "출처", mapEmpty: "이 종류의 장소가 아직 없어요.",
   mapLibFail: "지도 도구를 불러오지 못했어요.", mapSaveFail: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
@@ -1986,7 +1994,7 @@ Object.assign(UI.ko, {
 Object.assign(UI["zh-TW"], {
   mapLink: "🗺️ 3D 地圖檢視", mapTitle: "耽羅 3D 地圖", mapAll: "全部",
   mapKinds: { brewery: "釀酒處", museum: "酒類博物館", food: "餐廳", myth: "神話", history: "歷史", citrus: "橘子園" },
-  mapCount: (n, total) => `去過 ${n} / ${total}`, mapHint: "點選圓點看資訊・綠色 ✓ = 去過・虛線 = 大略位置",
+  mapCount: (n, total) => `去過 ${n} / ${total}`, mapHint: "點選圖釘看資訊・✓ = 去過・虛線 = 大略位置",
   mapMark: "✓ 我去過了", mapUnmark: "去過（取消）", mapNeedLogin: "使用 Google 登入後，可將去過的地方存到帳號。", mapLogin: "使用 Google 登入", mapNoLogin: "尚未設定登入，無法儲存標記。",
   mapAddr: "地址", mapApprox: "大略位置", mapHours: "時間", mapTel: "電話", mapVisit: "參訪", mapBest: "代表", mapOpenMap: "地圖 App", mapSrc: "出處", mapEmpty: "此類別目前沒有地點。",
   mapLibFail: "無法載入地圖工具。", mapSaveFail: "儲存失敗，請稍後再試。",
@@ -1994,7 +2002,7 @@ Object.assign(UI["zh-TW"], {
 Object.assign(UI.en, {
   mapLink: "🗺️ View on 3D map", mapTitle: "TAMRA 3D Map", mapAll: "All",
   mapKinds: { brewery: "Breweries", museum: "Liquor museums", food: "Restaurants", myth: "Myth", history: "History", citrus: "Tangerine farms" },
-  mapCount: (n, total) => `Visited ${n} / ${total}`, mapHint: "Tap a dot for details · green ✓ = visited · dashed = approximate spot",
+  mapCount: (n, total) => `Visited ${n} / ${total}`, mapHint: "Tap a pin for details · ✓ = visited · dashed = approximate spot",
   mapMark: "✓ I’ve been here", mapUnmark: "Visited (undo)", mapNeedLogin: "Sign in with Google to save visited places to your account.", mapLogin: "Sign in with Google", mapNoLogin: "Sign-in isn’t set up, so marks can’t be saved.",
   mapAddr: "Address", mapApprox: "approximate", mapHours: "Hours", mapTel: "Tel", mapVisit: "Visit", mapBest: "Signature", mapOpenMap: "Map app", mapSrc: "Source", mapEmpty: "No places of this kind yet.",
   mapLibFail: "Couldn’t load the map library.", mapSaveFail: "Couldn’t save. Please try again shortly.",
@@ -2103,6 +2111,14 @@ async function loadMapLib() {
   if (!document.getElementById("maplibreCss")) document.head.append(Object.assign(document.createElement("link"), { id: "maplibreCss", rel: "stylesheet", href: MAPLIBRE_CSS }));
   await loadScript(MAPLIBRE_JS);
 }
+const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/positron"; // 키 없는 무료 벡터 지도. 탐라 색으로 다시 칠해 씁니다.
+async function mapStyleFor() {
+  try {
+    const res = await fetch(MAP_STYLE_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return M.themeStyle(await res.json());
+  } catch (e) { return M.mapStyle(); } // 못 받으면 예전 래스터 지도(OSM)로
+}
 async function loadMapPlaces() {
   tmap.status = "loading"; renderMapState();
   try {
@@ -2162,26 +2178,32 @@ function renderMap() {
   $("#mapSafety").textContent = tmap.safety;
   $("#mapCount").textContent = ai.session ? t("mapCount")(M.visitedCount(tmap.places, tmap.visited), tmap.places.length) : "";
   $("#mapChips").innerHTML = ["", ...M.kindsPresent(tmap.places)].map((k) =>
-    `<button type="button" class="filter" data-mapkind="${k}" aria-pressed="${tmap.kind === k}" ${k ? `style="--wc:${M.COLORS[k]}"` : ""}>${k ? `<span style="color:${M.COLORS[k]}">●</span> ${esc(t("mapKinds")[k])}` : esc(t("mapAll"))}</button>`).join("");
+    `<button type="button" class="filter" data-mapkind="${k}" aria-pressed="${tmap.kind === k}" ${k ? `style="--wc:${M.COLORS[k]}"` : ""}>${k ? `${M.EMOJI[k]} ${esc(t("mapKinds")[k])}` : esc(t("mapAll"))}</button>`).join("");
   renderMapState(); renderMapMarkers(); renderMapInfo();
 }
 function renderMapMarkers() {
   tmap.markers.forEach((m) => m.remove()); tmap.markers = [];
   if (!tmap.map) return;
   for (const p of M.filterByKind(tmap.places, tmap.kind)) {
+    // 바깥 단추는 MapLibre 가 위치를 옮기는 데 쓰고(transform), 움직임 · 모양은 안쪽 .map-pin 이 맡습니다.
     const el = document.createElement("button");
     el.type = "button"; el.title = p.name; el.dataset.place = p.id;
-    el.className = `map-dot${tmap.visited.has(p.id) ? " on" : ""}${p.location.precision === "approx" ? " approx" : ""}${p.id === tmap.selected ? " sel" : ""}`;
+    el.className = `map-pin-btn${p.location.precision === "approx" ? " approx" : ""}${p.id === tmap.selected ? " sel" : ""}`;
+    el.setAttribute("aria-label", p.name);
     el.style.setProperty("--c", M.COLORS[p.kind]);
-    el.textContent = tmap.visited.has(p.id) ? "✓" : "";
+    el.innerHTML = `<span class="map-pin"><span class="head"></span><span class="emo" aria-hidden="true">${M.EMOJI[p.kind]}</span><span class="shadow"></span>${tmap.visited.has(p.id) ? '<span class="check">✓</span>' : ""}</span>`;
     el.addEventListener("click", (e) => { e.stopPropagation(); selectPlace(p.id); });
-    tmap.markers.push(new window.maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.location.lng, p.location.lat]).addTo(tmap.map));
+    tmap.markers.push(new window.maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([p.location.lng, p.location.lat]).addTo(tmap.map));
   }
 }
 function selectPlace(id) {
   tmap.selected = id; renderMapMarkers(); renderMapInfo();
   const p = tmap.places.find((x) => x.id === id);
-  if (p && tmap.map) tmap.map.easeTo({ center: [p.location.lng, p.location.lat], zoom: Math.max(tmap.map.getZoom(), 11.5), duration: 700 });
+  if (p && tmap.map) {
+    // 정보 카드가 가리지 않는 쪽 가운데로: 좁은 화면은 카드가 아래, 넓은 화면은 오른쪽에 뜹니다.
+    const narrow = window.matchMedia("(max-width: 720px)").matches;
+    tmap.map.easeTo({ center: [p.location.lng, p.location.lat], zoom: Math.max(tmap.map.getZoom(), 11.5), duration: 700, padding: narrow ? { bottom: 230, top: 0, left: 0, right: 0 } : { right: 350, top: 0, bottom: 0, left: 0 } });
+  }
 }
 function renderMapInfo() {
   const el = $("#mapInfo"); if (!el) return;
@@ -2213,7 +2235,7 @@ async function openMap() {
     await loadMapLib();
     if (!tmap.map) {
       tmap.map = new window.maplibregl.Map({
-        container: "mapCanvas", style: M.mapStyle(), center: [126.55, 33.38], zoom: 9.2, pitch: 60, bearing: -15, maxPitch: 80,
+        container: "mapCanvas", style: await mapStyleFor(), center: [126.55, 33.38], zoom: 9.2, pitch: 60, bearing: -15, maxPitch: 80,
         attributionControl: { compact: true }, cooperativeGestures: true,
       });
       tmap.map.addControl(new window.maplibregl.NavigationControl({ visualizePitch: true }), "top-left");

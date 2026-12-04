@@ -1052,6 +1052,7 @@ PR #9 · #10 · #11 을 main 에 합친 뒤 배포된 주소에서 사람이 직
 |---|---|
 | 서버 | `GET/PUT/DELETE /me/tamra/visits` (계정별 다녀온 곳, 없는 장소 id 는 404) · `repo.py` 의 `list_visits` · `add_visit` · `remove_visit` · 표 `supabase/migrations/008_tamra_visits.sql` · `docs/api.md` 먼저 갱신 |
 | 웹 | `public/tamra/index.html` 안의 `#mapDialog` 팝업 · 계산 `public/tamra/map.js`(종류 · 거르기 · 범위 · 지도 모양) · 지도 도구 MapLibre 는 팝업을 처음 열 때만 CDN 에서 받음. 탐라 색(밤바다 남색 · 술빛 금색)의 어두운 3D 지도(땅 높이 + 그림자), 종류별 색 점 · 다녀온 곳 초록 ✓ · 대략 위치 점선, 점 클릭 → 확대 + 정보 카드, 한 · 번체 · 영 문구 |
+| 꾸미기 | 무료 벡터 지도(OpenFreeMap)를 탐라 색으로 다시 칠함(`map.js` 의 `themeStyle`: 밤바다 남색 · 해안선 빛 · 한글 지명 · 3D 높이 · 밤하늘, 못 받으면 OSM 으로 대체) · 점 → 이모지 물방울 핀(다녀온 곳 ✓ 배지 · 선택 시 통통 · 좁은 화면은 카드 아래 · 핀이 카드에 안 가리게 중심 이동) · ✅ web 테스트 6건 더함 · ⏳ 넓은 화면 배치 · ✓ 배지 실화면 미확인 |
 | 로그인 | 탐라 화면이 이미 쓰는 구글 로그인(`ai.session`) 재사용. 로그인하면 "다녀왔어요"가 계정에 저장됨 |
 | 자동 테스트 | ✅ pytest 388건(새 4: 로그인 필요 · 표시 → 목록 → 해제 · 없는 장소 404 · 사용자별 분리) · ✅ web 214건(새 7: `tamraMapCalc.test.ts`) · lint · tsc · build 통과 |
 | 로컬 확인 | ✅ 서버 + 웹을 띄워 `/tamra` 에서 단추 → 팝업(주소 그대로 `/tamra`) · 점 20개 · 종류 단추 · 점 클릭 → 정보 카드 |
