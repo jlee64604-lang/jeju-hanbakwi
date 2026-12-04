@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/ai_quota_controller.dart';
 import '../../controllers/tamra_controller.dart';
+import '../../controllers/tamra_menu_scan_controller.dart';
+import '../../tamra/photo_picker.dart';
 import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'menu_scan_panel.dart';
 import 'tamra_dialogs.dart';
 import 'tamra_widgets.dart';
 
 /// 메뉴 디코더: 기계 번역 오역(몸국 → Body Soup)을 바로잡고, 유래 · 페어링과 주문 카드를 보여 줍니다.
 class DecoderTab extends StatelessWidget {
-  const DecoderTab({super.key, required this.c});
+  const DecoderTab({super.key, required this.c, required this.scan, required this.quota, required this.pick});
   final TamraController c;
+  final TamraMenuScanController scan;
+  final AiQuotaController quota;
+  final PhotoPicker pick;
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +25,7 @@ class DecoderTab extends StatelessWidget {
     return TamraPage(
       children: [
         TamraHeader(eyebrow: 'Anti-Mistranslation & Mariage Guide', title: s.decTitle, lead: s.decLead),
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: MenuScanPanel(c: c, scan: scan, quota: quota, pick: pick)),
         for (final d in tamraDishes)
           Padding(padding: const EdgeInsets.only(bottom: 16), child: _DishCard(dish: d, c: c, s: s)),
       ],

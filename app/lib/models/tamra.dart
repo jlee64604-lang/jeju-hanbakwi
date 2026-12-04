@@ -396,3 +396,58 @@ class AiQuota {
         remaining: (json['remaining'] as num?)?.toInt() ?? 0,
       );
 }
+
+// ---- 메뉴판 사진 읽기 (POST /tamra/menu-decode) ----
+
+/// 메뉴 사전의 메뉴 하나. docs/api.md 의 MenuEntry.
+class TamraMenuEntry {
+  const TamraMenuEntry({required this.id, required this.name, required this.summary, this.tamraId});
+  final String id;
+  final TamraName name;
+  final TamraName summary;
+  final String? tamraId; // 같은 음식의 아카이브 항목 id
+
+  factory TamraMenuEntry.fromJson(Map<String, dynamic> j) => TamraMenuEntry(
+        id: j['id'] as String,
+        name: TamraName.fromJson(j['name'] as Map<String, dynamic>),
+        summary: TamraName.fromJson(j['summary'] as Map<String, dynamic>),
+        tamraId: j['tamra_id'] as String?,
+      );
+}
+
+/// 메뉴판의 한 줄과 사전 비교 결과. status: matched(성공) · confirm(확인 필요) · unknown(실패).
+class TamraMenuLine {
+  const TamraMenuLine({
+    required this.original,
+    required this.status,
+    this.price,
+    this.menu,
+    this.candidates = const [],
+  });
+  final String original; // 메뉴판에 적힌 이름 그대로
+  final String? price;
+  final String status;
+  final TamraMenuEntry? menu; // matched 일 때만
+  final List<TamraMenuEntry> candidates; // confirm 일 때 후보(최대 3)
+
+  factory TamraMenuLine.fromJson(Map<String, dynamic> j) => TamraMenuLine(
+        original: j['original'] as String,
+        price: j['price'] as String?,
+        status: j['status'] as String,
+        menu: j['menu'] == null ? null : TamraMenuEntry.fromJson(j['menu'] as Map<String, dynamic>),
+        candidates: [for (final c in (j['candidates'] as List? ?? const [])) TamraMenuEntry.fromJson(c as Map<String, dynamic>)],
+      );
+}
+
+class TamraMenuResult {
+  const TamraMenuResult({required this.mode, required this.kind, required this.items});
+  final String mode; // ai · mock
+  final String kind; // menu(메뉴판) · food(음식 사진)
+  final List<TamraMenuLine> items;
+
+  factory TamraMenuResult.fromJson(Map<String, dynamic> j) => TamraMenuResult(
+        mode: (j['mode'] ?? 'ai') as String,
+        kind: j['kind'] as String,
+        items: [for (final i in (j['items'] as List? ?? const [])) TamraMenuLine.fromJson(i as Map<String, dynamic>)],
+      );
+}

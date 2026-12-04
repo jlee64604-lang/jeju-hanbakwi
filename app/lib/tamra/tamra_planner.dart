@@ -245,3 +245,60 @@ QuotaView quotaView(AiQuota? quota, {required bool loggedIn, required bool hasUs
   final remaining = quota.remaining < 0 ? 0 : quota.remaining;
   return (kind: remaining > 0 ? QuotaKind.free : QuotaKind.out, remaining: remaining, limit: quota.limit);
 }
+
+// ---- 메뉴판 읽기 결과 다루기 — 웹 planner.js 의 scanCounts · chooseCandidate · rejectCandidates · menuErrorKey 와 같은 규칙 ----
+
+/// 결과별 개수. 화면 위쪽 "✅ 3 · 🤔 1 · ❌ 1" 에 씁니다.
+({int matched, int confirm, int unknown}) scanCounts(List<TamraMenuLine> items) => (
+      matched: items.where((x) => x.status == 'matched').length,
+      confirm: items.where((x) => x.status == 'confirm').length,
+      unknown: items.where((x) => x.status == 'unknown').length,
+    );
+
+/// "혹시 ○○인가요?" 에서 후보를 고르면 그 줄을 성공으로. 후보에 없는 id 면 그대로(원래 목록은 바꾸지 않음).
+List<TamraMenuLine> chooseCandidate(List<TamraMenuLine> items, int index, String menuId) {
+  if (index < 0 || index >= items.length) return items;
+  final line = items[index];
+  final menu = line.candidates.where((c) => c.id == menuId).firstOrNull;
+  if (menu == null) return items;
+  return [
+    for (var i = 0; i < items.length; i++)
+      i == index ? TamraMenuLine(original: line.original, price: line.price, status: 'matched', menu: menu) : items[i],
+  ];
+}
+
+/// "아니에요"를 누르면 그 줄을 실패(사전에 없는 메뉴)로.
+List<TamraMenuLine> rejectCandidates(List<TamraMenuLine> items, int index) {
+  if (index < 0 || index >= items.length) return items;
+  final line = items[index];
+  return [
+    for (var i = 0; i < items.length; i++)
+      i == index ? TamraMenuLine(original: line.original, price: line.price, status: 'unknown') : items[i],
+  ];
+}
+
+/// AI 규칙(로그인 · 횟수 · 봇)이 아닌 메뉴판 읽기 오류의 갈래. 화면이 갈래마다 다른 안내를 보여 줍니다.
+/// retake: 못 읽음 · 사진이 아님(422) · tooLarge(413) · notReady: 서버에 AI 키 없음(503) · aiDown(502) · offline: 서버에 닿지 못함.
+enum ScanError { retake, tooLarge, notReady, aiDown, offline, badPhoto }
+
+ScanError scanErrorOf(int? status) => switch (status) {
+      422 => ScanError.retake,
+      413 => ScanError.tooLarge,
+      503 => ScanError.notReady,
+      502 => ScanError.aiDown,
+      _ => ScanError.offline,
+    };
+
+/// 사진 앞부분 바이트로 서버가 받는 종류(jpeg · png · webp)를 알아냅니다. 그 밖이면 null(사진이 아님 · 지원 안 함).
+/// 갤러리에서 고른 사진은 PNG · WEBP 일 수 있어서 이름이 아니라 내용으로 가립니다.
+String? mediaTypeOf(List<int> bytes) {
+  bool starts(List<int> sig, [int at = 0]) =>
+      bytes.length >= at + sig.length && [for (var i = 0; i < sig.length; i++) bytes[at + i] == sig[i]].every((x) => x);
+  if (starts([0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (starts([0x89, 0x50, 0x4E, 0x47])) return 'image/png';
+  if (starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
+  return null;
+}
+
+/// 서버가 받는 사진 크기 상한(4MB). 넘으면 보내지 않고 "너무 커요"를 보여 줍니다.
+const photoMaxBytes = 4 * 1024 * 1024;

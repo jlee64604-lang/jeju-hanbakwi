@@ -269,4 +269,51 @@ void main() {
       expect(breweriesFor(list, '', ''), hasLength(2));
     });
   });
+
+  group('메뉴판 읽기 결과', () {
+    List<TamraMenuLine> lines() => TamraMenuResult.fromJson(tamraMenuScanJson()).items;
+
+    test('결과별 개수', () {
+      expect(scanCounts(lines()), (matched: 1, confirm: 1, unknown: 1));
+      expect(scanCounts(const []), (matched: 0, confirm: 0, unknown: 0));
+    });
+
+    test('후보를 고르면 그 줄만 성공으로, 없는 후보 · 범위 밖은 그대로', () {
+      final before = lines();
+      final after = chooseCandidate(before, 1, 'jeonbok-gui');
+      expect(after[1].status, 'matched');
+      expect(after[1].menu!.id, 'jeonbok-gui');
+      expect(after[1].candidates, isEmpty);
+      expect(after[0].status, 'matched');
+      expect(before[1].status, 'confirm'); // 원래 목록은 그대로
+      expect(chooseCandidate(before, 1, 'nope'), same(before));
+      expect(chooseCandidate(before, 9, 'jeonbok-gui'), same(before));
+    });
+
+    test('"아니에요"는 그 줄을 실패로', () {
+      final after = rejectCandidates(lines(), 1);
+      expect(after[1].status, 'unknown');
+      expect(after[1].menu, isNull);
+      expect(after[1].original, '전복밥');
+      expect(scanCounts(after), (matched: 1, confirm: 0, unknown: 2));
+    });
+
+    test('사진 종류는 앞부분 내용으로: jpeg · png · webp, 그 밖은 null', () {
+      expect(mediaTypeOf([0xFF, 0xD8, 0xFF, 0xE0]), 'image/jpeg');
+      expect(mediaTypeOf([0x89, 0x50, 0x4E, 0x47, 0x0D]), 'image/png');
+      expect(mediaTypeOf([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]), 'image/webp');
+      expect(mediaTypeOf([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x41, 0x56, 0x49, 0x20]), isNull); // RIFF 지만 WEBP 아님
+      expect(mediaTypeOf([1, 2]), isNull);
+      expect(mediaTypeOf(const []), isNull);
+    });
+
+    test('오류 갈래: 422 다시 찍기 · 413 너무 큼 · 503 서버 키 없음 · 502 AI 실패 · 그 밖은 연결 안 됨', () {
+      expect(scanErrorOf(422), ScanError.retake);
+      expect(scanErrorOf(413), ScanError.tooLarge);
+      expect(scanErrorOf(503), ScanError.notReady);
+      expect(scanErrorOf(502), ScanError.aiDown);
+      expect(scanErrorOf(null), ScanError.offline);
+      expect(scanErrorOf(500), ScanError.offline);
+    });
+  });
 }

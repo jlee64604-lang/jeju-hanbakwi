@@ -1,4 +1,7 @@
 // TAMRA 화면을 가짜 서버로 띄워 눌러 봅니다(AI 신탁 플래너 · 언어 · 아카이브 담기 · 리스트 · 주문 카드 · 오류 상태).
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
@@ -8,12 +11,13 @@ import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/favorites_store.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/screens/tamra/tamra_screen.dart';
+import 'package:jeju_hanbakwi/tamra/photo_picker.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_storage.dart';
 
 import 'support.dart';
 
-Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900), AuthService? auth}) async {
+Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size size = const Size(400, 900), AuthService? auth, PhotoPicker? picker}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -25,7 +29,7 @@ Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size s
     favorites: FavoritesStore(api: api, auth: login),
     shell: ShellController(),
     aiKey: AiKeyStore(MemoryKeyVault()),
-    child: MaterialApp(home: TamraScreen(storage: storage)),
+    child: MaterialApp(home: TamraScreen(storage: storage, photoPicker: picker ?? (_) async => null)),
   ));
   await tester.pumpAndSettle();
   return storage;
@@ -419,6 +423,56 @@ void main() {
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
     expect(find.text('📍 양조장 · 전통주'), findsOneWidget);
+  });
+
+  testWidgets('메뉴 디코더: 사진을 고르면 성공 · 확인 필요 · 실패가 나오고, 후보를 고르면 성공으로 바뀐다', (tester) async {
+    final api = FakeApi();
+    // 맨 앞 3바이트가 JPEG 머리말이면 사진으로 인정됨
+    await pumpTamra(tester, api, picker: (_) async => Uint8List.fromList([0xFF, 0xD8, 0xFF, 0x00]));
+    await openTab(tester, '메뉴 디코더');
+    await tester.tap(find.text('📷 메뉴판 찍기'));
+    await tester.pumpAndSettle();
+    expect(api.menuScanCalls, hasLength(1));
+    expect(api.menuScanTypes.single, 'image/jpeg');
+    expect(find.text('✅ 성공 1 · 🤔 확인 필요 1 · ❌ 사전에 없음 1'), findsOneWidget);
+    expect(find.text('고기국수'), findsWidgets);
+    expect(find.text('혹시 전복죽인가요?'), findsOneWidget);
+    expect(find.text('❌ 아직 타무라 사전에 없는 메뉴예요'), findsOneWidget);
+    await scrollTo(tester, find.text('혹시 전복죽인가요?'));
+    await tester.tap(find.text('혹시 전복죽인가요?'));
+    await tester.pumpAndSettle();
+    expect(find.text('✅ 성공 2 · 🤔 확인 필요 0 · ❌ 사전에 없음 1'), findsOneWidget);
+  });
+
+  testWidgets('메뉴 디코더: 읽는 동안 돌아가는 표시와 문구가 보이고, 끝나면 사라진다', (tester) async {
+    final gate = Completer<void>();
+    final api = FakeApi()..menuScanGate = gate;
+    await pumpTamra(tester, api, picker: (_) async => Uint8List.fromList([0xFF, 0xD8, 0xFF, 0x00]));
+    await openTab(tester, '메뉴 디코더');
+    await tester.tap(find.text('📷 메뉴판 찍기'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('menuScanSpinner')), findsOneWidget);
+    expect(find.text('⏳ 신탁을 해독하는 중…'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('menuScanSpinner')), findsNothing);
+  });
+
+  testWidgets('메뉴 디코더: 로그인이 필요하면 안내가 나오고, 사진을 안 고르면(취소) 서버를 부르지 않는다', (tester) async {
+    final api = FakeApi()..menuScanError = const ApiException('로그인', statusCode: 401);
+    await pumpTamra(tester, api, picker: (_) async => Uint8List.fromList([0xFF, 0xD8, 0xFF, 0x00]));
+    await openTab(tester, '메뉴 디코더');
+    await tester.tap(find.text('📷 메뉴판 찍기'));
+    await tester.pumpAndSettle();
+    expect(find.text('✅ 성공 1 · 🤔 확인 필요 1 · ❌ 사전에 없음 1'), findsNothing);
+    expect(find.textContaining('로그인'), findsWidgets);
+
+    final api2 = FakeApi();
+    await pumpTamra(tester, api2); // 기본 가짜 고르기 = 취소
+    await openTab(tester, '메뉴 디코더');
+    await tester.tap(find.text('🖼️ 사진 고르기'));
+    await tester.pumpAndSettle();
+    expect(api2.menuScanCalls, isEmpty);
   });
 
   testWidgets('투어: 추천 일정 바로 위에 음주운전 금지 안내, 언어를 바꾸면 그 언어로', (tester) async {
