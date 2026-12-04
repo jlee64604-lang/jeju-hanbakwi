@@ -57,6 +57,8 @@
 
 <img src="portfolio/qr_tamra.png" alt="TAMRA JEJU 웹으로 가는 QR 코드" width="180">
 
+**TAMRA JEJU** — <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra>
+
 > 제출물의 숫자(테스트 건수 등)는 `docs/CHECKLIST.md` 의 마지막 기록이며, 확인하지 못한 내용은 각 문서 안에 ⏳ 로 표시했습니다. 영상의 목소리는 사람이 아니라 합성 음성이고, 앱(에뮬레이터) 화면은 들어 있지 않습니다.
 
 ## 문서
