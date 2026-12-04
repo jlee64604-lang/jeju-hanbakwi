@@ -1056,3 +1056,15 @@ PR #9 · #10 · #11 을 main 에 합친 뒤 배포된 주소에서 사람이 직
 | 자동 테스트 | ✅ pytest 388건(새 4: 로그인 필요 · 표시 → 목록 → 해제 · 없는 장소 404 · 사용자별 분리) · ✅ web 214건(새 7: `tamraMapCalc.test.ts`) · lint · tsc · build 통과 |
 | 로컬 확인 | ✅ 서버 + 웹을 띄워 `/tamra` 에서 단추 → 팝업(주소 그대로 `/tamra`) · 점 20개 · 종류 단추 · 점 클릭 → 정보 카드 |
 | ⏳ | **008 표를 Supabase 에 먼저 실행해야 배포에서 저장됨** · 로그인 후 저장 · 초록 ✓ 는 로그인 못 해 실화면 미확인 · 앱(Flutter) 단추 없음 · 모바일 폭 · 대략 좌표 3곳 · 정보 카드 글은 한국어만(장소 자료가 한국어) |
+
+## 웹 · 앱 — AI 신탁 플래너 · 메뉴 디코더 모래시계 로딩 (2026-12-04)
+
+AI 응답을 기다리는 동안 화면이 멈춘 것처럼 보이지 않도록 두 곳에 같은 모래시계 회전(`⏳`)과 흐르는 금빛 진행 막대를 넣었습니다(브랜치 `feat/tamra-loading-hourglass`).
+
+| 무엇 | 내용 |
+|---|---|
+| 웹 (`web/public/tamra/index.html`) | ✅ 공통 함수 `loadingHtml()` · `@keyframes hourglass-turn` · `loading-flow` · `prefers-reduced-motion` 대응. `renderPlan()`(AI 신탁 플래너 · 내 탐라 리스트)과 `renderMenuScan()`(메뉴 디코더) 모두 적용 |
+| 앱 (`app/lib/screens/tamra/`) | ✅ 공통 위젯 `TamraLoadingBox`(`tamra_widgets.dart`) — `OraclePlanView`(`oraclePlanSpinner`)와 `MenuScanPanel`(`menuScanSpinner`) 함께 사용 · `MediaQuery.disableAnimationsOf` 대응 |
+| 자동 테스트 | ✅ 웹 `npm run lint`, `npx tsc --noEmit`, `vitest` 207건 통과, `npm run build` 성공 / 앱 `flutter test` 252건 통과(신탁 · 메뉴 디코더 로딩 위젯 테스트 포함) · 변경 파일 `flutter analyze` 새 경고 없음 |
+| 로컬 화면 | ✅ 웹 `http://localhost:3005/tamra`: AI 신탁 플래너 로딩 상태에서 `⏳` + 문구 + 금빛 진행 막대 렌더링 및 애니메이션(`hourglass-turn`, `loading-flow`) 확인, 콘솔 오류 없음 |
+| ⏳ 확인 못 한 것 | ① Android 에뮬레이터에서 실제 AI 신탁 응답 대기 중 `TamraLoadingBox` 시각 캡처(위젯 테스트 · 핫 리스타트 완료까지만 확인) ② 배포 웹 반영(이번 푸시 후 Vercel 자동 배포에서 확인 필요) |

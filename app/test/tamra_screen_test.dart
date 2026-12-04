@@ -444,7 +444,29 @@ void main() {
     expect(find.text('✅ 성공 2 · 🤔 확인 필요 0 · ❌ 사전에 없음 1'), findsOneWidget);
   });
 
-  testWidgets('메뉴 디코더: 읽는 동안 돌아가는 표시와 문구가 보이고, 끝나면 사라진다', (tester) async {
+  testWidgets('신탁: 받는 동안 모래시계 · 흐르는 표시와 문구가 보이고, 끝나면 사라진다', (tester) async {
+    final gate = Completer<void>();
+    final api = FakeApi()..oracleGate = gate;
+    await pumpTamra(tester, api);
+    await openTab(tester, 'AI 신탁 플래너');
+    for (final label in ['상큼한 감귤·과실향', '에메랄드빛 동부 바다와 바람', '깊이 있는 양조장 & 로컬 미식 중심 (Core)']) {
+      await scrollTo(tester, find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    final ask = find.textContaining('AI 신탁으로 코스 받기');
+    await scrollTo(tester, ask);
+    await tester.tap(ask);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('oraclePlanSpinner')), findsOneWidget);
+    expect(find.text('⏳'), findsOneWidget);
+    expect(find.text('신탁을 받는 중… 수호신이 아카이브를 살피고 있어요.'), findsOneWidget);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('oraclePlanSpinner')), findsNothing);
+  });
+
+  testWidgets('메뉴 디코더: 읽는 동안 모래시계 · 흐르는 표시와 문구가 보이고, 끝나면 사라진다', (tester) async {
     final gate = Completer<void>();
     final api = FakeApi()..menuScanGate = gate;
     await pumpTamra(tester, api, picker: (_) async => Uint8List.fromList([0xFF, 0xD8, 0xFF, 0x00]));
@@ -452,7 +474,8 @@ void main() {
     await tester.tap(find.text('📷 메뉴판 찍기'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('menuScanSpinner')), findsOneWidget);
-    expect(find.text('⏳ 신탁을 해독하는 중…'), findsOneWidget);
+    expect(find.text('⏳'), findsOneWidget);
+    expect(find.text('신탁을 해독하는 중…'), findsOneWidget);
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('menuScanSpinner')), findsNothing);
