@@ -1,5 +1,5 @@
 // TAMRA 미니게임 연결 파일(public/tamra/games/tamra-link.js) — 게임에서 찍은 스탬프가 패스포트와 같은 모양으로 저장되는지.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
@@ -57,5 +57,23 @@ describe("미니게임 → 주신 패스포트 스탬프", () => {
   it("사이트에서 고른 언어로 안내한다", () => {
     expect(load({ "tamra-lang": JSON.stringify("en") }).text("back")).toBe("← Back to TAMRA");
     expect(load({ "tamra-lang": JSON.stringify("zh-TW") }).text("stamped")).toContain("護照");
+  });
+});
+
+describe("투어 코스 → 그 수호신 미니게임 단추", () => {
+  const tamra = path.resolve(import.meta.dirname, "../../public/tamra");
+  const html = readFileSync(path.join(tamra, "index.html"), "utf8");
+  const ids = [...html.matchAll(/^\s*id: "(\w+)", emoji:/gm)].map((m) => m[1]);
+
+  it("코스마다 같은 이름의 게임 파일이 있다", () => {
+    expect(ids).toEqual(["seolmundae", "yeongdeung", "jacheongbi"]);
+    for (const id of ids) expect(existsSync(path.join(tamra, "games", `${id}.html`))).toBe(true);
+  });
+
+  it("코스 상세가 games/<코스>.html 로 잇고, 단추 문구가 세 언어 모두 있다", () => {
+    const detail = html.slice(html.indexOf("function renderDetail("), html.indexOf("function renderDishes("));
+    expect(detail).toContain('href="games/${c.id}.html"');
+    expect(html.match(/gameBtn: "[^"]*\{deity\}[^"]*"/g)).toHaveLength(3);
+    expect(html.match(/gameNote: "[^"]+"/g)).toHaveLength(3);
   });
 });

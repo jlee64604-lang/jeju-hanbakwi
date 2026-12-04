@@ -96,6 +96,10 @@ nav.links a[aria-current="true"]::after { content: ""; position: absolute; left:
 .btn-ghost { border-color: var(--line); background: var(--surface); }
 .btn-ghost:hover { border-color: var(--gold); }
 .btn-wide { width: 100%; }
+/* 투어 코스 → 그 수호신 미니게임. 길찾기 단추 아래 붙여 두고, 안내 한 줄은 단추 안 둘째 줄로 */
+.game-link { margin-top: 10px; flex-wrap: wrap; }
+.game-link > span { text-align: center; }
+.game-link small { flex-basis: 100%; text-align: center; font-weight: 400; font-size: 12.5px; color: var(--muted); }
 
 /* 첫 화면 */
 .hero { position: relative; overflow: hidden; padding: 72px 0 56px;
@@ -618,6 +622,7 @@ const UI = {
     lmBtn: "구글 지도 핀 & 라스트 마일 길찾기 카드", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · 신화 & 미식", lightKind: "LIGHT · 핫플 리프레시",
     itin1: "양조장 투어 & 테이스팅", itin2: "향토 페어링 식사", itin3: "리프레시",
+    gameBtn: "{deity} 미니게임 하러 가기", gameNote: "게임을 깨면 이 코스 패스포트에 스탬프가 찍혀요",
     noDrive: "음주운전은 절대 안 됩니다. 시음이 있는 날은 차를 두고 버스 · 택시로 이동하세요. 한 잔이라도 마셨다면 운전대를 잡지 마세요.",
     lmTitle: "라스트 마일 길찾기 카드", walk: "버스 하차 후 걷는 길", photoSoon: "사진 준비 중",
     taxiTitle: "택시 기사님께 보여 주세요", taxiBtn: "기사님용 카드 크게 보기", mapBtn: "구글 지도에서 보기",
@@ -671,6 +676,7 @@ const UI = {
     lmBtn: "Google 地圖定位與最後一哩指引卡", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · 神話與美食", lightKind: "LIGHT · 熱門充電",
     itin1: "釀酒廠導覽與品飲", itin2: "鄉土餐酒搭配", itin3: "充電站",
+    gameBtn: "前往{deity}小遊戲", gameNote: "通關後會在這條路線的護照蓋上印章",
     noDrive: "酒後絕對不可開車。有品飲行程的日子，請把車留下，改搭公車或計程車。即使只喝一杯，也請不要開車。",
     lmTitle: "最後一哩指引卡", walk: "公車下車後的步行路線", photoSoon: "照片準備中",
     taxiTitle: "請出示給計程車司機", taxiBtn: "放大司機用韓文卡", mapBtn: "在 Google 地圖查看",
@@ -724,6 +730,7 @@ const UI = {
     lmBtn: "Google Maps pin & last-mile guide card", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · Myth & Food", lightKind: "LIGHT · Hot-spot refresh",
     itin1: "Brewery tour & tasting", itin2: "Local pairing meal", itin3: "Refresh",
+    gameBtn: "Play the {deity} mini-game", gameNote: "Clear the game to stamp this course in your passport",
     noDrive: "Never drink and drive. On tasting days, leave the car behind and take a bus or taxi. Even after one glass, don’t get behind the wheel.",
     lmTitle: "Last-mile guide card", walk: "Walking from the bus stop", photoSoon: "Photo coming",
     taxiTitle: "Show this to your taxi driver", taxiBtn: "Open the driver card", mapBtn: "Open in Google Maps",
@@ -1322,6 +1329,7 @@ function renderDetail() {
       </div>
     </div>
     <button type="button" class="btn btn-grad btn-wide" id="lmBtn">📍 ${esc(t("lmBtn"))}</button>
+    <a class="btn btn-ghost btn-wide game-link" href="games/${c.id}.html"><span><span aria-hidden="true">🎮</span> ${esc(t("gameBtn").replace("{deity}", x.deity))}</span><small>${esc(t("gameNote"))}</small></a>
     <p class="no-drive" role="note"><span aria-hidden="true">🚫</span> ${esc(t("noDrive"))}</p>
     <p class="itin-title">${esc(t("itinTitle"))}</p>
     <div class="itin">
