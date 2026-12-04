@@ -8,6 +8,7 @@ import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
 import 'brewery_card.dart';
+import 'tamra_map_screen.dart';
 import 'tamra_widgets.dart';
 
 /// 탐라 아카이브: 서버(GET /tamra/items)의 신화 · 술 · 음식 · 장소를 분류 · 코스 · 날씨로 골라 봅니다.
@@ -51,6 +52,15 @@ class _ArchiveTabState extends State<ArchiveTab> {
     return TamraPage(
       children: [
         TamraHeader(eyebrow: 'TAMRA Archive · Live from API', title: s.archiveTitle, lead: s.archiveLead),
+        // 웹 아카이브의 "🗺️ 3D 지도로 보기"와 같은 자리: 누르면 3D 지도 화면
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TamraFilter(
+            label: s.mapText['link']!,
+            selected: false,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TamraMapScreen(lang: c.lang))),
+          ),
+        ),
         _FilterRow(children: [
           TamraFilter(label: s.catAll, selected: a.category.isEmpty, onTap: () => a.setCategory('')),
           TamraFilter(label: s.catMaker, selected: a.category == 'maker', onTap: () => a.setCategory('maker')),
