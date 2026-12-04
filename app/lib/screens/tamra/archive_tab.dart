@@ -117,7 +117,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
               style: const TextStyle(color: TamraColors.muted, fontSize: 12.5),
             ),
           ),
-          for (final b in shown) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s)),
+          for (final b in shown) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s, checked: a.breweryChecked)),
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: Text(s.sampleHead, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),

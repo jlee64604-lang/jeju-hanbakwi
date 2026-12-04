@@ -4,13 +4,15 @@ import '../../models/tamra.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import 'brewery_sheet.dart';
 
 const _kindEmoji = {'traditional': '🍶', 'soju': '🥃', 'beer': '🍺', 'fruit': '🍊', 'wine': '🍷'};
 
 /// 술 빚는 곳 한 곳의 카드. 왼쪽 위 딱지는 "📍 장소 이름 · 술 종류"(예: 📍 와이너리 · 와인)라서
 /// 다른 관광지처럼 장소이면서 어떤 술을 빚는지가 한눈에 보입니다.
 class BreweryCard extends StatelessWidget {
-  const BreweryCard({super.key, required this.b, required this.s});
+  const BreweryCard({super.key, required this.b, required this.s, this.checked = ''});
+  final String checked; // 확인한 날(상세 시트에 보임)
   final TamraBrewery b;
   final TamraStrings s;
 
@@ -21,7 +23,9 @@ class BreweryCard extends StatelessWidget {
     final kind = s.kinds[b.kind] ?? b.kind;
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Column(
+      child: InkWell(
+        onTap: () => showBrewerySheet(context, b: b, s: s, checked: checked),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AspectRatio(
@@ -92,6 +96,7 @@ class BreweryCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

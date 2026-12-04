@@ -378,6 +378,20 @@ void main() {
     expect(find.text('📍 양조장 · 전통주'), findsNothing);
   });
 
+  testWidgets('아카이브: 술 빚는 곳 카드를 누르면 상세 시트(확인 못 한 것은 "확인 못 함", 음주운전 안내, 지도)', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '아카이브');
+    await tester.tap(find.text('제주샘주'));
+    await tester.pumpAndSettle();
+    expect(find.text('📍 지도에서 보기'), findsOneWidget); // 시트 단추(카드 뒤 샘플의 '↗ 링크'와 구분)
+    expect(find.text('확인 못 함'), findsOneWidget); // 구매
+    expect(find.textContaining('064-799-4225', findRichText: true), findsOneWidget);
+    expect(find.textContaining('양조장 자료는 한국어로만'), findsOneWidget);
+    await tester.tap(find.text('닫기', skipOffstage: false));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('064-799-4225', findRichText: true), findsNothing);
+  });
+
   testWidgets('아카이브: 술 빚는 곳을 못 받아도 샘플은 보이고, 다시 시도하면 불러온다', (tester) async {
     final api = FakeApi(tamraBreweries: tamraBrewerySamples())..failBreweries = true;
     await pumpTamra(tester, api);

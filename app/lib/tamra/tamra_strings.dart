@@ -145,6 +145,7 @@ abstract class TamraStrings {
   Map<String, String> get placeTypes; // 장소 이름 갈래: maker · winery · brewery
   Map<String, String> get brewStatus; // open · check · private
   Map<String, String> get brewFacts; // tour · tasting · buy
+  Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
   String get brewHead;
   String get sampleHead;
   String brewChecked(String date);
@@ -610,6 +611,14 @@ class _Ko extends TamraStrings {
 
   @override
   Map<String, String> get brewFacts => {'tour': '투어', 'tasting': '시음', 'buy': '구매'};
+
+  @override
+  Map<String, String> get brewSheet => {
+        'address': '주소', 'tel': '전화', 'hours': '운영 시간', 'spots': '가까운 볼거리', 'food': '가까운 식당',
+        'corkage': '식당에 가져가 마시는 것(콜키지)은 확인하지 못했어요. 식당에 먼저 물어보세요.',
+        'sources': '출처', 'koOnly': '양조장 자료는 한국어로만 제공돼요.', 'map': '지도에서 보기', 'close': '닫기',
+        'unknown': '확인 못 함',
+      };
 
   @override
   String get brewHead => '🍶 술 빚는 곳 — 직접 확인한 실제 장소';
@@ -1160,6 +1169,14 @@ class _ZhTw extends TamraStrings {
 
   @override
   Map<String, String> get brewFacts => {'tour': '導覽', 'tasting': '試飲', 'buy': '購買'};
+
+  @override
+  Map<String, String> get brewSheet => {
+        'address': '地址', 'tel': '電話', 'hours': '營業時間', 'spots': '附近景點', 'food': '附近餐廳',
+        'corkage': '尚未確認能否自帶酒水到餐廳，請先詢問餐廳。',
+        'sources': '出處', 'koOnly': '酒廠資料僅提供韓文。', 'map': '在地圖上查看', 'close': '關閉',
+        'unknown': '尚未確認',
+      };
 
   @override
   String get brewHead => '🍶 釀酒的地方 — 實際確認過的地點';
@@ -1772,6 +1789,14 @@ class _En extends TamraStrings {
 
   @override
   Map<String, String> get brewFacts => {'tour': 'Tour', 'tasting': 'Tasting', 'buy': 'Buy'};
+
+  @override
+  Map<String, String> get brewSheet => {
+        'address': 'Address', 'tel': 'Phone', 'hours': 'Hours', 'spots': 'Nearby sights', 'food': 'Nearby food',
+        'corkage': 'BYOB (corkage) not checked — ask the restaurant first.',
+        'sources': 'Sources', 'koOnly': 'Brewery details are in Korean only.', 'map': 'Open in map', 'close': 'Close',
+        'unknown': 'Not checked',
+      };
 
   @override
   String get brewHead => '🍶 Where it’s made — real places we checked';
