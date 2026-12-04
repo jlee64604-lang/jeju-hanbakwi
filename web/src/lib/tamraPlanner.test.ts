@@ -41,6 +41,8 @@ type Planner = {
   waitSeconds: (body: unknown) => number;
   quotaView: (quota: unknown, who: { loggedIn: boolean; hasUserKey: boolean }) => { kind: string; remaining?: number; limit?: number };
   factState: (fact: { ok: boolean | null } | null | undefined) => "yes" | "no" | "unknown";
+  archiveView: (category: string, sub: string) => { fetchCategory: string | null; showMakers: boolean; makerGroup: string };
+  placeType: (kind: string) => string;
   breweriesFor: (list: { id: string; kind: string; course?: string }[], category: string, course?: string) => { id: string; kind: string }[];
   breweryMapUrl: (b: { name: string; address: string }) => string;
   telHref: (tel: string) => string | null;
@@ -322,6 +324,33 @@ describe("술길 양조장", () => {
     expect(ids("brewery")).toEqual(["b"]);
     expect(ids("")).toHaveLength(5);
     expect(ids("myth")).toEqual([]);
+  });
+
+  it("아카이브 분류 두 단계: 양조장 안에서 전통주 · 와인 · 맥주로 나뉜다", () => {
+    // 전체: 샘플 전부 + 양조장 묶음 전부
+    expect(P.archiveView("", "")).toEqual({ fetchCategory: "", showMakers: true, makerGroup: "" });
+    // 양조장 전체 · 전통주: 술 샘플(spirit)도 함께, 양조장은 전체 / 전통주 · 소주만
+    expect(P.archiveView("maker", "")).toEqual({ fetchCategory: "spirit", showMakers: true, makerGroup: "" });
+    expect(P.archiveView("maker", "spirit")).toEqual({ fetchCategory: "spirit", showMakers: true, makerGroup: "spirit" });
+    // 와인 · 맥주: 샘플은 없어서 받지 않고(null) 양조장만
+    expect(P.archiveView("maker", "winery")).toEqual({ fetchCategory: null, showMakers: true, makerGroup: "winery" });
+    expect(P.archiveView("maker", "brewery")).toEqual({ fetchCategory: null, showMakers: true, makerGroup: "brewery" });
+    // 술과 무관한 분류: 서버 분류 그대로, 양조장 묶음은 숨김
+    for (const c of ["myth", "food", "place"]) expect(P.archiveView(c, "")).toEqual({ fetchCategory: c, showMakers: false, makerGroup: "" });
+  });
+
+  it("두 단계 분류의 하위 값이 양조장 거르기(breweriesFor)와 같은 말을 쓴다", () => {
+    const list = [{ id: "t", kind: "traditional" }, { id: "s", kind: "soju" }, { id: "w", kind: "wine" }, { id: "f", kind: "fruit" }, { id: "b", kind: "beer" }];
+    const shown = (cat: string, sub: string) => P.breweriesFor(list, P.archiveView(cat, sub).makerGroup).map((b) => b.id);
+    expect(shown("maker", "")).toHaveLength(5);
+    expect(shown("maker", "spirit")).toEqual(["t", "s"]);
+    expect(shown("maker", "winery")).toEqual(["w", "f"]);
+    expect(shown("maker", "brewery")).toEqual(["b"]);
+  });
+
+  it("양조장 딱지의 장소 이름: 전통주 · 소주 = 양조장, 와인 · 과실주 = 와이너리, 맥주 = 브루어리", () => {
+    expect(["traditional", "soju", "wine", "fruit", "beer"].map(P.placeType)).toEqual(["maker", "maker", "winery", "winery", "brewery"]);
+    expect(P.placeType("모르는 종류")).toBe("maker"); // 새 종류가 생겨도 딱지가 비지 않게
   });
 
   it("코스로도 거르고, 코스가 비면 모든 코스", () => {

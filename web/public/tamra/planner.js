@@ -254,11 +254,28 @@
   /** 양조장 종류 → 아카이브 분류. 전통주 · 소주는 기존 "전통주"(spirit), 와인 · 과실주는 winery, 맥주는 brewery. */
   const BREW_GROUP = { traditional: "spirit", soju: "spirit", wine: "winery", fruit: "winery", beer: "brewery" };
 
+  /** 양조장 종류 → 장소 이름 갈래. 카드 딱지에 "📍 와이너리 · 와인"처럼 장소임을 보이려는 것.
+      전통주 · 소주 = maker(양조장), 와인 · 과실주 = winery(와이너리), 맥주 = brewery(브루어리). */
+  const PLACE_TYPE = { traditional: "maker", soju: "maker", wine: "winery", fruit: "winery", beer: "brewery" };
+  const placeType = (kind) => PLACE_TYPE[kind] || "maker";
+
   /** 아카이브에서 고른 분류 · 코스에 보여 줄 양조장. 분류가 전체("")면 모두, 신화 · 음식 · 장소처럼 술과 무관하면 없음.
       코스가 비면 모든 코스. 날씨는 받지 않습니다 — 양조장은 어느 날씨에도 방문할 수 있어서. */
   function breweriesFor(list, category, course) {
     return (list || []).filter((b) =>
       (!category || BREW_GROUP[b.kind] === category) && (!course || b.course === course));
+  }
+
+  /** 아카이브 분류(큰 분류 + 양조장 하위 분류) → 무엇을 보여 줄지.
+      큰 분류: ""(전체) · maker(양조장) · myth · food · place. 하위: ""(전체) · spirit(전통주 · 소주) · winery(와인 · 과실주) · brewery(맥주).
+      fetchCategory: 서버 샘플 목록에 보낼 분류 (null 이면 샘플을 받지 않음 — 와인 · 맥주 샘플은 없어서)
+      showMakers: 양조장 카드 묶음을 보일지 / makerGroup: 그 묶음을 거를 하위 분류 */
+  function archiveView(category, sub) {
+    if (category === "maker") {
+      const noSamples = sub === "winery" || sub === "brewery";
+      return { fetchCategory: noSamples ? null : "spirit", showMakers: true, makerGroup: sub || "" };
+    }
+    return { fetchCategory: category || "", showMakers: !category, makerGroup: "" };
   }
 
   /** 구글 지도 검색 주소. 주소가 있으면 주소로, 없으면(비공개) 이름 + 제주로. */
@@ -297,7 +314,7 @@
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, breweryMapUrl, telHref,
+    factState, breweriesFor, archiveView, placeType, breweryMapUrl, telHref,
     CONSENT_KEY, consentOk, consentRecord,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
