@@ -7,6 +7,7 @@
 <meta name="description" content="제주 신화 · 전통주 · 미식 페어링 · 여행 동선을 잇는 학습용 프로토타입">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/tamra/map-pins.css?v=2026-12-04a">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /*
@@ -367,19 +368,6 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .map-info .login-hint { font-size: 12px; color: var(--muted); }
 .btn-on { background: rgb(111 211 184 / .16); border-color: var(--light); color: var(--light); }
 .map-safety { margin: 0; font-size: 11.5px; color: var(--muted); }
-.map-pin-btn { background: none; border: 0; padding: 0; cursor: pointer; width: 38px; height: 46px; display: block; }
-.map-pin { position: relative; display: block; width: 38px; height: 46px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .5)); transform-origin: 50% 100%; transition: transform .2s cubic-bezier(.3, 1.7, .5, 1); }
-.map-pin .head { position: absolute; left: 2px; top: 0; width: 34px; height: 34px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: radial-gradient(circle at 30% 28%, color-mix(in srgb, var(--c) 55%, #fff) 0, var(--c) 62%); border: 2.5px solid #fff8e8; }
-.map-pin .emo { position: absolute; left: 0; top: 2px; width: 38px; text-align: center; font-size: 17px; line-height: 30px; z-index: 1; }
-.map-pin .shadow { position: absolute; left: 11px; bottom: -2px; width: 16px; height: 5px; border-radius: 50%; background: rgb(0 0 0 / .45); filter: blur(2px); }
-.map-pin-btn:hover .map-pin { transform: translateY(-4px) scale(1.12); }
-.map-pin-btn:focus-visible { outline: 2px solid var(--gold); border-radius: 12px; }
-.map-pin-btn.sel .map-pin { transform: scale(1.25); animation: pinBounce .5s cubic-bezier(.3, 1.7, .5, 1); }
-.map-pin-btn.sel .head { box-shadow: 0 0 0 3px rgb(230 183 98 / .55), 0 0 18px var(--c); }
-.map-pin-btn.approx .head { border-style: dashed; opacity: .88; }
-.map-pin .check { position: absolute; right: -3px; top: -5px; z-index: 2; width: 18px; height: 18px; border-radius: 50%; background: var(--light); color: #0d1219; font: 800 11px/18px var(--sans); text-align: center; border: 2px solid #fff8e8; box-shadow: 0 0 10px rgb(111 211 184 / .8); }
-@keyframes pinBounce { 0% { transform: translateY(-14px) scale(1.1); } 100% { transform: scale(1.25); } }
-@media (prefers-reduced-motion: reduce) { .map-pin, .map-pin-btn.sel .map-pin { transition: none; animation: none; } }
 .maplibregl-ctrl-group { background: var(--surface) !important; border-radius: 14px !important; border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .4) !important; overflow: hidden; }
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
 .maplibregl-ctrl-attrib { background: rgb(13 18 25 / .75) !important; color: var(--muted) !important; }
@@ -393,12 +381,17 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 /* 제주어 사전 */
 .dialect-search { width: 100%; max-width: 420px; margin: 0 0 12px; padding: 11px 16px; border-radius: var(--pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; }
 .dialect-search::placeholder { color: var(--muted); }
-.dialect-tr { margin: 0 0 20px; display: grid; gap: 10px; }
-.dialect-tr h3 { margin: 0; }
-.dialect-tr textarea { width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
-.dtr-row { display: flex; align-items: center; gap: 12px; }
-.dtr-out { display: grid; gap: 8px; }
-.dtr-out .row { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
+.dialect-tr { margin: 0 0 24px; padding: 24px 26px; display: grid; gap: 12px; }  /* .card 는 안쪽 여백이 없어서 글이 테두리에 붙었음 */
+.dialect-tr h3 { margin: 0; font-size: 20px; }
+.dialect-tr .hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 70ch; }
+.dialect-tr .ai-bar { margin: 0; }
+#dialect .lead, .dialect-tr .hint, .dtr-out .row { word-break: keep-all; }  /* 한글이 낱말 중간에서 끊기지 않게 */
+.dialect-tr textarea { width: 100%; min-height: 96px; box-sizing: border-box; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
+.dtr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.dtr-row .muted { margin-left: auto; font-size: 13px; }
+.dtr-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }  /* 넓으면 2칸씩 */
+.dtr-out > p, .dtr-out > .dtr-chips { grid-column: 1 / -1; margin: 0; }
+.dtr-out .row { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 16px; line-height: 1.55; overflow-wrap: anywhere; }
 .dtr-out .row small { display: block; color: var(--muted); margin-bottom: 2px; }
 .dtr-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .dialect-grid { grid-template-columns: repeat(3, 1fr); }
