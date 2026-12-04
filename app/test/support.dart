@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
+import 'package:jeju_hanbakwi/auth/consent.dart';
 import 'package:jeju_hanbakwi/models/dialect.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
@@ -428,10 +429,11 @@ Map<String, dynamic> tamraOracleJson({List<String>? ids}) {
 class LoginAuth extends AuthService {
   LoginAuth({bool loggedIn = false})
       : _in = loggedIn,
-        super(configured: true);
+        super(configured: true, consentStore: MemoryConsentStore());
 
   bool _in;
   int signInCalls = 0;
+  int signOutCalls = 0;
 
   @override
   bool get loggedIn => _in;
@@ -451,7 +453,10 @@ class LoginAuth extends AuthService {
   }
 
   @override
-  Future<void> signOut() async => loggedInNow = false;
+  Future<void> signOut() async {
+    signOutCalls++;
+    loggedInNow = false;
+  }
 }
 
 Map<String, dynamic> _menuEntryJson(String id, String ko) => {
@@ -479,3 +484,8 @@ Map<String, dynamic> tamraMenuScanJson() => {
     {'original': '한라산 짜장면', 'price': null, 'status': 'unknown', 'score': 0.2, 'menu': null, 'candidates': []},
   ],
 };
+
+/// 로그인 설정이 없는 앱(수업 초반)의 가짜.
+class FakeAuthOff extends AuthService {
+  FakeAuthOff() : super.disabled();
+}

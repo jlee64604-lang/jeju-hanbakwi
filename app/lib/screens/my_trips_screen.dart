@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../tamra/tamra_content.dart';
 import '../theme.dart';
 import '../widgets/login_prompt.dart';
 import '../widgets/state_views.dart';
+import 'consent_dialog.dart';
 import 'my_trips/favorites_tab.dart';
 import 'my_trips/trips_tab.dart';
 
@@ -56,7 +58,7 @@ class _LoggedOutView extends StatelessWidget {
               FilledButton.icon(
                 onPressed: () async {
                   try {
-                    await auth.signInWithGoogle();
+                    await signInWithConsent(context, TamraLang.ko);
                   } catch (_) {
                     if (context.mounted) showSnack(context, '로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
                   }

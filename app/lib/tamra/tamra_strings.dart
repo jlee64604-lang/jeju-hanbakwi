@@ -150,6 +150,8 @@ abstract class TamraStrings {
   Map<String, String> get brewFacts; // tour · tasting · buy
   String get catMaker;
   Map<String, String> get subCats; // '' · spirit · winery · brewery
+  TamraLang get lang; // 이 글 묶음의 언어(로그인 동의 창 같은 곳이 같은 언어로 열리게)
+  Map<String, String> get consentText; // 로그인 동의 창 글: title · k1 v1 k2 v2 k3 v3 · full · agree · adult · note · no · yes · logout
   Map<String, String> get translateText; // 제주어 번역 상자 글: title · hint · place · btn · loading · std · jeju · en · zh · estimate · matched · mock · bad · notReady · down · offline
   Map<String, String> get dialectText; // 제주어 사전 탭 글: nav · title · lead · search · all · empty · std · src · also · license · travelBtn · travelTitle · travelLead · travelAll · travelWhen
   Map<String, String> get brewSheet; // 상세 시트 글: address · tel · hours · spots · food · corkage · sources · koOnly · map · close
@@ -211,6 +213,9 @@ abstract class TamraStrings {
 
 class _Ko extends TamraStrings {
   const _Ko();
+
+  @override
+  TamraLang get lang => TamraLang.ko;
 
   @override
   String get notice =>
@@ -644,6 +649,24 @@ class _Ko extends TamraStrings {
   Map<String, String> get subCats => {'': '전체', 'spirit': '전통주 · 소주', 'winery': '와인 · 과실주', 'brewery': '맥주'};
 
   @override
+  Map<String, String> get consentText => {
+    'title': '가입 전에 확인해 주세요',
+    'k1': '수집 항목',
+    'v1': '구글 계정의 이메일 · 계정 id (이름 · 프로필 사진 주소는 로그인 서비스에 있을 수 있음)',
+    'k2': '쓰는 곳',
+    'v2': '로그인 · 찜과 일정 저장 · AI 하루 무료 횟수 관리와 남용 막기',
+    'k3': '보관 기간',
+    'v3': '계정 삭제를 요청할 때까지 (삭제하면 찜 · 일정 · 이용 기록도 함께 지워져요)',
+    'full': '개인정보 처리방침 전체 보기',
+    'agree': '(필수) 개인정보 수집 · 이용에 동의합니다.',
+    'adult': '(필수) 만 14세 이상입니다.',
+    'note': '동의하지 않아도 로그인이 필요 없는 기능은 쓸 수 있어요.',
+    'no': '동의하지 않음',
+    'yes': '동의하고 구글로 계속',
+    'logout': '로그아웃',
+  };
+
+  @override
   Map<String, String> get translateText => {
     'title': '제주 말 번역기',
     'hint': '제주 말을 적으면 표준어 · 영어 · 중국어로, 표준어(한국어 · 영어 · 중국어)를 적으면 제주어로 옮겨 줘요. 아래 사전의 낱말이 나오면 함께 알려 드려요.',
@@ -853,6 +876,9 @@ class _Ko extends TamraStrings {
 
 class _ZhTw extends TamraStrings {
   const _ZhTw();
+
+  @override
+  TamraLang get lang => TamraLang.zhTw;
 
   @override
   String get notice => '本頁為學習用作品，並非官方資訊。路線與店家資訊僅為範例，出發前請再次確認。';
@@ -1265,6 +1291,24 @@ class _ZhTw extends TamraStrings {
   Map<String, String> get subCats => {'': '全部', 'spirit': '傳統酒・燒酒', 'winery': '葡萄酒・水果酒', 'brewery': '啤酒'};
 
   @override
+  Map<String, String> get consentText => {
+    'title': '註冊前請先確認',
+    'k1': '蒐集項目',
+    'v1': 'Google 帳號的電子郵件與帳號 id（姓名與大頭貼網址可能保存在登入服務中）',
+    'k2': '用途',
+    'v2': '登入・儲存收藏與行程・管理 AI 每日免費次數並防止濫用',
+    'k3': '保存期間',
+    'v3': '直到您要求刪除帳號為止（刪除後收藏、行程與使用紀錄也會一併刪除）',
+    'full': '查看完整個人資料處理方針（韓文）',
+    'agree': '（必填）我同意蒐集與使用個人資料。',
+    'adult': '（必填）我已年滿 14 歲。',
+    'note': '即使不同意，不需登入的功能仍可使用。',
+    'no': '不同意',
+    'yes': '同意並繼續使用 Google 登入',
+    'logout': '登出',
+  };
+
+  @override
   Map<String, String> get translateText => {
     'title': '濟州話翻譯',
     'hint': '輸入濟州話可譯成標準韓語、英語、中文；輸入標準韓語、英語或中文則譯成濟州話。若出現下方詞典中的詞，也會一併告知。',
@@ -1474,6 +1518,9 @@ class _ZhTw extends TamraStrings {
 
 class _En extends TamraStrings {
   const _En();
+
+  @override
+  TamraLang get lang => TamraLang.en;
 
   @override
   String get notice =>
@@ -1946,6 +1993,24 @@ class _En extends TamraStrings {
 
   @override
   Map<String, String> get subCats => {'': 'All', 'spirit': 'Traditional · Soju', 'winery': 'Wine · Fruit wine', 'brewery': 'Beer'};
+
+  @override
+  Map<String, String> get consentText => {
+    'title': 'Please check before signing up',
+    'k1': 'What we collect',
+    'v1': 'Your Google account email and account id (name and profile-photo URL may be kept by the sign-in service)',
+    'k2': 'Why',
+    'v2': 'Sign-in · saving favorites and plans · managing the daily free AI uses and preventing abuse',
+    'k3': 'How long',
+    'v3': 'Until you ask us to delete your account (favorites, plans and usage records are deleted with it)',
+    'full': 'Read the full privacy policy (Korean)',
+    'agree': '(Required) I agree to the collection and use of my personal data.',
+    'adult': '(Required) I am 14 or older.',
+    'note': 'Features that don’t need sign-in still work if you decline.',
+    'no': 'Decline',
+    'yes': 'Agree and continue with Google',
+    'logout': 'Sign out',
+  };
 
   @override
   Map<String, String> get translateText => {

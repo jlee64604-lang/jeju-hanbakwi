@@ -59,7 +59,18 @@ Finder translateField() => find.byType(TextField).first;
 /// 사전 카드가 번역 상자 아래에 있어서, 스크롤 없이 보이도록 세로로 긴 화면을 씁니다.
 const tallScreen = Size(400, 2600);
 
+/// 동의 창에서 두 칸을 모두 체크하고 "동의하고 구글로 계속"을 누릅니다.
+Future<void> agreeAndContinue(WidgetTester tester) async {
+  for (final box in find.byType(CheckboxListTile).evaluate().toList()) {
+    await tester.tap(find.byWidget(box.widget));
+    await tester.pump();
+  }
+  await tester.tap(find.text('동의하고 구글로 계속'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  consentScreenTests();
   dialectScreenTests();
   travelScreenTests();
   translateScreenTests();
@@ -163,6 +174,7 @@ void main() {
     expect(need, findsOneWidget);
     await tester.tap(find.text('구글로 로그인'));
     await tester.pumpAndSettle();
+    await agreeAndContinue(tester); // 처음에는 동의 창을 거친다
     expect(auth.signInCalls, 1);
     expect(find.textContaining('무료 이용 4/5회 남음'), findsOneWidget);
 
@@ -693,5 +705,65 @@ void translateScreenTests() {
     await tester.pumpAndSettle();
     expect(find.text('글을 적어 주세요(500자까지).'), findsOneWidget);
     expect(api.translateCalls, isEmpty);
+  });
+}
+
+void consentScreenTests() {
+  testWidgets('로그인 동의 창: 둘 다 체크해야 계속할 수 있고, 거절하면 로그인하지 않으며, 동의 뒤에는 다시 묻지 않는다', (tester) async {
+    final auth = LoginAuth();
+    await pumpTamra(tester, FakeApi(), auth: auth, size: tallScreen);
+    await openTab(tester, 'AI 신탁 플래너');
+
+    await tester.tap(find.text('구글로 로그인'));
+    await tester.pumpAndSettle();
+    expect(find.text('🛡️ 가입 전에 확인해 주세요'), findsOneWidget);
+    expect(find.text('수집 항목'), findsOneWidget);
+    expect(find.text('개인정보 처리방침 전체 보기 ↗'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '동의하고 구글로 계속')).onPressed, isNull);
+
+    await tester.tap(find.byType(CheckboxListTile).first); // 하나만 체크: 아직 못 누름
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '동의하고 구글로 계속')).onPressed, isNull);
+
+    await tester.tap(find.text('동의하지 않음'));
+    await tester.pumpAndSettle();
+    expect(auth.signInCalls, 0);
+    expect(find.text('🛡️ 가입 전에 확인해 주세요'), findsNothing);
+
+    await tester.tap(find.text('구글로 로그인'));
+    await tester.pumpAndSettle();
+    await agreeAndContinue(tester);
+    expect(auth.signInCalls, 1);
+
+    await tester.tap(find.text('로그아웃'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('구글로 로그인'));
+    await tester.pumpAndSettle();
+    expect(find.text('🛡️ 가입 전에 확인해 주세요'), findsNothing); // 같은 방침 버전이라 다시 묻지 않는다
+    expect(auth.signInCalls, 2);
+  });
+
+  testWidgets('로그인 동의 창은 고른 언어로 열린다', (tester) async {
+    await pumpTamra(tester, FakeApi(), auth: LoginAuth(), size: tallScreen);
+    await tester.tap(find.byTooltip('Language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('EN').last);
+    await tester.pumpAndSettle();
+    await openTab(tester, 'AI Oracle Planner');
+    await tester.tap(find.text('Sign in with Google'));
+    await tester.pumpAndSettle();
+    expect(find.text('🛡️ Please check before signing up'), findsOneWidget);
+    expect(find.text('Agree and continue with Google'), findsOneWidget);
+  });
+
+  testWidgets('로그아웃 단추는 로그인한 사람에게만 보이고 누르면 로그아웃한다', (tester) async {
+    final auth = LoginAuth(loggedIn: true);
+    await pumpTamra(tester, FakeApi(), auth: auth, size: tallScreen);
+    await openTab(tester, 'AI 신탁 플래너');
+    expect(find.text('로그아웃'), findsWidgets);
+    await tester.tap(find.text('로그아웃').first);
+    await tester.pumpAndSettle();
+    expect(auth.signOutCalls, 1);
+    expect(find.text('로그아웃'), findsNothing);
   });
 }
