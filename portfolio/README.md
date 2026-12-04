@@ -22,8 +22,11 @@
 | 제출 항목 | 파일 | 설명 |
 |---|---|---|
 | 기능 소개 영상 | [tamra_intro.mp4](tamra_intro.mp4) | 약 2분 · 1280×720. 양조장 중심의 취향 선택 · 신화와 미식 코스 · 양조장/와이너리/브루어리 아카이브 · 메뉴 스토리텔링을 한국어 음성·자막으로 소개 |
+| 포트폴리오 | [tamra_portfolio.pdf](tamra_portfolio.pdf) | A4 · 25쪽 (목적 · 구조 · 기능 · 화면 · DB · API · 품질 · 배포) |
 | 포트폴리오 | [tamra_portfolio.pptx](tamra_portfolio.pptx) | 16:9 · 37장 (개요 · 설계 · 명세 · 화면 · DB · 기능 · 테스트 · 배포) |
 | 영상 제작 스크립트 | [make_tamra_intro.py](../tools/make_tamra_intro.py) | 새 브라우저 세션에서 로그인 없이 녹화. AI 번역은 실행하지 않음 |
+| PDF 제작 스크립트 | [make_tamra_portfolio.py](../tools/make_tamra_portfolio.py) | 배포 화면을 캡처해 A4 PDF에 넣음 |
 
 - 영상에 이메일 · 키 · 토큰 문자열이 있는지 프레임을 OCR로 확인했고, 패턴이 발견되지 않았습니다.
 - 영상을 다시 만들 때는 `playwright`, `edge-tts`, `mutagen`, `imageio-ffmpeg`를 설치하고 Chromium을 설치한 뒤 `python tools/make_tamra_intro.py`를 실행합니다.
+- PDF를 다시 만들 때는 `playwright`와 Chromium을 설치한 뒤 `python tools/make_tamra_portfolio.py`를 실행합니다.

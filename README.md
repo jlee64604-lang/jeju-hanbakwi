@@ -29,9 +29,9 @@
 | 번호 | 무엇 | 어디 |
 |---|---|---|
 | 1 | 기능 구현·소개 영상 (약 2분, 양조장 중심 여행 설계 · 음성 해설·자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
-| 2 | 포트폴리오 (PDF, 19쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
+| 2 | 포트폴리오 (A4 PDF, 25쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
 | 3 | Vercel 배포 주소와 QR 코드 | 웹 [TAMRA JEJU](https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra) · 서버 [API 문서](https://jeju-hanbakwi-api-jlee.vercel.app/docs) · [QR 그림](portfolio/qr_tamra.png) |
-| 4 | 포트폴리오 PPTX (15장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
+| 4 | 포트폴리오 PPTX (37장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
 
 ![TAMRA JEJU 웹사이트 QR 코드](portfolio/qr_tamra.png)
 
@@ -39,7 +39,7 @@
 
 > 제출물의 테스트 수 등은 `docs/CHECKLIST.md`의 기록을 기준으로 합니다. 확인하지 못한 내용은 문서에 ⏳로 표시했습니다. 영상의 목소리는 합성 음성이며, 앱 에뮬레이터 화면은 포함되어 있지 않습니다.
 >
-> 소개 영상·PDF·PPTX는 3D 지도 팝업, 제주 말 번역기(글자·음성), 여행 제주어를 추가하기 전에 만든 자료입니다. 이 기능들은 아래 [주요 기능](#주요-기능)과 [API 기능](#api-기능)에 정리했고, 자료에는 아직 반영하지 않았습니다.
+> 소개 영상은 양조장 중심의 취향 선택과 코스·아카이브 흐름을 보여 줍니다. 새 포트폴리오 PDF에는 3D 지도와 제주어 지원을 비롯한 현재 기능, 실제 화면, 데이터·API·운영 내용을 반영했습니다.
 
 ## 주요 기능
 
