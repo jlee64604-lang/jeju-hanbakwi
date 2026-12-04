@@ -44,9 +44,20 @@
 | TAMRA JEJU 웹 | <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra> |
 | 서버 (API 문서) | <https://jeju-hanbakwi-api-jlee.vercel.app/docs> |
 
-## 제출물 — 영상 · 포트폴리오
+## 제출물 — 영상 · 포트폴리오 · 배포 주소
 
-[portfolio/](portfolio/README.md) 폴더의 영상 · PDF · pptx · QR 그림은 **바탕이 된 수업 샘플(제주 한 바퀴)의 제출물 예시**입니다. TAMRA JEJU 의 제출물은 아직 만들지 않았습니다(⏳). `portfolio/qr_web.png` 도 예전 샘플 웹 주소를 가리킵니다.
+최종 프로젝트에서 내는 것과 같은 묶음입니다. 파일은 [portfolio/](portfolio/README.md) 폴더에 있습니다. (같은 폴더의 `jeju_*` 파일과 `qr_web.png` 는 바탕이 된 수업 샘플 「제주 한 바퀴」의 제출물 예시입니다.)
+
+| 번호 | 무엇 | 어디 |
+|---|---|---|
+| 1 | 기능 구현 · 소개 영상 (1분 42초, 음성해설, 자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
+| 2 | 포트폴리오 (PDF, 19쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
+| 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra> · 서버 <https://jeju-hanbakwi-api-jlee.vercel.app/docs> · [QR 그림](portfolio/qr_tamra.png) |
+| 4 | 포트폴리오 pptx (15장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
+
+<img src="portfolio/qr_tamra.png" alt="TAMRA JEJU 웹으로 가는 QR 코드" width="180">
+
+> 제출물의 숫자(테스트 건수 등)는 `docs/CHECKLIST.md` 의 마지막 기록이며, 확인하지 못한 내용은 각 문서 안에 ⏳ 로 표시했습니다. 영상의 목소리는 사람이 아니라 합성 음성이고, 앱(에뮬레이터) 화면은 들어 있지 않습니다.
 
 ## 문서
 
