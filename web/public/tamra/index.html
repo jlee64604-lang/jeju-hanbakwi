@@ -393,12 +393,17 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 /* 제주어 사전 */
 .dialect-search { width: 100%; max-width: 420px; margin: 0 0 12px; padding: 11px 16px; border-radius: var(--pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; }
 .dialect-search::placeholder { color: var(--muted); }
-.dialect-tr { margin: 0 0 20px; display: grid; gap: 10px; }
-.dialect-tr h3 { margin: 0; }
-.dialect-tr textarea { width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
-.dtr-row { display: flex; align-items: center; gap: 12px; }
-.dtr-out { display: grid; gap: 8px; }
-.dtr-out .row { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
+.dialect-tr { margin: 0 0 24px; padding: 24px 26px; display: grid; gap: 12px; }  /* .card 는 안쪽 여백이 없어서 글이 테두리에 붙었음 */
+.dialect-tr h3 { margin: 0; font-size: 20px; }
+.dialect-tr .hint { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 70ch; }
+.dialect-tr .ai-bar { margin: 0; }
+#dialect .lead, .dialect-tr .hint, .dtr-out .row { word-break: keep-all; }  /* 한글이 낱말 중간에서 끊기지 않게 */
+.dialect-tr textarea { width: 100%; min-height: 96px; box-sizing: border-box; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
+.dtr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.dtr-row .muted { margin-left: auto; font-size: 13px; }
+.dtr-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }  /* 넓으면 2칸씩 */
+.dtr-out > p, .dtr-out > .dtr-chips { grid-column: 1 / -1; margin: 0; }
+.dtr-out .row { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 16px; line-height: 1.55; overflow-wrap: anywhere; }
 .dtr-out .row small { display: block; color: var(--muted); margin-bottom: 2px; }
 .dtr-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .dialect-grid { grid-template-columns: repeat(3, 1fr); }
