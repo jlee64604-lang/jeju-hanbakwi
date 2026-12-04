@@ -15,8 +15,8 @@ from config import settings
 from auth import get_current_user
 from deps import AiTicket, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
-from schemas import AiQuota, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraOracle, TamraOracleRequest, User
-from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_breweries, tamra_oracle
+from schemas import AiQuota, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraOracle, TamraOracleRequest, User
+from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_oracle
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
 
@@ -39,6 +39,12 @@ def get_item(item_id: str, repo=Depends(get_repo)):
     if row is None:
         raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")
     return tamra.from_row(row)
+
+
+@router.get("/board", response_model=TamraBoard, response_model_by_alias=True)
+def get_board():
+    """술길 보드 장소 20곳(가칭). 파일을 읽어 돌려주기만 합니다."""
+    return tamra_board.board_response()
 
 
 @router.get("/breweries", response_model=TamraBreweryList)

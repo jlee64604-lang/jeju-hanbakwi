@@ -98,3 +98,89 @@ def test_술을_부추기는_말을_쓰지_않는다():
     # "취하"만 찾으면 삼성혈 소개의 "자태를 취하고" 같은 말까지 걸려서, 술에 쓰는 꼴로만 찾습니다.
     for word in ("원샷", "폭음", "벌주", "무제한", "취할 때까지", "취하도록"):
         assert word not in text
+
+
+# ---------- GET /tamra/board ----------
+def test_보드_주소는_로그인_없이_20곳을_지역_순서로_돌려준다(client):
+    res = client.get("/tamra/board")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["total"] == len(body["items"]) == 20
+    assert [r["id"] for r in body["regions"]] == ["west", "east", "south"]
+    order = [r["id"] for r in body["regions"]]
+    regions_in_items = [i["region"] for i in body["items"]]
+    assert regions_in_items == sorted(regions_in_items, key=order.index)   # 서 → 동 → 남
+
+
+def test_보드_안내에_음주운전_금지와_논알코올이_늘_있다(client):
+    body = client.get("/tamra/board").json()
+    assert "운전하지" in body["safety"] and "논알코올" in body["safety"] and "19세" in body["safety"]
+    assert "방문 전" in body["notice"]
+
+
+def test_보드_장소는_좌표와_정확도를_가진다(client):
+    items = client.get("/tamra/board").json()["items"]
+    approx = {i["id"] for i in items if i["location"]["precision"] == "approx"}
+    assert approx == {"hallasan", "wine1950", "citrus"}   # 도로 수준 대략 좌표 3곳은 화면에서 "대략"으로 표시
+    assert all(i["location"]["precision"] in ("precise", "approx") for i in items)
+
+
+def test_보드의_양조장_칸은_양조장_자료로_채워지고_술_종류가_붙는다(client):
+    items = {i["id"]: i for i in client.get("/tamra/board").json()["items"]}
+    saemju = items["saemju"]
+    assert saemju["name"] == "제주샘주" and saemju["drink"] == "traditional" and saemju["highlight"]["name"] == "고소리술"
+    assert items["kkongsuni"]["drink"] is None and items["kkongsuni"]["highlight"] is None   # 술 장소가 아닌 칸은 비어 있음
+
+
+def test_보드의_식당_짝은_목록_안의_술_장소를_가리킨다(client):
+    items = {i["id"]: i for i in client.get("/tamra/board").json()["items"]}
+    foods = [i for i in items.values() if i["pairing"]]
+    assert len(foods) == 6
+    for food in foods:
+        partner = items[food["pairing"]["with"]]
+        assert partner["kind"] in ("brewery", "museum")
+        assert food["pairing"]["with_name"] == partner["name"] and food["pairing"]["note"]
+
+
+def test_보드_응답에는_술을_부추기는_말이_없다(client):
+    text = client.get("/tamra/board").text
+    for word in ("원샷", "벌주", "폭음", "만취"):
+        assert word not in text
+
+
+# ---------------------------------------------------------------- 다녀온 곳 (/me/tamra/visits)
+
+def test_visits_need_login(client):
+    assert client.get("/me/tamra/visits").status_code == 401
+    assert client.put("/me/tamra/visits/saemju").status_code == 401
+    assert client.delete("/me/tamra/visits/saemju").status_code == 401
+
+
+def test_visits_flow(client, login):
+    from tests.conftest import ALICE
+
+    login(ALICE)
+    place = client.get("/tamra/board").json()["items"][0]["id"]
+    assert client.get("/me/tamra/visits").json() == {"place_ids": []}
+    assert client.put(f"/me/tamra/visits/{place}").json() == {"place_id": place}
+    assert client.put(f"/me/tamra/visits/{place}").status_code == 200   # 두 번 눌러도 한 줄
+    assert client.get("/me/tamra/visits").json() == {"place_ids": [place]}
+    assert client.delete(f"/me/tamra/visits/{place}").status_code == 204
+    assert client.get("/me/tamra/visits").json() == {"place_ids": []}
+
+
+def test_visit_unknown_place_is_404(client, login):
+    from tests.conftest import ALICE
+
+    login(ALICE)
+    assert client.put("/me/tamra/visits/없는곳").status_code == 404
+
+
+def test_visits_are_per_user(client, login):
+    from tests.conftest import ALICE, BOB
+
+    place = client.get("/tamra/board").json()["items"][0]["id"]
+    login(ALICE)
+    client.put(f"/me/tamra/visits/{place}")
+    login(BOB)
+    assert client.get("/me/tamra/visits").json() == {"place_ids": []}

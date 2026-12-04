@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from auth import get_active_user, get_current_user, is_admin
 from repo import get_repo
 from schemas import FavoriteIn, FavoritePage, Me, Trip, TripIn, TripPage, UsageReport, User
-from services import usage
+from services import tamra_board, usage
 from services.paging import cut_page
 from services.photos import with_photo_addresses
 
@@ -55,6 +55,28 @@ def add_favorite(body: FavoriteIn, user: User = Depends(get_active_user), repo=D
 @router.delete("/favorites/{spot_id}", status_code=204)
 def remove_favorite(spot_id: int, user: User = Depends(get_active_user), repo=Depends(get_repo)):
     repo.remove_favorite(user.id, spot_id)
+    return Response(status_code=204)
+
+
+# ---------------------------------------------------------------- TAMRA 다녀온 곳
+
+@router.get("/tamra/visits")
+def list_visits(user: User = Depends(get_active_user), repo=Depends(get_repo)):
+    return {"place_ids": repo.list_visits(user.id)}
+
+
+@router.put("/tamra/visits/{place_id}")
+def add_visit(place_id: str, user: User = Depends(get_active_user), repo=Depends(get_repo)):
+    # 장소 목록은 파일이라 DB 외래키가 없습니다. 지어낸 id 가 쌓이지 않게 여기서 확인합니다.
+    if place_id not in tamra_board.place_ids():
+        raise HTTPException(status_code=404, detail="장소를 찾을 수 없습니다.")
+    repo.add_visit(user.id, place_id)
+    return {"place_id": place_id}
+
+
+@router.delete("/tamra/visits/{place_id}", status_code=204)
+def remove_visit(place_id: str, user: User = Depends(get_active_user), repo=Depends(get_repo)):
+    repo.remove_visit(user.id, place_id)
     return Response(status_code=204)
 
 

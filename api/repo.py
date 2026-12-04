@@ -10,6 +10,7 @@
   add_spot(row) / update_spot(spot_id, changes) → 한 줄 (없으면 None)
   upsert_spots(rows) → 넣은 개수
   list_favorites(user_id, before_id, size) → [(찜 번호, 관광지)] / has_favorite / add_favorite / remove_favorite
+  list_visits(user_id) → [장소 id] / add_visit / remove_visit  (TAMRA 지도의 다녀온 곳)
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
   list_tamra_items(category, course) / get_tamra_item(item_id) / upsert_tamra_items(rows)   (TAMRA JEJU 샘플)
@@ -148,6 +149,17 @@ class SupabaseRepo:
 
     def remove_favorite(self, user_id: str, spot_id: int) -> None:
         self.db.table("favorites").delete().eq("user_id", user_id).eq("spot_id", spot_id).execute()
+
+    # ---------- TAMRA 다녀온 곳 ----------
+    def list_visits(self, user_id: str) -> list[str]:
+        result = self.db.table("tamra_visits").select("place_id").eq("user_id", user_id).order("visited_at").execute()
+        return [row["place_id"] for row in result.data]
+
+    def add_visit(self, user_id: str, place_id: str) -> None:
+        self.db.table("tamra_visits").upsert({"user_id": user_id, "place_id": place_id}, on_conflict="user_id,place_id").execute()
+
+    def remove_visit(self, user_id: str, place_id: str) -> None:
+        self.db.table("tamra_visits").delete().eq("user_id", user_id).eq("place_id", place_id).execute()
 
     # ---------- 저장한 일정 ----------
     # 모든 질의에 user_id 조건을 붙입니다. 서버는 비밀 키로 접속해 RLS 를 건너뛰므로,
