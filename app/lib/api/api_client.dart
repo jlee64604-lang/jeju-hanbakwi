@@ -12,6 +12,7 @@ import '../models/dialect.dart';
 import '../models/itinerary.dart';
 import '../models/spot.dart';
 import '../models/tamra.dart';
+import '../models/tamra_board.dart';
 import '../models/topic.dart';
 import '../models/trip.dart';
 import '../models/usage.dart';
@@ -148,6 +149,24 @@ class ApiClient {
   /// 술 빚는 곳(양조장 · 와이너리 · 브루어리) 목록. 로그인 없이.
   Future<TamraBreweryList> getTamraBreweries() async =>
       TamraBreweryList.fromJson(await _get('/tamra/breweries') as Map<String, dynamic>);
+
+  /// TAMRA 지도에 찍을 장소 20곳. 로그인 없이.
+  Future<BoardList> getTamraBoard() async => BoardList.fromJson(await _get('/tamra/board') as Map<String, dynamic>);
+
+  /// 내가 "다녀왔어요"로 표시한 장소 id(로그인 필요).
+  Future<Set<String>> getMyTamraVisits() async {
+    final json = await _get('/me/tamra/visits') as Map<String, dynamic>;
+    return {for (final id in (json['place_ids'] as List? ?? const [])) id as String};
+  }
+
+  /// 다녀온 곳으로 표시(PUT) · 표시 지우기(DELETE). 이미 그 상태여도 서버는 성공으로 답합니다.
+  Future<void> markTamraVisit(String placeId) async {
+    await _send('PUT', '/me/tamra/visits/${Uri.encodeComponent(placeId)}');
+  }
+
+  Future<void> unmarkTamraVisit(String placeId) async {
+    await _send('DELETE', '/me/tamra/visits/${Uri.encodeComponent(placeId)}');
+  }
 
   /// 제주어 사전. 로그인 없이.
   Future<DialectList> getTamraDialect() async =>
