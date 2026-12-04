@@ -336,7 +336,7 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .map-head .grow { flex: 1; }
 .map-count { color: var(--light); font-weight: 700; font-size: 13.5px; }
 .map-modal .filters { margin: 0; }
-.map-stage { position: relative; flex: 1; min-height: 300px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-2); }
+.map-stage { position: relative; flex: 1; min-height: 300px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #0d1219; box-shadow: inset 0 0 40px rgb(0 0 0 / .45); }
 #mapCanvas { position: absolute; inset: 0; }
 #mapState { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; }
 #mapState .state { pointer-events: auto; background: rgb(13 18 25 / .9); }
@@ -355,20 +355,47 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .map-info .login-hint { font-size: 12px; color: var(--muted); }
 .btn-on { background: rgb(111 211 184 / .16); border-color: var(--light); color: var(--light); }
 .map-safety { margin: 0; font-size: 11.5px; color: var(--muted); }
-.map-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 2px solid #0d1219; box-shadow: 0 0 0 2px rgb(255 255 255 / .35), 0 2px 8px rgb(0 0 0 / .6); cursor: pointer; display: flex; align-items: center; justify-content: center; font: 800 12px/1 var(--sans); color: #0d1219; padding: 0; transition: transform .15s; }
-.map-dot:hover, .map-dot.sel { transform: scale(1.35); }
-.map-dot.sel { box-shadow: 0 0 0 3px var(--gold), 0 0 16px var(--c); }
-.map-dot.approx { border-style: dashed; border-color: #fff; opacity: .85; }
-.map-dot.on { box-shadow: 0 0 0 3px var(--light), 0 0 12px rgb(111 211 184 / .7); }
-.maplibregl-ctrl-group { background: var(--surface) !important; }
+.map-pin-btn { background: none; border: 0; padding: 0; cursor: pointer; width: 38px; height: 46px; display: block; }
+.map-pin { position: relative; display: block; width: 38px; height: 46px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / .5)); transform-origin: 50% 100%; transition: transform .2s cubic-bezier(.3, 1.7, .5, 1); }
+.map-pin .head { position: absolute; left: 2px; top: 0; width: 34px; height: 34px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: radial-gradient(circle at 30% 28%, color-mix(in srgb, var(--c) 55%, #fff) 0, var(--c) 62%); border: 2.5px solid #fff8e8; }
+.map-pin .emo { position: absolute; left: 0; top: 2px; width: 38px; text-align: center; font-size: 17px; line-height: 30px; z-index: 1; }
+.map-pin .shadow { position: absolute; left: 11px; bottom: -2px; width: 16px; height: 5px; border-radius: 50%; background: rgb(0 0 0 / .45); filter: blur(2px); }
+.map-pin-btn:hover .map-pin { transform: translateY(-4px) scale(1.12); }
+.map-pin-btn:focus-visible { outline: 2px solid var(--gold); border-radius: 12px; }
+.map-pin-btn.sel .map-pin { transform: scale(1.25); animation: pinBounce .5s cubic-bezier(.3, 1.7, .5, 1); }
+.map-pin-btn.sel .head { box-shadow: 0 0 0 3px rgb(230 183 98 / .55), 0 0 18px var(--c); }
+.map-pin-btn.approx .head { border-style: dashed; opacity: .88; }
+.map-pin .check { position: absolute; right: -3px; top: -5px; z-index: 2; width: 18px; height: 18px; border-radius: 50%; background: var(--light); color: #0d1219; font: 800 11px/18px var(--sans); text-align: center; border: 2px solid #fff8e8; box-shadow: 0 0 10px rgb(111 211 184 / .8); }
+@keyframes pinBounce { 0% { transform: translateY(-14px) scale(1.1); } 100% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .map-pin, .map-pin-btn.sel .map-pin { transition: none; animation: none; } }
+.maplibregl-ctrl-group { background: var(--surface) !important; border-radius: 14px !important; border: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .4) !important; overflow: hidden; }
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
 .maplibregl-ctrl-attrib { background: rgb(13 18 25 / .75) !important; color: var(--muted) !important; }
 .maplibregl-ctrl-attrib a { color: var(--muted) !important; }
 @media (max-width: 720px) {
   #mapDialog { width: 100vw; max-width: 100vw; }
-  .map-info { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 52%; }
+  .map-info { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 44%; }
   .map-hint { display: none; }
 }
+
+/* 제주어 사전 */
+.dialect-search { width: 100%; max-width: 420px; margin: 0 0 12px; padding: 11px 16px; border-radius: var(--pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14.5px; }
+.dialect-search::placeholder { color: var(--muted); }
+.dialect-tr { margin: 0 0 20px; display: grid; gap: 10px; }
+.dialect-tr h3 { margin: 0; }
+.dialect-tr textarea { width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; resize: vertical; }
+.dtr-row { display: flex; align-items: center; gap: 12px; }
+.dtr-out { display: grid; gap: 8px; }
+.dtr-out .row { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
+.dtr-out .row small { display: block; color: var(--muted); margin-bottom: 2px; }
+.dtr-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dialect-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .dialect-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .dialect-grid { grid-template-columns: 1fr; } }
+.d-card .d-word { margin: 0; font-size: 21px; color: var(--gold); }
+.d-card .d-std { color: var(--light); font-size: 13px; font-weight: 700; }
+.d-card .d-en { color: var(--muted); font-size: 12.5px; font-style: italic; }
+.d-card .d-also { font-size: 12px; color: var(--muted); }
 
 /* 탐라 아카이브 (서버 /tamra/items 에서 받아 옴) */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -504,6 +531,7 @@ footer p { margin: 2px 0; }
       <a href="#tour" data-t="navTour"></a>
       <a href="#decoder" data-t="navDecoder"></a>
       <a href="#archive" data-t="navArchive"></a>
+      <a href="#dialect" data-t="navDialect"></a>
       <a href="#passport" data-t="navPassport"></a>
     </nav>
     <div class="top-actions">
@@ -625,6 +653,27 @@ footer p { margin: 2px 0; }
       <h3 class="sub-head" id="sampleHead" hidden></h3>
       <div id="archiveState" role="status" aria-live="polite"></div>
       <div class="archive-grid" id="archiveGrid"></div>
+    </div>
+  </section>
+
+  <section class="block" id="dialect" aria-labelledby="dialectTitle">
+    <div class="wrap">
+      <div class="eyebrow">Jeju Dialect Dictionary</div>
+      <h2 id="dialectTitle" data-t="dialectTitle"></h2>
+      <p class="lead" data-t="dialectLead"></p>
+      <div class="card dialect-tr" id="dialectTr">
+        <h3 data-t="dtrTitle"></h3>
+        <p class="hint" data-t="dtrHint"></p>
+        <p class="ai-bar" data-ai-bar hidden></p>
+        <textarea id="dtrText" maxlength="500" rows="3" autocomplete="off"></textarea>
+        <div class="dtr-row"><button type="button" class="btn btn-grad" id="dtrBtn" data-t="dtrBtn"></button><span class="muted" id="dtrCount">0/500</span></div>
+        <div id="dtrResult" role="status" aria-live="polite"></div>
+      </div>
+      <input type="search" class="dialect-search" id="dialectQ" autocomplete="off">
+      <div class="filters" id="dialectGroups" role="group"></div>
+      <p class="note" id="dialectNotice"></p>
+      <div id="dialectState" role="status" aria-live="polite"></div>
+      <div class="archive-grid dialect-grid" id="dialectGrid"></div>
     </div>
   </section>
 
@@ -2004,7 +2053,7 @@ $("#archive").addEventListener("click", (e) => {
 Object.assign(UI.ko, {
   mapLink: "🗺️ 3D 지도로 보기", mapTitle: "탐라 3D 지도", mapAll: "전체",
   mapKinds: { brewery: "술 빚는 곳", museum: "술 박물관", food: "식당", myth: "신화", history: "역사", citrus: "감귤밭" },
-  mapCount: (n, total) => `다녀온 곳 ${n} / ${total}`, mapHint: "점을 누르면 정보가 나와요 · ✓ 초록 = 다녀온 곳 · 점선 = 대략 위치",
+  mapCount: (n, total) => `다녀온 곳 ${n} / ${total}`, mapHint: "핀을 누르면 정보가 나와요 · ✓ = 다녀온 곳 · 점선 = 대략 위치",
   mapMark: "✓ 다녀왔어요", mapUnmark: "다녀온 곳 (취소)", mapNeedLogin: "구글 로그인하면 다녀온 곳을 계정에 저장해요.", mapLogin: "구글로 로그인", mapNoLogin: "로그인 설정이 없어 표시를 저장할 수 없어요.",
   mapAddr: "주소", mapApprox: "대략 위치", mapHours: "시간", mapTel: "전화", mapVisit: "방문", mapBest: "대표", mapOpenMap: "지도 앱", mapSrc: "출처", mapEmpty: "이 종류의 장소가 아직 없어요.",
   mapLibFail: "지도 도구를 불러오지 못했어요.", mapSaveFail: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
@@ -2012,7 +2061,7 @@ Object.assign(UI.ko, {
 Object.assign(UI["zh-TW"], {
   mapLink: "🗺️ 3D 地圖檢視", mapTitle: "耽羅 3D 地圖", mapAll: "全部",
   mapKinds: { brewery: "釀酒處", museum: "酒類博物館", food: "餐廳", myth: "神話", history: "歷史", citrus: "橘子園" },
-  mapCount: (n, total) => `去過 ${n} / ${total}`, mapHint: "點選圓點看資訊・綠色 ✓ = 去過・虛線 = 大略位置",
+  mapCount: (n, total) => `去過 ${n} / ${total}`, mapHint: "點選圖釘看資訊・✓ = 去過・虛線 = 大略位置",
   mapMark: "✓ 我去過了", mapUnmark: "去過（取消）", mapNeedLogin: "使用 Google 登入後，可將去過的地方存到帳號。", mapLogin: "使用 Google 登入", mapNoLogin: "尚未設定登入，無法儲存標記。",
   mapAddr: "地址", mapApprox: "大略位置", mapHours: "時間", mapTel: "電話", mapVisit: "參訪", mapBest: "代表", mapOpenMap: "地圖 App", mapSrc: "出處", mapEmpty: "此類別目前沒有地點。",
   mapLibFail: "無法載入地圖工具。", mapSaveFail: "儲存失敗，請稍後再試。",
@@ -2020,10 +2069,45 @@ Object.assign(UI["zh-TW"], {
 Object.assign(UI.en, {
   mapLink: "🗺️ View on 3D map", mapTitle: "TAMRA 3D Map", mapAll: "All",
   mapKinds: { brewery: "Breweries", museum: "Liquor museums", food: "Restaurants", myth: "Myth", history: "History", citrus: "Tangerine farms" },
-  mapCount: (n, total) => `Visited ${n} / ${total}`, mapHint: "Tap a dot for details · green ✓ = visited · dashed = approximate spot",
+  mapCount: (n, total) => `Visited ${n} / ${total}`, mapHint: "Tap a pin for details · ✓ = visited · dashed = approximate spot",
   mapMark: "✓ I’ve been here", mapUnmark: "Visited (undo)", mapNeedLogin: "Sign in with Google to save visited places to your account.", mapLogin: "Sign in with Google", mapNoLogin: "Sign-in isn’t set up, so marks can’t be saved.",
   mapAddr: "Address", mapApprox: "approximate", mapHours: "Hours", mapTel: "Tel", mapVisit: "Visit", mapBest: "Signature", mapOpenMap: "Map app", mapSrc: "Source", mapEmpty: "No places of this kind yet.",
   mapLibFail: "Couldn’t load the map library.", mapSaveFail: "Couldn’t save. Please try again shortly.",
+});
+
+// 제주어 사전 문구 (사전 자료 자체는 한국어 · 영어 설명)
+Object.assign(UI.ko, {
+  navDialect: "제주어 사전", dialectTitle: "제주어 사전 : 제주에만 있는 말",
+  dialectLead: "신구간 · 올레 · 숨비소리처럼 제주에서만 쓰는 말을 공식 자료로 확인해 풀이했어요. 카드마다 출처 링크가 있어요.",
+  dtrTitle: "제주 말 번역기", dtrHint: "제주 말 한 문장을 적으면 AI 가 표준어 · 영어 · 중국어로 옮겨 줘요. 아래 사전의 낱말이 나오면 함께 알려 드려요.",
+  dtrPlace: "예: 혼저 옵서예. 삼춘 어디 감수광?", dtrBtn: "번역하기", dtrLoading: "번역하는 중…", dtrStd: "표준 한국어", dtrEn: "English", dtrZh: "中文（繁體）",
+  dtrEstimate: "AI 가 추정한 번역이라 틀릴 수 있어요. 정확한 뜻은 아래 사전의 출처로 확인하세요.", dtrMatched: "사전에 있는 낱말", dtrMock: "가상 모드: 실제 AI 가 아니라 사전 낱말로 대강 풀어 줬어요.",
+  dtrBad: "글을 적어 주세요(500자까지).", dtrNotReady: "번역 기능이 아직 준비되지 않았어요.", dtrDown: "AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.", dtrOffline: "서버에 연결할 수 없어요.",
+  dialectSearch: "제주어 · 뜻으로 찾기 (예: 올레, 고구마, 수고)", dialectAll: "전체", dialectEmpty: "찾는 말이 아직 없어요.",
+  dialectStd: "뜻", dialectSrc: "출처", dialectAlso: "다른 표기",
+  dialectLicense: "설명은 출처 내용을 우리 말로 풀어 쓴 것이고, 영어 문장은 우리가 옮겼어요. 제주특별자치도 자료는 공공누리 '출처표시' 조건을 따라요.",
+});
+Object.assign(UI["zh-TW"], {
+  navDialect: "濟州語辭典", dialectTitle: "濟州語辭典：只有濟州才有的話",
+  dialectLead: "新舊間・올레・숨비소리等濟州獨有的詞，依官方資料確認後解說。每張卡片附出處連結。",
+  dtrTitle: "濟州話翻譯機", dtrHint: "輸入一句濟州話，AI 會翻成標準韓語、英文與中文。出現下方詞典的詞時會一併標示。",
+  dtrPlace: "例：혼저 옵서예. 삼춘 어디 감수광?", dtrBtn: "翻譯", dtrLoading: "翻譯中…", dtrStd: "標準韓語", dtrEn: "English", dtrZh: "中文（繁體）",
+  dtrEstimate: "此為 AI 推測的翻譯，可能有誤。正確詞義請以下方詞典的出處為準。", dtrMatched: "詞典中的詞", dtrMock: "模擬模式：並非真正的 AI，僅依詞典大致解釋。",
+  dtrBad: "請輸入文字（最多 500 字）。", dtrNotReady: "翻譯功能尚未準備好。", dtrDown: "無法連線到 AI 伺服器，請稍後再試。", dtrOffline: "無法連線到伺服器。",
+  dialectSearch: "以濟州語・詞義搜尋（例：올레、고구마）", dialectAll: "全部", dialectEmpty: "目前還沒有這個詞。",
+  dialectStd: "詞義", dialectSrc: "出處", dialectAlso: "其他寫法",
+  dialectLicense: "解說為依出處內容以我們的話重新撰寫，英文為我們自行翻譯。濟州特別自治道資料依公共 Nuri「標示出處」條件使用。",
+});
+Object.assign(UI.en, {
+  navDialect: "Jeju Dictionary", dialectTitle: "Jeju Dictionary: words only Jeju has",
+  dialectLead: "Words like singugan, olle and sumbi-sori, checked against official sources and explained. Every card links its source.",
+  dtrTitle: "Jeju dialect translator", dtrHint: "Type a Jeju-dialect sentence and AI renders it in standard Korean, English and Chinese. Words from the dictionary below are flagged.",
+  dtrPlace: "e.g. 혼저 옵서예. 삼춘 어디 감수광?", dtrBtn: "Translate", dtrLoading: "Translating…", dtrStd: "Standard Korean", dtrEn: "English", dtrZh: "中文 (Traditional)",
+  dtrEstimate: "This is an AI estimate and may be wrong. Check the dictionary sources below for exact meanings.", dtrMatched: "Dictionary words", dtrMock: "Mock mode: not a real AI — a rough gloss from dictionary words.",
+  dtrBad: "Please enter some text (up to 500 characters).", dtrNotReady: "Translation isn’t ready yet.", dtrDown: "Couldn’t reach the AI server. Please try again shortly.", dtrOffline: "Can’t reach the server.",
+  dialectSearch: "Search by Jeju word or meaning (e.g. olle, sweet potato)", dialectAll: "All", dialectEmpty: "No matching word yet.",
+  dialectStd: "Meaning", dialectSrc: "Source", dialectAlso: "Also written",
+  dialectLicense: "Explanations are our own wording of the sources, and the English lines are our translations. Jeju Province materials follow the KOGL ‘attribution’ terms.",
 });
 
 const KIND_EMOJI = { traditional: "🍶", soju: "🥃", beer: "🍺", fruit: "🍊", wine: "🍷" };
@@ -2129,6 +2213,14 @@ async function loadMapLib() {
   if (!document.getElementById("maplibreCss")) document.head.append(Object.assign(document.createElement("link"), { id: "maplibreCss", rel: "stylesheet", href: MAPLIBRE_CSS }));
   await loadScript(MAPLIBRE_JS);
 }
+const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/positron"; // 키 없는 무료 벡터 지도. 탐라 색으로 다시 칠해 씁니다.
+async function mapStyleFor() {
+  try {
+    const res = await fetch(MAP_STYLE_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return M.themeStyle(await res.json());
+  } catch (e) { return M.mapStyle(); } // 못 받으면 예전 래스터 지도(OSM)로
+}
 async function loadMapPlaces() {
   tmap.status = "loading"; renderMapState();
   try {
@@ -2201,26 +2293,32 @@ function renderMap() {
   $("#mapSafety").textContent = tmap.safety;
   $("#mapCount").textContent = ai.session ? t("mapCount")(M.visitedCount(tmap.places, tmap.visited), tmap.places.length) : "";
   $("#mapChips").innerHTML = ["", ...M.kindsPresent(tmap.places)].map((k) =>
-    `<button type="button" class="filter" data-mapkind="${k}" aria-pressed="${tmap.kind === k}" ${k ? `style="--wc:${M.COLORS[k]}"` : ""}>${k ? `<span style="color:${M.COLORS[k]}">●</span> ${esc(t("mapKinds")[k])}` : esc(t("mapAll"))}</button>`).join("");
+    `<button type="button" class="filter" data-mapkind="${k}" aria-pressed="${tmap.kind === k}" ${k ? `style="--wc:${M.COLORS[k]}"` : ""}>${k ? `${M.EMOJI[k]} ${esc(t("mapKinds")[k])}` : esc(t("mapAll"))}</button>`).join("");
   renderMapState(); renderMapMarkers(); renderMapInfo();
 }
 function renderMapMarkers() {
   tmap.markers.forEach((m) => m.remove()); tmap.markers = [];
   if (!tmap.map) return;
   for (const p of M.filterByKind(tmap.places, tmap.kind)) {
+    // 바깥 단추는 MapLibre 가 위치를 옮기는 데 쓰고(transform), 움직임 · 모양은 안쪽 .map-pin 이 맡습니다.
     const el = document.createElement("button");
     el.type = "button"; el.title = p.name; el.dataset.place = p.id;
-    el.className = `map-dot${tmap.visited.has(p.id) ? " on" : ""}${p.location.precision === "approx" ? " approx" : ""}${p.id === tmap.selected ? " sel" : ""}`;
+    el.className = `map-pin-btn${p.location.precision === "approx" ? " approx" : ""}${p.id === tmap.selected ? " sel" : ""}`;
+    el.setAttribute("aria-label", p.name);
     el.style.setProperty("--c", M.COLORS[p.kind]);
-    el.textContent = tmap.visited.has(p.id) ? "✓" : "";
+    el.innerHTML = `<span class="map-pin"><span class="head"></span><span class="emo" aria-hidden="true">${M.EMOJI[p.kind]}</span><span class="shadow"></span>${tmap.visited.has(p.id) ? '<span class="check">✓</span>' : ""}</span>`;
     el.addEventListener("click", (e) => { e.stopPropagation(); selectPlace(p.id); });
-    tmap.markers.push(new window.maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.location.lng, p.location.lat]).addTo(tmap.map));
+    tmap.markers.push(new window.maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([p.location.lng, p.location.lat]).addTo(tmap.map));
   }
 }
 function selectPlace(id) {
   tmap.selected = id; renderMapMarkers(); renderMapInfo();
   const p = tmap.places.find((x) => x.id === id);
-  if (p && tmap.map) tmap.map.easeTo({ center: [p.location.lng, p.location.lat], zoom: Math.max(tmap.map.getZoom(), 11.5), duration: 700 });
+  if (p && tmap.map) {
+    // 정보 카드가 가리지 않는 쪽 가운데로: 좁은 화면은 카드가 아래, 넓은 화면은 오른쪽에 뜹니다.
+    const narrow = window.matchMedia("(max-width: 720px)").matches;
+    tmap.map.easeTo({ center: [p.location.lng, p.location.lat], zoom: Math.max(tmap.map.getZoom(), 11.5), duration: 700, padding: narrow ? { bottom: 230, top: 0, left: 0, right: 0 } : { right: 350, top: 0, bottom: 0, left: 0 } });
+  }
 }
 function renderMapInfo() {
   const el = $("#mapInfo"); if (!el) return;
@@ -2252,7 +2350,7 @@ async function openMap() {
     await loadMapLib();
     if (!tmap.map) {
       tmap.map = new window.maplibregl.Map({
-        container: "mapCanvas", style: M.mapStyle(), center: [126.55, 33.38], zoom: 9.2, pitch: 60, bearing: -15, maxPitch: 80,
+        container: "mapCanvas", style: await mapStyleFor(), center: [126.55, 33.38], zoom: 9.2, pitch: 60, bearing: -15, maxPitch: 80,
         attributionControl: { compact: true }, cooperativeGestures: true,
       });
       tmap.map.addControl(new window.maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
@@ -2278,6 +2376,87 @@ $("#mapDialog").addEventListener("close", () => {
   // 팝업을 닫으면 지도를 치웁니다(그래픽 메모리 반납). 다시 열면 새로 만듭니다.
   tmap.open = false; tmap.markers = []; if (tmap.map) { tmap.map.remove(); tmap.map = null; }
   $("#mapOpen").focus();
+});
+
+// ───────── 제주어 사전: 서버(/tamra/dialect)에서 받아 와 검색 · 묶음으로 거름. 카드마다 출처 링크 ─────────
+const dialect = { status: "loading", items: [], notice: "", group: "", q: "" };
+async function loadDialect() {
+  dialect.status = "loading"; renderDialect();
+  try {
+    const res = await fetch(`${await getApiBase()}/tamra/dialect`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    Object.assign(dialect, { status: "done", items: body.items, notice: body.notice });
+  } catch (e) { dialect.status = "error"; }
+  renderDialect();
+}
+function dialectCard(i) {
+  const src = i.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("");
+  return `<article class="card a-card d-card"><div class="a-body">
+    <span class="course">${esc(i.category)}</span><h3 class="d-word">${esc(i.word)}</h3>
+    <div class="d-std">${esc(t("dialectStd"))} · ${esc(i.standard)}</div>
+    <p>${esc(i.explain)}</p><div class="d-en">${esc(i.en)}</div>
+    ${i.also && i.also.length ? `<div class="d-also">${esc(t("dialectAlso"))}: ${esc(i.also.join(" · "))}</div>` : ""}
+    <div class="a-meta"><span>${esc(t("dialectSrc"))}</span>${src}</div></div></article>`;
+}
+function renderDialect() {
+  $("#dialectQ").placeholder = t("dialectSearch");
+  $("#dialectNotice").textContent = dialect.status === "done" ? `ⓘ ${t("dialectLicense")}` : "";
+  $("#dialectGroups").innerHTML = dialect.status !== "done" ? "" : ["", ...P.dialectGroups(dialect.items)].map((g) =>
+    `<button type="button" class="filter" data-dgroup="${esc(g)}" aria-pressed="${dialect.group === g}">${esc(g || t("dialectAll"))}</button>`).join("");
+  const shown = P.filterDialect(dialect.items, dialect.group, dialect.q);
+  if (dialect.status === "loading") $("#dialectState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
+  else if (dialect.status === "error") $("#dialectState").innerHTML = `<div class="state error"><span>${esc(t("loadError"))}</span><button type="button" class="btn btn-ghost" id="dialectRetry">${esc(t("retry"))}</button></div>`;
+  else if (!shown.length) $("#dialectState").innerHTML = `<div class="state">${esc(t("dialectEmpty"))}</div>`;
+  else $("#dialectState").innerHTML = "";
+  $("#dialectGrid").innerHTML = dialect.status === "done" ? shown.map(dialectCard).join("") : "";
+}
+$("#dialectQ").addEventListener("input", (e) => { dialect.q = e.target.value; renderDialect(); });
+$("#dialect").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-dgroup]");
+  if (g) { dialect.group = g.dataset.dgroup; renderDialect(); }
+  else if (e.target.closest("#dialectRetry")) loadDialect();
+});
+
+// ───────── 제주 말 번역기: 글 → 서버(POST /tamra/dialect/translate, AI 문 · 횟수는 메뉴판 읽기와 같음) ─────────
+// 글은 이 요청에만 쓰고 저장하지 않습니다. 결과는 늘 "AI 추정" 문구와 함께 보입니다.
+const dtr = { status: "idle", result: null, errorKey: "", wait: 0, seq: 0 };
+async function translateDialect() {
+  const text = $("#dtrText").value.trim();
+  if (!text) { Object.assign(dtr, { status: "error", errorKey: "dtrBad" }); renderDtr(); return; }
+  const seq = ++dtr.seq;
+  Object.assign(dtr, { status: "loading", errorKey: "" }); renderDtr();
+  const { status, json, errorKey, wait } = await aiFetch("/tamra/dialect/translate", { text });
+  if (seq !== dtr.seq) return;
+  if (status === 200 && json && json.standard) Object.assign(dtr, { status: "done", result: json });
+  else Object.assign(dtr, { status: "error", wait, errorKey: errorKey || (status === 503 ? "dtrNotReady" : status === 502 ? "dtrDown" : status === 422 ? "dtrBad" : "dtrOffline") });
+  renderDtr();
+}
+function renderDtr() {
+  $("#dtrText").placeholder = t("dtrPlace");
+  $("#dtrBtn").disabled = dtr.status === "loading";
+  const box = $("#dtrResult");
+  if (dtr.status === "idle") { box.innerHTML = ""; return; }
+  if (dtr.status === "loading") { box.innerHTML = `<p class="muted" style="margin:0">⏳ ${esc(t("dtrLoading"))}</p>`; return; }
+  if (dtr.status === "error") {
+    const msg = dtr.errorKey.startsWith("ai") ? aiNoticeHtml(dtr.errorKey, dtr.wait) : `<span>${esc(t(dtr.errorKey))}</span>`;
+    box.innerHTML = `<div class="state error" style="margin:0">${msg}</div>`; return;
+  }
+  const r = dtr.result, row = (label, text, l) => `<div class="row"><small>${esc(label)}</small><span lang="${l}">${esc(text)}</span></div>`;
+  const words = r.matched.map((id) => dialect.items.find((i) => i.id === id)).filter(Boolean);
+  const chips = words.length ? `<div class="dtr-chips"><small>${esc(t("dtrMatched"))}:</small>${words.map((w) => `<button type="button" class="mini" data-dtr-word="${esc(w.word)}">${esc(w.word)}</button>`).join("")}</div>` : "";
+  box.innerHTML = `<div class="dtr-out">${r.mode === "mock" ? `<p class="note" style="margin:0">🧪 ${esc(t("dtrMock"))}</p>` : ""}
+    ${row(t("dtrStd"), r.standard, "ko")}${row(t("dtrEn"), r.en, "en")}${row(t("dtrZh"), r.zh, "zh-Hant")}${chips}
+    <p class="note" style="margin:0">⚠️ ${esc(t("dtrEstimate"))}</p></div>`;
+}
+$("#dtrBtn").addEventListener("click", translateDialect);
+$("#dtrText").addEventListener("input", (e) => { $("#dtrCount").textContent = `${e.target.value.length}/500`; });
+$("#dtrText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) translateDialect(); });
+$("#dtrResult").addEventListener("click", (e) => { // 사전 낱말 단추: 아래 사전을 그 말로 거름
+  const w = e.target.closest("[data-dtr-word]");
+  if (!w) return;
+  dialect.q = w.dataset.dtrWord; dialect.group = ""; $("#dialectQ").value = dialect.q; renderDialect();
+  $("#dialectQ").scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 // ───────── 내 탐라 리스트 ─────────
@@ -2489,10 +2668,11 @@ $("#menuPhoto").addEventListener("change", (e) => {
   if (file) decodeMenuPhoto(file);
 });
 
-function renderAll() { renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
+function renderAll() { renderDialect(); renderDtr(); renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
 loadArchive();
 loadBrew();
+loadDialect();
 initAuth();
 updateCurrentNav();
 </script>

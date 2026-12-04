@@ -8,6 +8,9 @@
     myth: "#c77dab", history: "#8fd8e6", citrus: "#6fd3b8",
   };
 
+  // 핀 안의 그림. 귀엽고 한눈에 구분되도록 종류마다 하나씩.
+  const EMOJI = { brewery: "🍶", museum: "🏛️", food: "🍜", myth: "🌙", history: "🏯", citrus: "🍊" };
+
   /** 목록에 실제로 있는 종류만, KINDS 의 순서대로. */
   function kindsPresent(places) {
     const have = new Set(places.map((p) => p.kind));
@@ -68,5 +71,55 @@
     };
   }
 
-  root.TamraMapCalc = { KINDS, COLORS, kindsPresent, filterByKind, visitedCount, toggled, boundsOf, mapStyle };
+  // 탐라 밤바다 팔레트
+  const PAL = { land: "#2a3b54", water: "#0a111c", wood: "#28493f", park: "#2a4352", town: "#33455f", river: "#16283f", road: "#34476a", roadEdge: "#162133", text: "#cfd6e2", halo: "#0d1219", sea: "#7a95c4", coast: "#4f7098" };
+  // 너무 번잡하거나 어두운 바탕에 어울리지 않는 층은 뺍니다(건물 · 철도 · 공항 · 경계 · 도로 이름 · 얼음).
+  const DROP = /^(building|railway|aeroway|road_|tunnel_|boundary|highway-shield|highway-name|road_shield|airport|landcover_ice|landcover_glacier|waterway_line_label|water_name_line_label|highway_path|highway_motorway_bridge)/;
+
+  /**
+   * 무료 벡터 지도(OpenFreeMap positron)를 탐라 색으로 다시 칠하고, 땅 높이(3D) · 그림자 · 해안선 빛 · 밤하늘을 더합니다.
+   * 받은 스타일은 바꾸지 않고 새 객체를 돌려줍니다. 알 수 없는 층은 그대로 둡니다.
+   */
+  function themeStyle(base) {
+    const dem = () => ({
+      type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 13,
+      tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+      attribution: '높이 <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>',
+    });
+    const paintFor = (id, type) => {
+      if (id === "background") return { "background-color": PAL.land };
+      if (id === "park") return { "fill-color": PAL.park };
+      if (id === "landcover_wood") return { "fill-color": PAL.wood };
+      if (id === "landuse_residential") return { "fill-color": PAL.town };
+      if (id === "water") return { "fill-color": PAL.water };
+      if (id === "waterway") return { "line-color": PAL.river };
+      if (id.startsWith("highway_")) return { "line-color": id.includes("casing") ? PAL.roadEdge : PAL.road };
+      if (type === "symbol") return { "text-color": id.startsWith("water_name") ? PAL.sea : PAL.text, "text-halo-color": PAL.halo, "text-halo-width": 1.4, "text-halo-blur": 0.5 };
+      return null;
+    };
+    const layers = [];
+    for (const layer of base.layers) {
+      if (DROP.test(layer.id)) continue;
+      const paint = paintFor(layer.id, layer.type);
+      const next = paint ? { ...layer, paint: { ...layer.paint, ...paint } } : layer;
+      // 지명은 한글 이름을 먼저 씁니다(없으면 기본 이름).
+      if (next.type === "symbol" && next.layout && next.layout["text-field"]) {
+        next.layout = { ...next.layout, "text-field": ["coalesce", ["get", "name:ko"], ["get", "name"]] };
+      }
+      layers.push(next);
+      if (layer.id === "water") layers.push({ id: "coast", type: "line", source: "openmaptiles", "source-layer": "water", paint: { "line-color": PAL.coast, "line-width": 1.6, "line-opacity": 0.75, "line-blur": 1.6 } });
+    }
+    // 그림자는 숲 · 주거지 위, 길 아래에 둡니다.
+    const at = layers.findIndex((l) => l.id === "waterway");
+    layers.splice(at < 0 ? layers.length : at, 0, { id: "hills", type: "hillshade", source: "shade", paint: { "hillshade-exaggeration": 0.4, "hillshade-shadow-color": "#0a1018", "hillshade-highlight-color": "#6b86ad", "hillshade-accent-color": "#0d1219" } });
+    return {
+      ...base,
+      sources: { ...base.sources, dem: dem(), shade: dem() },
+      layers,
+      terrain: { source: "dem", exaggeration: 1.6 },
+      sky: { "sky-color": "#0d1219", "horizon-color": "#22324a", "fog-color": "#0d1219", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.25 },
+    };
+  }
+
+  root.TamraMapCalc = { KINDS, COLORS, EMOJI, themeStyle, kindsPresent, filterByKind, visitedCount, toggled, boundsOf, mapStyle };
 })(typeof globalThis !== "undefined" ? globalThis : window);

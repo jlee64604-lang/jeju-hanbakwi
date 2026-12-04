@@ -3,7 +3,7 @@
 import datetime as dt  # 필드 이름 date 와 겹치지 않게 dt 로 부릅니다
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class Spot(BaseModel):
@@ -550,6 +550,53 @@ class TamraBreweryList(BaseModel):
     notice: str
     total: int
     breweries: list[TamraBrewery]
+
+
+# ---------- TAMRA 제주어 사전 (GET /tamra/dialect) ----------
+class DialectSource(BaseModel):
+    name: str
+    url: str
+
+
+class DialectItem(BaseModel):
+    id: str
+    word: str
+    category: str
+    standard: str
+    explain: str
+    en: str
+    also: list[str] = []
+    sources: list[DialectSource]   # 열어 확인한 출처(1개 이상)
+
+
+class TamraDialect(BaseModel):
+    notice: str
+    checked: str
+    total: int
+    items: list[DialectItem]
+
+class DialectTranslateRequest(BaseModel):
+    """제주 말 글 한 덩어리. 앞뒤 공백을 뺀 뒤 1~500자."""
+    text: str = Field(min_length=1, max_length=500)
+
+    @field_validator("text")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("번역할 글을 적어 주세요.")
+        return v
+
+
+class DialectTranslation(BaseModel):
+    mode: Literal["ai", "mock"]
+    ai_estimate: bool = True   # AI 가 추정한 번역 — 화면이 늘 밝힘
+    original: str
+    standard: str
+    en: str
+    zh: str
+    matched: list[str] = []
+
 
 
 # ---------- TAMRA 술길 보드 (GET /tamra/board) ----------

@@ -309,6 +309,25 @@
     return JSON.stringify({ version: CONSENT_VERSION, at: (now || new Date()).toISOString() });
   }
 
+  // ── 제주어 사전: 분류 묶음 · 거르기 ──
+  /** 분류 이름의 첫 마디('바다·해녀' → '바다'). 단추가 너무 많아지지 않게 묶습니다. */
+  function dialectGroup(category) {
+    return String(category).split(/\s*[·・]\s*/)[0];
+  }
+  /** 항목에 실제로 있는 묶음을 처음 나온 순서대로. */
+  function dialectGroups(items) {
+    return [...new Set(items.map((i) => dialectGroup(i.category)))];
+  }
+  /** 묶음(빈 값이면 전체)과 검색어(제주어 · 표기 · 표준어 뜻 · 설명 · 영어 어디든)로 거릅니다. 대소문자 · 앞뒤 공백은 무시. */
+  function filterDialect(items, group, query) {
+    const q = String(query || "").trim().toLowerCase();
+    return items.filter((i) => {
+      if (group && dialectGroup(i.category) !== group) return false;
+      if (!q) return true;
+      return [i.word, ...(i.also || []), i.standard, i.explain, i.en].some((t) => String(t).toLowerCase().includes(q));
+    });
+  }
+
   root.TamraPlanner = {
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
@@ -316,5 +335,6 @@
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
     factState, breweriesFor, archiveView, placeType, breweryMapUrl, telHref,
     CONSENT_KEY, consentOk, consentRecord,
+    dialectGroup, dialectGroups, filterDialect,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

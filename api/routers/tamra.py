@@ -13,10 +13,10 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from config import settings
 from auth import get_current_user
-from deps import AiTicket, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
+from deps import AiTicket, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
-from schemas import AiQuota, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraOracle, TamraOracleRequest, User
-from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_oracle
+from schemas import AiQuota, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraOracle, TamraOracleRequest, User
+from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
 
@@ -39,6 +39,12 @@ def get_item(item_id: str, repo=Depends(get_repo)):
     if row is None:
         raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")
     return tamra.from_row(row)
+
+
+@router.get("/dialect", response_model=TamraDialect)
+def get_dialect():
+    """제주어 사전. 파일을 읽어 돌려주기만 합니다."""
+    return tamra_dialect.load()
 
 
 @router.get("/board", response_model=TamraBoard, response_model_by_alias=True)
@@ -109,6 +115,25 @@ def oracle_chat(body: OracleChatRequest, ticket: AiTicket = Depends(guard_ai), r
     except (gemini.GeminiError, oracle_chat_ai.BrokenAnswer):
         raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
     if ticket.free and result["charged"]:   # 코스가 나왔을 때만 차감(되묻기 · 주제 밖 · 못 찾음은 차감 안 함)
+        ai_guard.consume(repo, ticket.user.id, ticket.now)
+    return result
+
+
+@router.post("/dialect/translate", response_model=DialectTranslation)
+def translate_dialect(body: DialectTranslateRequest, ticket: AiTicket = Depends(guard_ai), repo=Depends(get_repo),
+                      translate=Depends(get_dialect_translator)):
+    # 입력 글은 이 요청 안에서만 쓰고 저장 · 로그하지 않습니다.
+    mock = settings.dialect_translate_mock
+    if not mock and ticket.free and not settings.gemini_api_key:
+        raise HTTPException(status_code=503, detail="제주어 번역이 아직 준비되지 않았어요.")
+    if ticket.free:
+        ai_guard.check_quota(repo, ticket.user.id, ticket.now)   # 오늘 무료 횟수를 다 썼으면 429
+    asker = partial(translate, api_key=ticket.user_key) if ticket.user_key else translate
+    try:
+        result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.translate(body.text, asker)}
+    except tamra_dialect_ai.AIUnavailable:
+        raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
+    if ticket.free:   # 성공했을 때만 차감
         ai_guard.consume(repo, ticket.user.id, ticket.now)
     return result
 

@@ -44,6 +44,10 @@ class Settings:
     # 가상 모드에서 답하기 전에 기다리는 초(AI 가 읽는 시간 흉내). 0 ~ 10, 기본 1.5
     menu_decode_mock_delay = _seconds("MENU_DECODE_MOCK_DELAY", 1.5)
 
+    # 제주어 글자 번역(POST /tamra/dialect/translate)도 위의 Gemini 키 · 모델을 씁니다. 1 이면 가상 모드(사전 낱말로 대강, 비용 0원).
+    dialect_translate_mock = _env("DIALECT_TRANSLATE_MOCK").lower() in ("1", "true", "yes")
+    dialect_translate_mock_delay = _seconds("DIALECT_TRANSLATE_MOCK_DELAY", 1.0)
+
     # AI 신탁 채팅(POST /tamra/oracle-chat). 1 이면 Gemini 대신 낱말로 대강 알아듣는 가짜(테스트용, 비용 0원).
     oracle_chat_mock = _env("ORACLE_CHAT_MOCK").lower() in ("1", "true", "yes")
     # 1 이면 응답에 debug(1단계 조건 JSON · AI 원본 답)를 붙여 화면의 개발용 확인 칸에 보입니다.
