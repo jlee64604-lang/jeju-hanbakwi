@@ -313,6 +313,18 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .b-mark.yes { color: var(--light); border-color: rgb(111 211 184 / .45); }
 .b-mark.no { color: var(--wrong); border-color: rgb(240 140 134 / .45); }
 .brew-modal { max-height: calc(100vh - 48px); overflow: auto; }
+#travelDialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
+.travel-modal { max-height: calc(100vh - 48px); overflow: auto; }
+.travel-head { display: flex; align-items: flex-start; gap: 12px; }
+.travel-head .grow { flex: 1; }
+.travel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+@media (max-width: 560px) { .travel-grid { grid-template-columns: 1fr; } }
+.t-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; display: grid; gap: 6px; align-content: start; }
+.t-card .t-jeju { margin: 0; font-size: 19px; line-height: 1.3; }
+.t-card .t-std { font-weight: 600; }
+.t-card .t-when { margin: 0; color: var(--muted); font-size: 13px; }
+.t-card .t-tr { font-size: 13px; }
+.t-card .t-src a { color: var(--muted); font-size: 11.5px; margin-right: 8px; }
 .brew-modal .hl { color: var(--kc); font-weight: 700; margin: 2px 0 10px; }
 .brew-modal .facts { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
 .brew-modal .facts li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13.5px; }
@@ -666,6 +678,7 @@ footer p { margin: 2px 0; }
       <div class="eyebrow">Jeju Dialect Dictionary</div>
       <h2 id="dialectTitle" data-t="dialectTitle"></h2>
       <p class="lead" data-t="dialectLead"></p>
+      <p><button type="button" class="filter map-open" id="travelOpen" data-t="travelBtn"></button></p>
       <div class="card dialect-tr" id="dialectTr">
         <h3 data-t="dtrTitle"></h3>
         <p class="hint" data-t="dtrHint"></p>
@@ -736,6 +749,9 @@ footer p { margin: 2px 0; }
 </dialog>
 <dialog id="brewDialog" aria-labelledby="brewName">
   <div class="modal brew-modal" id="brewBody"></div>
+</dialog>
+<dialog id="travelDialog" aria-labelledby="travelTitle">
+  <div class="modal travel-modal" id="travelBody"></div>
 </dialog>
 <dialog id="mapDialog" aria-labelledby="mapTitle">
   <div class="modal map-modal" id="mapBody"></div>
@@ -2083,7 +2099,7 @@ Object.assign(UI.en, {
 
 // 제주어 사전 문구 (사전 자료 자체는 한국어 · 영어 설명)
 Object.assign(UI.ko, {
-  navDialect: "제주어 사전", dialectTitle: "제주어 사전 : 제주에만 있는 말",
+  navDialect: "제주어 사전", travelBtn: "🧳 여행 제주어", travelTitle: "여행 제주어", travelLead: "관광지 · 식당 · 길에서 써 보기 좋은 말이에요. 카드마다 출처 링크가 있어요.", travelAll: "전체", travelWhen: "쓰는 때", dialectTitle: "제주어 사전 : 제주에만 있는 말",
   dialectLead: "신구간 · 올레 · 숨비소리처럼 제주에서만 쓰는 말을 공식 자료로 확인해 풀이했어요. 카드마다 출처 링크가 있어요.",
   dtrTitle: "제주 말 번역기", dtrHint: "제주 말을 적으면 표준어 · 영어 · 중국어로, 표준어(한국어 · 영어 · 중국어)를 적으면 제주어로 옮겨 줘요. 아래 사전의 낱말이 나오면 함께 알려 드려요.",
   dtrPlace: "예: 혼저 옵서예. 삼춘 어디 감수광? / 어서 오세요, 어디 가세요?", dtrBtn: "번역하기", dtrLoading: "번역하는 중…", dtrStd: "표준 한국어", dtrJeju: "제주어", dtrEn: "English", dtrZh: "中文（繁體）",
@@ -2099,7 +2115,7 @@ Object.assign(UI.ko, {
   dialectLicense: "설명은 출처 내용을 우리 말로 풀어 쓴 것이고, 영어 문장은 우리가 옮겼어요. 제주특별자치도 자료는 공공누리 '출처표시' 조건을 따라요.",
 });
 Object.assign(UI["zh-TW"], {
-  navDialect: "濟州語辭典", dialectTitle: "濟州語辭典：只有濟州才有的話",
+  navDialect: "濟州語辭典", travelBtn: "🧳 旅遊濟州語", travelTitle: "旅遊濟州語", travelLead: "在景點、餐廳、問路時很適合試著說的話。每張卡片附出處連結。", travelAll: "全部", travelWhen: "使用時機", dialectTitle: "濟州語辭典：只有濟州才有的話",
   dialectLead: "新舊間・올레・숨비소리等濟州獨有的詞，依官方資料確認後解說。每張卡片附出處連結。",
   dtrTitle: "濟州話翻譯機", dtrHint: "輸入濟州話會翻成標準韓語、英文與中文；輸入標準語（韓語、英文、中文）則會翻成濟州話。出現下方詞典的詞時會一併標示。",
   dtrPlace: "例：혼저 옵서예. 삼춘 어디 감수광? / 歡迎光臨，您要去哪裡？", dtrBtn: "翻譯", dtrLoading: "翻譯中…", dtrStd: "標準韓語", dtrJeju: "濟州話", dtrEn: "English", dtrZh: "中文（繁體）",
@@ -2115,7 +2131,7 @@ Object.assign(UI["zh-TW"], {
   dialectLicense: "解說為依出處內容以我們的話重新撰寫，英文為我們自行翻譯。濟州特別自治道資料依公共 Nuri「標示出處」條件使用。",
 });
 Object.assign(UI.en, {
-  navDialect: "Jeju Dictionary", dialectTitle: "Jeju Dictionary: words only Jeju has",
+  navDialect: "Jeju Dictionary", travelBtn: "🧳 Jeju for travelers", travelTitle: "Jeju for travelers", travelLead: "Handy words and phrases for sights, meals and asking the way. Every card links its source.", travelAll: "All", travelWhen: "When to use", dialectTitle: "Jeju Dictionary: words only Jeju has",
   dialectLead: "Words like singugan, olle and sumbi-sori, checked against official sources and explained. Every card links its source.",
   dtrTitle: "Jeju dialect translator", dtrHint: "Type Jeju dialect to get standard Korean, English and Chinese — or type standard Korean, English or Chinese to get the Jeju dialect. Words from the dictionary below are flagged.",
   dtrPlace: "e.g. 혼저 옵서예. 삼춘 어디 감수광? / Welcome, where are you going?", dtrBtn: "Translate", dtrLoading: "Translating…", dtrStd: "Standard Korean", dtrJeju: "Jeju dialect", dtrEn: "English", dtrZh: "中文 (Traditional)",
@@ -2439,6 +2455,56 @@ $("#dialect").addEventListener("click", (e) => {
   else if (e.target.closest("#dialectRetry")) loadDialect();
 });
 
+// ───────── 여행 제주어: 사전 화면의 단추 → 팝업. 서버(/tamra/dialect/travel)에서 처음 열 때 한 번 받아 옵니다 ─────────
+const travel = { open: false, status: "idle", items: [], notice: "", category: "" };
+async function loadTravel() {
+  travel.status = "loading"; renderTravel();
+  try {
+    const res = await fetch(`${await getApiBase()}/tamra/dialect/travel`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    Object.assign(travel, { status: "done", items: body.items, notice: body.notice });
+  } catch (e) { travel.status = "error"; }
+  renderTravel();
+}
+function travelCard(i) {
+  const tr = lang === "en" ? i.en : lang === "zh-TW" ? i.zh : "";
+  const src = i.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("");
+  return `<article class="t-card"><span class="course">${esc(i.category)}</span><h4 class="t-jeju">${esc(i.jeju)}</h4>
+    <div class="t-std">${esc(i.standard)}</div>${tr ? `<div class="t-tr">${esc(tr)}</div>` : ""}
+    <p class="t-when">${esc(t("travelWhen"))} · ${esc(i.situation)}</p><div class="t-src">${src}</div></article>`;
+}
+function renderTravel() {
+  if (!travel.open) return;
+  const chips = travel.status !== "done" ? "" : ["", ...P.travelCategories(travel.items)].map((c) =>
+    `<button type="button" class="filter" data-tcat="${esc(c)}" aria-pressed="${travel.category === c}">${esc(c || t("travelAll"))}</button>`).join("");
+  const shown = P.filterTravel(travel.items, travel.category);
+  let body = "";
+  if (travel.status === "loading") body = `<div class="state">${esc(t("loading"))}</div>`;
+  else if (travel.status === "error") body = `<div class="state error"><span>${esc(t("loadError"))}</span><button type="button" class="btn btn-ghost" id="travelRetry">${esc(t("retry"))}</button></div>`;
+  else if (!shown.length) body = `<div class="state">${esc(t("dialectEmpty"))}</div>`;
+  else body = `<div class="travel-grid">${shown.map(travelCard).join("")}</div>`;
+  $("#travelBody").innerHTML = `<div class="travel-head"><div class="grow"><h3 id="travelTitle">${esc(t("travelTitle"))}</h3><p class="hint">${esc(t("travelLead"))}</p></div>
+    <button type="button" class="btn btn-ghost" id="travelClose">${esc(t("close"))}</button></div>
+    <div class="filters" role="group">${chips}</div>
+    <div role="status" aria-live="polite">${body}</div>
+    ${travel.status === "done" ? `<p class="note">ⓘ ${esc(travel.notice)} ${esc(t("dialectLicense"))}</p>` : ""}`;
+}
+function openTravel() {
+  travel.open = true; travel.category = "";
+  openDialog($("#travelDialog")); renderTravel();
+  if (travel.status === "idle" || travel.status === "error") loadTravel();
+}
+function closeTravel() { travel.open = false; closeDialog($("#travelDialog")); }
+$("#travelOpen").addEventListener("click", openTravel);
+$("#travelDialog").addEventListener("click", (e) => {
+  if (e.target === $("#travelDialog") || e.target.closest("#travelClose")) return closeTravel();
+  const c = e.target.closest("[data-tcat]");
+  if (c) { travel.category = c.dataset.tcat; renderTravel(); }
+  else if (e.target.closest("#travelRetry")) loadTravel();
+});
+$("#travelDialog").addEventListener("close", () => { travel.open = false; });
+
 // ───────── 제주 말 번역기: 글 → 서버(POST /tamra/dialect/translate, AI 문 · 횟수는 메뉴판 읽기와 같음) ─────────
 // 글은 이 요청에만 쓰고 저장하지 않습니다. 결과는 늘 "AI 추정" 문구와 함께 보입니다.
 const dtr = { status: "idle", result: null, errorKey: "", wait: 0, seq: 0, rec: "idle", secs: 0, heard: false };
@@ -2733,7 +2799,7 @@ $("#menuPhoto").addEventListener("change", (e) => {
   if (file) decodeMenuPhoto(file);
 });
 
-function renderAll() { renderDialect(); renderDtr(); renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
+function renderAll() { renderDialect(); renderTravel(); renderDtr(); renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
 loadArchive();
 loadBrew();

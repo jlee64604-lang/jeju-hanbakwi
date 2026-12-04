@@ -50,3 +50,23 @@ describe("음성 → WAV", () => {
     expect([v.getInt16(44, true), v.getInt16(46, true), v.getInt16(48, true), v.getInt16(50, true), v.getInt16(52, true)]).toEqual([0, 32767, -32768, 32767, -32768]); // 범위 밖은 잘라 냄
   });
 });
+
+describe("여행 제주어", () => {
+  type TP = { category: string; jeju: string };
+  const TT = () => T as unknown as { travelCategories: (i: TP[]) => string[]; filterTravel: (i: TP[], c: string) => TP[] };
+  const TRAVEL: TP[] = [
+    { category: "인사", jeju: "혼저 옵서" },
+    { category: "관광지", jeju: "오름" },
+    { category: "인사", jeju: "안녕 하우꽈?" },
+  ];
+
+  it("분류를 처음 나온 순서대로 한 번씩만 돌려준다", () => {
+    expect(TT().travelCategories(TRAVEL)).toEqual(["인사", "관광지"]);
+  });
+
+  it("분류를 고르면 그것만, 비우면 전체를 돌려준다", () => {
+    expect(TT().filterTravel(TRAVEL, "인사").map((i) => i.jeju)).toEqual(["혼저 옵서", "안녕 하우꽈?"]);
+    expect(TT().filterTravel(TRAVEL, "")).toHaveLength(3);
+    expect(TT().filterTravel(TRAVEL, "없는분류")).toEqual([]);
+  });
+});
