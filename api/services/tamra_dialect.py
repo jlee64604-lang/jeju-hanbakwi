@@ -16,3 +16,18 @@ def load() -> dict:
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     items = [{k: i[k] for k in PUBLIC_FIELDS if k in i} for i in data["items"] if i.get("verified") and i.get("sources")]
     return {"notice": data["notice"], "checked": data["checked"], "total": len(items), "items": items}
+
+
+AUX_FILE = Path(__file__).parent.parent / "data" / "tamra_dialect_aux.json"
+
+
+def load_aux() -> dict:
+    """번역기(AI)에게만 주는 보조 자료: 어미 · 말 조각(endings)과 어려운 예문(phrases).
+
+    사전(load)과 달리 화면에는 내보내지 않습니다. 출처에서 확인한(verified) 것만 씁니다.
+    """
+    data = json.loads(AUX_FILE.read_text(encoding="utf-8"))
+    return {
+        "endings": [e for e in data["endings"] if e.get("verified") and e.get("meaning")],
+        "phrases": [p for p in data["phrases"] if p.get("verified") and p.get("jeju") and p.get("standard")],
+    }

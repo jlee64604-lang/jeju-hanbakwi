@@ -7,7 +7,7 @@ import pytest
 import main
 from config import settings
 from deps import get_dialect_translator
-from services import ai_guard, tamra_dialect_ai
+from services import ai_guard, tamra_dialect, tamra_dialect_ai
 
 
 @pytest.fixture(autouse=True)
@@ -274,3 +274,29 @@ def test_소리_getter(monkeypatch):
     assert get_dialect_listener() is tamra_dialect_ai.ask_gemini_listen
     monkeypatch.setattr(settings, "dialect_translate_mock", True)
     assert get_dialect_listener().func is tamra_dialect_ai.ask_mock_listen
+
+
+# ───────── 보조 자료(어미 · 어려운 예문) ─────────
+def test_보조_자료는_확인된_것만_쓴다():
+    aux = tamra_dialect.load_aux()
+    assert len(aux["endings"]) >= 20 and len(aux["phrases"]) >= 30
+    assert all(e["verified"] for e in aux["endings"]) and all(p["verified"] for p in aux["phrases"])
+    forms = {e["form"] for e in aux["endings"]}
+    assert "-켜" not in forms and "-ㅂ서/-읍서" in forms   # 용례를 못 찾은 추정 항목은 빠진다
+
+
+def test_어려운_예문이_프롬프트에_들어간다(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(tamra_dialect_ai.gemini, "ask_json", lambda **kw: (seen.update(kw) or answer(), {}))
+    tamra_dialect_ai.ask_gemini_translate("강봥고라주크라")
+    assert "강봥고라주크라 → 가서 보고 이야기해 주겠다" in seen["system"]
+    assert "이디왕고라봅서 → 여기 와서 이야기해 주세요" in seen["system"]
+    assert "-크라" in seen["system"]
+
+
+def test_보조_자료는_소리_번역_프롬프트에도_들어간다(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(tamra_dialect_ai.gemini, "image_part", lambda b, m: ("PART", m))
+    monkeypatch.setattr(tamra_dialect_ai.gemini, "ask_json", lambda **kw: (seen.update(kw) or heard_answer(), {}))
+    tamra_dialect_ai.ask_gemini_listen(WAV, "audio/wav", api_key="k")
+    assert "강봥고라주크라" in seen["system"]
