@@ -588,6 +588,12 @@ class DialectTranslateRequest(BaseModel):
         return v
 
 
+class DialectListenRequest(BaseModel):
+    """브라우저가 16kHz 모노 WAV 로 바꿔 보낸 말 소리. base64 글자 수 상한은 2MB 소리 기준(약 4/3)."""
+    audio: str = Field(min_length=1, max_length=2_800_000)
+    media_type: Literal["audio/wav", "audio/mpeg", "audio/ogg"] = "audio/wav"
+
+
 class DialectTranslation(BaseModel):
     mode: Literal["ai", "mock"]
     ai_estimate: bool = True   # AI 가 추정한 번역 — 화면이 늘 밝힘
@@ -597,6 +603,11 @@ class DialectTranslation(BaseModel):
     zh: str
     jeju: str = ""
     matched: list[str] = []
+
+
+class DialectListened(DialectTranslation):
+    """소리 번역 결과 — 글자 번역 결과 + 들은 글."""
+    heard: str
 
 
 

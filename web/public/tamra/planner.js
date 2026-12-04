@@ -328,7 +328,25 @@
     });
   }
 
+  // ───────── 음성: 브라우저 녹음 → 16kHz 모노 WAV (브라우저마다 녹음 형식이 달라 서버에는 늘 WAV 로 보냅니다) ─────────
+  const VOICE_RATE = 16000, VOICE_MAX_SECONDS = 30;
+  /** 소리 표본(-1~1 실수 목록) → WAV 바이트(16비트 모노). */
+  function wavFromSamples(samples, rate) {
+    const n = samples.length, view = new DataView(new ArrayBuffer(44 + n * 2));
+    const tag = (at, text) => { for (let i = 0; i < text.length; i++) view.setUint8(at + i, text.charCodeAt(i)); };
+    tag(0, "RIFF"); view.setUint32(4, 36 + n * 2, true); tag(8, "WAVE"); tag(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    tag(36, "data"); view.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const x = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    return new Uint8Array(view.buffer);
+  }
+
   root.TamraPlanner = {
+    VOICE_RATE, VOICE_MAX_SECONDS, wavFromSamples,
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,

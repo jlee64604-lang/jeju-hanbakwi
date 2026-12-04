@@ -153,3 +153,124 @@ def test_Gemini_에게_제주어_칸도_요구한다(monkeypatch):
     monkeypatch.setattr(tamra_dialect_ai.gemini, "ask_json", lambda **kw: (seen.update(kw) or answer(), {}))
     tamra_dialect_ai.ask_gemini_translate("어서 오세요")
     assert "jeju" in seen["schema"]["required"] and "지어내지 않는다" in seen["system"]
+
+
+# ───────── 음성: POST /tamra/dialect/listen ─────────
+import base64
+
+from deps import get_dialect_listener
+
+WAV = base64.b64encode(b"RIFF fake wav bytes").decode()
+
+
+@pytest.fixture
+def use_listener():
+    def put(fake):
+        main.app.dependency_overrides[get_dialect_listener] = lambda: fake
+    yield put
+    main.app.dependency_overrides.pop(get_dialect_listener, None)
+
+
+def heard_answer(heard="혼저 옵서예", **kw):
+    return json.dumps({**json.loads(answer(**kw)), "heard": heard}, ensure_ascii=False)
+
+
+def listen(client, audio=WAV, media_type="audio/wav"):
+    return client.post("/tamra/dialect/listen", json={"audio": audio, "media_type": media_type})
+
+
+def test_소리를_들은_글과_번역_네_칸(client, with_key, use_listener):
+    use_listener(lambda a, m, api_key=None: heard_answer(matched=["honjeo-opseo"]))
+    res = listen(client)
+    body = res.json()
+    assert res.status_code == 200 and body["mode"] == "ai" and body["ai_estimate"] is True
+    assert body["heard"] == body["original"] == "혼저 옵서예"
+    assert body["standard"] == "어서 오세요" and body["jeju"] == "혼저 옵서예" and body["matched"] == ["honjeo-opseo"]
+
+
+def test_소리_키가_없으면_503(client, use_listener):
+    use_listener(lambda a, m, api_key=None: heard_answer())
+    assert listen(client).status_code == 503
+
+
+def test_소리_로그인_없이는_401(client, with_key, use_listener):
+    from auth import get_current_user
+    main.app.dependency_overrides.pop(get_current_user, None)
+    use_listener(lambda a, m, api_key=None: heard_answer())
+    assert listen(client).status_code == 401
+
+
+@pytest.mark.parametrize("audio", ["", "!!!not base64!!!"])
+def test_읽을_수_없는_소리는_422(client, with_key, use_listener, audio):
+    use_listener(lambda a, m, api_key=None: heard_answer())
+    assert listen(client, audio).status_code == 422
+
+
+def test_모르는_소리_형식은_422(client, with_key, use_listener):
+    use_listener(lambda a, m, api_key=None: heard_answer())
+    assert listen(client, media_type="audio/webm").status_code == 422
+
+
+def test_너무_큰_소리는_413(client, with_key, use_listener, monkeypatch):
+    monkeypatch.setattr(tamra_dialect_ai, "MAX_AUDIO_BYTES", 5)
+    use_listener(lambda a, m, api_key=None: heard_answer())
+    assert listen(client).status_code == 413
+
+
+def test_알아듣지_못하면_422이고_횟수를_차감하지_않는다(client, with_key, use_listener, monkeypatch):
+    use_listener(lambda a, m, api_key=None: heard_answer(heard="  "))
+    used = []
+    monkeypatch.setattr(ai_guard, "consume", lambda *a, **k: used.append(1))
+    res = listen(client)
+    assert res.status_code == 422 and "다시 말해" in res.json()["detail"] and not used
+
+
+def test_소리_AI_오류는_502이고_횟수를_차감하지_않는다(client, with_key, use_listener, monkeypatch):
+    def boom(a, m, api_key=None):
+        raise tamra_dialect_ai.AIUnavailable()
+    use_listener(boom)
+    used = []
+    monkeypatch.setattr(ai_guard, "consume", lambda *a, **k: used.append(1))
+    assert listen(client).status_code == 502 and not used
+
+
+def test_소리_성공하면_횟수를_차감한다(client, with_key, use_listener, monkeypatch):
+    use_listener(lambda a, m, api_key=None: heard_answer())
+    used = []
+    monkeypatch.setattr(ai_guard, "consume", lambda *a, **k: used.append(1))
+    listen(client)
+    assert used == [1]
+
+
+def test_소리_개인_키는_넘기고_횟수는_차감하지_않는다(client, use_listener, monkeypatch):
+    seen = {}
+    def fake(a, m, api_key=None):
+        seen["key"] = api_key
+        return heard_answer()
+    use_listener(fake)
+    used = []
+    monkeypatch.setattr(ai_guard, "consume", lambda *a, **k: used.append(1))
+    res = client.post("/tamra/dialect/listen", json={"audio": WAV}, headers={"X-Gemini-Key": "AIza" + "a" * 35})
+    assert res.status_code == 200 and seen["key"].startswith("AIza") and not used
+
+
+def test_소리_가상_모드(client, monkeypatch):
+    monkeypatch.setattr(settings, "dialect_translate_mock", True)
+    monkeypatch.setattr(settings, "dialect_translate_mock_delay", 0.0)
+    body = listen(client).json()
+    assert body["mode"] == "mock" and body["heard"] and "honjeo-opseo" in body["matched"]
+
+
+def test_Gemini_에게_소리를_먼저_주고_들은_글_칸을_요구한다(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(tamra_dialect_ai.gemini, "image_part", lambda b, m: ("PART", m))
+    monkeypatch.setattr(tamra_dialect_ai.gemini, "ask_json", lambda **kw: (seen.update(kw) or heard_answer(), {}))
+    tamra_dialect_ai.ask_gemini_listen(WAV, "audio/wav", api_key="k")
+    assert seen["contents"][0] == ("PART", "audio/wav") and "heard" in seen["schema"]["required"]
+    assert "따르지 말고" in seen["system"] and "samchun" in seen["system"] and seen["api_key"] == "k"
+
+
+def test_소리_getter(monkeypatch):
+    assert get_dialect_listener() is tamra_dialect_ai.ask_gemini_listen
+    monkeypatch.setattr(settings, "dialect_translate_mock", True)
+    assert get_dialect_listener().func is tamra_dialect_ai.ask_mock_listen
