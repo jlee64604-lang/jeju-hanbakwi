@@ -124,6 +124,44 @@ void main() {
       expect(a.status, ArchiveStatus.done);
     });
 
+    test('술 빚는 곳은 따로 받고, 한쪽이 실패해도 다른 쪽은 그대로다', () async {
+      final api = FakeApi(tamraBreweries: tamraBrewerySamples())..failBreweries = true;
+      final a = TamraArchiveController(api: api);
+      await a.load();
+      await a.loadBreweries();
+      expect(a.status, ArchiveStatus.done); // 샘플은 정상
+      expect(a.breweryStatus, ArchiveStatus.error);
+      expect(a.breweryError, contains('서버에 연결할 수 없어요'));
+
+      api.failBreweries = false;
+      await a.loadBreweries();
+      expect(a.breweryStatus, ArchiveStatus.done);
+      expect(a.breweries, hasLength(3));
+      expect(a.breweryNotice, '확인한 내용입니다.');
+      expect(a.breweryChecked, '2026-12-04');
+    });
+
+    test('술 빚는 곳 묶음은 전체 · 전통주에서만 보이고, 코스로 거른다', () async {
+      final a = TamraArchiveController(api: FakeApi(tamraBreweries: tamraBrewerySamples()));
+      await a.loadBreweries();
+      expect(a.shownBreweries.map((b) => b.id), ['saemju', 'wine1950', 'magpie']); // 전체
+      await a.setCategory('maker');
+      expect(a.shownBreweries.map((b) => b.id), ['saemju', 'wine1950', 'magpie']); // 양조장 · 하위 전체
+      await a.setSub('spirit');
+      expect(a.shownBreweries.map((b) => b.id), ['saemju']); // 전통주 · 소주만
+      await a.setSub('winery');
+      expect(a.shownBreweries.map((b) => b.id), ['wine1950']);
+      expect(a.items, isEmpty); // 샘플 없는 하위: 서버를 부르지 않음
+      await a.setCategory('maker');
+      expect(a.sub, ''); // 큰 분류를 다시 고르면 하위는 전체로
+      await a.setCategory('myth');
+      expect(a.showsBreweries, isFalse);
+      expect(a.shownBreweries, isEmpty);
+      await a.setCategory('');
+      await a.setCourse('yeongdeung');
+      expect(a.shownBreweries.map((b) => b.id), ['wine1950', 'magpie']);
+    });
+
     test('함께 보기로 목록 밖 항목을 찾으면 필터를 풀고 다시 받는다', () async {
       final a = TamraArchiveController(api: FakeApi());
       await a.setCategory('food');

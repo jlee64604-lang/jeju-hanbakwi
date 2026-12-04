@@ -227,4 +227,46 @@ void main() {
       expect(quotaView(null, loggedIn: true, hasUserKey: false).kind, QuotaKind.unknown);
     });
   });
+
+  group('술 빚는 곳 (웹 tamraPlanner.test.ts 와 같은 경우)', () {
+    TamraBrewery brewery(String id, String kind, {String course = 'seolmundae'}) =>
+        TamraBrewery.fromJson(tamraBreweryJson(id: id, kind: kind, course: course));
+
+    test('장소 이름 갈래: 전통주 · 소주 = 양조장, 와인 · 과실주 = 와이너리, 맥주 = 브루어리, 모르는 종류는 양조장', () {
+      expect(['traditional', 'soju', 'wine', 'fruit', 'beer'].map(placeType), ['maker', 'maker', 'winery', 'winery', 'brewery']);
+      expect(placeType('모르는 종류'), 'maker');
+    });
+
+    test('투어 · 시음 · 구매 한 칸: ok 가 true / false / null → yes / no / unknown', () {
+      TamraBreweryFact fact(bool? ok) => TamraBreweryFact(ok: ok, text: '');
+      expect([true, false, null].map((ok) => factState(fact(ok))), ['yes', 'no', 'unknown']);
+    });
+
+    test('하위 분류로 거른다: spirit 은 전통주 · 소주, winery 는 와인 · 과실주, brewery 는 맥주, 빈 글은 전체', () {
+      final list = [brewery('t', 'traditional'), brewery('s', 'soju'), brewery('w', 'wine'), brewery('f', 'fruit'), brewery('b', 'beer')];
+      List<String> ids(String group) => breweriesFor(list, group, '').map((b) => b.id).toList();
+      expect(ids('spirit'), ['t', 's']);
+      expect(ids('winery'), ['w', 'f']);
+      expect(ids('brewery'), ['b']);
+      expect(ids(''), hasLength(5));
+      expect(ids('myth'), isEmpty);
+    });
+
+    test('archiveView: 양조장은 하위로 거르고(와인 · 맥주 하위는 샘플을 받지 않음), 나머지는 큰 분류 그대로', () {
+      expect(archiveView('', ''), (fetchCategory: '', showMakers: true, makerGroup: ''));
+      expect(archiveView('maker', ''), (fetchCategory: 'spirit', showMakers: true, makerGroup: ''));
+      expect(archiveView('maker', 'spirit'), (fetchCategory: 'spirit', showMakers: true, makerGroup: 'spirit'));
+      expect(archiveView('maker', 'winery'), (fetchCategory: null, showMakers: true, makerGroup: 'winery'));
+      expect(archiveView('maker', 'brewery'), (fetchCategory: null, showMakers: true, makerGroup: 'brewery'));
+      expect(archiveView('myth', ''), (fetchCategory: 'myth', showMakers: false, makerGroup: ''));
+      expect(archiveView('food', 'winery'), (fetchCategory: 'food', showMakers: false, makerGroup: '')); // 하위는 양조장에서만
+    });
+
+    test('코스로도 거르고, 코스가 비면 모든 코스', () {
+      final list = [brewery('a', 'wine', course: 'seolmundae'), brewery('b', 'beer', course: 'yeongdeung')];
+      expect(breweriesFor(list, '', 'yeongdeung').map((b) => b.id), ['b']);
+      expect(breweriesFor(list, 'winery', 'yeongdeung'), isEmpty);
+      expect(breweriesFor(list, '', ''), hasLength(2));
+    });
+  });
 }

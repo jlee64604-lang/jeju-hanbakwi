@@ -57,6 +57,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
       final api = scope.api;
       _archive = TamraArchiveController(api: api);
       _archive!.load();
+      _archive!.loadBreweries();
       _quota = AiQuotaController(api: api, auth: scope.auth, aiKey: scope.aiKey)..refresh();
       // 신탁을 받을 때마다(성공이면 1회 줄었을 수 있음) 남은 횟수를 다시 받습니다.
       _quizPlan = TamraOracleController(api: api, onFinished: _quota!.refresh);

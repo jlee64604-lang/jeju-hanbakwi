@@ -127,6 +127,21 @@ class TamraColors {
   static const paper = Color(0xFFFFFAF0); // 기사님 · 직원에게 보여 줄 카드(밝아야 잘 읽힘)
   static const onGold = Color(0xFF1A130B); // 금색 바탕 위 글자
   static const grad = LinearGradient(colors: [Color(0xFFECBB62), Color(0xFFE2763F)]);
+
+  /// 술 종류 색(웹의 --k-* 와 같은 값): 전통주 금 · 소주 하늘 · 맥주 호박 · 과실주 감귤 · 와인 포도
+  static const kindTraditional = Color(0xFFE6B762);
+  static const kindSoju = Color(0xFF8FD8E6);
+  static const kindBeer = Color(0xFFF0A04B);
+  static const kindFruit = Color(0xFFE57A43);
+  static const kindWine = Color(0xFFC77DAB);
+
+  static Color kind(String kind) => switch (kind) {
+    'soju' => kindSoju,
+    'beer' => kindBeer,
+    'fruit' => kindFruit,
+    'wine' => kindWine,
+    _ => kindTraditional,
+  };
 }
 
 class TamraRadius {

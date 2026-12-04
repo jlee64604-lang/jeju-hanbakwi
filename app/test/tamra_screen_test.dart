@@ -363,6 +363,64 @@ void main() {
     expect(find.text('김녕 해안'), findsOneWidget);
   });
 
+  testWidgets('아카이브: 술 빚는 곳 카드에 "📍 장소 이름 · 술 종류" 딱지, 신화를 고르면 숨는다', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '아카이브');
+    expect(find.text('📍 양조장 · 전통주'), findsOneWidget);
+    expect(find.text('📍 와이너리 · 와인'), findsOneWidget);
+    expect(find.text('📍 브루어리 · 맥주'), findsOneWidget);
+    expect(find.text('제주샘주'), findsOneWidget);
+    expect(find.text('✓ 시음'), findsWidgets);
+    expect(find.text('⏳ 시음'), findsOneWidget); // 와인은 시음 확인 못 함
+
+    await tester.tap(find.text('신화'));
+    await tester.pumpAndSettle();
+    expect(find.text('📍 양조장 · 전통주'), findsNothing);
+  });
+
+  testWidgets('아카이브: 술 빚는 곳 카드를 누르면 상세 시트(확인 못 한 것은 "확인 못 함", 음주운전 안내, 지도)', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '아카이브');
+    await tester.tap(find.text('제주샘주'));
+    await tester.pumpAndSettle();
+    expect(find.text('📍 지도에서 보기'), findsOneWidget); // 시트 단추(카드 뒤 샘플의 '↗ 링크'와 구분)
+    expect(find.text('확인 못 함'), findsOneWidget); // 구매
+    expect(find.textContaining('064-799-4225', findRichText: true), findsOneWidget);
+    expect(find.textContaining('양조장 자료는 한국어로만'), findsOneWidget);
+    await tester.tap(find.text('닫기', skipOffstage: false));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('064-799-4225', findRichText: true), findsNothing);
+  });
+
+  testWidgets('아카이브: 양조장을 고르면 하위(전통주 · 와인 · 맥주)가 나오고, 와인 하위는 와인 카드만', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '아카이브');
+    expect(find.text('와인 · 과실주'), findsNothing); // 하위는 양조장을 골라야 나옴
+    await tester.tap(find.text('양조장').first);
+    await tester.pumpAndSettle();
+    expect(find.text('와인 · 과실주'), findsOneWidget);
+    await tester.tap(find.text('와인 · 과실주'));
+    await tester.pumpAndSettle();
+    expect(find.text('📍 와이너리 · 와인'), findsOneWidget);
+    expect(find.text('📍 양조장 · 전통주'), findsNothing);
+    expect(find.text('몸국'), findsNothing);
+    await tester.tap(find.text('신화'));
+    await tester.pumpAndSettle();
+    expect(find.text('와인 · 과실주'), findsNothing); // 큰 분류를 바꾸면 하위 줄이 사라짐
+  });
+
+  testWidgets('아카이브: 술 빚는 곳을 못 받아도 샘플은 보이고, 다시 시도하면 불러온다', (tester) async {
+    final api = FakeApi(tamraBreweries: tamraBrewerySamples())..failBreweries = true;
+    await pumpTamra(tester, api);
+    await openTab(tester, '아카이브');
+    expect(find.text('몸국'), findsOneWidget); // 샘플은 정상
+    expect(find.textContaining('서버에 연결할 수 없어요'), findsWidgets);
+    api.failBreweries = false;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('📍 양조장 · 전통주'), findsOneWidget);
+  });
+
   testWidgets('투어: 추천 일정 바로 위에 음주운전 금지 안내, 언어를 바꾸면 그 언어로', (tester) async {
     await pumpTamra(tester, FakeApi());
     await openTab(tester, '신화×핫플 투어');
