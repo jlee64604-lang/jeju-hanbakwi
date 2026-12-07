@@ -35,9 +35,9 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
 
   int _seq = 0;
 
-  // "더보기": 샘플 카드와 술 빚는 곳을 각각 [planner.archivePage] 건씩 보여 줍니다. 필터를 바꾸면 처음 6건부터.
-  int _shownItems = planner.archivePage;
-  int _shownBreweries = planner.archivePage;
+  // 쪽 넘기기: 샘플 카드와 술 빚는 곳을 각각 [planner.archivePage] 건씩 한 쪽으로 보여 줍니다(1부터). 필터를 바꾸면 1쪽부터.
+  int _itemPage = 1;
+  int _breweryPage = 1;
 
   bool get hasGuide => items.any((i) => i.guide.isNotEmpty);
 
@@ -50,21 +50,23 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
   List<TamraBrewery> get shownBreweries =>
       showsBreweries ? planner.breweriesFor(breweries, view.makerGroup, course) : const [];
 
-  /// 화면에 보여 줄 샘플 카드(처음 6건, 더보기를 누를 때마다 6건씩 늘어남).
-  List<TamraItem> get visibleItems => planner.pageOf(items, _shownItems).items;
-  bool get hasMoreItems => planner.pageOf(items, _shownItems).hasMore;
+  /// 지금 쪽에 보여 줄 샘플 카드와 그 쪽 번호 · 전체 쪽 수.
+  List<TamraItem> get visibleItems => planner.pageSlice(items, _itemPage).items;
+  int get itemPage => planner.pageSlice(items, _itemPage).page;
+  int get itemPages => planner.pageSlice(items, _itemPage).pages;
 
-  /// 화면에 보여 줄 술 빚는 곳(같은 방식).
-  List<TamraBrewery> get visibleBreweries => planner.pageOf(shownBreweries, _shownBreweries).items;
-  bool get hasMoreBreweries => planner.pageOf(shownBreweries, _shownBreweries).hasMore;
+  /// 지금 쪽에 보여 줄 술 빚는 곳(같은 방식).
+  List<TamraBrewery> get visibleBreweries => planner.pageSlice(shownBreweries, _breweryPage).items;
+  int get breweryPage => planner.pageSlice(shownBreweries, _breweryPage).page;
+  int get breweryPages => planner.pageSlice(shownBreweries, _breweryPage).pages;
 
-  void showMoreItems() {
-    _shownItems += planner.archivePage;
+  void goItemPage(int page) {
+    _itemPage = page;
     notifyListeners();
   }
 
-  void showMoreBreweries() {
-    _shownBreweries += planner.archivePage;
+  void goBreweryPage(int page) {
+    _breweryPage = page;
     notifyListeners();
   }
 
@@ -90,7 +92,7 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
 
   Future<void> load() async {
     final seq = ++_seq; // 필터를 빨리 바꿀 때 늦게 온 앞 요청의 답은 버립니다.
-    _shownItems = _shownBreweries = planner.archivePage; // 필터를 바꾸면 처음 6건부터
+    _itemPage = _breweryPage = 1; // 필터를 바꾸면 1쪽부터
     status = ArchiveStatus.loading;
     notifyListeners();
     final fetchCategory = view.fetchCategory;
@@ -147,7 +149,7 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
   }
 
   /// 함께 보기의 항목으로 갈 때: 지금 목록에 없으면 필터를 풀고 다시 받습니다.
-  /// 목록에 있어도 아직 "더보기"로 펼치지 않은 카드면 그 카드까지 펼칩니다.
+  /// 목록에 있어도 다른 쪽에 있는 카드면 그 카드가 있는 쪽으로 넘깁니다.
   Future<void> reveal(String id) async {
     if (!items.any((i) => i.id == id)) {
       category = '';
@@ -157,8 +159,8 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
       await load();
     }
     final at = items.indexWhere((i) => i.id == id);
-    if (at >= _shownItems) {
-      _shownItems = at + 1;
+    if (at >= 0) {
+      _itemPage = at ~/ planner.archivePage + 1;
       notifyListeners();
     }
   }

@@ -6,7 +6,7 @@ import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_planner.dart';
 
-import 'support.dart' hide pageOf; // 테스트 보조의 pageOf 와 이름이 겹쳐서 가립니다
+import 'support.dart' hide pageOf; // 테스트 보조의 pageOf(서버 쪽 묶음)와 이름이 겹쳐서 가립니다
 
 TamraItem item(String id, String ko, {TamraLocation? location, String category = 'place', List<String> related = const []}) =>
     TamraItem.fromJson(tamraItemJson(id: id, ko: ko, category: category, location: location, related: related));
@@ -18,26 +18,33 @@ void main() {
   dialectTests();
   travelTests();
   translateTests();
-  group('아카이브 6건씩 더보기(pageOf)', () {
+  group('아카이브 쪽 넘기기(pageSlice · pageNumbers)', () {
     final list = List.generate(13, (i) => i);
-    test('처음에는 6건, 더보기를 누를 때마다 6건씩 늘고 끝에서는 더 없다', () {
+    test('한 쪽에 6건씩, 마지막 쪽은 남은 만큼', () {
       expect(archivePage, 6);
-      final first = pageOf(list, 6);
+      final first = pageSlice(list, 1);
       expect(first.items, list.sublist(0, 6));
-      expect(first.hasMore, isTrue);
-      final second = pageOf(list, 12);
-      expect(second.items, list.sublist(0, 12));
-      expect(second.hasMore, isTrue);
-      final last = pageOf(list, 18);
-      expect(last.items, list);
-      expect(last.hasMore, isFalse);
+      expect(first.page, 1);
+      expect(first.pages, 3);
+      expect(pageSlice(list, 2).items, list.sublist(6, 12));
+      expect(pageSlice(list, 3).items, [12]);
     });
-    test('6건 이하 · 빈 목록 · 이상한 값에도 더보기를 만들지 않는다', () {
-      expect(pageOf(list.sublist(0, 6), 6).hasMore, isFalse);
-      final empty = pageOf(<int>[], 6);
+    test('범위 밖 쪽 · 빈 목록 · 6건 이하는 가까운 쪽으로 바로잡고 쪽 수는 1', () {
+      expect(pageSlice(list, 0).page, 1);
+      expect(pageSlice(list, 99).page, 3);
+      expect(pageSlice(list, 99).items, [12]);
+      final empty = pageSlice(<int>[], 1);
       expect(empty.items, isEmpty);
-      expect(empty.hasMore, isFalse);
-      expect(pageOf(list, 0).items, hasLength(6));
+      expect(empty.pages, 1);
+      expect(pageSlice(list.sublist(0, 6), 1).pages, 1);
+    });
+    test('번호 줄: 6쪽 이하는 모두, 많으면 1 2 3 · 지금 쪽 앞뒤 · 끝 쪽 사이를 …(null)로', () {
+      expect(pageNumbers(1, 1), [1]);
+      expect(pageNumbers(2, 6), [1, 2, 3, 4, 5, 6]);
+      expect(pageNumbers(1, 12), [1, 2, 3, null, 12]);
+      expect(pageNumbers(6, 12), [1, 2, 3, null, 5, 6, 7, null, 12]);
+      expect(pageNumbers(4, 12), [1, 2, 3, 4, 5, null, 12]);
+      expect(pageNumbers(12, 12), [1, 2, 3, null, 11, 12]);
     });
   });
 
