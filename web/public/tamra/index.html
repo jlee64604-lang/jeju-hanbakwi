@@ -647,6 +647,7 @@ footer p { margin: 2px 0; }
       <h2 id="archiveTitle" data-t="archiveTitle"></h2>
       <p class="lead" data-t="archiveLead"></p>
       <p><button type="button" class="filter map-open" id="mapOpen" data-t="mapLink"></button></p>
+      <input type="search" class="dialect-search" id="archiveQ" autocomplete="off" maxlength="60">
       <div class="filters" id="archiveCats" role="group"></div>
       <div class="filters sub" id="archiveSub" role="group" hidden></div>
       <div class="filters" id="archiveCourses" role="group"></div>
@@ -1100,6 +1101,7 @@ const STEP_EMOJI = { citrus: "🍊", grain: "🌾", nutty: "🥃", east: "🌊",
 Object.assign(UI.ko, {
   navArchive: "탐라 가이드", archiveTitle: "탐라 가이드 : 신화 · 술 · 음식 · 장소",
   archiveLead: "서버(/tamra/items)에서 받아 온 샘플과 여행지(관광지 · 음식점)예요. 분류와 코스로 골라 보세요.",
+  archiveSearch: "이름 · 소개로 찾기 (예: 한라산, 폭포, 오메기)",
   catAll: "전체", cats: { myth: "신화", spirit: "전통주", food: "향토음식", place: "장소" }, courseAll: "모든 코스",
   loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
   photo: "사진", map: "지도에서 보기", sourcePublic: "공공데이터", sourceSample: "샘플", count: (n) => `${n}건`,
@@ -1130,6 +1132,7 @@ Object.assign(UI.ko, {
 Object.assign(UI["zh-TW"], {
   navArchive: "耽羅指南", archiveTitle: "耽羅指南：神話・酒・料理・景點",
   archiveLead: "從伺服器（/tamra/items）取得的範例資料與旅遊地點（景點 · 餐廳），可依類別與路線篩選。",
+  archiveSearch: "以名稱或介紹搜尋（例：한라산、폭포、Hallasan）",
   catAll: "全部", cats: { myth: "神話", spirit: "傳統酒", food: "鄉土料理", place: "景點" }, courseAll: "所有路線",
   loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", retry: "重試", empty: "沒有符合條件的項目。",
   photo: "照片", map: "在地圖上查看", sourcePublic: "公共資料", sourceSample: "範例", count: (n) => `${n} 筆`,
@@ -1160,6 +1163,7 @@ Object.assign(UI["zh-TW"], {
 Object.assign(UI.en, {
   navArchive: "TAMRA Guide", archiveTitle: "TAMRA Guide: myths · spirits · food · places",
   archiveLead: "Samples and travel spots (sights · restaurants) loaded from the server (/tamra/items). Filter by category and course.",
+  archiveSearch: "Search by name or description (e.g. Hallasan, waterfall)",
   catAll: "All", cats: { myth: "Myths", spirit: "Spirits", food: "Local food", place: "Places" }, courseAll: "All courses",
   loading: "Loading from the server…", loadError: "Can’t reach the server.", retry: "Try again", empty: "No items match.",
   photo: "Photo", map: "View on map", sourcePublic: "Public data", sourceSample: "Sample", count: (n) => `${n} items`,
@@ -1760,7 +1764,7 @@ $("#passport").addEventListener("click", (e) => { if (e.target.closest("#souveni
 
 // ───────── 탐라 아카이브: 서버(/tamra/items)에서 받아 오기 ─────────
 // 서버 주소는 웹 서버가 /tamra/config.json 으로 알려 줍니다(.env 의 NEXT_PUBLIC_API_URL). 못 받으면 내 PC 의 서버.
-const archive = { category: "", sub: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {}, shown: P.ARCHIVE_PAGE };
+const archive = { q: "", category: "", sub: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {}, shown: P.ARCHIVE_PAGE };
 let config = null;
 async function getConfig() {
   if (config) return config;
@@ -1943,6 +1947,7 @@ async function loadArchive() {
 const pick = (text) => text[lang === "zh-TW" ? "zh" : lang] || text.ko; // 서버 글은 ko · en · zh
 
 function renderArchiveFilters() {
+  $("#archiveQ").placeholder = t("archiveSearch"); $("#archiveQ").setAttribute("aria-label", t("archiveSearch"));
   // 큰 분류: 술 샘플("전통주")은 양조장 안으로 합쳤습니다. 와이너리 · 브루어리는 따로 두지 않고 양조장 하위 분류(술 종류)로.
   const cats = [["", t("catAll")], ["maker", t("catMaker")], ["myth", t("cats").myth], ["food", t("cats").food], ["place", t("cats").place]];
   $("#archiveCats").setAttribute("aria-label", t("archiveTitle"));
@@ -2013,9 +2018,10 @@ function renderArchive() {
     return;
   }
   $("#sampleHead").hidden = $("#brewBlock").hidden; // 양조장 묶음이 같이 보일 때만 샘플에도 제목
-  const hasGuide = archive.items.some((i) => i.guide && i.guide.length);
+  const items = P.filterArchive(archive.items, archive.q); // 검색어가 있으면 받아 둔 목록에서 거름(서버는 다시 부르지 않음)
+  const hasGuide = items.some((i) => i.guide && i.guide.length);
   $("#archiveNotice").textContent = archive.status === "done" && archive.notice
-    ? `ⓘ ${archive.notice} · ${t("count")(archive.items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
+    ? `ⓘ ${archive.notice} · ${t("count")(items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
   if (archive.status === "loading") {
     $("#archiveState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
     $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
@@ -2023,12 +2029,13 @@ function renderArchive() {
     $("#archiveState").innerHTML = `<div class="state error"><span>${esc(t("loadError"))} (${esc(archive.error)})</span>
       <button type="button" class="btn btn-ghost" id="archiveRetry">${esc(t("retry"))}</button></div>`;
     $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
-  } else if (archive.items.length === 0) {
-    $("#archiveState").innerHTML = `<div class="state">${esc(t("empty"))}</div>`;
+  } else if (items.length === 0) {
+    // 검색어로 양조장만 찾힌 경우에는 "항목 없음"을 숨겨, 아무것도 없는 것처럼 보이지 않게
+    $("#archiveState").innerHTML = archive.q && !$("#brewBlock").hidden ? "" : `<div class="state">${esc(t("empty"))}</div>`;
     $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
   } else {
     $("#archiveState").innerHTML = "";
-    const page = P.pageOf(archive.items, archive.shown);
+    const page = P.pageOf(items, archive.shown);
     $("#archiveGrid").innerHTML = page.items.map(archiveCard).join("");
     moreButton("#archiveMore", page.hasMore, "archive");
   }
@@ -2040,6 +2047,7 @@ function moreButton(sel, hasMore, which) {
 
 // 함께 보기의 항목으로 이동: 지금 걸러진 목록에 없으면 필터를 풀고 다시 받은 뒤 그 카드로
 async function gotoItem(id) {
+  if (archive.q) { archive.q = ""; $("#archiveQ").value = ""; renderArchive(); } // 검색어에 가려지지 않게 먼저 지움
   if (!archive.items.some((i) => i.id === id)) {
     Object.assign(archive, { category: "", course: "", weather: "" });
     await loadArchive();
@@ -2053,6 +2061,7 @@ async function gotoItem(id) {
   setTimeout(() => card.classList.remove("flash"), 1600);
 }
 
+$("#archiveQ").addEventListener("input", (e) => { archive.q = e.target.value; archive.shown = brew.shown = P.ARCHIVE_PAGE; renderArchive(); });
 $("#archive").addEventListener("click", (e) => {
   const cat = e.target.closest("[data-cat]");
   const sub = e.target.closest("[data-sub]");
@@ -2193,7 +2202,7 @@ function brewCard(b) {
 function renderBrew() {
   const view = P.archiveView(archive.category, archive.sub);
   // 코스로는 거르고, 날씨는 따지지 않음(양조장은 어느 날씨에도 방문 가능)
-  const shown = P.breweriesFor(brew.list, view.makerGroup, archive.course);
+  const shown = P.filterBreweries(P.breweriesFor(brew.list, view.makerGroup, archive.course), archive.q);
   // 술과 무관한 분류(신화 · 음식 · 장소)면 묶음을 숨김. 양조장 분류에서는 비어도 "없음" 안내를 보임.
   $("#brewBlock").hidden = !view.showMakers || (brew.status === "done" && !shown.length && archive.category !== "maker");
   $("#brewHead").textContent = t("brewHead");

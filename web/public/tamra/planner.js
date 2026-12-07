@@ -266,6 +266,22 @@
       (!category || BREW_GROUP[b.kind] === category) && (!course || b.course === course));
   }
 
+  /** 검색어를 낱말로 쪼개 모두 들어 있는 것만(띄어쓰기는 "그리고"). 대소문자 · 앞뒤 공백은 무시, 빈 검색어면 전부. */
+  function searchMatches(parts, query) {
+    const words = String(query || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const text = parts.map((x) => String(x == null ? "" : x).toLowerCase()).join("\n");
+    return words.every((w) => text.includes(w));
+  }
+  /** 아카이브 항목을 검색어로 거릅니다. 이름 · 소개를 한국어 · 영어 · 번체 어느 쪽 글로든(화면 언어와 무관) + id. */
+  function filterArchive(items, query) {
+    return (items || []).filter((i) => searchMatches([i.id, ...Object.values(i.name || {}), ...Object.values(i.summary || {})], query));
+  }
+  /** 양조장을 검색어로 거릅니다. 이름 · 지역 · 소개 · 대표 상품 이름. */
+  function filterBreweries(list, query) {
+    return (list || []).filter((b) => searchMatches([b.name, b.area, b.summary, b.highlight && b.highlight.name], query));
+  }
+
   /** 아카이브 분류(큰 분류 + 양조장 하위 분류) → 무엇을 보여 줄지.
       큰 분류: ""(전체) · maker(양조장) · myth · food · place. 하위: ""(전체) · spirit(전통주 · 소주) · winery(와인 · 과실주) · brewery(맥주).
       fetchCategory: 서버 샘플 목록에 보낼 분류 (null 이면 샘플을 받지 않음 — 와인 · 맥주 샘플은 없어서)
@@ -367,7 +383,7 @@
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, archiveView, placeType, breweryMapUrl, telHref,
+    factState, breweriesFor, filterArchive, filterBreweries, archiveView, placeType, breweryMapUrl, telHref,
     CONSENT_KEY, consentOk, consentRecord,
     dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };
