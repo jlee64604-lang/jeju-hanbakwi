@@ -67,7 +67,7 @@
         { id: "base", type: "raster", source: "base", paint: { "raster-brightness-max": 0.4, "raster-contrast": 0.25, "raster-saturation": -0.3 } },
         { id: "hills", type: "hillshade", source: "shade", paint: { "hillshade-exaggeration": 0.5, "hillshade-shadow-color": "#05080d", "hillshade-highlight-color": "#3a4a63", "hillshade-accent-color": "#0d1219" } },
       ],
-      terrain: { source: "dem", exaggeration: 1.6 },
+      terrain: { source: "dem", exaggeration: HEIGHT.normal },
     };
   }
 
@@ -116,10 +116,78 @@
       ...base,
       sources: { ...base.sources, dem: dem(), shade: dem() },
       layers,
-      terrain: { source: "dem", exaggeration: 1.6 },
+      terrain: { source: "dem", exaggeration: HEIGHT.normal },
       sky: { "sky-color": "#0d1219", "horizon-color": "#22324a", "fog-color": "#0d1219", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.25 },
     };
   }
 
-  root.TamraMapCalc = { KINDS, COLORS, EMOJI, themeStyle, kindsPresent, filterByKind, visitedCount, toggled, boundsOf, mapStyle };
+  // ───────── 시점 바꾸기 — 나침반(북쪽 · 위에서)만 있으면 3D 땅 모양이 납작해 보여서, 높낮이가 살아나는 시점을 단추로 고릅니다.
+  const VIEWS = ["tilt", "low", "halla", "sunrise"];
+  const HALLA = [126.5292, 33.3617]; // 한라산 꼭대기(백록담)
+  // 처음 시점: 섬 전체를 비스듬히. 지도를 만들 때와 "같은 단추를 한 번 더" 눌렀을 때 함께 씁니다.
+  const HOME = { center: [126.55, 33.38], zoom: 9.2, pitch: 60, bearing: -15 };
+
+  const SEONGSAN = [126.9425, 33.4581]; // 성산일출봉
+  // 일출 시점의 카메라 자리: 성산일출봉 남서쪽에서 북동쪽(성산 · 우도 · 아침 바다)을 바라봅니다.
+  const SUNRISE_AT = [126.925, 33.475];
+
+  // 땅 높이를 몇 배로 그릴지. 평소엔 자연스럽게, 한라산 바라보기에서는 산이 확 솟게(높이 강조).
+  const HEIGHT = { normal: 1.6, high: 3 };
+
+  /** 시점마다 땅 높이 배수. 한라산 바라보기만 높이 강조, 나머지(처음 시점 포함)는 평소. */
+  function heightFor(view) {
+    return view === "halla" ? HEIGHT.high : HEIGHT.normal;
+  }
+
+  // 시점마다 하늘 · 땅 그림자 분위기. 없는 시점은 평소(밤바다) 그대로.
+  // 낮게 보기의 노을: 서쪽 하늘에서 해가 지는 색. 하늘 · 안개 색과 땅 그림자의 빛(방향 · 색)을 바꿉니다.
+  const SUNSET = {
+    sky: { "sky-color": "#2b1d3f", "horizon-color": "#f08a4b", "fog-color": "#b8584a", "sky-horizon-blend": 0.75, "horizon-fog-blend": 0.55, "fog-ground-blend": 0.35 },
+    hills: { "hillshade-illumination-direction": 270, "hillshade-highlight-color": "#f2a65a", "hillshade-shadow-color": "#1c0f22", "hillshade-exaggeration": 0.7 },
+  };
+  // 일출: 동쪽 바다 위로 해가 뜨는 새벽빛(분홍 · 복숭아색). 빛은 동쪽(90°)에서.
+  const SUNRISE = {
+    sky: { "sky-color": "#27365e", "horizon-color": "#ffc58a", "fog-color": "#e3a3a8", "sky-horizon-blend": 0.7, "horizon-fog-blend": 0.5, "fog-ground-blend": 0.3 },
+    hills: { "hillshade-illumination-direction": 90, "hillshade-highlight-color": "#ffd6a0", "hillshade-shadow-color": "#18223a", "hillshade-exaggeration": 0.7 },
+  };
+  const MOODS = { low: SUNSET, sunrise: SUNRISE };
+
+  // 명소 표지: 지도가 밋밋하지 않게, 시점을 바꿨을 때 "무엇이 보이는지" 알려 주는 이름표. 어지럽지 않게 5곳만.
+  const LANDMARKS = [
+    { id: "seongsan", icon: "🌅", at: SEONGSAN, name: { ko: "성산일출봉", "zh-TW": "城山日出峰", en: "Seongsan Ilchulbong" } },
+    { id: "udo", icon: "🏝️", at: [126.951, 33.503], name: { ko: "우도", "zh-TW": "牛島", en: "Udo Island" } },
+    { id: "halla", icon: "⛰️", at: HALLA, name: { ko: "한라산", "zh-TW": "漢拏山", en: "Hallasan" } },
+    { id: "sanbang", icon: "🪨", at: [126.3115, 33.2366], name: { ko: "산방산", "zh-TW": "山房山", en: "Sanbangsan" } },
+    { id: "biyang", icon: "🏝️", at: [126.2272, 33.4067], name: { ko: "비양도", "zh-TW": "飛揚島", en: "Biyangdo Island" } },
+  ];
+
+  /** 명소 이름(화면 언어). 없는 언어면 한국어. */
+  function landmarkName(mark, lang) {
+    return mark.name[lang] || mark.name.ko;
+  }
+
+  /** 시점 이름 → 카메라 값. cur 는 지금 카메라 { zoom, bearing }. 모르는 이름이면 null. */
+  function viewCamera(id, cur) {
+    switch (id) {
+      case "tilt": return { pitch: 60, bearing: -15 };                                        // 기본 3D: 비스듬히
+      // 지평선 가까이: 오름 · 산이 솟아 보임. 확대는 "적어도 10"까지만 — 누를 때마다 더 다가가지 않게.
+      case "low": return { pitch: 78, bearing: cur.bearing, zoom: Math.min(13, Math.max(10, cur.zoom)) };
+      case "halla": return { center: HALLA, zoom: 10.6, pitch: 72, bearing: 0 };             // 남쪽에서 한라산을 올려다봄
+      case "sunrise": return { center: SUNRISE_AT, zoom: 11.8, pitch: 74, bearing: 50 };       // 성산 · 우도 너머 동쪽 바다의 일출
+      default: return null;
+    }
+  }
+
+  /** 단추를 눌렀을 때 갈 시점. 지금 시점과 같은 단추를 한 번 더 누르면 처음 시점("home")으로. */
+  function pickView(current, clicked) {
+    return clicked === current ? "home" : clicked;
+  }
+
+  /** 한 바퀴 돌기: ms 동안 degPerSec 만큼 돈 방향(-180 ~ 180). */
+  function orbitBearing(bearing, ms, degPerSec = 6) {
+    const b = (bearing + (ms / 1000) * degPerSec) % 360;
+    return ((b + 540) % 360) - 180;
+  }
+
+  root.TamraMapCalc = { KINDS, COLORS, EMOJI, themeStyle, kindsPresent, filterByKind, visitedCount, toggled, boundsOf, mapStyle, VIEWS, HALLA, HOME, SUNSET, SUNRISE, MOODS, HEIGHT, heightFor, LANDMARKS, landmarkName, viewCamera, pickView, orbitBearing };
 })(typeof globalThis !== "undefined" ? globalThis : window);

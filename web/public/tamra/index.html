@@ -7,7 +7,7 @@
 <meta name="description" content="제주 신화 · 전통주 · 미식 페어링 · 여행 동선을 잇는 학습용 프로토타입">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/tamra/map-pins.css?v=2026-12-04a">
+<link rel="stylesheet" href="/tamra/map-pins.css?v=2026-12-07d">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /*
@@ -771,7 +771,8 @@ footer p { margin: 2px 0; }
 
 <!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
 <script src="/tamra/planner.js?v=2026-12-04d"></script>
-<script src="/tamra/map.js?v=2026-12-04a"></script>
+<script src="/tamra/map.js?v=2026-12-07d"></script>
+<script src="/tamra/map-views.js?v=2026-12-07d"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -2065,7 +2066,7 @@ Object.assign(UI.ko, {
   mapKinds: { brewery: "술 빚는 곳", museum: "술 박물관", food: "식당", myth: "신화", history: "역사", citrus: "감귤밭" },
   mapCount: (n, total) => `다녀온 곳 ${n} / ${total}`, mapHint: "핀을 누르면 정보가 나와요 · ✓ = 다녀온 곳 · 점선 = 대략 위치",
   mapMark: "✓ 다녀왔어요", mapUnmark: "다녀온 곳 (취소)", mapNeedLogin: "구글 로그인하면 다녀온 곳을 계정에 저장해요.", mapLogin: "구글로 로그인", mapNoLogin: "로그인 설정이 없어 표시를 저장할 수 없어요.",
-  mapAddr: "주소", mapApprox: "대략 위치", mapHours: "시간", mapTel: "전화", mapVisit: "방문", mapBest: "대표", mapOpenMap: "지도 앱", mapSrc: "출처", mapEmpty: "이 종류의 장소가 아직 없어요.",
+  mapAddr: "주소", mapApprox: "대략 위치", mapHours: "시간", mapTel: "전화", mapVisit: "방문", mapBest: "대표", mapOpenMap: "지도 앱", mapSrc: "출처", mapEmpty: "이 종류의 장소가 아직 없어요.", mapViews: { group: "시점 바꾸기", tilt: "비스듬히 보기(3D)", low: "낮게 보기 — 오름 · 산이 솟아 보여요", halla: "한라산 바라보기 — 산이 솟게 높이 강조", sunrise: "일출 — 성산일출봉 · 우도 너머 아침 바다", orbit: "한 바퀴 돌며 보기" },
   mapLibFail: "지도 도구를 불러오지 못했어요.", mapSaveFail: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
 });
 Object.assign(UI["zh-TW"], {
@@ -2073,7 +2074,7 @@ Object.assign(UI["zh-TW"], {
   mapKinds: { brewery: "釀酒處", museum: "酒類博物館", food: "餐廳", myth: "神話", history: "歷史", citrus: "橘子園" },
   mapCount: (n, total) => `去過 ${n} / ${total}`, mapHint: "點選圖釘看資訊・✓ = 去過・虛線 = 大略位置",
   mapMark: "✓ 我去過了", mapUnmark: "去過（取消）", mapNeedLogin: "使用 Google 登入後，可將去過的地方存到帳號。", mapLogin: "使用 Google 登入", mapNoLogin: "尚未設定登入，無法儲存標記。",
-  mapAddr: "地址", mapApprox: "大略位置", mapHours: "時間", mapTel: "電話", mapVisit: "參訪", mapBest: "代表", mapOpenMap: "地圖 App", mapSrc: "出處", mapEmpty: "此類別目前沒有地點。",
+  mapAddr: "地址", mapApprox: "大略位置", mapHours: "時間", mapTel: "電話", mapVisit: "參訪", mapBest: "代表", mapOpenMap: "地圖 App", mapSrc: "出處", mapEmpty: "此類別目前沒有地點。", mapViews: { group: "切換視角", tilt: "斜視(3D)", low: "低角度 — 山丘更立體", halla: "眺望漢拏山 — 加強高度", sunrise: "日出 — 城山日出峰 · 牛島的晨海", orbit: "環繞一圈" },
   mapLibFail: "無法載入地圖工具。", mapSaveFail: "儲存失敗，請稍後再試。",
 });
 Object.assign(UI.en, {
@@ -2081,7 +2082,7 @@ Object.assign(UI.en, {
   mapKinds: { brewery: "Breweries", museum: "Liquor museums", food: "Restaurants", myth: "Myth", history: "History", citrus: "Tangerine farms" },
   mapCount: (n, total) => `Visited ${n} / ${total}`, mapHint: "Tap a pin for details · ✓ = visited · dashed = approximate spot",
   mapMark: "✓ I’ve been here", mapUnmark: "Visited (undo)", mapNeedLogin: "Sign in with Google to save visited places to your account.", mapLogin: "Sign in with Google", mapNoLogin: "Sign-in isn’t set up, so marks can’t be saved.",
-  mapAddr: "Address", mapApprox: "approximate", mapHours: "Hours", mapTel: "Tel", mapVisit: "Visit", mapBest: "Signature", mapOpenMap: "Map app", mapSrc: "Source", mapEmpty: "No places of this kind yet.",
+  mapAddr: "Address", mapApprox: "approximate", mapHours: "Hours", mapTel: "Tel", mapVisit: "Visit", mapBest: "Signature", mapOpenMap: "Map app", mapSrc: "Source", mapEmpty: "No places of this kind yet.", mapViews: { group: "Change view", tilt: "Tilted (3D)", low: "Low angle — hills stand tall", halla: "Look at Hallasan — height exaggerated", sunrise: "Sunrise — over Seongsan & Udo", orbit: "Orbit around" },
   mapLibFail: "Couldn’t load the map library.", mapSaveFail: "Couldn’t save. Please try again shortly.",
 });
 
@@ -2375,10 +2376,11 @@ async function openMap() {
     await loadMapLib();
     if (!tmap.map) {
       tmap.map = new window.maplibregl.Map({
-        container: "mapCanvas", style: await mapStyleFor(), center: [126.55, 33.38], zoom: 9.2, pitch: 60, bearing: -15, maxPitch: 80,
+        container: "mapCanvas", style: await mapStyleFor(), ...M.HOME, maxPitch: 80,
         attributionControl: { compact: true }, cooperativeGestures: true,
       });
       tmap.map.addControl(new window.maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
+      tmap.map.addControl(new window.TamraViewControl(t("mapViews"), lang), "top-left"); // 나침반 아래: 3D 시점 바꾸기
     }
   } catch (e) { tmap.libError = true; renderMapState(); return; }
   if (tmap.status !== "done") await loadMapPlaces();
