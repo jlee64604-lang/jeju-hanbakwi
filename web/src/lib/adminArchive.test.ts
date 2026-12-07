@@ -25,10 +25,10 @@ describe("관리자 아카이브 검색", () => {
 
 describe("관리자 진입 경로", () => {
   it.each(["users", "spots", "archive", "usage"])("%s 관리 메뉴는 로그인 후 같은 화면으로 돌아간다", tab => {
-    expect(archiveEntry(tab)).toEqual({ tab, next: `/admin?tab=${tab}` });
+    expect(archiveEntry(tab)).toEqual({ tab, next: `/tamra/admin?tab=${tab}` });
   });
   it.each([null, "other"])("기본 주소와 알 수 없는 메뉴는 통합 관리 홈을 연다", tab => {
-    expect(archiveEntry(tab)).toEqual({ tab: "home", next: "/admin" });
+    expect(archiveEntry(tab)).toEqual({ tab: "home", next: "/tamra/admin" });
   });
 });
 
@@ -60,6 +60,6 @@ describe("아카이브 편집 자료", () => {
 });
 
 it("TAMRA 로그인 복귀와 메뉴 이동은 전용 관리 주소를 유지한다", () => {
-  expect(archiveEntry(null, "/tamra/admin").next).toBe("/tamra/admin");
-  expect(archiveEntry("archive", "/tamra/admin").next).toBe("/tamra/admin?tab=archive");
+  expect(archiveEntry(null).next).toBe("/tamra/admin");
+  expect(archiveEntry("archive").next).toBe("/tamra/admin?tab=archive");
 });

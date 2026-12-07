@@ -5,7 +5,7 @@
 // 데이터는 hooks/useAdminUsers.ts · useAdminSpots.ts, 표와 폼은 components/admin/ 에 있습니다.
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { LoginPanel } from "@/components/LoginPanel";
@@ -29,14 +29,13 @@ import { adminSections, archiveEntry, searchAdminArchive, searchArchive } from "
 import { getAdminArchive, getMeta } from "@/lib/api";
 import type { AdminArchiveItem, AdminSpot } from "@/lib/types";
 
-export default function AdminPage() {
+export default function AdminScreen() {
   return <Suspense fallback={<Loading />}><AdminEntry /></Suspense>;
 }
 
 function AdminEntry() {
-  const base = usePathname() === TAMRA_ADMIN.path ? TAMRA_ADMIN.path : "/admin";
-  const title = base === TAMRA_ADMIN.path ? TAMRA_ADMIN.title : "관리자";
-  const entry = archiveEntry(useSearchParams().get("tab"), base);
+  const title = TAMRA_ADMIN.title;
+  const entry = archiveEntry(useSearchParams().get("tab"));
   const { loading, token, me, meLoading, meError, reloadMe } = useAuth();
 
   if (loading || meLoading) return <Loading />;
@@ -52,7 +51,7 @@ function AdminEntry() {
   if (!me) return <ErrorBox message={meError ?? "내 정보를 불러오지 못했어요."} onRetry={reloadMe} />;
   if (!me.is_admin) return <Notice title={title} text="관리자만 볼 수 있는 화면입니다." />;
 
-  return <AdminContent base={base} tab={entry.tab} token={token} myId={me.id} />;
+  return <AdminContent tab={entry.tab} token={token} myId={me.id} />;
 }
 
 function Notice({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
@@ -66,13 +65,13 @@ function Notice({ title, text, children }: { title: string; text: string; childr
   );
 }
 
-function AdminContent({ token, myId, tab, base }: { base: "/admin" | "/tamra/admin"; token: string; myId: string; tab: ReturnType<typeof archiveEntry>["tab"] }) {
+function AdminContent({ token, myId, tab }: { token: string; myId: string; tab: ReturnType<typeof archiveEntry>["tab"] }) {
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold"><Link href={base}>TAMRA 통합 관리</Link></h1>
+      <h1 className="text-2xl font-extrabold"><Link href={TAMRA_ADMIN.path}>TAMRA 통합 관리</Link></h1>
       <nav className="grid gap-3 sm:grid-cols-2" aria-label="관리자 메뉴">
         {adminSections.map(section => (
-          <Link key={section.id} href={`${base}?tab=${section.id}`}
+          <Link key={section.id} href={`${TAMRA_ADMIN.path}?tab=${section.id}`}
             aria-current={tab === section.id ? "page" : undefined}
             className="rounded-card border border-line bg-surface p-4 hover:border-primary aria-[current=page]:border-primary">
             <strong>{section.label}</strong>
