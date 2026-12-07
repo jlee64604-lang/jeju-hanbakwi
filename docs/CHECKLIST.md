@@ -1380,3 +1380,10 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 |---|---|---|
 | 웹 | 사이트 첫 주소 `/` 로 오면 `/tamra` 로 넘겨 줌(`next.config.ts` 의 `redirects`, 임시 307 — 그 줄만 지우면 원래대로). 예전 홈 파일(`src/app/page.tsx`)은 그대로 두고 `/explore` · `/planner` · `/my` 등 다른 예전 화면도 그대로 열림 | ✅ `tsc` · lint · 테스트 258건 · build 통과, 로컬 `next start` 에서 `/` → 307 `/tamra`, `/admin` → 307 `/tamra/admin`, `/explore` 200 |
 | 한계 | 예전 화면의 로고 · "홈" 메뉴를 누르면 TAMRA 로 감(예전 홈은 열 수 없음) | ⏳ 운영 배포 뒤 주소 확인은 머지 · 배포 후에 |
+
+## 웹: TAMRA 메뉴의 "관리자" 링크를 관리자에게만 (2026-12-07, 웹 분석 보고서 1-4)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | `/tamra` 상단 메뉴의 "관리자"를 처음엔 숨기고(`#adminNavLink`), 구글 로그인 세션이 있을 때 `GET /me` 의 `is_admin` 이 `true` 이면 보임(`public/tamra/index.html` 의 `refreshAdminLink` — 로그인 확인 직후 · 로그인 상태가 바뀔 때 부름). 로그인 전 · 서버 오류 · 응답이 늦은 경우는 숨긴 채. 서버 · `docs/api.md` 는 그대로(막는 일은 서버가 함) | ✅ `tsc` · lint · 테스트 258건 · build 통과. 로컬 `next start` + 로그인 · `/me` 응답을 흉내 낸 확인: 로그인 전 숨김 · 관리자 아님 숨김 · 서버 500 숨김 · `is_admin` true 보임 · 로그아웃 뒤 다시 숨김 |
+| 한계 | 진짜 구글 로그인으로 관리자 계정이 메뉴를 보는 것은 아직 못 봄(운영 로그인 필요). 다른 세션(`tamra-translate-loading`)도 `index.html` 을 고치는 중이라 합칠 때 CHECKLIST 맨 끝에서 충돌할 수 있음 | ⏳ 배포 뒤 관리자 계정으로 확인 |
