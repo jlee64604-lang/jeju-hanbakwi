@@ -1115,7 +1115,7 @@ Object.assign(UI.ko, {
   archiveLead: "서버(/tamra/items)에서 받아 온 샘플과 여행지(관광지 · 음식점)예요. 분류와 코스로 골라 보세요.",
   archiveSearch: "이름 · 소개로 찾기 (예: 한라산, 폭포, 오메기)",
   catAll: "전체", cats: { myth: "신화", spirit: "전통주", food: "향토음식", place: "장소" }, courseAll: "모든 코스",
-  loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
+  loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", apiMissing: "서버 주소가 설정되지 않았어요", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
   photo: "사진", map: "지도에서 보기", sourcePublic: "공공데이터", sourceSample: "샘플", count: (n) => `${n}건`,
   weatherAll: "날씨 상관없이", weatherHint: "오늘 날씨로 바로 고르기",
   weathers: { rain: "☔ 비 오는 날 (실내 양조장 · 몸국)", wind: "🌬️ 바람 부는 날 (영등할망 · 해안)", clear: "☀️ 맑은 날 (오름 · 바다 전망)" },
@@ -1146,7 +1146,7 @@ Object.assign(UI["zh-TW"], {
   archiveLead: "從伺服器（/tamra/items）取得的範例資料與旅遊地點（景點 · 餐廳），可依類別與路線篩選。",
   archiveSearch: "以名稱或介紹搜尋（例：한라산、폭포、Hallasan）",
   catAll: "全部", cats: { myth: "神話", spirit: "傳統酒", food: "鄉土料理", place: "景點" }, courseAll: "所有路線",
-  loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", retry: "重試", empty: "沒有符合條件的項目。",
+  loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", apiMissing: "尚未設定伺服器位址", retry: "重試", empty: "沒有符合條件的項目。",
   photo: "照片", map: "在地圖上查看", sourcePublic: "公共資料", sourceSample: "範例", count: (n) => `${n} 筆`,
   weatherAll: "不限天氣", weatherHint: "依今天的天氣快速挑選",
   weathers: { rain: "☔ 下雨天（室內釀酒廠・馬尾藻豬肉湯）", wind: "🌬️ 颳風天（Yeongdeung Halmang・海岸）", clear: "☀️ 晴天（寄生火山・海景）" },
@@ -1177,7 +1177,7 @@ Object.assign(UI.en, {
   archiveLead: "Samples and travel spots (sights · restaurants) loaded from the server (/tamra/items). Filter by category and course.",
   archiveSearch: "Search by name or description (e.g. Hallasan, waterfall)",
   catAll: "All", cats: { myth: "Myths", spirit: "Spirits", food: "Local food", place: "Places" }, courseAll: "All courses",
-  loading: "Loading from the server…", loadError: "Can’t reach the server.", retry: "Try again", empty: "No items match.",
+  loading: "Loading from the server…", loadError: "Can’t reach the server.", apiMissing: "Server address is not configured", retry: "Try again", empty: "No items match.",
   photo: "Photo", map: "View on map", sourcePublic: "Public data", sourceSample: "Sample", count: (n) => `${n} items`,
   weatherAll: "Any weather", weatherHint: "Pick by today’s weather",
   weathers: { rain: "☔ Rainy day (indoor breweries · Mom-guk)", wind: "🌬️ Windy day (Yeongdeung · coast)", clear: "☀️ Clear day (oreum · sea views)" },
@@ -1784,10 +1784,20 @@ async function getConfig() {
     const res = await fetch("/tamra/config.json", { cache: "no-store" });
     config = res.ok ? await res.json() : {};
   } catch (e) { config = {}; }
-  config.apiUrl = config.apiUrl || "http://localhost:8000";
+  // 내 PC(localhost · 에뮬레이터 10.0.2.2)에서만 내 서버를 씁니다.
+  // 운영에서 주소가 비었거나 localhost 로 남아 있으면 방문자 PC 의 localhost 를 부르지 않고 오류로 알립니다.
+  const isLocal = (h) => ["localhost", "127.0.0.1", "10.0.2.2"].includes(h);
+  let apiHost = "";
+  try { apiHost = new URL(config.apiUrl || "").hostname; } catch (e) { /* 비었거나 잘못된 주소 */ }
+  if (!config.apiUrl && isLocal(location.hostname)) config.apiUrl = "http://localhost:8000";
+  else if (!isLocal(location.hostname) && isLocal(apiHost)) config.apiUrl = "";
   return config;
 }
-async function getApiBase() { return (await getConfig()).apiUrl; }
+async function getApiBase() {
+  const url = (await getConfig()).apiUrl;
+  if (!url) throw new Error(t("apiMissing"));
+  return url;
+}
 
 // ───────── AI 이용 규칙: 구글 로그인 · 봇 확인 · 하루 무료 횟수 · 내 키 (docs/api.md "AI 공통 규칙") ─────────
 // 로그인은 본 사이트와 같은 Supabase 를 써서, 같은 주소(도메인)면 본 사이트에서 한 로그인이 여기서도 이어집니다.
