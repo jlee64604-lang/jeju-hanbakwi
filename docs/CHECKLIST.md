@@ -1489,3 +1489,13 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 앱 ② | `archive_tab.dart`(`_FilterToggle` · 압축 `_ArchiveCard`(눌러 펼침) · `_SaveButton` · `_Pill(small)`) · `tamra_strings.dart`(`filterLabel` 필터/篩選/Filters · 탭 이름 "아카이브" → "탐라 가이드"(번체 耽羅指南 · 영어 TAMRA Guide)로 웹 PR #55 와 맞춤, 연결된 안내 문구도 함께) | ✅ flutter test 342건(새: 필터 접힘 · 펴기 · 걸린 개수 배지 · 접어도 필터 유지 · 카드 접힘/펼침 · 번호 줄 한 줄) · analyze error · warning 0 |
 | 화면 | iOS 시뮬레이터에서 눈으로 확인(접힌 필터 · 펴진 필터 · 압축 카드 · 펼친 카드 · 번호 줄) | ✅ 운영 API 읽기 전용으로 확인. ⏳ 실제 아이폰 · 안드로이드 · 繁體中文 · EN |
 | 한계 | "술 빚는 곳" 카드(`BreweryCard`)는 아직 큰 카드 그대로(한 장이 화면 한 개 분량) · 필터 줄은 위에 고정되지 않고 스크롤과 함께 올라감 | ⏳ 다음 단위 후보 |
+
+## 서버: 제주어 사전 편집 API (2026-12-07)
+
+사전 22개를 JSON 파일에서 DB 표(`tamra_dialect`)로 옮기고, 관리자가 낱말을 추가 · 수정 · 숨김 · 복구하게 합니다(지우기 없음, 출처 1개 이상 필수, `verified` 를 체크해야 공개). 공개 사전은 표를 먼저 읽고, 표가 없거나 비어 있으면 예전처럼 JSON 을 읽습니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 서버 | `011_tamra_dialect.sql`(표 + RLS + 22개 시드) · `repo.py`(list/get/add/update_dialect) · `services/tamra_dialect.py`(`load(repo)` DB 우선 · 파일 예비) · `services/tamra_dialect_admin.py` · `routers/admin.py`(`/admin/dialect` GET · POST · PATCH) · `schemas.py` · `docs/api.md` | ✅ pytest 484건 통과(새 테스트: 권한 401/403 · 추가 · 확인 전 비공개 · 출처 없음/위험 주소 422 · 숨김/복구 · 400/404/422 · 표 없음/비어 있음 → 파일) · SQL 은 로컬 docker DB 에서 두 번 실행해 확인 |
+| 운영 | Supabase SQL Editor 에서 011 실행 · 운영 저장/수정 실제 시험 | ⏳ 사용자가 011 을 실행해야 함(실행 전에도 서버는 파일로 정상 동작) |
+| 남은 단계 | 웹 관리자 화면 · 번역기(AI) 근거 낱말을 DB 에서 읽기(지금은 파일) · 여행 제주어 편집 | ⏳ 다음 단위 |
