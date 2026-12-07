@@ -36,6 +36,14 @@ Future<MemoryTamraStorage> pumpTamra(WidgetTester tester, ApiClient api, {Size s
   return storage;
 }
 
+/// 아카이브의 "⚙ 필터" 단추를 눌러 코스 · 날씨 필터를 펴거나 접습니다.
+Future<void> openFilters(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(const Key('archive-filter-toggle')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('archive-filter-toggle')));
+  await tester.pumpAndSettle();
+}
+
 Future<void> openTab(WidgetTester tester, String label) async {
   // 위쪽 탭 줄은 옆으로 넘기는 줄이라, 좁은 폭에서는 먼저 그 탭이 보이게 옮긴 뒤 누릅니다.
   final tab = find.widgetWithText(Tab, label);
@@ -314,14 +322,17 @@ void main() {
 
   testWidgets('아카이브: 웹과 같은 자리에 "3D 지도로 보기" 단추가 있다(언어를 바꾸면 그 언어 문구)', (tester) async {
     await pumpTamra(tester, FakeApi());
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
     expect(find.text('🗺️ 3D 지도로 보기'), findsOneWidget);
   });
 
   testWidgets('아카이브: 담으면 ★ 수가 늘고, 리스트에서 주문 카드 수량을 바꾼다', (tester) async {
     final storage = await pumpTamra(tester, FakeApi());
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
     expect(find.text('몸국'), findsOneWidget);
+    expect(find.text('🍶 콜키지 가능 / 매장 판매'), findsNothing); // 접힌 카드엔 안내 딱지가 없다
+    await tester.tap(find.byKey(const Key('archive-card-food-momguk'))); // 카드를 누르면 펼쳐진다
+    await tester.pumpAndSettle();
     expect(find.text('🍶 콜키지 가능 / 매장 판매'), findsOneWidget);
 
     await tester.tap(find.text('☆ 담기').first);
@@ -344,7 +355,7 @@ void main() {
   testWidgets('내 탐라 리스트: 담은 것만으로 코스 짜기 → 그 id 만 보내고 결과 아래 음주운전 안내', (tester) async {
     final api = FakeApi();
     await pumpTamra(tester, api);
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
     final omegi = find.text('☆ 담기').at(1); // 오메기술
     await scrollTo(tester, omegi);
     await tester.tap(omegi);
@@ -378,7 +389,8 @@ void main() {
   testWidgets('아카이브: 날씨로 거르고, 서버가 꺼지면 오류와 다시 시도', (tester) async {
     final api = FakeApi();
     await pumpTamra(tester, api);
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
+    await openFilters(tester);
     await tester.ensureVisible(find.textContaining('바람 부는 날'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('바람 부는 날'));
@@ -398,7 +410,7 @@ void main() {
 
   testWidgets('아카이브: 술 빚는 곳 카드에 "📍 장소 이름 · 술 종류" 딱지, 신화를 고르면 숨는다', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
     expect(find.text('📍 양조장 · 전통주'), findsOneWidget);
     expect(find.text('📍 와이너리 · 와인'), findsOneWidget);
     expect(find.text('📍 브루어리 · 맥주'), findsOneWidget);
@@ -413,7 +425,7 @@ void main() {
 
   testWidgets('아카이브: 술 빚는 곳 카드를 누르면 상세 시트(확인 못 한 것은 "확인 못 함", 음주운전 안내, 지도)', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
     await tester.tap(find.text('제주샘주'));
     await tester.pumpAndSettle();
     expect(find.text('📍 지도에서 보기'), findsOneWidget); // 시트 단추(카드 뒤 샘플의 '↗ 링크'와 구분)
@@ -427,7 +439,7 @@ void main() {
 
   testWidgets('아카이브: 양조장을 고르면 하위(전통주 · 와인 · 맥주)가 나오고, 와인 하위는 와인 카드만', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
     expect(find.text('와인 · 과실주'), findsNothing); // 하위는 양조장을 골라야 나옴
     await tester.tap(find.text('양조장').first);
     await tester.pumpAndSettle();
@@ -445,7 +457,7 @@ void main() {
   testWidgets('아카이브: 술 빚는 곳을 못 받아도 샘플은 보이고, 다시 시도하면 불러온다', (tester) async {
     final api = FakeApi(tamraBreweries: tamraBrewerySamples())..failBreweries = true;
     await pumpTamra(tester, api);
-    await openTab(tester, '아카이브');
+    await openTab(tester, '탐라 가이드');
     expect(find.text('몸국'), findsOneWidget); // 샘플은 정상
     expect(find.textContaining('서버에 연결할 수 없어요'), findsWidgets);
     api.failBreweries = false;
@@ -489,7 +501,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('oraclePlanSpinner')), findsOneWidget);
     expect(find.text('⏳'), findsOneWidget);
-    expect(find.text('신탁을 받는 중… 수호신이 아카이브를 살피고 있어요.'), findsOneWidget);
+    expect(find.text('신탁을 받는 중… 수호신이 탐라 가이드를 살피고 있어요.'), findsOneWidget);
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('oraclePlanSpinner')), findsNothing);
@@ -561,7 +573,7 @@ void main() {
 
   testWidgets('휴대폰 폭(360px)에서도 넘침 없이 그려진다', (tester) async {
     await pumpTamra(tester, FakeApi(), size: const Size(360, 740));
-    for (final tab in ['AI 신탁 플래너', '신화×핫플 투어', '메뉴 디코더', '아카이브', '주신 패스포트']) {
+    for (final tab in ['AI 신탁 플래너', '신화×핫플 투어', '메뉴 디코더', '탐라 가이드', '주신 패스포트']) {
       await openTab(tester, tab);
     }
     expect(tester.takeException(), isNull);
@@ -819,55 +831,144 @@ void consentScreenTests() {
     expect(find.text('로그아웃'), findsNothing);
   });
 
-  group('아카이브 6건씩 더보기', () {
-    List<Map<String, dynamic>> manyItems(int n) => [for (var i = 1; i <= n; i++) tamraItemJson(id: 'place-$i', ko: '카드$i', category: 'place', weather: ['wind'])];
+  group('아카이브 압축 목록 · 필터 접기', () {
+    testWidgets('코스 · 날씨 필터는 접혀 있고, "⚙ 필터"를 누르면 펴진다', (tester) async {
+      await pumpTamra(tester, FakeApi());
+      await openTab(tester, '탐라 가이드');
+      expect(find.byKey(const Key('archive-filter-toggle')), findsOneWidget);
+      expect(find.textContaining('바람 부는 날'), findsNothing);
+      expect(find.text('모든 코스'), findsNothing);
+      await openFilters(tester);
+      expect(find.textContaining('바람 부는 날'), findsOneWidget);
+      expect(find.text('모든 코스'), findsOneWidget);
+      await openFilters(tester); // 다시 누르면 접힌다
+      expect(find.textContaining('바람 부는 날'), findsNothing);
+    });
 
-    Future<void> tapMore(WidgetTester tester, String key) async {
+    testWidgets('걸어 둔 필터 개수가 단추 배지로 보이고, 접어도 걸린 채로 유지된다', (tester) async {
+      await pumpTamra(tester, FakeApi());
+      await openTab(tester, '탐라 가이드');
+      await openFilters(tester);
+      await tester.ensureVisible(find.textContaining('바람 부는 날'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('바람 부는 날'));
+      await tester.pumpAndSettle();
+      await openFilters(tester); // 접기
+      expect(find.text('몸국'), findsNothing); // 날씨 필터는 접어도 그대로
+      expect(find.descendant(of: find.byKey(const Key('archive-filter-toggle')), matching: find.text('1')), findsOneWidget);
+    });
+
+    testWidgets('카드는 이름 · 요약 · 담기만 보이고, 누르면 지도 · 출처 · 함께 보기가 펼쳐진다', (tester) async {
+      await pumpTamra(tester, FakeApi());
+      await openTab(tester, '탐라 가이드');
+      expect(find.text('몸국'), findsOneWidget);
+      expect(find.text('☆ 담기'), findsWidgets); // 담기는 펼치지 않아도 보인다
+      expect(find.textContaining('🗂'), findsNothing);
+      await tester.tap(find.byKey(const Key('archive-card-food-momguk')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('🗂'), findsWidgets);
+      await tester.tap(find.byKey(const Key('archive-card-food-momguk'))); // 다시 누르면 접힌다
+      await tester.pumpAndSettle();
+      expect(find.textContaining('🗂'), findsNothing);
+    });
+  });
+
+  group('아카이브 쪽 넘기기', () {
+    List<Map<String, dynamic>> manyItems(int n) => [for (var i = 1; i <= n; i++) tamraItemJson(id: 'place-$i', ko: '카드$i', category: 'place', weather: ['wind'])];
+    final cardFinder = find.textContaining(RegExp(r'^카드\d+$'));
+
+    Future<void> tapKey(WidgetTester tester, String key) async {
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key(key)));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('샘플 카드는 6건만 보이고, 더보기를 누를 때마다 6건씩 늘다가 다 보이면 단추가 사라진다', (tester) async {
+    testWidgets('샘플 카드는 한 쪽에 6건, 번호를 누르면 그 쪽이 보이고 끝 쪽은 남은 카드만', (tester) async {
       await pumpTamra(tester, FakeApi(tamraItems: manyItems(14)));
-      await openTab(tester, '아카이브');
-      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(6));
-      await tapMore(tester, 'archive-more');
-      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(12));
-      await tapMore(tester, 'archive-more');
-      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(14));
-      expect(find.byKey(const Key('archive-more')), findsNothing);
+      await openTab(tester, '탐라 가이드');
+      expect(cardFinder, findsNWidgets(6));
+      expect(find.text('카드1'), findsOneWidget);
+      await tapKey(tester, 'archive-page-2');
+      expect(find.text('카드7'), findsOneWidget);
+      expect(find.text('카드1'), findsNothing);
+      await tapKey(tester, 'archive-page-3');
+      expect(cardFinder, findsNWidgets(2));
+      expect(find.text('카드13'), findsOneWidget);
     });
 
-    testWidgets('필터를 바꾸면 다시 처음 6건부터', (tester) async {
+    testWidgets('번호 줄은 한 줄에 가로로 놓인다(칸이 가로 전체를 차지해 세로로 쌓이지 않는다)', (tester) async {
       await pumpTamra(tester, FakeApi(tamraItems: manyItems(14)));
-      await openTab(tester, '아카이브');
-      await tapMore(tester, 'archive-more');
-      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(12));
+      await openTab(tester, '탐라 가이드');
+      await tester.ensureVisible(find.byKey(const Key('archive-page-1')));
+      await tester.pumpAndSettle();
+      final y1 = tester.getTopLeft(find.byKey(const Key('archive-page-1'))).dy;
+      expect(tester.getTopLeft(find.byKey(const Key('archive-page-2'))).dy, y1);
+      expect(tester.getTopLeft(find.byKey(const Key('archive-page-3'))).dy, y1);
+      expect(tester.getTopLeft(find.byKey(const Key('archive-next'))).dy, y1);
+      expect(tester.getSize(find.byKey(const Key('archive-page-1'))).width, lessThan(80));
+    });
+
+    testWidgets('> 는 다음 쪽, < 는 이전 쪽, >> 는 끝 쪽. 끝에서는 > · >> 가, 처음에서는 < 가 눌리지 않는다', (tester) async {
+      await pumpTamra(tester, FakeApi(tamraItems: manyItems(14)));
+      await openTab(tester, '탐라 가이드');
+      await tapKey(tester, 'archive-next');
+      expect(find.text('카드7'), findsOneWidget);
+      await tapKey(tester, 'archive-prev');
+      expect(find.text('카드1'), findsOneWidget);
+      await tapKey(tester, 'archive-last');
+      expect(find.text('카드13'), findsOneWidget);
+      // 끝 쪽: 다음 · 끝 단추는 눌러도 반응하지 않는다
+      await tester.ensureVisible(find.byKey(const Key('archive-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('archive-next')), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('카드13'), findsOneWidget);
+    });
+
+    testWidgets('쪽을 넘기면 그 목록의 맨 위로 스크롤된다', (tester) async {
+      await pumpTamra(tester, FakeApi(tamraItems: manyItems(14)));
+      await openTab(tester, '탐라 가이드');
+      final scroll = find.byType(Scrollable).first;
+      await tapKey(tester, 'archive-page-2');
+      // 카드7(2쪽 첫 카드)이 화면 안에 보이고 위쪽에 있다
+      final top = tester.getTopLeft(find.text('카드7')).dy;
+      expect(top, lessThan(tester.view.physicalSize.height / tester.view.devicePixelRatio / 2));
+      expect(scroll, findsOneWidget);
+    });
+
+    testWidgets('필터를 바꾸면 다시 1쪽부터', (tester) async {
+      await pumpTamra(tester, FakeApi(tamraItems: manyItems(14)));
+      await openTab(tester, '탐라 가이드');
+      await tapKey(tester, 'archive-page-2');
+      expect(find.text('카드7'), findsOneWidget);
+      await openFilters(tester);
       await tester.ensureVisible(find.textContaining('바람 부는 날'));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('바람 부는 날'));
       await tester.pumpAndSettle();
-      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(6));
-      expect(find.byKey(const Key('archive-more')), findsOneWidget);
+      expect(find.text('카드1'), findsOneWidget);
+      expect(cardFinder, findsNWidgets(6));
     });
 
-    testWidgets('6건 이하면 더보기 단추가 없다', (tester) async {
+    testWidgets('6건 이하면 번호 줄이 없다', (tester) async {
       await pumpTamra(tester, FakeApi(tamraItems: manyItems(6)));
-      await openTab(tester, '아카이브');
-      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(6));
-      expect(find.byKey(const Key('archive-more')), findsNothing);
+      await openTab(tester, '탐라 가이드');
+      expect(cardFinder, findsNWidgets(6));
+      expect(find.byKey(const Key('archive-page-1')), findsNothing);
+      expect(find.byKey(const Key('archive-next')), findsNothing);
     });
 
-    testWidgets('술 빚는 곳도 6곳만 보이고 더보기로 늘어난다', (tester) async {
+    testWidgets('술 빚는 곳도 6곳씩 쪽으로 나뉜다(샘플과 쪽을 따로 센다)', (tester) async {
       final breweries = [for (var i = 1; i <= 8; i++) tamraBreweryJson(id: 'b$i', name: '양조장$i', course: 'jacheongbi')];
-      await pumpTamra(tester, FakeApi(tamraItems: const [], tamraBreweries: breweries));
-      await openTab(tester, '아카이브');
-      expect(find.textContaining(RegExp(r'^양조장\d+$')), findsNWidgets(6));
-      await tapMore(tester, 'brewery-more');
-      expect(find.textContaining(RegExp(r'^양조장\d+$')), findsNWidgets(8));
-      expect(find.byKey(const Key('brewery-more')), findsNothing);
+      await pumpTamra(tester, FakeApi(tamraItems: manyItems(14), tamraBreweries: breweries));
+      await openTab(tester, '탐라 가이드');
+      final brewFinder = find.textContaining(RegExp(r'^양조장\d+$'));
+      expect(brewFinder, findsNWidgets(6));
+      await tapKey(tester, 'brewery-page-2');
+      expect(brewFinder, findsNWidgets(2));
+      // 샘플 카드의 쪽은 그대로 1쪽
+      expect(find.text('카드1'), findsOneWidget);
     });
   });
 }

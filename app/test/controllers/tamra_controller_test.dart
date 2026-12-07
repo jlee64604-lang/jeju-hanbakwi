@@ -169,5 +169,21 @@ void main() {
       expect(a.category, '');
       expect(a.items.map((i) => i.id), contains('spirit-omegi'));
     });
+
+    test('쪽 넘기기: 6건씩 나뉘고, 필터를 바꾸면 1쪽으로, 함께 보기는 그 카드가 있는 쪽으로 넘긴다', () async {
+      final many = [for (var i = 1; i <= 14; i++) tamraItemJson(id: 'place-$i', ko: '카드$i', category: 'place')];
+      final a = TamraArchiveController(api: FakeApi(tamraItems: many));
+      await a.load();
+      expect((a.itemPage, a.itemPages, a.visibleItems.length), (1, 3, 6));
+      a.goItemPage(3);
+      expect(a.visibleItems.map((i) => i.id), ['place-13', 'place-14']);
+      a.goItemPage(99); // 범위 밖은 끝 쪽으로
+      expect(a.itemPage, 3);
+      await a.reveal('place-8'); // 목록 안이지만 다른 쪽
+      expect(a.itemPage, 2);
+      expect(a.visibleItems.map((i) => i.id), contains('place-8'));
+      await a.setWeather(''); // 필터를 (다시) 걸면 1쪽부터
+      expect(a.itemPage, 1);
+    });
   });
 }
