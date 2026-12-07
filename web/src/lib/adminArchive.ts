@@ -91,11 +91,12 @@ export const adminSections = [
   { id: "users", label: "사용자", detail: "회원 검색과 이용 정지·해제" },
   { id: "spots", label: "여행지", detail: "여행지 등록·수정과 숨김·복구" },
   { id: "ai", label: "AI 명령", detail: "글로 시키면 AI 가 여행지 수정안을 내요(승인 뒤 저장)" },
-  { id: "archive", label: "TAMRA 아카이브", detail: "신화·전통주·음식·장소 추가와 수정" },
+  { id: "archive", label: "탐라 가이드", detail: "신화·전통주·음식·장소 추가와 수정" },
   { id: "usage", label: "AI 사용량", detail: "기간별·사용자별 이용 현황" },
 ] as const;
 
-export function archiveEntry(tab: string | null, base: "/admin" | "/tamra/admin" = "/admin") {
+// 관리자 화면 주소는 TAMRA 로 통일했습니다(예전 /admin 은 next.config.ts 가 /tamra/admin 으로 넘김).
+export function archiveEntry(tab: string | null, base = "/tamra/admin") {
   const section = adminSections.find(item => item.id === tab);
   return section
     ? { tab: section.id, next: `${base}?tab=${section.id}` }

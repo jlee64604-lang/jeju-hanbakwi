@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import AdminPage from "../../admin/page";
+import AdminScreen from "@/components/admin/AdminScreen";
 import { TAMRA_ADMIN } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -8,4 +8,4 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default AdminPage;
+export default AdminScreen;
