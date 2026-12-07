@@ -1498,3 +1498,12 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 繁中 선택 시 Noto Sans TC 를 그때 한 번 받아 적용 | ✅ | `body` 글꼴이 "Noto Sans TC" 우선으로 바뀜 확인 |
 | `tsc` · `lint` · 테스트 · 빌드 | ✅ | 테스트 274개 통과 |
 | 글꼴 파일(gstatic) 실제 전송량 · 繁中 첫 전환 때 순간적인 글꼴 바뀜 | ⏳ | 이 브라우저에서 파일 요청 기록이 잡히지 않아 정의(CSS) 크기만 확인 |
+
+## 문서: `docs/api.md` 를 실제 서버와 맞추기 (2026-12-07, 웹 분석 보고서 1-11)
+
+| 항목 | 상태 | 비고 |
+|---|---|---|
+| 주소 목록 표에 빠진 5개(`/tamra/dialect` · `/board` · `/oracle` · `/oracle-rule` · `/oracle-chat`) 추가 | ✅ | 서버 `routers/tamra.py` 의 모든 `/tamra/*` 주소가 표에 있음(스크립트로 대조. `{item_id}`↔`{id}` 이름 차이만 남음) |
+| `menu-decode` · `oracle` 의 로그인 표기를 서버(`guard_ai`)에 맞춰 "로그인 필요" 로 | ✅ | |
+| 문서 제목에 TAMRA JEJU 추가, AI 공통 규칙에 제주어 번역 · 음성 추가 | ✅ | |
+| `pytest` | ⏳ | 이 PC 에 pytest 환경이 없어 못 돌림. 문서만 고쳤고 코드는 그대로 |

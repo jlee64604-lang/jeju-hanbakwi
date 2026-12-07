@@ -1,4 +1,4 @@
-# API 명세 — 제주 한 바퀴
+# API 명세 — 제주 한 바퀴 · TAMRA JEJU
 
 웹(Next.js)과 앱(Flutter)이 함께 쓰는 약속입니다. 서버(FastAPI)는 이 문서대로 응답합니다.
 
@@ -132,10 +132,15 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/tamra/items` | - | TAMRA 아카이브 — 샘플(신화 · 전통주 · 향토음식 · 장소) + 여행지(관광지 · 음식점, `spot-번호`) (`category` · `course` · `weather` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 아카이브 한 건 — 샘플 id 또는 `spot-번호` (없으면 404) |
 | GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 7곳 — 투어 · 시음 · 구매 · 주변 (출처 포함) |
+| GET | `/tamra/dialect` | 없음 | 제주어 사전 — 제주 고유 표현 22개, 항목마다 출처 포함 (본문: GET /tamra/dialect) |
+| GET | `/tamra/board` | 없음 | 술길 보드 장소 20곳 (본문: GET /tamra/board) |
+| POST | `/tamra/oracle` | 로그인 | AI 신탁 플래너 — 퀴즈 + 자유 입력으로 코스 짜기 (AI 공통 규칙) |
+| POST | `/tamra/oracle-rule` | 없음 | STEP 4 가 빈 신탁 — 규칙으로만 코스 짜기 (AI 안 씀 · 무료) |
+| POST | `/tamra/oracle-chat` | 로그인 | STEP 4 자유 문장 신탁 (AI 공통 규칙) |
 | GET | `/tamra/dialect/travel` | 없음 | 여행 중 쓰기 좋은 제주어 문장 · 낱말(분류 · 상황 · 영어 · 중국어 뜻 · 출처) |
 | POST | `/tamra/dialect/translate` | 로그인 | 제주 말 글 → AI 가 표준어 · 영어 · 중국어로 번역(추정, 사전 낱말 근거) |
 | POST | `/tamra/dialect/listen` | 로그인 | 짧은 말 소리 → AI 가 들은 글 + 표준어 · 영어 · 중국어 · 제주어 번역(추정, 소리는 저장하지 않음) |
-| POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
+| POST | `/tamra/menu-decode` | 로그인 | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
 | GET | `/tamra/ai-quota` | 로그인 | 오늘 남은 무료 AI 이용 횟수(AI 신탁 · 메뉴판 읽기 합산) |
 
 ### GET /status
@@ -696,7 +701,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 
 ### POST /tamra/oracle — AI 신탁 플래너 (2026-12-02 추가)
 
-신탁 퀴즈의 세 가지 선택과 자유 입력으로 TAMRA 코스를 짜 줍니다. 누구나 쓸 수 있습니다(로그인 없음).
+신탁 퀴즈의 세 가지 선택과 자유 입력으로 TAMRA 코스를 짜 줍니다. **로그인 필요**, 아래 'AI 기능 공통 규칙'을 지납니다.
 **후보는 `tamra_items` 의 항목뿐**이고, AI 가 목록에 없는 id 를 내면 버립니다. AI 를 쓸 수 없거나 답이 이상하면 규칙으로 대신 짭니다.
 
 요청 — 두 가지 방식:
@@ -852,9 +857,9 @@ STEP 4 에 문장이 있을 때 부릅니다. 서버가 Gemini 로 두 단계를
 | 503 | `메뉴판 해독이 아직 준비되지 않았어요.` | 서버에 `GEMINI_API_KEY` 가 없고 가상 모드도 꺼져 있음 |
 | 502 | `AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.` | AI 쪽 오류 · 시간 초과 · 무료 사용량 초과 |
 
-## AI 기능 공통 규칙 — AI 신탁 플래너 · 메뉴판 읽기 (2026-12-03 추가)
+## AI 기능 공통 규칙 — AI 신탁 플래너 · 메뉴판 읽기 · 제주어 번역 (2026-12-03 추가)
 
-`POST /tamra/oracle`(AI 신탁) · `POST /tamra/oracle-chat`(STEP 4 문장) 과 `POST /tamra/menu-decode`(메뉴판 읽기)는 Gemini 를 쓰므로 **같은 규칙**을 지납니다. 규칙의 숫자는 `api/services/ai_guard.py` 맨 위 상수입니다.
+`POST /tamra/oracle`(AI 신탁) · `POST /tamra/oracle-chat`(STEP 4 문장) · `POST /tamra/menu-decode`(메뉴판 읽기) 와 `POST /tamra/dialect/translate` · `/dialect/listen`(제주어 번역 · 음성)은 Gemini 를 쓰므로 **같은 규칙**을 지납니다. 규칙의 숫자는 `api/services/ai_guard.py` 맨 위 상수입니다.
 
 | 상수 | 기본값 | 뜻 |
 |---|---|---|
