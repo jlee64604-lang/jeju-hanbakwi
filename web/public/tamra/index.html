@@ -1404,6 +1404,18 @@ function initialLang() {
   return nav.startsWith("zh") ? "zh-TW" : nav.startsWith("ko") ? "ko" : "en";
 }
 let lang = initialLang();
+// 서버가 한국어로만 주는 안내문(ⓘ 줄): 한국어는 서버 문장을 그대로, 영어 · 繁中 은 아래 번역을 씁니다. (원어민 검수 전)
+Object.assign(UI["zh-TW"], {
+  noticeArchive: "學習用範例資料。僅神話名稱取自公共資料；說明、酒、美食與地點為自行撰寫的範例。後面接續的旅遊景點（景點、餐廳）為管理員登錄的資訊。",
+  noticeBrew: "內容已對照官方網站、地方政府與新聞報導確認。費用與時間可能變動，出發前請先來電確認。僅限滿 19 歲以上試飲，飲酒後請勿開車。",
+  noticeTravel: "旅途中好用的濟州語。濟州語與標準語的對照僅收錄已從濟州特別自治道網站等出處確認者，英文與中文釋義為我們自行翻譯。非敬語的說法請勿對長輩使用。",
+});
+Object.assign(UI.en, {
+  noticeArchive: "Learning sample data. Only the myth names come from public data; descriptions, drinks, food and places are our own examples. The travel spots that follow (attractions, restaurants) are information entered by the administrator.",
+  noticeBrew: "Checked against official sites, local-government pages and news. Prices and hours may change, so please call before you visit. Tastings are for ages 19 and over; if you drink, don’t drive.",
+  noticeTravel: "Handy Jeju phrases for your trip. Jeju–standard Korean pairs are shown only when confirmed from sources such as the Jeju Province website; the English and Chinese meanings are our own translations. Don’t use casual (non-honorific) phrases with elders.",
+});
+const serverNotice = (key, text) => (lang === "ko" ? text : t(key));
 Object.assign(UI.ko, { copyLink: "링크 복사", copied: "링크를 복사했어요", copyPrompt: "이 주소를 복사해 주세요" });
 Object.assign(UI["zh-TW"], { copyLink: "複製連結", copied: "已複製連結", copyPrompt: "請複製這個網址" });
 Object.assign(UI.en, { copyLink: "Copy link", copied: "Link copied", copyPrompt: "Copy this address" });
@@ -2097,7 +2109,7 @@ function renderArchive() {
   const items = P.filterArchive(archive.items, archive.q); // 검색어가 있으면 받아 둔 목록에서 거름(서버는 다시 부르지 않음)
   const hasGuide = items.some((i) => i.guide && i.guide.length);
   $("#archiveNotice").textContent = archive.status === "done" && archive.notice
-    ? `ⓘ ${archive.notice} · ${t("count")(items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
+    ? `ⓘ ${serverNotice("noticeArchive", archive.notice)} · ${t("count")(items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
   if (archive.status === "loading") {
     $("#archiveState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
     $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
@@ -2298,7 +2310,7 @@ function renderBrew() {
   // 술과 무관한 분류(신화 · 음식 · 장소)면 묶음을 숨김. 양조장 분류에서는 비어도 "없음" 안내를 보임.
   $("#brewBlock").hidden = !view.showMakers || (brew.status === "done" && !shown.length && archive.category !== "maker");
   $("#brewHead").textContent = t("brewHead");
-  $("#brewNotice").textContent = brew.status === "done" ? `ⓘ ${brew.notice}` : "";
+  $("#brewNotice").textContent = brew.status === "done" ? `ⓘ ${serverNotice("noticeBrew", brew.notice)}` : "";
   if (brew.status === "loading") $("#brewState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
   else if (brew.status === "error") $("#brewState").innerHTML = `<div class="state error"><span>${esc(t("loadError"))} (${esc(brew.error)})</span>
       <button type="button" class="btn btn-ghost" id="brewRetry">${esc(t("retry"))}</button></div>`;
@@ -2620,7 +2632,7 @@ function renderTravel() {
     <button type="button" class="btn btn-ghost" id="travelClose">${esc(t("close"))}</button></div>
     <div class="filters" role="group">${chips}</div>
     <div role="status" aria-live="polite">${body}</div>
-    ${travel.status === "done" ? `<p class="note">ⓘ ${esc(travel.notice)} ${esc(t("dialectLicense"))}</p>` : ""}`;
+    ${travel.status === "done" ? `<p class="note">ⓘ ${esc(serverNotice("noticeTravel", travel.notice))} ${esc(t("dialectLicense"))}</p>` : ""}`;
 }
 function openTravel() {
   travel.open = true; travel.category = "";
