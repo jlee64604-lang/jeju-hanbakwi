@@ -643,7 +643,7 @@ footer p { margin: 2px 0; }
 
   <section class="block" id="archive" aria-labelledby="archiveTitle">
     <div class="wrap">
-      <div class="eyebrow">TAMRA Archive · Live from API</div>
+      <div class="eyebrow">TAMRA Guide · Live from API</div>
       <h2 id="archiveTitle" data-t="archiveTitle"></h2>
       <p class="lead" data-t="archiveLead"></p>
       <p><button type="button" class="filter map-open" id="mapOpen" data-t="mapLink"></button></p>
@@ -795,7 +795,7 @@ const UI = {
       ["여행자 3대 병목 해결 (스토리 · 길찾기 · 메뉴)", "구글 지도가 끊기는 곳을 잇는 라스트 마일 길 안내와, ‘Body Soup’ 같은 오역을 바로잡는 스토리 메뉴 디코더를 제공합니다."],
     ],
     oracleTitle: "오늘의 신탁 : 나만의 수호신 & 인생 전통주",
-    oracleLead: "3가지 취향과 바라는 조건을 알려 주면, 제주 수호신의 신탁과 함께 탐라 아카이브 안에서 코스를 짜 드려요.",
+    oracleLead: "3가지 취향과 바라는 조건을 알려 주면, 제주 수호신의 신탁과 함께 탐라 가이드 안에서 코스를 짜 드려요.",
     steps: [
       ["STEP 1. 어떤 풍미의 술에 마음이 끌리나요?", { citrus: ["상큼한 감귤·과실향", "화사한 산미와 부드러운 목넘김"], grain: ["구수하고 깔끔한 곡물·청주", "좁쌀과 누룩의 깊은 감칠맛"], nutty: ["고소하고 드라이한 증류주", "메밀·보리의 고소함과 긴 여운"] }],
       ["STEP 2. 지금 걷고 싶은 제주의 풍경은 어디인가요?", { east: ["에메랄드빛 동부 바다와 바람", "구좌 · 김녕 · 성산 해안"], halla: ["웅장한 한라산 자락과 중산간", "서귀포 · 표선 · 성읍"], west: ["감각적인 서부 해안과 오름", "애월 · 한림 · 새별오름"] }],
@@ -848,7 +848,7 @@ const UI = {
       ["解決旅人的三大難題（故事・找路・菜單）", "以最後一哩步行指引補足 Google 地圖的中斷，並用故事菜單解碼修正「Body Soup」之類的誤譯。"],
     ],
     oracleTitle: "今日神諭：我的守護神與命定之酒",
-    oracleLead: "選擇三項喜好並寫下你的條件，濟州守護神將降下神諭，並從耽羅資料庫中為你排出行程。",
+    oracleLead: "選擇三項喜好並寫下你的條件，濟州守護神將降下神諭，並從耽羅指南中為你排出行程。",
     steps: [
       ["STEP 1. 你被哪種風味的酒吸引？", { citrus: ["清爽柑橘・果香", "明亮酸度與滑順口感"], grain: ["香醇俐落的穀物・清酒", "小米與酒麴的深厚鮮味"], nutty: ["香濃而乾爽的蒸餾酒", "蕎麥・大麥的香氣與悠長餘韻"] }],
       ["STEP 2. 現在最想漫步的濟州風景？", { east: ["翡翠色的東部海與風", "舊左・金寧・城山海岸"], halla: ["雄偉的漢拏山麓與中山間", "西歸浦・表善・城邑"], west: ["時尚的西部海岸與寄生火山", "涯月・翰林・曉星岳"] }],
@@ -1098,7 +1098,7 @@ const STEP_EMOJI = { citrus: "🍊", grain: "🌾", nutty: "🥃", east: "🌊",
 
 // 탐라 아카이브 화면 문구 (세 언어)
 Object.assign(UI.ko, {
-  navArchive: "아카이브", archiveTitle: "탐라 아카이브 : 신화 · 술 · 음식 · 장소",
+  navArchive: "탐라 가이드", archiveTitle: "탐라 가이드 : 신화 · 술 · 음식 · 장소",
   archiveLead: "서버(/tamra/items)에서 받아 온 샘플과 여행지(관광지 · 음식점)예요. 분류와 코스로 골라 보세요.",
   catAll: "전체", cats: { myth: "신화", spirit: "전통주", food: "향토음식", place: "장소" }, courseAll: "모든 코스",
   loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
@@ -1114,8 +1114,8 @@ Object.assign(UI.ko, {
   save: "☆ 담기", saved: "★ 담음", saveLabel: (name) => `${name} 내 여행 리스트에 담기`,
   more: "함께 보기", pairWith: "함께 즐기기", courseOf: (deity) => `이 항목이 들어 있는 여정: ${deity} 코스 보기 →`,
   myBtn: "내 여정 리스트", myTitle: "★ 내 탐라 리스트",
-  myLead: "아카이브에서 ‘☆ 담기’를 누른 곳이 모여요. 이 브라우저에만 저장됩니다.",
-  myEmpty: "아직 담은 곳이 없어요. 위 아카이브 카드의 ‘☆ 담기’를 눌러 보세요.",
+  myLead: "탐라 가이드에서 ‘☆ 담기’를 누른 곳이 모여요. 이 브라우저에만 저장됩니다.",
+  myEmpty: "아직 담은 곳이 없어요. 위 탐라 가이드 카드의 ‘☆ 담기’를 눌러 보세요.",
   myMaps: (n) => `🗺️ 구글 지도에서 ${n}곳 한 번에 보기`, myMapsSkipped: (n) => `지도 주소에는 10곳까지만 들어가서 ${n}곳은 빠졌어요.`,
   myMapsNote: "좌표가 없는 술 · 음식은 이름으로 찾아요. 실제 가게 위치는 지도에서 확인하세요. 신화는 지도 대신 코스 카드로 이어져요.",
   myClear: "리스트 비우기", myRemove: "빼기", myTaxi: "🚕 기사님 카드", myOrder: "🗨️ 주문 카드", myCourse: "📍 코스 · 길찾기 카드",
@@ -1128,7 +1128,7 @@ Object.assign(UI.ko, {
   coupon: "쿠폰 TAMRA-SPIRIT · 제휴 양조장 시음 10% (학습용 시뮬레이션 · 실제 할인 없음)",
 });
 Object.assign(UI["zh-TW"], {
-  navArchive: "資料庫", archiveTitle: "耽羅資料庫：神話・酒・料理・景點",
+  navArchive: "耽羅指南", archiveTitle: "耽羅指南：神話・酒・料理・景點",
   archiveLead: "從伺服器（/tamra/items）取得的範例資料與旅遊地點（景點 · 餐廳），可依類別與路線篩選。",
   catAll: "全部", cats: { myth: "神話", spirit: "傳統酒", food: "鄉土料理", place: "景點" }, courseAll: "所有路線",
   loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", retry: "重試", empty: "沒有符合條件的項目。",
@@ -1144,8 +1144,8 @@ Object.assign(UI["zh-TW"], {
   save: "☆ 加入", saved: "★ 已加入", saveLabel: (name) => `將 ${name} 加入我的旅行清單`,
   more: "延伸探索", pairWith: "一起享用", courseOf: (deity) => `包含此項目的旅程：查看 ${deity} 路線 →`,
   myBtn: "我的旅程清單", myTitle: "★ 我的耽羅清單",
-  myLead: "在資料庫按下「☆ 加入」的地點會集中在這裡，只儲存在這個瀏覽器。",
-  myEmpty: "還沒有加入任何地點。請按上方資料庫卡片的「☆ 加入」。",
+  myLead: "在耽羅指南按下「☆ 加入」的地點會集中在這裡，只儲存在這個瀏覽器。",
+  myEmpty: "還沒有加入任何地點。請按上方耽羅指南卡片的「☆ 加入」。",
   myMaps: (n) => `🗺️ 在 Google 地圖一次查看 ${n} 個地點`, myMapsSkipped: (n) => `地圖網址最多放 10 個地點，已略過 ${n} 個。`,
   myMapsNote: "沒有座標的酒與料理會以名稱搜尋，實際店家位置請在地圖上確認。神話不放進地圖，改以路線卡連結。",
   myClear: "清空清單", myRemove: "移除", myTaxi: "🚕 司機卡", myOrder: "🗨️ 點餐卡", myCourse: "📍 路線・指引卡",
@@ -1158,7 +1158,7 @@ Object.assign(UI["zh-TW"], {
   coupon: "優惠券 TAMRA-SPIRIT・合作釀酒廠品飲 9 折（學習用模擬・無實際折扣）",
 });
 Object.assign(UI.en, {
-  navArchive: "Archive", archiveTitle: "TAMRA Archive: myths · spirits · food · places",
+  navArchive: "TAMRA Guide", archiveTitle: "TAMRA Guide: myths · spirits · food · places",
   archiveLead: "Samples and travel spots (sights · restaurants) loaded from the server (/tamra/items). Filter by category and course.",
   catAll: "All", cats: { myth: "Myths", spirit: "Spirits", food: "Local food", place: "Places" }, courseAll: "All courses",
   loading: "Loading from the server…", loadError: "Can’t reach the server.", retry: "Try again", empty: "No items match.",
@@ -1174,8 +1174,8 @@ Object.assign(UI.en, {
   save: "☆ Save", saved: "★ Saved", saveLabel: (name) => `Save ${name} to my trip list`,
   more: "See also", pairWith: "Goes well with", courseOf: (deity) => `On this journey: see the ${deity} course →`,
   myBtn: "My Trip List", myTitle: "★ My Tamra List",
-  myLead: "Places you ‘☆ Save’ in the archive gather here. Stored only in this browser.",
-  myEmpty: "Nothing saved yet. Tap ‘☆ Save’ on an archive card above.",
+  myLead: "Places you ‘☆ Save’ in the guide gather here. Stored only in this browser.",
+  myEmpty: "Nothing saved yet. Tap ‘☆ Save’ on a guide card above.",
   myMaps: (n) => `🗺️ Open all ${n} in Google Maps`, myMapsSkipped: (n) => `Map links hold up to 10 places, so ${n} were left out.`,
   myMapsNote: "Spirits and dishes without coordinates are searched by name — confirm the actual shop on the map. Myths link to their course card instead of the map.",
   myClear: "Clear list", myRemove: "Remove", myTaxi: "🚕 Driver card", myOrder: "🗨️ Order card", myCourse: "📍 Course & guide card",
@@ -1193,7 +1193,7 @@ Object.assign(UI.ko, {
   noteLabel: "STEP 4. 바라는 조건이 있나요? (선택)",
   notePlaceholder: "예) 운전 못 해요 · 술은 한두 잔만 · 부모님과 · 비 오는 날 · 2박 3일",
   noteChips: ["운전 못 해요", "술은 한두 잔만", "부모님과", "비 오는 날", "2박 3일"],
-  planLoading: "신탁을 받는 중… 수호신이 아카이브를 살피고 있어요.", planRetry: "다시 시도", planAgain: "다시 고르기",
+  planLoading: "신탁을 받는 중… 수호신이 탐라 가이드를 살피고 있어요.", planRetry: "다시 시도", planAgain: "다시 고르기",
   oracleVoice: "오늘의 신탁", ruleBadge: "간단 신탁 · AI 없이 규칙으로 짠 코스예요",
   dayLabel: (n) => `DAY ${n} · 시간표 (CORE × LIGHT)`,
   tastingDay: "시음이 있는 날 — 차는 두고 버스 · 택시로 이동해요.", transitMaps: "🚌 이날 대중교통 길찾기",
@@ -1209,7 +1209,7 @@ Object.assign(UI["zh-TW"], {
   noteLabel: "STEP 4. 有什麼條件嗎？（選填）",
   notePlaceholder: "例）不能開車・只喝一兩杯・和父母同行・下雨天・3 天 2 夜",
   noteChips: ["不能開車", "只喝一兩杯", "和父母同行", "下雨天", "3 天 2 夜"],
-  planLoading: "正在領取神諭… 守護神正在翻閱資料庫。", planRetry: "重試", planAgain: "重新選擇",
+  planLoading: "正在領取神諭… 守護神正在翻閱耽羅指南。", planRetry: "重試", planAgain: "重新選擇",
   oracleVoice: "今日神諭", ruleBadge: "簡易神諭・未使用 AI，以規則排出的行程",
   dayLabel: (n) => `DAY ${n}・時間表（CORE × LIGHT）`,
   tastingDay: "有品飲的日子 — 請把車留下，改搭公車或計程車。", transitMaps: "🚌 查看當天大眾運輸路線",
