@@ -18,16 +18,20 @@ import { AiCommandPanel } from "@/components/admin/AiCommandPanel";
 import { AdminUserTable } from "@/components/admin/AdminUserTable";
 import { AdminArchiveTable } from "@/components/admin/AdminArchiveTable";
 import { ArchiveItemForm } from "@/components/admin/ArchiveItemForm";
+import { AdminDialectTable } from "@/components/admin/AdminDialectTable";
+import { DialectForm } from "@/components/admin/DialectForm";
 import { SpotForm } from "@/components/admin/SpotForm";
 import { btnPrimary, chip } from "@/components/ui";
 import { useAdminSpots, type HiddenFilter } from "@/hooks/useAdminSpots";
 import { useAdminArchive, type ArchiveHiddenFilter } from "@/hooks/useAdminArchive";
+import { useAdminDialect, type DialectHiddenFilter } from "@/hooks/useAdminDialect";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { useAsync } from "@/hooks/useAsync";
 import { TAMRA_ADMIN } from "@/lib/brand";
+import { searchAdminDialect } from "@/lib/adminDialect";
 import { adminSections, archiveEntry, searchAdminArchive, searchArchive } from "@/lib/adminArchive";
 import { getAdminArchive, getMeta } from "@/lib/api";
-import type { AdminArchiveItem, AdminSpot } from "@/lib/types";
+import type { AdminArchiveItem, AdminDialectItem, AdminSpot } from "@/lib/types";
 
 export default function AdminScreen() {
   return <Suspense fallback={<Loading />}><AdminEntry /></Suspense>;
@@ -88,6 +92,8 @@ function AdminContent({ token, myId, tab }: { token: string; myId: string; tab: 
         <AiCommandPanel token={token} />
       ) : tab === "archive" ? (
         <ArchiveTab token={token} />
+      ) : tab === "dialect" ? (
+        <DialectTab token={token} />
       ) : (
         <section aria-label="AI 사용량">
           <UsageView scope="admin" token={token} />
@@ -214,6 +220,36 @@ function SpotsTab({ token }: { token: string }) {
 const ARCHIVE_HIDDEN_OPTIONS: { label: string; value: ArchiveHiddenFilter }[] = [
   { label: "전체", value: "" }, { label: "공개", value: "false" }, { label: "숨김", value: "true" },
 ];
+
+function DialectTab({ token }: { token: string }) {
+  const [query, setQuery] = useState("");
+  const [hidden, setHidden] = useState<DialectHiddenFilter>("");
+  const [editing, setEditing] = useState<AdminDialectItem | null | "new">(null);
+  const dialect = useAdminDialect(token, hidden);
+  if (dialect.loading) return <Loading />;
+  if (dialect.error && dialect.items.length === 0) return <ErrorBox message={dialect.error} onRetry={dialect.reload} />;
+  const items = searchAdminDialect(dialect.items, query);
+  return (
+    <section className="space-y-4" aria-label="제주어 사전 관리">
+      <p className="text-sm text-muted">제주어 낱말을 추가하고 고칠 수 있어요. 출처가 1개 이상 있어야 저장되고, ‘출처를 열어 확인했어요’를 체크해야 공개 사전에 나옵니다. 낱말을 지우는 기능은 없고 숨기기만 됩니다. 번역기(AI)의 근거 낱말에는 아직 반영되지 않아요.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <SearchBar label="제주어 검색" placeholder="낱말, 표준어, 분류 또는 ID 검색" onSearch={setQuery} />
+        <div className="flex gap-2" role="group" aria-label="공개 상태">
+          {ARCHIVE_HIDDEN_OPTIONS.map((option) => <button key={option.label} type="button" aria-pressed={hidden === option.value}
+            onClick={() => setHidden(option.value)} className={chip(hidden === option.value)}>{option.label}</button>)}
+        </div>
+        <button type="button" onClick={() => setEditing("new")} className={`${btnPrimary} ml-auto`}>낱말 추가</button>
+      </div>
+      {dialect.actionError && <p role="alert" className="text-sm text-primary">{dialect.actionError}</p>}
+      {dialect.error && <ErrorBox message={dialect.error} onRetry={dialect.reload} />}
+      <p role="status" className="text-sm text-muted">전체 {dialect.total}건 · 검색 결과 {items.length}건</p>
+      {items.length === 0 ? <Empty title="조건에 맞는 낱말이 없어요" hint="검색어를 바꾸거나 새 낱말을 추가해 보세요." /> : (
+        <AdminDialectTable items={items} busyId={dialect.busyId} onEdit={setEditing} onChange={dialect.change} />
+      )}
+      {editing !== null && <DialectForm item={editing === "new" ? null : editing} onSubmit={(body) => dialect.save(editing === "new" ? null : editing, body)} onClose={() => setEditing(null)} />}
+    </section>
+  );
+}
 
 function ArchiveTab({ token }: { token: string }) {
   const [query, setQuery] = useState("");

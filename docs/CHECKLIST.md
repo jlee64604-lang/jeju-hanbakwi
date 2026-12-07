@@ -1499,3 +1499,13 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 서버 | `011_tamra_dialect.sql`(표 + RLS + 22개 시드) · `repo.py`(list/get/add/update_dialect) · `services/tamra_dialect.py`(`load(repo)` DB 우선 · 파일 예비) · `services/tamra_dialect_admin.py` · `routers/admin.py`(`/admin/dialect` GET · POST · PATCH) · `schemas.py` · `docs/api.md` | ✅ pytest 484건 통과(새 테스트: 권한 401/403 · 추가 · 확인 전 비공개 · 출처 없음/위험 주소 422 · 숨김/복구 · 400/404/422 · 표 없음/비어 있음 → 파일) · SQL 은 로컬 docker DB 에서 두 번 실행해 확인 |
 | 운영 | Supabase SQL Editor 에서 011 실행 · 운영 저장/수정 실제 시험 | ⏳ 사용자가 011 을 실행해야 함(실행 전에도 서버는 파일로 정상 동작) |
 | 남은 단계 | 웹 관리자 화면 · 번역기(AI) 근거 낱말을 DB 에서 읽기(지금은 파일) · 여행 제주어 편집 | ⏳ 다음 단위 |
+
+## 웹: 제주어 사전 관리 화면 (2026-12-07)
+
+관리자 화면(`/tamra/admin?tab=dialect`)에 "제주어 사전" 탭을 더했습니다. 낱말 추가 · 수정 · 숨김 · 복구 · "출처 확인함 · 공개", 출처 1~5개 입력(1개 이상 필수, http(s) 주소만), 검색 · 공개 상태 거르기. 서버 `/admin/dialect` 를 부르기만 합니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | `lib/adminDialect.ts`(폼 ↔ 본문 · 검색 · 상태) · `lib/types.ts` · `lib/api.ts` · `hooks/useAdminDialect.ts` · `components/admin/AdminDialectTable.tsx` · `DialectForm.tsx` · `AdminScreen.tsx`(탭 연결) · `lib/adminArchive.ts`(`adminSections` 에 탭 추가) | ✅ vitest 281건(새 7건) · lint · tsc(src) · build 통과 |
+| 화면 | 관리자 로그인 후 실제 화면 확인 | ⏳ 못 함: 관리자 구글 로그인이 필요하고, 운영 API 에 `/admin/dialect` 가 아직 배포 안 됨(Vercel 빌드 한도). 배포 뒤 추가 · 수정 · 숨김 · 복구 · 출처 없이 저장 막힘을 눈으로 확인할 것 |
+| 남은 단계 | 번역기(AI) 근거 낱말을 DB 에서 읽기 · 여행 제주어 편집 | ⏳ 다음 단위 |
