@@ -166,6 +166,27 @@ export type AdminSpot = Spot & { hidden: boolean; source: string };
 
 export type AdminSpotPage = CursorPage<AdminSpot> & { total: number | null };
 
+// ---------- 관리자 AI 명령 (POST /admin/ai/*) ----------
+/** AI 가 바꿀 수 있는 칸. 이름 · 주소 · 사진 · 숨김 · 소개는 바꾸지 못합니다. */
+export type AiField = "one_liner" | "category" | "area" | "theme_tags" | "indoor";
+export type AiValue = string | boolean | string[];
+
+/** 여행지 한 곳의 한 칸을 before → after 로 바꾸는 줄. */
+export type AiChange = { spot_id: number; field: AiField; before: AiValue; after: AiValue };
+export type AiEditLine = AiChange & { title: string };
+export type AiProposal = AiEditLine & { reason: string };
+export type AiProposalPage = { summary: string; checked: number; proposals: AiProposal[]; dropped: number };
+export type AiApplyResult = { edit_id: number | null; applied: AiEditLine[]; conflicts: AiEditLine[] };
+export type AiUndoResult = { edit_id: number; restored: AiEditLine[]; conflicts: AiEditLine[] };
+export type AiEdit = {
+  id: number;
+  admin_email: string;
+  command: string;
+  changes: AiEditLine[];
+  created_at: string;
+  undone_at: string | null;
+};
+
 export type AdminSpotsParams = CursorParams & { q?: string; hidden?: boolean };
 
 /** POST /admin/spots 본문. 필수는 title · category · area. */

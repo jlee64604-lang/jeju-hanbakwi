@@ -11,6 +11,11 @@ import type {
   AdminSpotsParams,
   AdminUser,
   AdminUsersParams,
+  AiApplyResult,
+  AiChange,
+  AiEdit,
+  AiProposalPage,
+  AiUndoResult,
   CursorPage,
   CursorParams,
   Itinerary,
@@ -157,6 +162,16 @@ export const createAdminSpot = (token: string, body: SpotCreate) =>
   request<AdminSpot>("/admin/spots", { method: "POST", body, token });
 export const updateAdminSpot = (token: string, id: number, changes: SpotPatch) =>
   request<AdminSpot>(`/admin/spots/${id}`, { method: "PATCH", body: changes, token });
+
+// AI 명령: 미리보기(propose)는 DB 를 바꾸지 않고, 관리자가 고른 줄만 apply 로 저장합니다.
+export const proposeAdminAi = (token: string, command: string, category?: string) =>
+  request<AiProposalPage>("/admin/ai/propose", { method: "POST", body: { command, category: category || undefined }, token });
+export const applyAdminAi = (token: string, command: string, changes: AiChange[]) =>
+  request<AiApplyResult>("/admin/ai/apply", { method: "POST", body: { command, changes }, token });
+export const getAdminAiEdits = (token: string) =>
+  request<{ items: AiEdit[] }>("/admin/ai/edits", { token });
+export const undoAdminAiEdit = (token: string, editId: number) =>
+  request<AiUndoResult>(`/admin/ai/edits/${editId}/undo`, { method: "POST", token });
 
 /** 아카이브에서 함께 보여 주는 콘텐츠와 양조장 목록을 가져옵니다. */
 export async function getAdminArchive() {

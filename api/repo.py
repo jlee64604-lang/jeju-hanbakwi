@@ -14,6 +14,7 @@
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
   list_tamra_items(category, course) / get_tamra_item(item_id) / upsert_tamra_items(rows)   (TAMRA JEJU 샘플)
+  add_ai_edit(row) / list_ai_edits(size) / get_ai_edit(edit_id) / mark_ai_edit_undone(edit_id, at)   (관리자 AI 수정 기록)
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
 """
@@ -252,6 +253,20 @@ class SupabaseRepo:
         rows = self.db.table("profiles").select("id,email").in_("id", user_ids).execute().data
         return {row["id"]: row["email"] for row in rows}
 
+
+    # ---------- 관리자 AI 수정 기록 (009_admin_ai_edits.sql) ----------
+    def add_ai_edit(self, row: dict) -> dict:
+        return self.db.table("admin_ai_edits").insert(row).execute().data[0]
+
+    def list_ai_edits(self, size: int = 20) -> list[dict]:
+        return self.db.table("admin_ai_edits").select("*").order("id", desc=True).limit(size).execute().data
+
+    def get_ai_edit(self, edit_id: int):
+        rows = self.db.table("admin_ai_edits").select("*").eq("id", edit_id).limit(1).execute().data
+        return rows[0] if rows else None
+
+    def mark_ai_edit_undone(self, edit_id: int, at: str) -> None:
+        self.db.table("admin_ai_edits").update({"undone_at": at}).eq("id", edit_id).execute()
 
     # ---------- TAMRA JEJU 샘플 ----------
     def list_tamra_items(self, category=None, course=None, weather=None) -> list[dict]:
