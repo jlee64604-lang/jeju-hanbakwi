@@ -441,6 +441,8 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .a-body p { margin: 0; color: #c3cbd6; font-size: 13.5px; }
 .a-meta { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); display: grid; gap: 3px; }
 .a-meta a { color: var(--muted); }
+.copy-link { justify-self: start; background: none; border: 0; border-bottom: 1px dashed var(--gold); color: var(--gold); font: inherit; padding: 0; cursor: pointer; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--pill); padding: 8px 16px; font-size: 13px; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
 .a-meta a:hover { color: var(--gold); }
 .more-row { display: flex; justify-content: center; margin-top: 16px; }
 .more-row:empty { display: none; }
@@ -1402,6 +1404,9 @@ function initialLang() {
   return nav.startsWith("zh") ? "zh-TW" : nav.startsWith("ko") ? "ko" : "en";
 }
 let lang = initialLang();
+Object.assign(UI.ko, { copyLink: "링크 복사", copied: "링크를 복사했어요", copyPrompt: "이 주소를 복사해 주세요" });
+Object.assign(UI["zh-TW"], { copyLink: "複製連結", copied: "已複製連結", copyPrompt: "請複製這個網址" });
+Object.assign(UI.en, { copyLink: "Copy link", copied: "Link copied", copyPrompt: "Copy this address" });
 // 번체 글꼴(약 500KB 정의)은 繁中 일 때만 받습니다. 한국어 · 영어 화면은 처음부터 받지 않아 첫 화면이 가볍습니다.
 function loadTcFont() {
   if (document.getElementById("tcFont")) return;
@@ -2076,7 +2081,7 @@ function archiveCard(item) {
       ${guideBadges(item)}
       <p>${esc(pick(item.summary))}</p>
       ${relatedLinks(item)}
-      <div class="a-meta">${photo}${map}${source}</div>
+      <div class="a-meta">${photo}${map}${source}<button type="button" class="copy-link" data-copylink="${esc(item.id)}">🔗 ${esc(t("copyLink"))}</button></div>
     </div>
   </article>`;
 }
@@ -2160,6 +2165,22 @@ $("#archive").addEventListener("click", (e) => {
   else if (goto) gotoItem(goto.dataset.goto);
   else if (courseGo) { courseId = courseGo.dataset.courseGo; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
   else if (e.target.closest("#archiveRetry")) loadArchive();
+});
+
+// "링크 복사": 이 카드를 가리키는 주소를 클립보드에 넣습니다. 복사가 막힌 브라우저에서는 주소를 직접 보여 줍니다.
+function showToast(text) {
+  document.querySelector(".toast")?.remove();
+  const el = Object.assign(document.createElement("div"), { className: "toast", textContent: text });
+  el.setAttribute("role", "status");
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+$("#archive").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-copylink]");
+  if (!btn) return;
+  const url = P.itemShareUrl(location.origin, btn.dataset.copylink);
+  try { await navigator.clipboard.writeText(url); showToast(`✓ ${t("copied")}`); }
+  catch (err) { window.prompt(t("copyPrompt"), url); }
 });
 
 // ───────── 아카이브의 "술 빚는 곳" (서버 /tamra/breweries) ─────────
@@ -2912,7 +2933,16 @@ $("#menuPhoto").addEventListener("change", (e) => {
 
 function renderAll() { renderDialect(); renderTravel(); renderDtr(); renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
-loadArchive();
+// 공유 주소(/tamra#item=아이디)로 들어오면 가이드의 그 카드로 내려가 반짝입니다. 목록에 없는 id 는 조용히 무시합니다.
+async function openItemFromHash() {
+  const id = P.parseItemHash(location.hash);
+  if (!id) return;
+  await gotoItem(id);
+  // 사진이 늦게 뜨면 카드 위치가 밀리므로, 잠시 뒤 한 번 더 가운데로 맞춥니다.
+  setTimeout(() => document.getElementById(`a-${id}`)?.scrollIntoView({ block: "center" }), 900);
+}
+window.addEventListener("hashchange", openItemFromHash);
+loadArchive().then(openItemFromHash);
 loadBrew();
 loadDialect();
 initAuth();

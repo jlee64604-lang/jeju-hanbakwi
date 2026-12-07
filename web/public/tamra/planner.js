@@ -278,6 +278,15 @@
     return (items || []).filter((i) => searchMatches([i.id, ...Object.values(i.name || {}), ...Object.values(i.summary || {})], query));
   }
   /** 양조장을 검색어로 거릅니다. 이름 · 지역 · 소개 · 대표 상품 이름. */
+  /** 공유 주소(#item=아이디)에서 아카이브 항목 id 를 꺼냅니다. 모양이 다르면 null (주소에 든 글자를 믿지 않음). */
+  function parseItemHash(hash) {
+    const m = /^#item=([A-Za-z0-9_-]{1,64})$/.exec(String(hash || ""));
+    return m ? m[1] : null;
+  }
+
+  /** 항목 하나를 가리키는 공유 주소. */
+  function itemShareUrl(origin, id) { return `${origin}/tamra#item=${encodeURIComponent(id)}`; }
+
   function filterBreweries(list, query) {
     return (list || []).filter((b) => searchMatches([b.name, b.area, b.summary, b.highlight && b.highlight.name], query));
   }
@@ -383,7 +392,7 @@
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, filterArchive, filterBreweries, archiveView, placeType, breweryMapUrl, telHref,
+    factState, breweriesFor, filterArchive, filterBreweries, parseItemHash, itemShareUrl, archiveView, placeType, breweryMapUrl, telHref,
     CONSENT_KEY, consentOk, consentRecord,
     dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };
