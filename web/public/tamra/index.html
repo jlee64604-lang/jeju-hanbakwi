@@ -423,6 +423,20 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .a-meta a:hover { color: var(--gold); }
 .more-row { display: flex; justify-content: center; margin-top: 16px; }
 .more-row:empty { display: none; }
+/* 쪽 번호 줄: < 1 2 3 … n > >> (작은 주황 글씨, 지금 쪽만 주황 바탕) */
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; }
+.pager button { min-width: 32px; height: 32px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--orange); font-size: 12px; font-weight: 700; cursor: pointer; }
+.pager button:hover:not(:disabled) { background: rgb(229 122 67 / .14); }
+.pager button[aria-current="page"] { background: var(--orange); color: #1a0f08; cursor: default; }
+.pager button:disabled { opacity: .35; cursor: default; }
+.pager .gap { color: var(--muted); font-size: 12px; padding: 0 2px; }
+/* 쪽을 넘기면 목록 맨 위로 옮길 때 위쪽 고정 머리글에 가리지 않게 */
+#brewHead, #sampleHead, #archiveGrid { scroll-margin-top: 84px; }
+/* "⚙ 필터" 접고 펴는 단추: 코스 · 날씨 필터를 접어 스크롤을 줄입니다 */
+.filter-toggle-row { margin: 0 0 10px; }
+.filter-toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--orange); background: none; color: var(--orange); border-radius: var(--pill); padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.filter-toggle .badge { background: var(--orange); color: #1a0f08; border-radius: var(--pill); padding: 0 7px; font-size: 12px; }
+#archiveFilterPanel[hidden] { display: none; }
 .state { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 18px; margin-top: 16px; color: var(--muted); }
 .state.error { border-color: rgb(240 140 134 / .5); color: var(--wrong); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
 /* AI 응답 기다림: 모래시계가 뒤집히고 금빛 막대가 흘러 멈춘 것처럼 보이지 않게 함 */
@@ -650,8 +664,11 @@ footer p { margin: 2px 0; }
       <input type="search" class="dialect-search" id="archiveQ" autocomplete="off" maxlength="60">
       <div class="filters" id="archiveCats" role="group"></div>
       <div class="filters sub" id="archiveSub" role="group" hidden></div>
-      <div class="filters" id="archiveCourses" role="group"></div>
-      <div class="filters weather" id="archiveWeather" role="group"></div>
+      <p class="filter-toggle-row"><button type="button" class="filter-toggle" id="archiveFilterToggle" aria-expanded="false" aria-controls="archiveFilterPanel"></button></p>
+      <div id="archiveFilterPanel" hidden>
+        <div class="filters" id="archiveCourses" role="group"></div>
+        <div class="filters weather" id="archiveWeather" role="group"></div>
+      </div>
       <p class="note" id="archiveNotice"></p>
       <div class="brew-block" id="brewBlock" hidden>
         <h3 class="sub-head" id="brewHead"></h3>
@@ -807,7 +824,8 @@ const UI = {
     alsoTry: (spirit) => `오늘 고른 풍미라면 ${spirit}도 꼭 맛보세요.`,
     paceDeep: "추천 페이스: 양조장 해설과 향토 페어링에 시간을 넉넉히 두세요.",
     paceBalance: "추천 페이스: 코어 두 곳 사이에 라이트 스톱 하나로 쉬어 가세요.",
-    seeCourse: "이 코스 자세히 보기", retry: "다시 고르기", showMore: "더보기",
+    seeCourse: "이 코스 자세히 보기", retry: "다시 고르기",
+    filterLabel: "필터", pagePrev: "이전 쪽", pageNext: "다음 쪽", pageLast: "마지막 쪽", pageLabel: (n) => `${n}쪽`,
     resultNote: "고른 풍경으로 코스를, 고른 풍미로 술을 짝지은 결과예요. (AI 호출 없이 규칙으로 고름)",
     tourTitle: "신화·양조장(Core) × 요즘 핫플(Light) 투어",
     tourLead: "깊이 있는 양조장 테이스팅과 향토 미식 사이에 감성 카페·디저트를 배치해 피로 없는 여정을 설계했습니다.",
@@ -860,7 +878,8 @@ const UI = {
     alsoTry: (spirit) => `依你選的風味，也別錯過 ${spirit}。`,
     paceDeep: "建議節奏：多留些時間給釀酒廠導覽與鄉土搭配。",
     paceBalance: "建議節奏：在兩個核心行程之間，安排一個輕量休息站。",
-    seeCourse: "查看這條路線", retry: "重新選擇", showMore: "查看更多",
+    seeCourse: "查看這條路線", retry: "重新選擇",
+    filterLabel: "篩選", pagePrev: "上一頁", pageNext: "下一頁", pageLast: "最後一頁", pageLabel: (n) => `第 ${n} 頁`,
     resultNote: "以你選的風景決定路線、選的風味決定酒款。（依規則配對，未呼叫 AI）",
     tourTitle: "神話・釀酒廠（Core）× 熱門景點（Light）之旅",
     tourLead: "在深度釀酒廠品飲與鄉土美食之間，安排時尚咖啡廳與甜點，設計不疲累的旅程。",
@@ -913,7 +932,8 @@ const UI = {
     alsoTry: (spirit) => `For the flavor you picked, don’t miss ${spirit} too.`,
     paceDeep: "Suggested pace: give the brewery tour and local pairing plenty of time.",
     paceBalance: "Suggested pace: slot one Light stop between the two Core stops.",
-    seeCourse: "See this course", retry: "Choose again", showMore: "Show more",
+    seeCourse: "See this course", retry: "Choose again",
+    filterLabel: "Filters", pagePrev: "Previous page", pageNext: "Next page", pageLast: "Last page", pageLabel: (n) => `Page ${n}`,
     resultNote: "Your landscape picks the course and your flavor picks the spirit. (Simple rules — no AI call)",
     tourTitle: "Myth & Brewery (Core) × Hot spots (Light) tours",
     tourLead: "Between deep brewery tastings and local food, we placed trendy cafés and desserts for a journey without fatigue.",
@@ -1764,7 +1784,7 @@ $("#passport").addEventListener("click", (e) => { if (e.target.closest("#souveni
 
 // ───────── 탐라 아카이브: 서버(/tamra/items)에서 받아 오기 ─────────
 // 서버 주소는 웹 서버가 /tamra/config.json 으로 알려 줍니다(.env 의 NEXT_PUBLIC_API_URL). 못 받으면 내 PC 의 서버.
-const archive = { q: "", category: "", sub: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {}, shown: P.ARCHIVE_PAGE };
+const archive = { q: "", category: "", sub: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {}, filtersOpen: false, page: 1 };
 let config = null;
 async function getConfig() {
   if (config) return config;
@@ -1920,7 +1940,7 @@ async function fetchItems(query) {
 }
 async function loadArchive() {
   const seq = ++archive.seq; // 늦게 온 앞 요청의 답은 버립니다(필터를 빨리 바꿀 때)
-  archive.shown = brew.shown = P.ARCHIVE_PAGE; // 필터를 바꾸면 처음 6건부터
+  archive.page = brew.page = 1; // 필터를 바꾸면 1쪽부터
   const view = P.archiveView(archive.category, archive.sub);
   if (view.fetchCategory === null) { Object.assign(archive, { status: "done", items: [], error: "" }); renderArchive(); return; }
   archive.status = "loading"; renderArchive();
@@ -1957,6 +1977,11 @@ function renderArchiveFilters() {
   $("#archiveSub").setAttribute("aria-label", t("catMaker"));
   $("#archiveSub").innerHTML = Object.entries(t("subCats")).map(([value, label]) =>
     `<button type="button" class="filter" data-sub="${value}" aria-pressed="${archive.sub === value}">${esc(label)}</button>`).join("");
+  // 코스 · 날씨 필터는 "⚙ 필터" 단추 뒤로 접어 둡니다(걸어 둔 개수는 배지로).
+  const activeFilters = (archive.course ? 1 : 0) + (archive.weather ? 1 : 0);
+  $("#archiveFilterToggle").innerHTML = `⚙ ${esc(t("filterLabel"))}${activeFilters ? ` <span class="badge">${activeFilters}</span>` : ""} ${archive.filtersOpen ? "▴" : "▾"}`;
+  $("#archiveFilterToggle").setAttribute("aria-expanded", String(archive.filtersOpen));
+  $("#archiveFilterPanel").hidden = !archive.filtersOpen;
   const courses = [["", t("courseAll")], ...COURSES.map((c) => [c.id, `${c.emoji} ${c[lang].deity}`])];
   $("#archiveCourses").innerHTML = courses.map(([value, label]) =>
     `<button type="button" class="filter" data-arc-course="${value}" aria-pressed="${archive.course === value}">${esc(label)}</button>`).join("");
@@ -2035,14 +2060,24 @@ function renderArchive() {
     $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
   } else {
     $("#archiveState").innerHTML = "";
-    const page = P.pageOf(items, archive.shown);
+    const page = P.pageSlice(items, archive.page); // 검색으로 걸러진 목록을 쪽으로 나눔
+    archive.page = page.page; // 범위 밖이면 가까운 쪽으로 바로잡힘
     $("#archiveGrid").innerHTML = page.items.map(archiveCard).join("");
-    moreButton("#archiveMore", page.hasMore, "archive");
+    $("#archiveMore").innerHTML = pagerHtml("archive", page);
   }
 }
-// "더보기" 단추: 더 보여 줄 것이 있을 때만 그립니다
-function moreButton(sel, hasMore, which) {
-  $(sel).innerHTML = hasMore ? `<button type="button" class="btn btn-ghost" data-more="${which}">${esc(t("showMore"))}</button>` : "";
+// 쪽 번호 줄 "< 1 2 3 … n > >>": 한 쪽뿐이면 그리지 않습니다. 끝에서는 > · >> 가, 처음에서는 < 가 눌리지 않습니다.
+function pagerHtml(which, { page, pages }) {
+  if (pages <= 1) return "";
+  const btn = (n, label, text, off) => `<button type="button" data-pager="${which}" data-page="${n}" aria-label="${esc(label)}"${off ? " disabled" : ""}>${text}</button>`;
+  const nums = P.pageNumbers(page, pages).map((n) => n === null ? `<span class="gap">…</span>`
+    : `<button type="button" data-pager="${which}" data-page="${n}" aria-label="${esc(t("pageLabel")(n))}"${n === page ? ' aria-current="page"' : ""}>${n}</button>`).join("");
+  return `<nav class="pager" aria-label="${esc(t("pageLabel")(page))}">${btn(page - 1, t("pagePrev"), "&lt;", page <= 1)}${nums}${btn(page + 1, t("pageNext"), "&gt;", page >= pages)}${btn(pages, t("pageLast"), "&gt;&gt;", page >= pages)}</nav>`;
+}
+// 쪽을 넘긴 뒤 그 목록의 맨 위로 옮깁니다(위쪽 고정 머리글은 scroll-margin 으로 피함)
+function scrollToList(sel) {
+  const el = $(sel);
+  if (el && !el.hidden) el.scrollIntoView({ block: "start" });
 }
 
 // 함께 보기의 항목으로 이동: 지금 걸러진 목록에 없으면 필터를 풀고 다시 받은 뒤 그 카드로
@@ -2053,7 +2088,8 @@ async function gotoItem(id) {
     await loadArchive();
   }
   const at = archive.items.findIndex((i) => i.id === id);
-  if (at >= archive.shown) { archive.shown = at + 1; renderArchive(); } // 아직 안 펼친 카드면 거기까지 펼침
+  const want = at >= 0 ? Math.floor(at / P.ARCHIVE_PAGE) + 1 : archive.page;
+  if (want !== archive.page) { archive.page = want; renderArchive(); } // 다른 쪽에 있는 카드면 그 쪽으로 넘김
   const card = document.getElementById(`a-${id}`);
   if (!card) return;
   card.scrollIntoView({ block: "center" });
@@ -2061,7 +2097,7 @@ async function gotoItem(id) {
   setTimeout(() => card.classList.remove("flash"), 1600);
 }
 
-$("#archiveQ").addEventListener("input", (e) => { archive.q = e.target.value; archive.shown = brew.shown = P.ARCHIVE_PAGE; renderArchive(); });
+$("#archiveQ").addEventListener("input", (e) => { archive.q = e.target.value; archive.page = brew.page = 1; renderArchive(); });
 $("#archive").addEventListener("click", (e) => {
   const cat = e.target.closest("[data-cat]");
   const sub = e.target.closest("[data-sub]");
@@ -2070,11 +2106,14 @@ $("#archive").addEventListener("click", (e) => {
   const saveBtn = e.target.closest("[data-save]");
   const goto = e.target.closest("[data-goto]");
   const courseGo = e.target.closest("[data-course-go]");
-  const more = e.target.closest("[data-more]");
-  if (more) {
-    if (more.dataset.more === "brew") { brew.shown += P.ARCHIVE_PAGE; renderBrew(); $("#brewMore button")?.focus(); }
-    else { archive.shown += P.ARCHIVE_PAGE; renderArchive(); $("#archiveMore button")?.focus(); }
+  const pg = e.target.closest("[data-page]");
+  const filterToggle = e.target.closest("#archiveFilterToggle");
+  if (pg) {
+    if (pg.disabled || pg.getAttribute("aria-current")) return;
+    if (pg.dataset.pager === "brew") { brew.page = +pg.dataset.page; renderBrew(); scrollToList("#brewHead"); }
+    else { archive.page = +pg.dataset.page; renderArchive(); scrollToList($("#sampleHead").hidden ? "#archiveGrid" : "#sampleHead"); }
   }
+  else if (filterToggle) { archive.filtersOpen = !archive.filtersOpen; renderArchiveFilters(); }
   else if (cat) { archive.category = cat.dataset.cat; archive.sub = ""; loadArchive(); } // 큰 분류를 바꾸면 하위는 "전체"로
   else if (sub) { archive.sub = sub.dataset.sub; loadArchive(); }
   else if (course) { archive.course = course.dataset.arcCourse; loadArchive(); }
@@ -2169,7 +2208,7 @@ Object.assign(UI.en, {
 });
 
 const KIND_EMOJI = { traditional: "🍶", soju: "🥃", beer: "🍺", fruit: "🍊", wine: "🍷" };
-const brew = { status: "loading", list: [], checked: "", notice: "", error: "", open: "", shown: P.ARCHIVE_PAGE };
+const brew = { status: "loading", list: [], checked: "", notice: "", error: "", open: "", page: 1 };
 async function loadBrew() {
   brew.status = "loading"; renderBrew();
   try {
@@ -2212,9 +2251,10 @@ function renderBrew() {
       <button type="button" class="btn btn-ghost" id="brewRetry">${esc(t("retry"))}</button></div>`;
   else if (!shown.length) $("#brewState").innerHTML = `<div class="state">${esc(t("empty"))}</div>`;
   else $("#brewState").innerHTML = "";
-  const brewPage = P.pageOf(brew.status === "done" ? shown : [], brew.shown);
+  const brewPage = P.pageSlice(brew.status === "done" ? shown : [], brew.page);
+  brew.page = brewPage.page;
   $("#brewGrid").innerHTML = brewPage.items.map(brewCard).join("");
-  moreButton("#brewMore", brewPage.hasMore, "brew");
+  $("#brewMore").innerHTML = pagerHtml("brew", brewPage);
   if (brew.open && $("#brewDialog").open) renderBrewDetail(); // 언어를 바꾸면 열린 창도 다시 그림
 }
 function nearList(rows) {
