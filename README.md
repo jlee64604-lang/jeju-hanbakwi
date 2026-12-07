@@ -30,7 +30,7 @@
 |---|---|---|
 | 1 | 기능 구현·소개 영상 (약 2분, 양조장 중심 여행 설계 · 음성 해설·자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
 | 2 | 포트폴리오 (A4 PDF, 25쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
-| 3 | Vercel 배포 주소와 QR 코드 | 웹 [TAMRA JEJU](https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra) · 서버 [API 문서](https://jeju-hanbakwi-api-jlee.vercel.app/docs) · [QR 그림](portfolio/qr_tamra.png) |
+| 3 | Vercel 배포 주소와 QR 코드 | 웹(TAMRA JEJU): <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra><br>서버(API 문서): <https://jeju-hanbakwi-api-jlee.vercel.app/docs><br>[QR 그림](portfolio/qr_tamra.png) |
 | 4 | 포트폴리오 PPTX (37장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
 
 ![TAMRA JEJU 웹사이트 QR 코드](portfolio/qr_tamra.png)
