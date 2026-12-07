@@ -30,13 +30,29 @@ class FakeRepo:
         self.ai_edits: list[dict] = []       # admin_ai_edits 표의 줄
 
     # ---------- TAMRA JEJU 샘플 ----------
-    def list_tamra_items(self, category=None, course=None, weather=None):
+    def list_tamra_items(self, category=None, course=None, weather=None, include_hidden=False, hidden=None):
         items = [r for r in self.tamra_items if (not category or r["category"] == category) and (not course or r["course"] == course)
                  and (not weather or weather in r.get("weather", []))]
+        if not include_hidden:
+            items = [r for r in items if not r.get("hidden")]
+        elif hidden is not None:
+            items = [r for r in items if bool(r.get("hidden")) == hidden]
         return sorted(items, key=lambda r: r["sort_no"])
 
-    def get_tamra_item(self, item_id):
-        return next((r for r in self.tamra_items if r["id"] == item_id), None)
+    def get_tamra_item(self, item_id, include_hidden=False):
+        return next((r for r in self.tamra_items if r["id"] == item_id and (include_hidden or not r.get("hidden"))), None)
+
+    def add_tamra_item(self, row):
+        item = {"hidden": False, **row}
+        self.tamra_items.append(item)
+        return item
+
+    def update_tamra_item(self, item_id, changes):
+        item = self.get_tamra_item(item_id, include_hidden=True)
+        if item is None:
+            return None
+        item.update(changes)
+        return item
 
     def upsert_tamra_items(self, rows):
         for row in rows:

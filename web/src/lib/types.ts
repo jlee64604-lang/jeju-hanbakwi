@@ -166,6 +166,41 @@ export type AdminSpot = Spot & { hidden: boolean; source: string };
 
 export type AdminSpotPage = CursorPage<AdminSpot> & { total: number | null };
 
+// ---------- 관리자 TAMRA 아카이브 항목 (/admin/archive) ----------
+export type TamraCategory = "myth" | "spirit" | "food" | "place";
+export type TamraCourse = "seolmundae" | "yeongdeung" | "jacheongbi";
+export type TamraWeather = "rain" | "wind" | "clear";
+export type TamraGuide = "transit" | "delivery" | "corkage";
+export type TamraText = { ko: string; en: string; zh: string };
+export type TamraImage = { url: string; shows: string; license: string; author: string; source_url: string };
+
+/** 아카이브 항목(신화 · 전통주 · 향토음식 · 장소) + 숨김 여부. */
+export type AdminArchiveItem = {
+  id: string;
+  category: TamraCategory;
+  course: TamraCourse;
+  name: TamraText;
+  summary: TamraText;
+  location: { lat: number; lng: number } | null;
+  image: TamraImage | null;
+  source: { type: string; name: string };
+  weather: TamraWeather[];
+  guide: TamraGuide[];
+  hidden: boolean;
+};
+
+/** POST /admin/archive 본문. PATCH 는 이 모양의 일부 + hidden. */
+export type ArchiveBody = {
+  category: TamraCategory;
+  course: TamraCourse;
+  name: TamraText;
+  summary: TamraText;
+  weather: TamraWeather[];
+  guide: TamraGuide[];
+  location: { lat: number; lng: number } | null;
+  image: TamraImage | null;
+};
+
 // ---------- 관리자 AI 명령 (POST /admin/ai/*) ----------
 /** AI 가 바꿀 수 있는 칸. 이름 · 주소 · 사진 · 숨김 · 소개는 바꾸지 못합니다. */
 export type AiField = "one_liner" | "category" | "area" | "theme_tags" | "indoor";

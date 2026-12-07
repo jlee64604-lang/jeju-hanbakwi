@@ -134,7 +134,8 @@ class _ArchiveTabState extends State<ArchiveTab> {
               style: const TextStyle(color: TamraColors.muted, fontSize: 12.5),
             ),
           ),
-          for (final b in shown) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s, checked: a.breweryChecked)),
+          for (final b in a.visibleBreweries) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s, checked: a.breweryChecked)),
+          if (a.hasMoreBreweries) _MoreButton(label: s.showMore, onPressed: a.showMoreBreweries, buttonKey: const Key('brewery-more')),
           if (a.view.fetchCategory != null) // 샘플 없는 하위 분류면 제목도 숨김
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
@@ -160,7 +161,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
         if (a.view.fetchCategory == null) return const []; // 샘플 없는 하위 분류: 양조장 카드만
         if (a.items.isEmpty) return [TamraStateBox(message: s.empty)];
         return [
-          for (final item in a.items)
+          for (final item in a.visibleItems)
             Padding(
               key: _keyOf(item.id),
               padding: const EdgeInsets.only(bottom: 14),
@@ -177,8 +178,25 @@ class _ArchiveTabState extends State<ArchiveTab> {
                 },
               ),
             ),
+          if (a.hasMoreItems) _MoreButton(label: s.showMore, onPressed: a.showMoreItems, buttonKey: const Key('archive-more')),
         ];
     }
+  }
+}
+
+/// 목록 아래의 "더보기" 단추. 누르면 6건씩 더 보입니다.
+class _MoreButton extends StatelessWidget {
+  const _MoreButton({required this.label, required this.onPressed, required this.buttonKey});
+  final String label;
+  final VoidCallback onPressed;
+  final Key buttonKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Center(child: OutlinedButton(key: buttonKey, onPressed: onPressed, child: Text(label))),
+    );
   }
 }
 

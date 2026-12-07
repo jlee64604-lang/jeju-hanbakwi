@@ -1,6 +1,6 @@
 # 작업 체크리스트 — 제주 한 바퀴
 
-마지막 갱신: 2026-11-30
+마지막 갱신: 2026-12-07
 
 ## 일하는 순서 (기능 하나마다)
 
@@ -1373,6 +1373,25 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 | 구분 | 한 일 | 확인 |
 |---|---|---|
 | 웹 | 예전 주소 `/admin` 으로 오면 `/tamra/admin` 으로 넘겨 줌(`next.config.ts` 의 `redirects`, 임시 307 — `?tab=` 그대로). 예전 사이트 머리글의 "관리자" 단추(`ADMIN_NAV_ITEM`)도 `/tamra/admin` 으로 | ✅ lint · tsc · vitest 258건 · build ✅ 로컬: `/admin?tab=ai` → 307 → `/tamra/admin?tab=ai`(TAMRA 머리글), `/admin` → `/tamra/admin`, `/tamra/admin` 200 · ⏳ 운영 배포 뒤 확인 |
+
+## 서버: 관리자 TAMRA 아카이브 편집 (2026-12-07)
+
+관리자가 TAMRA 샘플 항목을 추가 · 수정 · 숨김 · 복구하는 API를 이어서 작업합니다. 공개 주소는 숨긴 항목을 감추고, 관리 주소는 숨김 여부를 포함합니다. 주소와 응답은 [api.md](api.md)에 먼저 적었습니다.
+
+| 구분 | 현재 상태 | 다음 확인 |
+|---|---|---|
+| 서버 · DB | `GET/POST /admin/archive`, `PATCH /admin/archive/{id}` · 스키마 검사 · 저장소 함수 · 순수 변환 서비스 · `010_tamra_hidden.sql` 추가 | ✅ 전체 서버 테스트 474건 통과 · Supabase 운영 DB에 `hidden boolean NOT NULL DEFAULT false` 적용 확인 · 운영 API `/health`, `/status` 정상 · ⏳ 운영 DB에서 항목 추가/수정/숨김/복구 저장 확인 |
+| 안전 규칙 | 관리자 권한 확인 · 입력 분류/좌표/사진 URL 제한 · 삭제 대신 숨김 · 동기화 때 샘플 본문은 파일 값으로 복구(숨김/관리자 추가는 보존) | ✅ API 테스트에 권한 · 잘못된 입력 · 추가/수정 · 숨김/복구 포함 · ⏳ 실제 DB 쓰기 동작 미확인 |
+| 웹 관리 화면 | 아카이브 탭에 공개 상태 필터 · 검색 · 추가/수정 폼 · 숨김/복구 단추 연결. 관광지는 기존 여행지 탭에서 관리 | ✅ lint · 타입 검사 · vitest 260건 · build · 로컬 화면 확인 · 운영 `/tamra/admin?tab=archive` 에서 관리자 인증 후 20건 목록과 추가/수정/숨김 컨트롤 확인 · ⏳ 운영 항목 편집/저장 결과는 미확인 |
+
+## 앱: 아카이브 6건씩 더보기 (2026-12-07)
+
+웹과 같게, 앱 아카이브 탭이 샘플 카드와 "술 빚는 곳"을 6건씩만 보여 주고 "더보기"로 6건씩 더 펼칩니다. 두 목록의 개수는 따로 세고, 분류를 바꾸면 다시 6건으로 돌아갑니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `tamra_planner.dart`(`archivePage` · `pageOf`) · `tamra_archive_controller.dart`(`visibleItems` · `visibleBreweries` · `showMore*` · `reveal` 이 숨은 카드까지 펼침) · `archive_tab.dart`(`_MoreButton`) · `tamra_strings.dart`(`showMore` 한 · 繁體 · EN) | ✅ flutter test 334건(새: 6/12/끝에서 단추 사라짐 · 분류 바꾸면 6건 · 6건 이하면 단추 없음 · 술 빚는 곳 6→8) · analyze 새 경고 0 |
+| 화면 | 에뮬레이터 · 아이폰에서 직접 눈으로 확인 | ⏳ 에뮬레이터가 "시스템 응답 없음"으로 멈춰 확인 못 함. 위젯 테스트로만 확인 |
 
 ## 웹: 첫 주소 `/` 를 TAMRA 로 (2026-12-07, 웹 분석 보고서 1-1)
 

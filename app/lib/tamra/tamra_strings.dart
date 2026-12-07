@@ -51,6 +51,7 @@ abstract class TamraStrings {
   String get seeCourse;
   String get retry;
   String get retryLoad;
+  String get showMore;
   String get resultNote;
   String get tourTitle;
   String get tourLead;
@@ -290,6 +291,8 @@ class _Ko extends TamraStrings {
 
   @override
   String get retryLoad => '다시 시도';
+  @override
+  String get showMore => '더보기';
 
   @override
   String get resultNote =>
@@ -973,6 +976,8 @@ class _ZhTw extends TamraStrings {
 
   @override
   String get retryLoad => '重試';
+  @override
+  String get showMore => '查看更多';
 
   @override
   String get resultNote => '以你選的風景決定路線、選的風味決定酒款。（依規則配對，未呼叫 AI）';
@@ -1641,6 +1646,8 @@ class _En extends TamraStrings {
 
   @override
   String get retryLoad => 'Try again';
+  @override
+  String get showMore => 'Show more';
 
   @override
   String get resultNote =>
