@@ -13,6 +13,7 @@ import { MoreButton } from "@/components/MoreButton";
 import { SearchBar } from "@/components/SearchBar";
 import { UsageView } from "@/components/UsageView";
 import { Empty, ErrorBox, Loading } from "@/components/States";
+import { AdminHome } from "@/components/admin/AdminHome";
 import { AdminSpotTable } from "@/components/admin/AdminSpotTable";
 import { AiCommandPanel } from "@/components/admin/AiCommandPanel";
 import { AdminUserTable } from "@/components/admin/AdminUserTable";
@@ -80,7 +81,9 @@ function AdminContent({ token, myId, tab }: { token: string; myId: string; tab: 
         ))}
       </nav>
       {/* 탭을 열 때만 데이터를 불러오도록 탭마다 작은 함수로 나눴습니다. */}
-      {tab === "home" ? null : tab === "users" ? (
+      {tab === "home" ? (
+        <AdminHome token={token} />
+      ) : tab === "users" ? (
         <UsersTab token={token} myId={myId} />
       ) : tab === "spots" ? (
         <SpotsTab token={token} />
