@@ -161,11 +161,11 @@ export const setUserSuspended = (token: string, userId: string, suspended: boole
 export const getAdminSpots = (token: string, params: AdminSpotsParams = {}) =>
   request<AdminSpotPage>(`/admin/spots${buildQuery(params)}`, { token });
 /** 숨긴 곳을 포함한 여행지 전체(첫 화면 요약용). 한 번에 50곳씩 이어 받고, 안전하게 최대 20번까지만 받는다. */
-export async function getAllAdminSpots(token: string): Promise<AdminSpot[]> {
+export async function getAllAdminSpots(token: string, filter: { q?: string; hidden?: boolean } = {}): Promise<AdminSpot[]> {
   const all: AdminSpot[] = [];
   let cursor: number | null | undefined;
   for (let i = 0; i < 20; i++) {
-    const page: AdminSpotPage = await getAdminSpots(token, { size: 50, cursor });
+    const page: AdminSpotPage = await getAdminSpots(token, { ...filter, size: 50, cursor });
     all.push(...page.items);
     if (page.next_cursor === null) break;
     cursor = page.next_cursor;

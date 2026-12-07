@@ -1,6 +1,20 @@
 // 관리자 첫 화면 요약 숫자를 세는 순수 함수들입니다. 화면(AdminHome)과 분리해 서버 없이 테스트합니다.
 import type { AdminArchiveItem, AdminSpot, AiEdit, UsageSummary } from "./types";
 
+/** 빠진 정보 보기: "" = 전체, "photo" = 사진 없는 곳, "coords" = 좌표 없는 곳(지도에 못 그림) */
+export type SpotGap = "" | "photo" | "coords";
+
+export function parseSpotGap(value: string | null | undefined): SpotGap {
+  return value === "photo" || value === "coords" ? value : "";
+}
+
+/** 여행지 중 빠진 정보가 있는 곳만 남긴다. gap 이 "" 이면 그대로. */
+export function filterSpotGap<T extends { image_url: string | null; lat: number | null; lng: number | null }>(spots: T[], gap: SpotGap): T[] {
+  if (gap === "photo") return spots.filter(s => !s.image_url);
+  if (gap === "coords") return spots.filter(s => s.lat === null || s.lng === null);
+  return spots;
+}
+
 export type CountSummary = { total: number; hidden: number; noPhoto: number };
 
 /** 여행지: 전체 · 숨김 · 사진 없음(숨긴 곳은 사진 없음에서 뺀다 — 손볼 일이 아니라서). */

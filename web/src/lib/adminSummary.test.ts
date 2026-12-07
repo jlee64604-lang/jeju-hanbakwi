@@ -47,3 +47,26 @@ describe("recentEdits", () => {
     expect(list.map(e => e.id)).toEqual([1, 2]);
   });
 });
+
+import { filterSpotGap, parseSpotGap } from "./adminSummary";
+
+describe("parseSpotGap", () => {
+  it("photo · coords 만 받고 나머지는 전체(\"\")", () => {
+    expect(parseSpotGap("photo")).toBe("photo");
+    expect(parseSpotGap("coords")).toBe("coords");
+    expect(parseSpotGap("x")).toBe("");
+    expect(parseSpotGap(null)).toBe("");
+  });
+});
+
+describe("filterSpotGap", () => {
+  const spots = [
+    { id: 1, image_url: "a.jpg", lat: 33.1, lng: 126.5 },
+    { id: 2, image_url: null, lat: 33.2, lng: 126.6 },
+    { id: 3, image_url: "c.jpg", lat: null, lng: null },
+    { id: 4, image_url: null, lat: null, lng: 126.1 },
+  ];
+  it("사진 없음", () => expect(filterSpotGap(spots, "photo").map(s => s.id)).toEqual([2, 4]));
+  it("좌표 없음(위도나 경도 하나라도 없으면)", () => expect(filterSpotGap(spots, "coords").map(s => s.id)).toEqual([3, 4]));
+  it("전체는 그대로", () => expect(filterSpotGap(spots, "")).toHaveLength(4));
+});

@@ -35,7 +35,7 @@ export function AdminHome({ token }: { token: string }) {
     <section className="space-y-3" aria-label="현황 요약">
       <div className="grid gap-3 sm:grid-cols-3">
         <Card title="여행지" tab="spots" load={spots}>
-          {d => <><Big n={d.total} /><p className="text-sm text-muted">숨김 {d.hidden} · 사진 없음 {d.noPhoto}</p></>}
+          {d => <><Big n={d.total} /><p className="text-sm text-muted">숨김 {d.hidden} · <Link href={`${TAMRA_ADMIN.path}?tab=spots&gap=photo`} className="underline">사진 없음 {d.noPhoto}</Link></p></>}
         </Card>
         <Card title="탐라 가이드 항목" tab="archive" load={archive}>
           {d => <><Big n={d.total} /><p className="text-sm text-muted">숨김 {d.hidden} · 사진 없음 {d.noPhoto}</p></>}

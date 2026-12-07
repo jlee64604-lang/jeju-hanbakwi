@@ -2,7 +2,8 @@
 
 // 이 파일이 하는 일: 관리자 화면 "여행지" 탭의 데이터(이름 검색 · 보기 필터 · 더 보기 · 숨김 · 추가 · 수정)를 맡는 훅.
 import { useCallback, useState } from "react";
-import { createAdminSpot, errorMessage, getAdminSpots, updateAdminSpot } from "@/lib/api";
+import { createAdminSpot, errorMessage, getAdminSpots, getAllAdminSpots, updateAdminSpot } from "@/lib/api";
+import { filterSpotGap, type SpotGap } from "@/lib/adminSummary";
 import { buildQuery } from "@/lib/format";
 import { createBody, patchBody, type SpotFormValues } from "@/lib/spotForm";
 import type { AdminSpot } from "@/lib/types";
@@ -13,19 +14,21 @@ const PAGE_SIZE = 20;
 /** 보기 필터: "" = 전체, "false" = 보이는 곳만, "true" = 숨긴 곳만 (서버 쿼리 hidden 과 같은 뜻) */
 export type HiddenFilter = "" | "true" | "false";
 
-export function useAdminSpots(token: string, q: string, hidden: HiddenFilter) {
+export function useAdminSpots(token: string, q: string, hidden: HiddenFilter, gap: SpotGap = "") {
   const fetchPage = useCallback(
-    (cursor: number | null) =>
-      getAdminSpots(token, {
-        q: q || undefined,
-        hidden: hidden === "" ? undefined : hidden === "true",
-        cursor,
-        size: PAGE_SIZE,
-      }),
-    [token, q, hidden],
+    async (cursor: number | null) => {
+      const filter = { q: q || undefined, hidden: hidden === "" ? undefined : hidden === "true" };
+      // 사진 · 좌표가 빠진 곳은 서버에 거르는 기능이 없어, 전체를 받아 화면에서 거릅니다(한 묶음으로, 더 보기 없음).
+      if (gap) {
+        const items = filterSpotGap(await getAllAdminSpots(token, filter), gap);
+        return { items, next_cursor: null, total: items.length };
+      }
+      return getAdminSpots(token, { ...filter, cursor, size: PAGE_SIZE });
+    },
+    [token, q, hidden, gap],
   );
   const { list, hasMore, moreBusy, loadMore, reload, replace, prepend } = useCursorList(
-    buildQuery({ q, hidden }),
+    buildQuery({ q, hidden, gap }),
     fetchPage,
   );
   const [busyId, setBusyId] = useState<number | null>(null); // 지금 숨김/보이기 요청 중인 여행지
