@@ -148,7 +148,8 @@ def translate_dialect(body: DialectTranslateRequest, ticket: AiTicket = Depends(
         ai_guard.check_quota(repo, ticket.user.id, ticket.now)   # 오늘 무료 횟수를 다 썼으면 429
     asker = partial(translate, api_key=ticket.user_key) if ticket.user_key else translate
     try:
-        result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.translate(body.text, asker)}
+        with tamra_dialect_ai.with_items(tamra_dialect.load(repo)["items"]):   # 관리자가 고친 DB 사전이 근거
+            result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.translate(body.text, asker)}
     except tamra_dialect_ai.AIUnavailable:
         raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
     if ticket.free:   # 성공했을 때만 차감
@@ -167,7 +168,8 @@ def listen_dialect(body: DialectListenRequest, ticket: AiTicket = Depends(guard_
         ai_guard.check_quota(repo, ticket.user.id, ticket.now)
     asker = partial(listener, api_key=ticket.user_key) if ticket.user_key else listener
     try:
-        result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.listen(body.audio, body.media_type, asker)}
+        with tamra_dialect_ai.with_items(tamra_dialect.load(repo)["items"]):
+            result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.listen(body.audio, body.media_type, asker)}
     except tamra_dialect_ai.BadAudio:
         raise HTTPException(status_code=422, detail="소리를 읽을 수 없어요.") from None
     except tamra_dialect_ai.AudioTooLarge:

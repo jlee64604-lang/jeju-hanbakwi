@@ -399,7 +399,7 @@ DB 에 `supabase/migrations/010_tamra_hidden.sql`(숨김 칸)을 먼저 실행�
 제주어 사전(`GET /tamra/dialect`)의 낱말을 관리자가 추가 · 수정 · 숨김 · 복구합니다. 지우는 주소는 없습니다(숨겼다가 복구).
 DB 에 `supabase/migrations/011_tamra_dialect.sql`(표 + 처음 22개)을 먼저 실행합니다. 실행 전에는 서버가 JSON 파일을 읽어 공개 사전은 그대로 나오지만, 관리자 주소의 저장은 실패합니다.
 **출처 규칙**: 사전은 "열어 확인한 출처만 적는다"는 약속으로 만들어졌습니다. 그래서 출처(`sources`)가 1개 이상(이름 + `http(s)` 주소) 있어야 저장되고, `verified`(출처를 열어 확인함)를 `true` 로 해야 공개 사전에 나옵니다. AI 가 지어낸 뜻을 넣는 길은 없습니다.
-이번 단위는 사전 낱말 22개만 다룹니다. 여행 제주어(`/tamra/dialect/travel`)와 번역기(AI)의 낱말 근거는 아직 파일을 읽습니다(다음 단위).
+사전 낱말만 다룹니다. 여행 제주어(`/tamra/dialect/travel`)와 번역기(AI)의 어미 · 예문 보조 자료는 아직 파일을 읽습니다.
 
 - `GET /admin/dialect?hidden=` → `{ "items": [ AdminDialectItem, ... ], "total": 22 }`. 화면 순서(`sort_no`)대로. `hidden=true` 면 숨긴 것만, `false` 면 보이는 것만.
   AdminDialectItem 은 공개 낱말(`id` · `word` · `category` · `standard` · `explain` · `en` · `also` · `sources`)에 `verified` · `hidden` · `note`(내부 메모, 공개 안 함)가 더해진 모양입니다.
@@ -408,7 +408,7 @@ DB 에 `supabase/migrations/011_tamra_dialect.sql`(표 + 처음 22개)을 먼저
   - 선택: `en`(~300자), `also`(다른 표기, 10개까지), `note`(~500자), `verified`(기본 `false` = 임시 저장, 공개 안 됨).
   - `id` 는 서버가 `d-짧은번호`(예: `d-a1b2c3`)로 정하고, 순서는 맨 뒤입니다.
 - `PATCH /admin/dialect/{id}` → 고친 뒤의 AdminDialectItem. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 복구는 `{ "hidden": false }`, 공개하려면 `{ "verified": true }`. `sources` 를 보내면 1개 이상이어야 합니다. 없는 id 면 `404`, 보낸 칸이 없으면 `400`, 칸에 `null` 을 보내면 `422`.
-- 낱말이 저장돼도 번역기(AI)의 근거 낱말에는 아직 반영되지 않습니다(다음 단위).
+- 번역기(`POST /tamra/dialect/translate` · `/listen`)의 근거 낱말도 같은 DB 사전을 읽습니다. 추가 · 수정은 바로 반영되고, 숨기거나 확인(`verified`) 전인 낱말은 근거에서 빠집니다. 표가 없거나 비어 있으면 JSON 파일을 읽습니다.
 
 ## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)
 

@@ -1509,3 +1509,13 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 웹 | `lib/adminDialect.ts`(폼 ↔ 본문 · 검색 · 상태) · `lib/types.ts` · `lib/api.ts` · `hooks/useAdminDialect.ts` · `components/admin/AdminDialectTable.tsx` · `DialectForm.tsx` · `AdminScreen.tsx`(탭 연결) · `lib/adminArchive.ts`(`adminSections` 에 탭 추가) | ✅ vitest 281건(새 7건) · lint · tsc(src) · build 통과 |
 | 화면 | 관리자 로그인 후 실제 화면 확인 | ⏳ 못 함: 관리자 구글 로그인이 필요하고, 운영 API 에 `/admin/dialect` 가 아직 배포 안 됨(Vercel 빌드 한도). 배포 뒤 추가 · 수정 · 숨김 · 복구 · 출처 없이 저장 막힘을 눈으로 확인할 것 |
 | 남은 단계 | 번역기(AI) 근거 낱말을 DB 에서 읽기 · 여행 제주어 편집 | ⏳ 다음 단위 |
+
+## 서버: 번역기(AI) 근거 낱말을 DB 사전에서 읽기 (2026-12-07)
+
+글자 번역 · 음성 번역이 AI 에게 주는 사전 낱말과 `matched` 걸러내기를 JSON 파일이 아니라 DB 사전(관리자가 고친 것)으로 바꿨습니다. 숨기거나 확인 전인 낱말은 근거에서 빠지고, 표가 없으면 파일로 되돌아갑니다. 어미 · 예문 보조 자료(`tamra_dialect_aux.json`)는 그대로 파일입니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 서버 | `services/tamra_dialect_ai.py`(`with_items` · `_items`: 요청마다 근거 낱말을 넣음) · `routers/tamra.py`(translate · listen 이 `load(repo)` 를 넣어 줌) · `docs/api.md` · 웹 관리자 탭 안내 문구 한 줄 | ✅ pytest 488건 통과(새 4건: 더한 낱말 반영 · 숨김/확인 전 제외 · 표 없음 → 파일 · 요청 뒤 원래대로) |
+| 운영 | 관리자가 낱말을 더한 뒤 실제 번역에서 쓰이는지 | ⏳ 배포 뒤 확인(실제 AI 호출은 하지 않음) |
+| 남은 단계 | 여행 제주어 · 어미/예문 보조 자료 편집 | ⏳ 필요할 때 |

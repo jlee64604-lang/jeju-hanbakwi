@@ -231,7 +231,7 @@ function DialectTab({ token }: { token: string }) {
   const items = searchAdminDialect(dialect.items, query);
   return (
     <section className="space-y-4" aria-label="제주어 사전 관리">
-      <p className="text-sm text-muted">제주어 낱말을 추가하고 고칠 수 있어요. 출처가 1개 이상 있어야 저장되고, ‘출처를 열어 확인했어요’를 체크해야 공개 사전에 나옵니다. 낱말을 지우는 기능은 없고 숨기기만 됩니다. 번역기(AI)의 근거 낱말에는 아직 반영되지 않아요.</p>
+      <p className="text-sm text-muted">제주어 낱말을 추가하고 고칠 수 있어요. 출처가 1개 이상 있어야 저장되고, ‘출처를 열어 확인했어요’를 체크해야 공개 사전에 나옵니다. 낱말을 지우는 기능은 없고 숨기기만 됩니다. 공개된 낱말은 번역기(AI)의 근거로도 쓰여요.</p>
       <div className="flex flex-wrap items-center gap-3">
         <SearchBar label="제주어 검색" placeholder="낱말, 표준어, 분류 또는 ID 검색" onSearch={setQuery} />
         <div className="flex gap-2" role="group" aria-label="공개 상태">
