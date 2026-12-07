@@ -18,6 +18,7 @@ import 'archive_tab.dart';
 import 'brand_tab.dart';
 import 'decoder_tab.dart';
 import 'dialect_tab.dart';
+import 'logo_mark.dart';
 import 'my_list_screen.dart';
 import 'oracle_tab.dart';
 import 'passport_tab.dart';
@@ -170,7 +171,7 @@ class _Logo extends StatelessWidget {
           height: 34,
           decoration: BoxDecoration(gradient: TamraColors.grad, borderRadius: BorderRadius.circular(10)),
           alignment: Alignment.center,
-          child: const Icon(Icons.liquor, size: 20, color: Color(0xFF1D1206)),
+          child: const SizedBox(width: 13, height: 24, child: CustomPaint(painter: TamraBottleMark())),
         ),
         const SizedBox(width: 10),
         const Flexible(

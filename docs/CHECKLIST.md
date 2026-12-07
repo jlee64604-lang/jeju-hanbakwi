@@ -1254,3 +1254,57 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 | 구분 | 한 일 | 확인 |
 |---|---|---|
 | 웹 | `public/tamra/map-views.js`(새, 단추 묶음) · `map.js` 에 `VIEWS` · `viewCamera` · `orbitBearing`(순수 계산) · `map-pins.css` 에 고른 단추 표시. 시점: 🛩️ 비스듬히(3D, 기본) · 🌄 낮게(지평선 가까이 78°, 노을) · ⛰️ 한라산 바라보기(남쪽에서) · 🌅 일출(성산일출봉 · 우도 너머 동쪽 바다, 새벽빛) · 🔄 한 바퀴 돌기(지도를 만지면 멈춤, 움직임 줄이기 설정이면 단추를 뺌). ⛰️ 한라산 바라보기는 높이 강조(땅 높이 1.6 → 3배)를 함께 켜고, 다른 시점 · 처음 시점으로 가면 평소 높이로(따로 켜는 🏔️ 단추는 ⛰️ 와 헷갈려 합침). 위에서(항공) 보기는 나침반과 겹쳐 뺌. 명소 이름표 5곳(성산일출봉 · 우도 · 한라산 · 산방산 · 비양도, 세 언어, 누르지 않는 흐린 표지). 같은 단추를 한 번 더 누르면 처음 시점(`HOME`, 섬 전체 비스듬히)으로. 낮게 보기는 노을(`SUNSET`: 하늘 · 안개 노을색 + 서쪽 빛의 땅 그림자)을 켜고 다른 시점으로 가면 되돌림 · 확대는 "적어도 10"까지만(누를 때마다 더 다가가지 않음). 단추 설명 3개 언어(`mapViews`), 앱 지도는 한국어. `?v=` 값을 2026-12-07d 로 올림 | ✅ vitest 236건(새 9건) · lint · tsc · build 통과 ✅ 로컬 크롬: 앱 지도 페이지 · 웹 지도 팝업 모두 단추 5개, 한라산 · 낮게 · 위에서 시점 이동, 고른 단추 테두리, 돌기 시작 → 지도 누르면 멈춤 · 낮게 세 번 → 낮게/처음/낮게 · 노을 켜짐 → 한라산으로 가면 꺼짐 · 일출 → 성산 · 우도 이름표와 새벽 하늘 · 한라산 바라보기에서 산이 솟고 한 번 더 누르면 평소 높이 · 처음 시점 · 명소 이름표 5개 · 배포 API 에 이어 웹 팝업 핀 20개 ⏳ 앱 웹뷰 · 실제 휴대폰은 배포 뒤 확인 |
+
+## 앱 iPhone 이식 — ① iOS 프로젝트 · 권한 설정 (2026-12-07)
+
+안드로이드와 같은 Flutter 코드로 iPhone 에서 돌리기 위한 준비입니다. 코드(`lib/`)는 바꾸지 않았습니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `flutter create --platforms=ios` 로 `app/ios/` 생성(번들 ID `com.goldmagnet.jejuhanbakwi` — 구글 로그인 복귀 주소와 같은 소문자). `Info.plist` 에 로그인 복귀 스킴(`CFBundleURLTypes`) · 전화/https 열기(`LSApplicationQueriesSchemes`) · 마이크(말하기) · 카메라 · 사진 보관함(메뉴판) 권한 문구(한국어) 추가 | ✅ `plutil -lint` 통과 · `flutter analyze` 새 문제 0 · `flutter build ios --debug --no-codesign` 성공(플러그인 · pod install 포함) |
+| 직접 할 일 | ① Supabase 대시보드 Authentication → URL Configuration → Redirect URLs 에 `com.goldmagnet.jejuhanbakwi://login-callback` 추가 ② Xcode(`open app/ios/Runner.xcworkspace`) 에서 Team(내 Apple ID) 서명 ③ iPhone 개발자 모드 켜고 `flutter run --release -d <아이폰> --dart-define-from-file=env.json`(운영 https 주소) | ⏳ |
+| 한계 | 무료 Apple ID 는 7일 뒤 만료 · 배포(TestFlight/App Store)는 Apple Developer Program(연 $99) 필요. iPhone 실기기에서 로그인 · 말하기 · 지도 · 사진은 아직 못 봄 | ⏳ |
+
+## 앱 TAMRA JEJU 단독 앱화 — ⑦-1 TAMRA 전용 시작점 (2026-12-07)
+
+기존 제주 한바퀴 코드는 그대로 두고, TAMRA 화면만 뜨는 시작점을 따로 더했습니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `lib/main_tamra.dart`(시작점) · `lib/tamra_app.dart`(하단 탭 없이 TAMRA 화면만) · `lib/bootstrap.dart`(두 시작점이 같이 쓰는 준비) 추가. 로그인 복귀 주소를 앱마다 다르게(`tamraLoginCallback` = `com.goldmagnet.tamrajeju://login-callback`). 실행: `flutter run -t lib/main_tamra.dart --dart-define-from-file=env.json` | ✅ `flutter test` 320건 통과 · 에뮬레이터에서 TAMRA JEJU 화면만 뜨고 하단 탭 없음 확인 |
+| 직접 할 일 | Supabase Redirect URLs 에 `com.goldmagnet.tamrajeju://login-callback` 추가(기존 주소는 유지) | ⏳ |
+| 남은 것 | ⑦-2 안드로이드 tamra 버전 · iOS 번들 ID/이름 변경, ⑦-3 아이콘 · 스플래시, ⑦-4 남은 문구 점검 | ⏳ |
+
+### ⑦-2 플랫폼 설정 — 새 ID · 이름 · 로그인 스킴 (2026-12-07)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 안드로이드 | `build.gradle.kts` 에 `jeju`(기존) · `tamra`(`com.goldmagnet.tamrajeju`, 이름 "TAMRA JEJU") 두 버전. 앱 이름 · 로그인 스킴은 `AndroidManifest.xml` 자리표시자로 | ✅ 두 버전 모두 빌드 · `aapt` 로 ID · 이름 · 스킴 확인(기존 버전은 예전 값 그대로) · 에뮬레이터에 tamra 설치 · 실행 |
+| iOS | 번들 ID `com.goldmagnet.tamrajeju`(`project.pbxproj`) · 표시 이름 "TAMRA JEJU" · 로그인 스킴(`Info.plist`) | ✅ `flutter build ios --debug --no-codesign -t lib/main_tamra.dart` 성공 ⏳ iPhone 재설치 · 로그인 복귀는 못 봄 |
+| 실행/빌드 | 안드로이드 `flutter run --flavor tamra -t lib/main_tamra.dart`(기존 앱은 `--flavor jeju`) · iOS `flutter run -t lib/main_tamra.dart`. iOS 는 flavor 가 없어 `pubspec.yaml` 에 `default-flavor` 를 두지 않음 | ✅ `--flavor jeju` · flavor 없이 `flutter build apk` 모두 빌드됨 |
+
+### ⑦-3 아이콘 · 시작 화면 (2026-12-07)
+
+새 패키지 없이 PNG 로 만들었습니다. 금색→주황 바탕에 "병 속 한라산"(병 안에 한라산 실루엣과 파도) 시안(A안, `design/logo-a` 의 SVG)을 썼습니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 안드로이드 | `app/android/app/src/tamra/res/` 에만 추가(기존 `jeju` 버전은 그대로): 적응형 아이콘(`mipmap-anydpi-v26`) · 옛 기기용 PNG · 어두운 시작 화면(`launch_background` + `launch_logo`) | ✅ tamra · jeju 두 버전 빌드 · 에뮬레이터 홈 화면에 새 아이콘 표시 |
+| iOS | `AppIcon.appiconset` 전체 · `LaunchImage` 를 새 그림으로 교체, `LaunchScreen.storyboard` 바탕을 남색으로 | ✅ `flutter build ios --debug --no-codesign` 성공(그림 교체 전) ⏳ 새 그림으로 iOS 재빌드 · iPhone 에서 아이콘 · 시작 화면은 못 봄 |
+| 한계 | 아이콘 그림은 임시 디자인(원하는 로고가 있으면 PNG 만 바꾸면 됨). 앱 · 웹 머리글 로고(`Icons.liquor`)는 아직 예전 모양. 시작 화면은 안드로이드 12+ 에서 시스템 스플래시 규칙을 따라 모양이 다를 수 있음 | ⏳ |
+
+### ⑦-4 남은 제주 한바퀴 문구 점검 (2026-12-07)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 점검 | TAMRA 화면(`screens/tamra` · `tamra/` · 로그인 · 시작점 · 안드로이드 `tamra` · iOS)에서 "제주 한 바퀴" · 하단 탭 이름 · "내 여행" 탭 안내가 보이는지 찾음. 로그인 · 내 키 설정은 TAMRA 화면(`ai_bar.dart`) 안에 따로 있어 옛 화면으로 가지 않음 | ✅ 사용자에게 보이는 문구 없음(남은 것은 코드 주석 · 내부 패키지 이름 `jeju_hanbakwi` · 안드로이드 `MainActivity` 패키지 뿐, 앱 이름에는 쓰이지 않아 그대로 둠) |
+| 고침 | `ios/Runner/Info.plist` 의 `CFBundleName` 을 `TAMRA JEJU` 로 | ✅ `flutter test` 통과 · `flutter analyze` 새 문제 없음 |
+| 남은 것 | Supabase Redirect URLs 에 `com.goldmagnet.tamrajeju://login-callback` 추가(사용자) · iPhone 에 새 ID 로 재설치 후 로그인 · 말하기 · 지도 · 사진 확인 | ⏳ |
+
+### 머리글 로고 — 병 속 한라산 (2026-12-07)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `lib/screens/tamra/logo_mark.dart`(CustomPaint, 웹 SVG 와 같은 좌표) 추가, `tamra_screen.dart` 머리글의 `Icons.liquor` 를 교체 | ✅ `flutter test`(tamra 화면 · 앱 38건) 통과 · 에뮬레이터에서 새 로고 확인 |
+| 웹 | `web/public/tamra/index.html` 머리글의 술병 SVG 를 병 속 한라산으로 교체 | ✅ 헤드리스 Chrome 으로 새 로고 확인 · `npm test` 236건 통과 |
+| 남은 것 | 웹은 main 에 합쳐지고 배포돼야 운영 주소에 반영됨. 하단 탭 아이콘(`home_shell.dart`)은 제주 한바퀴 앱 것이라 그대로 | ⏳ |
