@@ -300,6 +300,32 @@
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   }
 
+  /** 투어 한 가지의 보여 줄 칸. 요금 · 시간표는 늘 보이고(없으면 unknown → "예약 페이지에서 확인"), 나머지는 값이 있을 때만. */
+  function tourRows(tour) {
+    const always = ["price", "schedule"], optional = ["duration", "group", "age", "language"];
+    return [...always, ...optional]
+      .map((key) => ({ key, value: tour[key] ?? null, unknown: tour[key] == null }))
+      .filter((row) => !row.unknown || always.includes(row.key));
+  }
+
+  /** 예약 주소. 우리는 예약을 대신하지 않고 https 공식 주소로 연결만 합니다. 아니면 null. */
+  function tourBookingUrl(tour) {
+    return /^https:\/\/\S+$/.test(tour.booking_url || "") ? tour.booking_url : null;
+  }
+
+  /** 영어 투어 문의 메일 초안. 문의 주소가 있는 투어만(없으면 null). 제목에 [Tour] 또는 [Tasting Class] 를 붙입니다. */
+  function tourMailto(tour, brewery) {
+    if (!tour.inquiry_email) return null;
+    const tag = tour.kind === "class" ? "Tasting Class" : "Tour";
+    const subject = `[${tag}] English tour request - ${brewery.name}`;
+    const body = [
+      "Hello,", "",
+      `I would like to book an English-language session: ${tour.name} at ${brewery.name}.`, "",
+      "Date:", "Time:", "Number of people:", "Language: English", "", "Thank you.",
+    ].join("\n");
+    return `mailto:${tour.inquiry_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
   /** 전화 걸기 링크. 숫자만 남깁니다. 번호가 없으면 null. */
   function telHref(tel) {
     const digits = String(tel || "").replace(/[^0-9+]/g, "");
@@ -383,7 +409,7 @@
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, filterArchive, filterBreweries, archiveView, placeType, breweryMapUrl, telHref,
+    factState, breweriesFor, filterArchive, filterBreweries, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto,
     CONSENT_KEY, consentOk, consentRecord,
     dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };

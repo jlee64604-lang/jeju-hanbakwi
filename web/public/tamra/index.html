@@ -344,6 +344,19 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .brew-modal .facts b { font-size: 12.5px; }
 .brew-modal .facts a { color: var(--muted); font-size: 11.5px; }
 .brew-modal h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.brew-modal .tours { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.brew-modal .tour { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; display: grid; gap: 6px; }
+.brew-modal .tour .t-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.brew-modal .tour .t-name { font-size: 14.5px; }
+.brew-modal .tour dl { display: grid; grid-template-columns: 62px 1fr; gap: 3px 10px; margin: 0; font-size: 12.5px; }
+.brew-modal .tour dt { color: var(--muted); }
+.brew-modal .tour dd { margin: 0; }
+.brew-modal .tour dd.ask { color: var(--muted); }
+.brew-modal .tour .t-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.brew-modal .tour .row { margin-top: 4px; }
+.brew-modal .tour .t-meta { font-size: 11.5px; color: var(--muted); }
+.brew-modal .tour .t-meta a { color: var(--muted); }
+.brew-modal .tours-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
 .brew-modal .near { display: flex; flex-wrap: wrap; gap: 6px; }
 .brew-modal .near span { background: var(--surface-2); border-radius: var(--pill); padding: 4px 10px; font-size: 12.5px; }
 .brew-modal .near small { color: var(--muted); }
@@ -1340,6 +1353,9 @@ Object.assign(UI.ko, {
   brewHours: "운영", brewCall: "전화", brewMap: "지도", brewNearSpots: "주변 관광지", brewNearFood: "주변 음식점",
   brewCorkage: "콜키지(술 반입)는 확인하지 못했어요. 가게에 먼저 물어보세요.", brewSources: "출처", brewSource: "출처",
   brewChecked: (d) => `확인한 날 ${d}`, brewKo: "",
+  tourHead: "🎟 투어 · 체험", tourRow: { price: "요금", schedule: "시간", duration: "소요", group: "인원", age: "나이", language: "언어" },
+  tourAsk: "예약 페이지에서 확인", tourMail: "✉️ 영어 투어 문의 메일", tourChecked: (d) => `확인한 날 ${d}`, tourSource: "근거",
+  tourNote: "예약 · 결제는 각 예약 사이트에서 진행돼요. 요금 · 시간은 바뀔 수 있으니 예약 전에 다시 확인하세요. 마신 뒤에는 운전하지 말고 택시 · 대리운전을 이용하세요.",
 });
 Object.assign(UI["zh-TW"], {
   placeTypes: { maker: "酒廠", winery: "酒莊", brewery: "啤酒廠" },
@@ -1351,6 +1367,9 @@ Object.assign(UI["zh-TW"], {
   brewHours: "營業", brewCall: "電話", brewMap: "地圖", brewNearSpots: "周邊景點", brewNearFood: "周邊餐廳",
   brewCorkage: "未確認是否可自帶酒水（開瓶費），請先詢問店家。", brewSources: "資料來源", brewSource: "來源",
   brewChecked: (d) => `確認日期 ${d}`, brewKo: "詳細內容以韓文標示。",
+  tourHead: "🎟 導覽・體驗", tourRow: { price: "費用", schedule: "時間", duration: "時長", group: "人數", age: "年齡", language: "語言" },
+  tourAsk: "請至預約頁面確認", tourMail: "✉️ 英語導覽詢問信", tourChecked: (d) => `確認日期 ${d}`, tourSource: "依據",
+  tourNote: "預約與付款在各預約網站進行。費用與時間可能變動，預約前請再確認。飲酒後請勿開車，請搭計程車或找代駕。",
 });
 Object.assign(UI.en, {
   placeTypes: { maker: "Distillery", winery: "Winery", brewery: "Brewery" },
@@ -1362,6 +1381,9 @@ Object.assign(UI.en, {
   brewHours: "Hours", brewCall: "Call", brewMap: "Map", brewNearSpots: "Nearby sights", brewNearFood: "Nearby food",
   brewCorkage: "BYOB (corkage) not checked — ask the restaurant first.", brewSources: "Sources", brewSource: "source",
   brewChecked: (d) => `Checked ${d}`, brewKo: "Details are written in Korean.",
+  tourHead: "🎟 Tours & experiences", tourRow: { price: "Price", schedule: "Times", duration: "Length", group: "Group", age: "Age", language: "Language" },
+  tourAsk: "Check on the booking page", tourMail: "✉️ Email to ask for an English tour", tourChecked: (d) => `Checked ${d}`, tourSource: "Source",
+  tourNote: "Booking and payment happen on each booking site. Prices and times can change, so check again before you book. If you drink, don’t drive — take a taxi or a designated driver.",
 });
 
 Object.assign(UI.ko, {
@@ -2242,6 +2264,16 @@ function renderBrew() {
 function nearList(rows) {
   return rows.map((r) => `<span>${esc(r.name)}${r.note ? ` <small>· ${esc(r.note)}</small>` : ""}</span>`).join("");
 }
+function tourCard(tour, b) {
+  const rows = P.tourRows(tour).map((r) => `<dt>${esc(t("tourRow")[r.key])}</dt><dd${r.unknown ? ' class="ask"' : ""}>${esc(r.unknown ? t("tourAsk") : r.value)}</dd>`).join("");
+  const url = P.tourBookingUrl(tour), mail = P.tourMailto(tour, b);
+  const links = (url || mail) ? `<div class="row">
+      ${url ? `<a class="btn btn-grad" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(tour.booking_label || t("tourAsk"))} ↗</a>` : ""}
+      ${mail ? `<a class="btn btn-ghost" href="${esc(mail)}">${esc(t("tourMail"))}</a>` : ""}</div>` : "";
+  return `<li class="tour"><div class="t-top"><b class="t-name">${esc(tour.name)}</b></div><dl>${rows}</dl>
+    ${tour.note ? `<p class="t-note">${esc(tour.note)}</p>` : ""}${links}
+    <span class="t-meta">${esc(t("tourChecked")(tour.checked))} · <a href="${esc(tour.source)}" target="_blank" rel="noopener noreferrer">${esc(t("tourSource"))} ↗</a></span></li>`;
+}
 function renderBrewDetail() {
   const b = brew.list.find((x) => x.id === brew.open);
   if (!b) return;
@@ -2261,6 +2293,7 @@ function renderBrewDetail() {
     ${t("brewKo") ? `<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(t("brewKo"))}</p>` : ""}
     <ul class="facts">${fact("tour")}${fact("tasting")}${fact("buy")}
       <li><b>🕘 ${esc(t("brewHours"))}</b><span>${esc(b.hours)}</span></li></ul>
+    ${b.tours && b.tours.length ? `<h4>${esc(t("tourHead"))}</h4><ul class="tours">${b.tours.map((x) => tourCard(x, b)).join("")}</ul><p class="tours-note">${esc(t("tourNote"))}</p>` : ""}
     ${b.nearby_spots.length ? `<h4>${esc(t("brewNearSpots"))}</h4><div class="near">${nearList(b.nearby_spots)}</div>` : ""}
     ${b.nearby_food.length ? `<h4>${esc(t("brewNearFood"))}</h4><div class="near">${nearList(b.nearby_food)}</div>` : ""}
     <p class="muted" style="font-size:12px;margin:8px 0 0">🍾 ${esc(t("brewCorkage"))}</p>
