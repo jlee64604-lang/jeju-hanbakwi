@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart' show closeInAppWebView;
 
 import '../config.dart';
 import 'consent.dart';
@@ -20,23 +21,40 @@ const String tamraLoginCallback = 'com.goldmagnet.tamrajeju://login-callback';
 String loginRedirectUrl({required bool isWeb, required Uri base, String callback = appLoginCallback}) =>
     isWeb ? base.origin : callback;
 
+/// 구글 로그인에 쓴 앱 안 브라우저(iOS 사파리 보기 창)를 닫습니다.
+/// 로그인이 끝나 앱으로 돌아와도 이 창은 저절로 닫히지 않아 흰 화면이 앱 위에 남기 때문입니다.
+/// 열린 창이 없거나 지원하지 않는 곳(웹 · 안드로이드 크롬 탭)에서는 아무 일도 하지 않습니다.
+Future<void> closeLoginBrowser() async {
+  if (kIsWeb) return;
+  try {
+    await closeInAppWebView();
+  } catch (_) {
+    // 닫을 창이 없거나 지원되지 않아도 로그인에는 영향이 없습니다.
+  }
+}
+
 /// 로그인 상태를 들고 있는 곳. Supabase 는 "로그인"에만 씁니다.
 /// (데이터 조회·저장은 전부 API 서버를 거칩니다.)
 class AuthService extends ChangeNotifier {
   /// [configured] 가 false 면 Supabase 를 건드리지 않습니다(수업 초반, 설정 값이 비어 있을 때).
-  AuthService({required this.configured, ConsentStore? consentStore, this.loginCallback = appLoginCallback})
-      : consentStore = consentStore ?? (configured ? DeviceConsentStore() : MemoryConsentStore());
+  AuthService({required this.configured, ConsentStore? consentStore, this.loginCallback = appLoginCallback, Future<void> Function() closeBrowser = closeLoginBrowser})
+      : _closeBrowser = closeBrowser,
+        consentStore = consentStore ?? (configured ? DeviceConsentStore() : MemoryConsentStore());
 
   /// 설정 값이 없는 상태(테스트나 수업 초반)용.
   AuthService.disabled()
       : configured = false,
         loginCallback = appLoginCallback,
+        _closeBrowser = closeLoginBrowser,
         consentStore = MemoryConsentStore();
 
   final bool configured;
 
   /// 앱이 로그인 뒤 돌아올 딥링크(앱마다 다름: 제주 한 바퀴 [appLoginCallback], TAMRA [tamraLoginCallback]).
   final String loginCallback;
+
+  /// 로그인에 성공하면 부르는 "로그인 브라우저 닫기"(테스트에서 바꿔 끼움).
+  final Future<void> Function() _closeBrowser;
 
   /// 개인정보 수집 · 이용 동의 기록을 두는 곳.
   final ConsentStore consentStore;
@@ -57,14 +75,19 @@ class AuthService extends ChangeNotifier {
     _session = auth.currentSession;
     // 로그인·로그아웃·토큰 갱신이 일어날 때마다 세션이 바뀝니다.
     _subscription = auth.onAuthStateChange.listen(
-      (data) {
-        _session = data.session;
-        notifyListeners();
-      },
+      (data) => handleAuthState(data.event, data.session),
       // 오프라인이면 토큰 갱신 실패가 이 스트림으로 옵니다. 받지 않으면 처리되지 않은 오류로 남는데,
       // 다음 갱신 때 다시 시도되므로 여기서는 넘깁니다.
       onError: (_) {},
     );
+  }
+
+  /// 로그인 상태가 바뀔 때 부릅니다. 새로 로그인한 순간에는 로그인용 브라우저 창도 닫습니다.
+  @visibleForTesting
+  void handleAuthState(AuthChangeEvent event, Session? session) {
+    _session = session;
+    if (event == AuthChangeEvent.signedIn) unawaited(_closeBrowser().catchError((_) {})); // 닫기 실패가 로그인을 망치지 않게
+    notifyListeners();
   }
 
   /// 구글 로그인. 웹은 지금 열려 있는 주소로, 앱은 딥링크로 돌아옵니다([loginRedirectUrl]).
