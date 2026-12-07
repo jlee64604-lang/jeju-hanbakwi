@@ -13,7 +13,8 @@
   list_visits(user_id) → [장소 id] / add_visit / remove_visit  (TAMRA 지도의 다녀온 곳)
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
-  list_tamra_items(category, course) / get_tamra_item(item_id) / upsert_tamra_items(rows)   (TAMRA JEJU 샘플)
+  list_tamra_items(category, course, weather, include_hidden, hidden) / get_tamra_item(item_id, include_hidden) / upsert_tamra_items(rows)
+  add_tamra_item(row) / update_tamra_item(item_id, changes) → 한 줄 (없으면 None)   (TAMRA JEJU 아카이브)
   add_ai_edit(row) / list_ai_edits(size) / get_ai_edit(edit_id) / mark_ai_edit_undone(edit_id, at)   (관리자 AI 수정 기록)
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
@@ -269,9 +270,14 @@ class SupabaseRepo:
         self.db.table("admin_ai_edits").update({"undone_at": at}).eq("id", edit_id).execute()
 
     # ---------- TAMRA JEJU 샘플 ----------
-    def list_tamra_items(self, category=None, course=None, weather=None) -> list[dict]:
-        """화면에 보일 순서(sort_no)대로 돌려줍니다. 20건뿐이라 나눠 받지 않습니다."""
+    def list_tamra_items(self, category=None, course=None, weather=None, include_hidden=False, hidden=None) -> list[dict]:
+        """화면에 보일 순서(sort_no)대로 돌려줍니다. 수십 건뿐이라 나눠 받지 않습니다.
+        숨긴 항목은 빼고 돌려줍니다. 관리자 화면만 include_hidden=True (hidden 을 주면 그 상태만)."""
         query = self.db.table("tamra_items").select("*")
+        if not include_hidden:
+            query = query.eq("hidden", False)
+        elif hidden is not None:
+            query = query.eq("hidden", hidden)
         if category:
             query = query.eq("category", category)
         if course:
@@ -280,9 +286,20 @@ class SupabaseRepo:
             query = query.contains("weather", [weather])  # weather 목록에 이 값이 들어 있는 것
         return query.order("sort_no").execute().data
 
-    def get_tamra_item(self, item_id: str):
-        rows = self.db.table("tamra_items").select("*").eq("id", item_id).limit(1).execute().data
+    def get_tamra_item(self, item_id: str, include_hidden=False):
+        query = self.db.table("tamra_items").select("*").eq("id", item_id)
+        if not include_hidden:
+            query = query.eq("hidden", False)
+        rows = query.limit(1).execute().data
         return rows[0] if rows else None
+
+    def add_tamra_item(self, row: dict) -> dict:
+        return self.db.table("tamra_items").insert(row).execute().data[0]
+
+    def update_tamra_item(self, item_id: str, changes: dict):
+        """고친 뒤의 한 줄. 없는 id 면 None."""
+        result = self.db.table("tamra_items").update(changes).eq("id", item_id).execute()
+        return result.data[0] if result.data else None
 
     def upsert_tamra_items(self, rows: list[dict]) -> int:
         """같은 id 가 있으면 고치고, 없으면 새로 넣습니다."""

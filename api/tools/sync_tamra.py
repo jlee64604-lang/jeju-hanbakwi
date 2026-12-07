@@ -6,6 +6,7 @@ api 폴더에서 실행합니다. 여러 번 실행해도 같은 id 는 새 값�
   python -m tools.sync_tamra --dry-run   DB 에 넣지 않고 무엇을 넣을지만 보기
 
 먼저 표가 있어야 합니다: supabase/migrations/005_tamra.sql
+주의: 관리자 화면에서 고친 샘플 20건의 내용은 파일 값으로 돌아갑니다(숨김 상태 · 관리자가 추가한 항목은 그대로).
 샘플 파일을 다시 만들려면(사진 라이선스 다시 확인): 저장소 맨 위에서 python3 tools/build_tamra_samples.py
 """
 
