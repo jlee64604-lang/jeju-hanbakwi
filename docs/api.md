@@ -119,6 +119,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | PATCH | `/admin/spots/{id}` | 관리자 | 여행지 수정 · 숨김 |
 | GET | `/admin/ai-usage` | 관리자 | 전체 AI 사용량(날짜별 · 사용자별) |
 | POST | `/admin/ai/propose` | 관리자 | AI 명령 → 여행지 수정안(미리보기, 저장 안 함) |
+| POST | `/admin/ai/translate/propose` | 관리자 | 번역이 없는 여행지의 이름 · 한 줄 요약 영어 / 번체 번역 제안(저장 안 함) |
 | POST | `/admin/ai/apply` | 관리자 | 관리자가 고른 수정안만 저장 |
 | GET | `/admin/ai/edits` | 관리자 | AI 수정 저장 기록(최근 순) |
 | POST | `/admin/ai/edits/{id}/undo` | 관리자 | 저장한 묶음을 원래 값으로 되돌리기 |
@@ -347,7 +348,7 @@ TAMRA 3D 지도에서 장소를 "다녀왔어요"로 표시합니다. 장소 id 
 
 관리자가 글로 명령하면 Gemini 가 수정안을 내고, 관리자가 고른 줄만 저장합니다. **미리보기(propose)는 DB 를 바꾸지 않습니다.**
 
-- AI 가 바꿀 수 있는 칸은 `one_liner`(1~120자) · `category` · `area` · `theme_tags`(5개까지) · `indoor` 다섯 개뿐입니다.
+- AI 명령이 바꿀 수 있는 칸은 `one_liner`(1~120자) · `category` · `area` · `theme_tags`(5개까지) · `indoor` 다섯 개뿐입니다(번역 칸은 아래 번역 제안이 따로 냅니다).
   이름 · 주소 · 좌표 · 사진 · 출처 · 숨김 · 소개(`overview`)는 바꾸지 못하고, 여행지를 새로 만들거나 지우지도 못합니다.
 - `category` 는 `/meta` 의 `categories` · `place_categories` · `food_categories`, `area` · `theme_tags` 는 `areas` · `themes` 안의 값만 받습니다.
 - 규칙을 어긴 수정안(없는 번호 · 허용하지 않은 칸 · 선택지 밖 · 길이 초과 · 지금 값과 같음)은 서버가 버립니다.
@@ -368,6 +369,13 @@ TAMRA 3D 지도에서 장소를 "다녀왔어요"로 표시합니다. 장소 id 
 - `dropped` 는 AI 가 냈지만 서버가 버린 줄 수입니다(규칙 위반 · 지금 값과 같음). AI 의 `summary` 와 실제 수정안 수가 다를 수 있어 화면이 함께 보여 줍니다.
 - `before` 는 서버가 DB 에서 읽은 지금 값입니다(AI 가 정하지 않음). `theme_tags` 는 글자 목록, `indoor` 는 `true`/`false` 입니다.
 - 서버에 AI 키가 없으면 `503`, AI 가 답하지 못하면 `502`. 사용량은 `ai_usage` 표에 서버 키로 한 줄 적습니다.
+
+`POST /admin/ai/translate/propose` 요청 `{ "lang": "en" }` (`en` 영어 · `zh` 중국어 번체) — 여행지 이름 · 한 줄 요약 번역 제안 (2026-12-07 추가)
+- 아카이브에 나오는 분류의 숨기지 않은 여행지 중, 그 언어 번역이 아직 비어 있는 곳을 번호 순으로 **한 번에 30곳**까지 AI 에게 보냅니다. 다 되면 다시 눌러 이어서 합니다. 모두 번역돼 있으면 AI 를 부르지 않고 `checked: 0`.
+- 응답은 `POST /admin/ai/propose` 와 같은 모양(`summary` · `checked` · `dropped` · `proposals`)이고, `field` 는 `title.en` · `one_liner.en` · `title.zh` · `one_liner.zh`("칸.언어") 입니다. `before` 는 지금 저장된 번역(없으면 빈 글자).
+- 서버가 버리는 줄: 번역에 한글이 남음 · 비어 있음 · 길이 초과(이름 80자 · 요약 120자) · 없는 번호 · 지금 값과 같음. 이름은 공식 / 통용 표기를 쓰도록 AI 에게 지시합니다.
+- **저장 · 되돌리기는 아래 apply · undo 를 그대로 씁니다**(번역 칸은 `spot_translations` 표에 저장 — 011 마이그레이션 필요). 되돌리면 그 칸은 빈 글자가 되어 한국어로 보입니다.
+- 서버에 AI 키가 없으면 `503`, AI 가 답하지 못하면 `502`, 지원하지 않는 언어는 `422`. 사용량은 `ai_usage` 표에 서버 키로 한 줄 적습니다.
 
 `POST /admin/ai/apply` 요청 `{ "command": "…", "changes": [ { "spot_id": 12, "field": "one_liner", "before": "", "after": "해 뜨는 바다 위 분화구" } ] }`
 - 관리자가 체크한 줄만 보냅니다(1~200줄). 서버가 칸 · 값을 다시 검사하고, 틀리면 `422`.

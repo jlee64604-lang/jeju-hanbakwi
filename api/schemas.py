@@ -219,13 +219,18 @@ class SpotPatch(BaseModel):
 
 # ---------- 관리자 AI 명령 (POST /admin/ai/*) ----------
 # AI 가 바꿀 수 있는 칸. 이름 · 주소 · 사진 · 숨김 · 소개는 일부러 뺐습니다(사실을 지어낼 위험 · 되돌리기 어려움).
-AiField = Literal["one_liner", "category", "area", "theme_tags", "indoor"]
+AiField = Literal["one_liner", "category", "area", "theme_tags", "indoor", "title.en", "title.zh", "one_liner.en", "one_liner.zh"]
 AiValue = str | bool | list[str]
 
 
 class AiCommand(BaseModel):
     command: str = Field(min_length=2, max_length=300)
     category: str | None = None   # 주면 그 분류만 대상
+
+
+class AiTranslateCommand(BaseModel):
+    """POST /admin/ai/translate/propose — 번역이 아직 없는 여행지의 이름 · 한 줄 요약을 이 언어로."""
+    lang: Literal["en", "zh"]
 
 
 class AiChange(BaseModel):
