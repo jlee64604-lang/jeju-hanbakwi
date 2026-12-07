@@ -1367,3 +1367,12 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 | 웹 | 관리자 "AI 명령" 탭(`components/admin/AiCommandPanel.tsx` · `hooks/useAdminAi.ts` · `lib/adminAi.ts`): 명령 입력 + 예시 4개 · 대상 분류 · 수정안(전 → 후 · 이유, 체크) · 고른 줄 저장 · 저장 기록과 되돌리기. 서버가 버린 줄 수(`dropped`)도 안내 | ✅ lint · tsc · vitest 258건(새 2건) · build ✅ 로컬 화면(가짜 DB + 진짜 Gemini + 관리자 로그인 흉내, 3011 + 8011): 요약 채우기 8줄 → 1줄 빼고 7줄 저장 → 서버에서 7곳만 바뀜(우도 그대로) → 되돌리기 → 8곳 모두 빈 값 · 버튼 "되돌림". 분류 찾기 1줄. 폭 375 에서 넘침 없음 |
 | 해야 할 일 | 운영 Supabase 에 `009_admin_ai_edits.sql` 실행 | ⏳ 실행 전에는 저장(apply)이 실패함(여행지는 바뀌지 않음). 미리보기는 됨 |
 | 한계 | 한 번에 숨기지 않은 곳 최대 150곳만 AI 에게 보냄(분류로 좁힐 수 있음). 웹 · 앱 화면은 다음 단위 | ⏳ |
+
+## 앱: 아카이브 6건씩 더보기 (2026-12-07)
+
+웹과 같게, 앱 아카이브 탭이 샘플 카드와 "술 빚는 곳"을 6건씩만 보여 주고 "더보기"로 6건씩 더 펼칩니다. 두 목록의 개수는 따로 세고, 분류를 바꾸면 다시 6건으로 돌아갑니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `tamra_planner.dart`(`archivePage` · `pageOf`) · `tamra_archive_controller.dart`(`visibleItems` · `visibleBreweries` · `showMore*` · `reveal` 이 숨은 카드까지 펼침) · `archive_tab.dart`(`_MoreButton`) · `tamra_strings.dart`(`showMore` 한 · 繁體 · EN) | ✅ flutter test 334건(새: 6/12/끝에서 단추 사라짐 · 분류 바꾸면 6건 · 6건 이하면 단추 없음 · 술 빚는 곳 6→8) · analyze 새 경고 0 |
+| 화면 | 에뮬레이터 · 아이폰에서 직접 눈으로 확인 | ⏳ 에뮬레이터가 "시스템 응답 없음"으로 멈춰 확인 못 함. 위젯 테스트로만 확인 |

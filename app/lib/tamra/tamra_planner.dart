@@ -112,6 +112,15 @@ List<TamraBrewery> breweriesFor(List<TamraBrewery> list, String group, String co
   return (fetchCategory: category, showMakers: category.isEmpty, makerGroup: '');
 }
 
+/// 아카이브 목록을 한꺼번에 띄우지 않고 이만큼씩 보여 주고 "더보기"로 늘립니다. 웹 planner.js 의 ARCHIVE_PAGE 와 같습니다.
+const int archivePage = 6;
+
+/// [list] 에서 [shown] 건까지(최소 [archivePage] 건)만 잘라 보여 주고, 더 있는지 알려 줍니다. 웹 planner.js 의 pageOf 와 같습니다.
+({List<T> items, bool hasMore}) pageOf<T>(List<T> list, int shown) {
+  final n = shown < archivePage ? archivePage : shown;
+  return (items: list.length > n ? list.sublist(0, n) : list, hasMore: list.length > n);
+}
+
 /// 기념 카드의 한 줄: 어느 신의 코스에서 무엇을 찍었는지.
 class StampRow {
   const StampRow({
