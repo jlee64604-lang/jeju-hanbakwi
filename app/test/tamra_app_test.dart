@@ -14,7 +14,7 @@ void main() {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(TamraApp(api: FakeApi(), auth: AuthService.disabled(), aiKey: AiKeyStore(MemoryKeyVault()), storage: MemoryTamraStorage()));
+    await tester.pumpWidget(TamraApp(api: FakeApi(), auth: AuthService.disabled(), aiKey: AiKeyStore(MemoryKeyVault()), storage: MemoryTamraStorage(), splash: Duration.zero));
     await tester.pumpAndSettle();
 
     expect(Brand.tamraName, 'TAMRA JEJU');
