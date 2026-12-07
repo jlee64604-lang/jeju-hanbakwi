@@ -227,30 +227,30 @@ function ArchiveTab({ token }: { token: string }) {
   const items = searchAdminArchive(archive.items, query);
   const catalogRows = searchArchive(catalog.data ?? [], catalogQuery);
   return (
-    <section className="space-y-4" aria-label="TAMRA 아카이브 관리">
+    <section className="space-y-4" aria-label="탐라 가이드 관리">
       <p className="text-sm text-muted">신화·전통주·향토음식·장소 자료를 추가하고 고칠 수 있어요. 관광지는 ‘여행지’ 탭에서 관리합니다.</p>
       <div className="flex flex-wrap items-center gap-3">
-        <SearchBar label="아카이브 검색" placeholder="이름, 소개, 분류 또는 ID 검색" onSearch={setQuery} />
+        <SearchBar label="가이드 검색" placeholder="이름, 소개, 분류 또는 ID 검색" onSearch={setQuery} />
         <div className="flex gap-2" role="group" aria-label="공개 상태">
           {ARCHIVE_HIDDEN_OPTIONS.map((option) => <button key={option.label} type="button" aria-pressed={hidden === option.value}
             onClick={() => setHidden(option.value)} className={chip(hidden === option.value)}>{option.label}</button>)}
         </div>
-        <button type="button" onClick={() => setEditing("new")} className={`${btnPrimary} ml-auto`}>아카이브 항목 추가</button>
+        <button type="button" onClick={() => setEditing("new")} className={`${btnPrimary} ml-auto`}>가이드 항목 추가</button>
       </div>
       {archive.actionError && <p role="alert" className="text-sm text-primary">{archive.actionError}</p>}
       {archive.error && <ErrorBox message={archive.error} onRetry={archive.reload} />}
       <p role="status" className="text-sm text-muted">전체 {archive.total}건 · 검색 결과 {items.length}건</p>
-      {items.length === 0 ? <Empty title="조건에 맞는 아카이브 항목이 없어요" hint="검색어를 바꾸거나 새 항목을 추가해 보세요." /> : (
+      {items.length === 0 ? <Empty title="조건에 맞는 가이드 항목이 없어요" hint="검색어를 바꾸거나 새 항목을 추가해 보세요." /> : (
         <AdminArchiveTable items={items} busyId={archive.busyId} onEdit={setEditing} onSetHidden={archive.setHidden} />
       )}
       {editing !== null && <ArchiveItemForm item={editing === "new" ? null : editing} onSubmit={(body) => archive.save(editing === "new" ? null : editing, body)} onClose={() => setEditing(null)} />}
 
-      <section className="space-y-4 border-t border-line pt-5" aria-label="공개 아카이브 전체 보기">
+      <section className="space-y-4 border-t border-line pt-5" aria-label="공개 가이드 전체 보기">
         <div>
-          <h2 className="text-lg font-bold">공개 아카이브 전체 보기</h2>
+          <h2 className="text-lg font-bold">공개 가이드 전체 보기</h2>
           <p className="text-sm text-muted">여행지와 양조장을 포함한 공개 자료예요. 여행지는 ‘여행지’ 탭, 양조장 자료는 서버 자료 파일에서 관리합니다.</p>
         </div>
-        <SearchBar label="공개 아카이브 검색" placeholder="이름, 분류, 양조장 지역 또는 ID 검색" onSearch={setCatalogQuery} />
+        <SearchBar label="공개 가이드 검색" placeholder="이름, 분류, 양조장 지역 또는 ID 검색" onSearch={setCatalogQuery} />
         {catalog.loading ? <Loading /> : catalog.error ? <ErrorBox message={catalog.error} onRetry={catalog.reload} /> : (
           <>
             <p role="status" className="text-sm text-muted">공개 자료 {catalogRows.length}건</p>
