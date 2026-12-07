@@ -1,0 +1,115 @@
+"""여행지(spots 표) → TAMRA 아카이브 한 건 모양으로 바꾸고, 샘플 뒤에 붙입니다.
+
+왜 복사하지 않고 볼 때 바꾸나: 데이터를 spots 한 곳에만 두면 관리자 탭에서 고친 내용이
+아카이브에도 바로 보입니다. tamra_items 에 옮겨 담으면 두 곳이 점점 달라집니다.
+
+- 편의 시설(숙소 · 병원 …)은 넣지 않습니다. 관광지 · 음식점 · 추천 식당만.
+- 여행지에는 신화 코스 · 날씨 칸이 없어, 분류 · 테마 · 실내 여부로 정합니다(규칙은 docs/api.md 표와 같음).
+- 여행지는 한국어뿐이라 세 언어 칸 모두 한국어로 채웁니다.
+"""
+
+from constants import CATEGORIES, FOOD_CATEGORIES
+
+SPOT_CATEGORIES = CATEGORIES + FOOD_CATEGORIES     # 아카이브에 넣는 여행지 분류
+FOOD = {"음식점", *FOOD_CATEGORIES}                  # → 아카이브 "food"
+PREFIX = "spot-"                                     # 아카이브 id = spot-여행지번호
+
+# 코스 고르기: 앞에서부터 먼저 맞는 것. 어디에도 안 맞으면 설문대할망(오름 · 산 · 숲을 빚은 여신).
+_JACHEONGBI = {"시장", "체험", "카페"}               # 자청비: 농사 · 먹거리
+_YEONGDEUNG = {"바다", "폭포", "드라이브"}           # 영등할망: 바람 · 바다
+_WINDY = {"바다", "드라이브"}
+
+TOURAPI_SOURCE = {
+    "type": "public-data",
+    "name": "한국관광공사 TourAPI 4.0",
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "used": "관광지 · 음식점 이름 · 주소 · 소개",
+}
+SAMPLE_SOURCE = {"type": "sample", "name": "TAMRA 여행지(관리자 등록)", "url": None, "used": None}
+
+SUMMARY_MAX = 90   # 소개 글로 요약을 만들 때 자르는 길이(글자)
+
+
+def course_of(spot: dict) -> str:
+    themes = set(spot.get("theme_tags") or [])
+    if spot.get("category") in FOOD or themes & _JACHEONGBI:
+        return "jacheongbi"
+    if themes & _YEONGDEUNG:
+        return "yeongdeung"
+    return "seolmundae"
+
+
+def weather_of(spot: dict) -> list[str]:
+    """실내면 비 오는 날, 바다 · 드라이브면 바람 부는 날, 실외면 맑은 날. 여럿일 수 있습니다."""
+    themes = set(spot.get("theme_tags") or [])
+    out = []
+    if spot.get("indoor"):
+        out.append("rain")
+    if themes & _WINDY:
+        out.append("wind")
+    if not spot.get("indoor"):
+        out.append("clear")
+    return out
+
+
+def summary_of(spot: dict) -> str:
+    text = (spot.get("one_liner") or "").strip()
+    if text:
+        return text
+    text = " ".join((spot.get("overview") or "").split())
+    return text if len(text) <= SUMMARY_MAX else text[:SUMMARY_MAX].rstrip() + "…"
+
+
+def image_of(spot: dict) -> dict | None:
+    """사진 출처 한 줄("저작자 · 라이선스 · …")을 나눠 아카이브 사진 칸으로. 사진이 없으면 None."""
+    url = spot.get("image_url")
+    if not url:
+        return None
+    parts = [p.strip() for p in (spot.get("image_credit") or "").split("·") if p.strip()]
+    return {
+        "url": url,
+        "shows": spot["title"],
+        "author": parts[0] if parts else "출처 미상",
+        "license": parts[1] if len(parts) > 1 else "출처 표시",
+        "source_url": spot.get("image_source_url") or url,
+    }
+
+
+def from_spot(spot: dict) -> dict:
+    """여행지 한 줄 → 아카이브 한 건(TamraItem 모양)."""
+    title = spot["title"]
+    summary = summary_of(spot)
+    has_location = spot.get("lat") is not None and spot.get("lng") is not None
+    return {
+        "id": f"{PREFIX}{spot['id']}",
+        "category": "food" if spot.get("category") in FOOD else "place",
+        "course": course_of(spot),
+        "name": {"ko": title, "en": title, "zh": title},
+        "summary": {"ko": summary, "en": summary, "zh": summary},
+        "location": {"lat": spot["lat"], "lng": spot["lng"]} if has_location else None,
+        "image": image_of(spot),
+        "source": TOURAPI_SOURCE if spot.get("source") == "tourapi" else SAMPLE_SOURCE,
+        "weather": weather_of(spot),
+        "guide": [],
+        "related": [],
+    }
+
+
+def spot_id(item_id: str) -> int | None:
+    """아카이브 id 가 "spot-번호" 면 그 번호, 아니면 None."""
+    if not item_id.startswith(PREFIX):
+        return None
+    rest = item_id[len(PREFIX):]
+    return int(rest) if rest.isdigit() else None
+
+
+def archive_items(samples: list[dict], spots: list[dict], category=None, course=None, weather=None) -> list[dict]:
+    """샘플(이미 거른 것) 뒤에 같은 조건으로 거른 여행지를 붙입니다. 편의 시설은 뺍니다."""
+    items = [from_spot(s) for s in spots if s.get("category") in SPOT_CATEGORIES]
+    items = [
+        i for i in items
+        if (not category or i["category"] == category)
+        and (not course or i["course"] == course)
+        and (not weather or weather in i["weather"])
+    ]
+    return samples + items

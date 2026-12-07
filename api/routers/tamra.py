@@ -9,32 +9,42 @@ import time
 from functools import partial
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from config import settings
 from auth import get_current_user
 from deps import AiTicket, get_dialect_listener, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
 from schemas import AiQuota, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraDialectTravel, TamraOracle, TamraOracleRequest, User
-from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle
+from services import ai_guard, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle, tamra_spots
+from services.photos import with_photo_address, with_photo_addresses
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
 
 
 @router.get("/items", response_model=TamraList)
 def list_items(
+    request: Request,
     category: Literal["myth", "spirit", "food", "place"] | None = None,
     course: Literal["seolmundae", "yeongdeung", "jacheongbi"] | None = None,
     weather: Literal["rain", "wind", "clear"] | None = None,
     repo=Depends(get_repo),
 ):
     rows = repo.list_tamra_items(category=category, course=course, weather=weather)
-    items = [tamra.from_row(row) for row in rows]
+    # 샘플 뒤에 관리자 탭의 여행지(관광지 · 음식점)를 아카이브 모양으로 붙입니다(services/tamra_spots.py).
+    spots = with_photo_addresses(repo.list_by_categories(tamra_spots.SPOT_CATEGORIES), request)
+    items = tamra_spots.archive_items([tamra.from_row(row) for row in rows], spots, category=category, course=course, weather=weather)
     return {"notice": tamra.NOTICE, "total": len(items), "items": items}
 
 
 @router.get("/items/{item_id}", response_model=TamraItem)
-def get_item(item_id: str, repo=Depends(get_repo)):
+def get_item(item_id: str, request: Request, repo=Depends(get_repo)):
+    number = tamra_spots.spot_id(item_id)
+    if number is not None:   # spot-번호: 여행지 한 곳(숨긴 곳 · 편의 시설은 없음으로)
+        spot = repo.get_spot(number)
+        if spot is None or spot.get("category") not in tamra_spots.SPOT_CATEGORIES:
+            raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")
+        return tamra_spots.from_spot(with_photo_address(spot, request))
     row = repo.get_tamra_item(item_id)
     if row is None:
         raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")
