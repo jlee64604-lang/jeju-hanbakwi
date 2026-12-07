@@ -14,7 +14,7 @@ from constants import TAMRA_CATEGORIES
 SAMPLE_FILE = Path(__file__).parent.parent / "data" / "tamra_samples.json"
 
 # 화면은 이 글을 TAMRA 샘플과 함께 꼭 보여 줍니다.
-NOTICE = "학습용 샘플 데이터입니다. 신화 이름만 공공데이터에서 가져왔고, 설명 · 술 · 음식 · 장소는 직접 쓴 예시입니다."
+NOTICE = "학습용 샘플 데이터입니다. 신화 이름만 공공데이터에서 가져왔고, 설명 · 술 · 음식 · 장소는 직접 쓴 예시입니다. 뒤에 이어지는 여행지(관광지 · 음식점)는 관리자가 등록한 정보입니다."
 
 
 def load_samples() -> list[dict]:

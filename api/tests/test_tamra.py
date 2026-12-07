@@ -108,11 +108,13 @@ def test_순서는_신화_전통주_음식_장소():
 
 
 # ---------- 주소 ----------
-def test_목록은_20건과_안내문을_준다(client, loaded):
+def test_목록은_샘플_20건_뒤에_여행지를_준다(client, loaded):
     body = client.get("/tamra/items").json()
-    assert body["total"] == 20 and len(body["items"]) == 20
+    ids = [i["id"] for i in body["items"]]
+    assert body["total"] == len(ids) > 20
     assert body["notice"] == tamra.NOTICE
     assert body["items"][0]["category"] == "myth"
+    assert not any(i.startswith("spot-") for i in ids[:20]) and all(i.startswith("spot-") for i in ids[20:])
 
 
 def test_분류와_코스로_거른다(client, loaded):
@@ -150,7 +152,8 @@ def test_한_건과_없는_id(client, loaded):
     assert missing.json()["detail"] == "TAMRA 항목을 찾을 수 없습니다."
 
 
-def test_DB가_비어_있으면_빈_목록(client):
+def test_DB가_비어_있으면_빈_목록(client, repo):
+    repo.spots = []   # 샘플도 여행지도 없음
     assert client.get("/tamra/items").json() == {"notice": tamra.NOTICE, "total": 0, "items": []}
 
 
