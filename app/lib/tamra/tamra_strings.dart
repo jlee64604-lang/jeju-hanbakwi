@@ -52,6 +52,7 @@ abstract class TamraStrings {
   String get retry;
   String get retryLoad;
   // 쪽 넘기기 번호 줄의 읽기 라벨(화면에는 숫자와 < > >> 만 보임)
+  String get filterLabel; // 코스 · 날씨 필터를 접고 펴는 단추 이름
   String get prevPage;
   String get nextPage;
   String get lastPage;
@@ -240,7 +241,7 @@ class _Ko extends TamraStrings {
   String get navDecoder => '메뉴 디코더';
 
   @override
-  String get navArchive => '아카이브';
+  String get navArchive => '탐라 가이드';
 
   @override
   String get navPassport => '주신 패스포트';
@@ -267,7 +268,7 @@ class _Ko extends TamraStrings {
   String get oracleTitle => '오늘의 신탁 : 나만의 수호신 & 인생 전통주';
 
   @override
-  String get oracleLead => '3가지 취향과 바라는 조건을 알려 주면, 제주 수호신의 신탁과 함께 탐라 아카이브 안에서 코스를 짜 드려요.';
+  String get oracleLead => '3가지 취향과 바라는 조건을 알려 주면, 제주 수호신의 신탁과 함께 탐라 가이드 안에서 코스를 짜 드려요.';
 
   @override
   String get oracleBtn => 'AI 신탁으로 코스 받기';
@@ -295,6 +296,8 @@ class _Ko extends TamraStrings {
 
   @override
   String get retryLoad => '다시 시도';
+  @override
+  String get filterLabel => '필터';
   @override
   String get prevPage => '이전 쪽';
   @override
@@ -460,7 +463,7 @@ class _Ko extends TamraStrings {
       '중국어(번체)·영어 번역은 원어민 검수 전입니다. 가게 이름은 예시이며 운영 여부를 확인하지 않았습니다.';
 
   @override
-  String get archiveTitle => '탐라 아카이브 : 신화 · 술 · 음식 · 장소';
+  String get archiveTitle => '탐라 가이드 : 신화 · 술 · 음식 · 장소';
 
   @override
   String get archiveLead =>
@@ -521,10 +524,10 @@ class _Ko extends TamraStrings {
   String get myTitle => '★ 내 탐라 리스트';
 
   @override
-  String get myLead => '아카이브에서 ‘☆ 담기’를 누른 곳이 모여요. 이 기기에만 저장됩니다.';
+  String get myLead => '탐라 가이드에서 ‘☆ 담기’를 누른 곳이 모여요. 이 기기에만 저장됩니다.';
 
   @override
-  String get myEmpty => '아직 담은 곳이 없어요. 아카이브 카드의 ‘☆ 담기’를 눌러 보세요.';
+  String get myEmpty => '아직 담은 곳이 없어요. 탐라 가이드 카드의 ‘☆ 담기’를 눌러 보세요.';
 
   @override
   String get myMapsNote =>
@@ -796,7 +799,7 @@ class _Ko extends TamraStrings {
   List<String> get noteChips => const ['운전 못 해요', '술은 한두 잔만', '부모님과', '비 오는 날', '2박 3일'];
 
   @override
-  String get planLoading => '신탁을 받는 중… 수호신이 아카이브를 살피고 있어요.';
+  String get planLoading => '신탁을 받는 중… 수호신이 탐라 가이드를 살피고 있어요.';
 
   @override
   String get planRetry => '다시 시도';
@@ -931,7 +934,7 @@ class _ZhTw extends TamraStrings {
   String get navDecoder => '菜單解碼';
 
   @override
-  String get navArchive => '資料庫';
+  String get navArchive => '耽羅指南';
 
   @override
   String get navPassport => '酒神護照';
@@ -958,7 +961,7 @@ class _ZhTw extends TamraStrings {
   String get oracleTitle => '今日神諭：我的守護神與命定之酒';
 
   @override
-  String get oracleLead => '選擇三項喜好並寫下你的條件，濟州守護神將降下神諭，並從耽羅資料庫中為你排出行程。';
+  String get oracleLead => '選擇三項喜好並寫下你的條件，濟州守護神將降下神諭，並從耽羅指南中為你排出行程。';
 
   @override
   String get oracleBtn => '領取 AI 神諭行程';
@@ -986,6 +989,8 @@ class _ZhTw extends TamraStrings {
 
   @override
   String get retryLoad => '重試';
+  @override
+  String get filterLabel => '篩選';
   @override
   String get prevPage => '上一頁';
   @override
@@ -1147,7 +1152,7 @@ class _ZhTw extends TamraStrings {
   String get footer2 => '繁體中文與英文翻譯尚未經母語人士審閱。店名僅為範例，未確認營業狀況。';
 
   @override
-  String get archiveTitle => '耽羅資料庫：神話・酒・料理・景點';
+  String get archiveTitle => '耽羅指南：神話・酒・料理・景點';
 
   @override
   String get archiveLead => '從伺服器（/tamra/items）取得的 20 筆範例資料，可依類別與路線篩選。';
@@ -1207,10 +1212,10 @@ class _ZhTw extends TamraStrings {
   String get myTitle => '★ 我的耽羅清單';
 
   @override
-  String get myLead => '在資料庫按下「☆ 加入」的地點會集中在這裡，只儲存在這個裝置。';
+  String get myLead => '在耽羅指南按下「☆ 加入」的地點會集中在這裡，只儲存在這個裝置。';
 
   @override
-  String get myEmpty => '還沒有加入任何地點。請按資料庫卡片的「☆ 加入」。';
+  String get myEmpty => '還沒有加入任何地點。請按耽羅指南卡片的「☆ 加入」。';
 
   @override
   String get myMapsNote => '沒有座標的酒與料理會以名稱搜尋，實際店家位置請在地圖上確認。神話不放進地圖，改以路線卡連結。';
@@ -1467,7 +1472,7 @@ class _ZhTw extends TamraStrings {
   List<String> get noteChips => const ['不能開車', '只喝一兩杯', '和父母同行', '下雨天', '3 天 2 夜'];
 
   @override
-  String get planLoading => '正在領取神諭… 守護神正在翻閱資料庫。';
+  String get planLoading => '正在領取神諭… 守護神正在翻閱耽羅指南。';
 
   @override
   String get planRetry => '重試';
@@ -1603,7 +1608,7 @@ class _En extends TamraStrings {
   String get navDecoder => 'Menu Decoder';
 
   @override
-  String get navArchive => 'Archive';
+  String get navArchive => 'TAMRA Guide';
 
   @override
   String get navPassport => 'Spirit Passport';
@@ -1632,7 +1637,7 @@ class _En extends TamraStrings {
 
   @override
   String get oracleLead =>
-      'Pick three preferences and tell us what you need — a Jeju deity speaks an oracle and plans a course from the Tamra archive.';
+      'Pick three preferences and tell us what you need — a Jeju deity speaks an oracle and plans a course from the TAMRA Guide.';
 
   @override
   String get oracleBtn => 'Get my AI oracle course';
@@ -1662,6 +1667,8 @@ class _En extends TamraStrings {
 
   @override
   String get retryLoad => 'Try again';
+  @override
+  String get filterLabel => 'Filters';
   @override
   String get prevPage => 'Previous page';
   @override
@@ -1830,7 +1837,7 @@ class _En extends TamraStrings {
       'Traditional Chinese and English translations have not been reviewed by native speakers. Shop names are examples; opening status not verified.';
 
   @override
-  String get archiveTitle => 'TAMRA Archive: myths · spirits · food · places';
+  String get archiveTitle => 'TAMRA Guide: myths · spirits · food · places';
 
   @override
   String get archiveLead =>
@@ -1893,10 +1900,10 @@ class _En extends TamraStrings {
 
   @override
   String get myLead =>
-      'Places you ‘☆ Save’ in the archive gather here. Stored only on this device.';
+      'Places you ‘☆ Save’ in the guide gather here. Stored only on this device.';
 
   @override
-  String get myEmpty => 'Nothing saved yet. Tap ‘☆ Save’ on an archive card.';
+  String get myEmpty => 'Nothing saved yet. Tap ‘☆ Save’ on a guide card.';
 
   @override
   String get myMapsNote =>
@@ -2210,7 +2217,7 @@ class _En extends TamraStrings {
   List<String> get noteChips => const ['I can’t drive', 'only a glass or two', 'with my parents', 'rainy day', '3 days'];
 
   @override
-  String get planLoading => 'Receiving the oracle… the deity is searching the archive.';
+  String get planLoading => 'Receiving the oracle… the deity is searching the guide.';
 
   @override
   String get planRetry => 'Try again';
