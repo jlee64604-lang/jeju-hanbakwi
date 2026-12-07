@@ -122,6 +122,9 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | POST | `/admin/ai/apply` | 관리자 | 관리자가 고른 수정안만 저장 |
 | GET | `/admin/ai/edits` | 관리자 | AI 수정 저장 기록(최근 순) |
 | POST | `/admin/ai/edits/{id}/undo` | 관리자 | 저장한 묶음을 원래 값으로 되돌리기 |
+| GET | `/admin/archive` | 관리자 | TAMRA 아카이브 항목(신화 · 전통주 · 향토음식 · 장소) — 숨긴 것 포함 |
+| POST | `/admin/archive` | 관리자 | 아카이브 항목 추가 |
+| PATCH | `/admin/archive/{id}` | 관리자 | 아카이브 항목 수정 · 숨김 · 복구 |
 | GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
@@ -371,6 +374,22 @@ TAMRA 3D 지도에서 장소를 "다녀왔어요"로 표시합니다. 장소 id 
 `POST /admin/ai/edits/{id}/undo` → `{ "edit_id": 5, "restored": [ 변경 줄, ... ], "conflicts": [ 변경 줄, ... ] }`
 - 지금 값이 그때 저장한 `after` 와 같은 칸만 `before` 로 돌립니다. 그 뒤에 또 고친 칸은 건드리지 않고 `conflicts` 로 알립니다.
 - 없는 기록이면 `404`, 이미 되돌린 기록이면 `409`.
+
+### TAMRA 아카이브 항목 관리 (2026-12-07 추가)
+
+`tamra_items` 표의 항목(신화 · 전통주 · 향토음식 · 장소)을 관리자가 추가 · 수정 · 숨김 · 복구합니다. 지우는 주소는 없습니다(숨겼다가 복구).
+아카이브에 함께 나오는 여행지(`spot-번호`)는 "여행지" 주소(`/admin/spots`)로, 양조장은 파일(`api/data/tamra_breweries.json`)로 관리합니다.
+DB 에 `supabase/migrations/010_tamra_hidden.sql`(숨김 칸)을 먼저 실행해야 합니다.
+
+- `GET /admin/archive?hidden=` → `{ "items": [ AdminArchiveItem, ... ], "total": 20 }`. 화면 순서(`sort_no`)대로. `hidden=true` 면 숨긴 것만, `false` 면 보이는 것만.
+  AdminArchiveItem 은 TamraItem 에 `hidden`(숨김 여부)이 더해진 모양입니다.
+- `POST /admin/archive` → `201` AdminArchiveItem.
+  - 필수: `category`(`myth` · `spirit` · `food` · `place`), `course`(`seolmundae` · `yeongdeung` · `jacheongbi`), `name.ko`(1~60자), `summary.ko`(1~300자).
+  - 선택: `name.en` · `name.zh` · `summary.en` · `summary.zh`(비우면 한국어를 그대로 씀), `weather`, `guide`, `location`(`{lat, lng}`, 제주 근처만), `image`(`url` 은 `https://`, `shows` · `license` · `author` · `source_url`).
+  - `id` 는 서버가 `분류-짧은번호`(예: `food-a1b2c3`)로 정하고, `source` 는 `{ "type": "sample", "name": "TAMRA 아카이브(관리자 등록)" }`, 순서는 같은 분류의 맨 뒤입니다.
+- `PATCH /admin/archive/{id}` → 고친 뒤의 AdminArchiveItem. 보낸 칸만 고칩니다(`name` · `summary` 는 세 언어를 함께 보냄). 숨기려면 `{ "hidden": true }`, 복구는 `{ "hidden": false }`. 위치 · 사진을 지우려면 `null`. 없는 id 면 `404`, 보낸 칸이 없으면 `400`.
+- 숨긴 항목은 `GET /tamra/items` 목록에서 빠지고, `GET /tamra/items/{id}` 는 `404` 입니다(웹 · 앱 모두).
+- 주의: `python -m tools.sync_tamra` 로 샘플 파일을 다시 넣으면 샘플 20건의 내용은 파일 값으로 돌아갑니다(숨김 상태와 관리자가 추가한 항목은 남음).
 
 ## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)
 

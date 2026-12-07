@@ -560,10 +560,74 @@ class TamraItem(BaseModel):
     related: list[str] = []                                         # 함께 보기 항목 id
 
 
+class AdminArchiveItem(TamraItem):
+    hidden: bool = False
+
+
+class AdminArchivePage(BaseModel):
+    items: list[AdminArchiveItem]
+    total: int
+
+
 class TamraList(BaseModel):
     notice: str
     total: int
     items: list[TamraItem]
+
+
+# ---------- 관리자: TAMRA 아카이브 항목 (/admin/archive) ----------
+TamraCategory = Literal["myth", "spirit", "food", "place"]
+TamraCourse = Literal["seolmundae", "yeongdeung", "jacheongbi"]
+
+
+class ArchiveName(BaseModel):
+    """한국어는 꼭, 영어 · 중국어는 비워도 됩니다(비우면 서버가 한국어로 채움)."""
+    ko: str = Field(min_length=1, max_length=60)
+    en: str = Field(default="", max_length=120)
+    zh: str = Field(default="", max_length=120)
+
+
+class ArchiveSummary(BaseModel):
+    ko: str = Field(min_length=1, max_length=300)
+    en: str = Field(default="", max_length=600)
+    zh: str = Field(default="", max_length=600)
+
+
+class ArchiveLocation(BaseModel):
+    lat: float = Field(ge=32.5, le=34.5)    # 제주 근처만
+    lng: float = Field(ge=125.5, le=127.5)
+
+
+class ArchiveImage(BaseModel):
+    url: str = Field(max_length=300, pattern=r"^https://\S+$")
+    shows: str = Field(default="", max_length=200)      # 사진이 실제로 보여 주는 것
+    license: str = Field(default="", max_length=200)
+    author: str = Field(default="", max_length=200)
+    source_url: str = Field(default="", max_length=300, pattern=r"^(https://\S+)?$")
+
+
+class ArchiveCreate(BaseModel):
+    category: TamraCategory
+    course: TamraCourse
+    name: ArchiveName
+    summary: ArchiveSummary
+    weather: list[Literal["rain", "wind", "clear"]] = Field(default=[], max_length=3)
+    guide: list[Literal["transit", "delivery", "corkage"]] = Field(default=[], max_length=3)
+    location: ArchiveLocation | None = None
+    image: ArchiveImage | None = None
+
+
+class ArchivePatch(BaseModel):
+    """보낸 칸만 고칩니다. 숨김(hidden)도 여기로. location · image 는 null 로 지웁니다."""
+    category: TamraCategory | None = None
+    course: TamraCourse | None = None
+    name: ArchiveName | None = None
+    summary: ArchiveSummary | None = None
+    weather: list[Literal["rain", "wind", "clear"]] | None = Field(default=None, max_length=3)
+    guide: list[Literal["transit", "delivery", "corkage"]] | None = Field(default=None, max_length=3)
+    location: ArchiveLocation | None = None
+    image: ArchiveImage | None = None
+    hidden: bool | None = None
 
 
 # ---------- TAMRA 술길 양조장 (GET /tamra/breweries) ----------
