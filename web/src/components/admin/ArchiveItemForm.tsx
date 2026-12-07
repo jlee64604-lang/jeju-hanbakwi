@@ -72,11 +72,11 @@ export function ArchiveItemForm({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 p-4">
-      <form role="dialog" aria-modal="true" aria-label={isNew ? "아카이브 항목 추가" : "아카이브 항목 수정"}
+      <form role="dialog" aria-modal="true" aria-label={isNew ? "가이드 항목 추가" : "가이드 항목 수정"}
         onSubmit={submit} className="mx-auto my-6 w-full max-w-2xl space-y-5 rounded-card bg-surface p-5 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold">{isNew ? "아카이브 항목 추가" : "아카이브 항목 수정"}</h2>
+            <h2 className="text-lg font-bold">{isNew ? "가이드 항목 추가" : "가이드 항목 수정"}</h2>
             {item && <p className="mt-1 text-xs text-muted">{item.id} · {item.hidden ? "숨김" : "공개 중"}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="닫기" className="text-muted hover:text-ink"><X size={20} aria-hidden="true" /></button>
