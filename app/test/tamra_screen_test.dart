@@ -818,4 +818,56 @@ void consentScreenTests() {
     expect(auth.signOutCalls, 1);
     expect(find.text('로그아웃'), findsNothing);
   });
+
+  group('아카이브 6건씩 더보기', () {
+    List<Map<String, dynamic>> manyItems(int n) => [for (var i = 1; i <= n; i++) tamraItemJson(id: 'place-$i', ko: '카드$i', category: 'place', weather: ['wind'])];
+
+    Future<void> tapMore(WidgetTester tester, String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('샘플 카드는 6건만 보이고, 더보기를 누를 때마다 6건씩 늘다가 다 보이면 단추가 사라진다', (tester) async {
+      await pumpTamra(tester, FakeApi(tamraItems: manyItems(14)));
+      await openTab(tester, '아카이브');
+      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(6));
+      await tapMore(tester, 'archive-more');
+      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(12));
+      await tapMore(tester, 'archive-more');
+      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(14));
+      expect(find.byKey(const Key('archive-more')), findsNothing);
+    });
+
+    testWidgets('필터를 바꾸면 다시 처음 6건부터', (tester) async {
+      await pumpTamra(tester, FakeApi(tamraItems: manyItems(14)));
+      await openTab(tester, '아카이브');
+      await tapMore(tester, 'archive-more');
+      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(12));
+      await tester.ensureVisible(find.textContaining('바람 부는 날'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('바람 부는 날'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(6));
+      expect(find.byKey(const Key('archive-more')), findsOneWidget);
+    });
+
+    testWidgets('6건 이하면 더보기 단추가 없다', (tester) async {
+      await pumpTamra(tester, FakeApi(tamraItems: manyItems(6)));
+      await openTab(tester, '아카이브');
+      expect(find.textContaining(RegExp(r'^카드\d+$')), findsNWidgets(6));
+      expect(find.byKey(const Key('archive-more')), findsNothing);
+    });
+
+    testWidgets('술 빚는 곳도 6곳만 보이고 더보기로 늘어난다', (tester) async {
+      final breweries = [for (var i = 1; i <= 8; i++) tamraBreweryJson(id: 'b$i', name: '양조장$i', course: 'jacheongbi')];
+      await pumpTamra(tester, FakeApi(tamraItems: const [], tamraBreweries: breweries));
+      await openTab(tester, '아카이브');
+      expect(find.textContaining(RegExp(r'^양조장\d+$')), findsNWidgets(6));
+      await tapMore(tester, 'brewery-more');
+      expect(find.textContaining(RegExp(r'^양조장\d+$')), findsNWidgets(8));
+      expect(find.byKey(const Key('brewery-more')), findsNothing);
+    });
+  });
 }

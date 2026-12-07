@@ -35,6 +35,10 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
 
   int _seq = 0;
 
+  // "더보기": 샘플 카드와 술 빚는 곳을 각각 [planner.archivePage] 건씩 보여 줍니다. 필터를 바꾸면 처음 6건부터.
+  int _shownItems = planner.archivePage;
+  int _shownBreweries = planner.archivePage;
+
   bool get hasGuide => items.any((i) => i.guide.isNotEmpty);
 
   ({String? fetchCategory, bool showMakers, String makerGroup}) get view => planner.archiveView(category, sub);
@@ -45,6 +49,24 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
   /// 지금 분류 · 코스에 보여 줄 술 빚는 곳.
   List<TamraBrewery> get shownBreweries =>
       showsBreweries ? planner.breweriesFor(breweries, view.makerGroup, course) : const [];
+
+  /// 화면에 보여 줄 샘플 카드(처음 6건, 더보기를 누를 때마다 6건씩 늘어남).
+  List<TamraItem> get visibleItems => planner.pageOf(items, _shownItems).items;
+  bool get hasMoreItems => planner.pageOf(items, _shownItems).hasMore;
+
+  /// 화면에 보여 줄 술 빚는 곳(같은 방식).
+  List<TamraBrewery> get visibleBreweries => planner.pageOf(shownBreweries, _shownBreweries).items;
+  bool get hasMoreBreweries => planner.pageOf(shownBreweries, _shownBreweries).hasMore;
+
+  void showMoreItems() {
+    _shownItems += planner.archivePage;
+    notifyListeners();
+  }
+
+  void showMoreBreweries() {
+    _shownBreweries += planner.archivePage;
+    notifyListeners();
+  }
 
   Future<void> loadBreweries() async {
     breweryStatus = ArchiveStatus.loading;
@@ -68,6 +90,7 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
 
   Future<void> load() async {
     final seq = ++_seq; // 필터를 빨리 바꿀 때 늦게 온 앞 요청의 답은 버립니다.
+    _shownItems = _shownBreweries = planner.archivePage; // 필터를 바꾸면 처음 6건부터
     status = ArchiveStatus.loading;
     notifyListeners();
     final fetchCategory = view.fetchCategory;
@@ -124,12 +147,19 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
   }
 
   /// 함께 보기의 항목으로 갈 때: 지금 목록에 없으면 필터를 풀고 다시 받습니다.
+  /// 목록에 있어도 아직 "더보기"로 펼치지 않은 카드면 그 카드까지 펼칩니다.
   Future<void> reveal(String id) async {
-    if (items.any((i) => i.id == id)) return;
-    category = '';
-    sub = '';
-    course = '';
-    weather = '';
-    await load();
+    if (!items.any((i) => i.id == id)) {
+      category = '';
+      sub = '';
+      course = '';
+      weather = '';
+      await load();
+    }
+    final at = items.indexWhere((i) => i.id == id);
+    if (at >= _shownItems) {
+      _shownItems = at + 1;
+      notifyListeners();
+    }
   }
 }

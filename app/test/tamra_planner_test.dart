@@ -6,7 +6,7 @@ import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_planner.dart';
 
-import 'support.dart';
+import 'support.dart' hide pageOf; // 테스트 보조의 pageOf 와 이름이 겹쳐서 가립니다
 
 TamraItem item(String id, String ko, {TamraLocation? location, String category = 'place', List<String> related = const []}) =>
     TamraItem.fromJson(tamraItemJson(id: id, ko: ko, category: category, location: location, related: related));
@@ -18,6 +18,29 @@ void main() {
   dialectTests();
   travelTests();
   translateTests();
+  group('아카이브 6건씩 더보기(pageOf)', () {
+    final list = List.generate(13, (i) => i);
+    test('처음에는 6건, 더보기를 누를 때마다 6건씩 늘고 끝에서는 더 없다', () {
+      expect(archivePage, 6);
+      final first = pageOf(list, 6);
+      expect(first.items, list.sublist(0, 6));
+      expect(first.hasMore, isTrue);
+      final second = pageOf(list, 12);
+      expect(second.items, list.sublist(0, 12));
+      expect(second.hasMore, isTrue);
+      final last = pageOf(list, 18);
+      expect(last.items, list);
+      expect(last.hasMore, isFalse);
+    });
+    test('6건 이하 · 빈 목록 · 이상한 값에도 더보기를 만들지 않는다', () {
+      expect(pageOf(list.sublist(0, 6), 6).hasMore, isFalse);
+      final empty = pageOf(<int>[], 6);
+      expect(empty.items, isEmpty);
+      expect(empty.hasMore, isFalse);
+      expect(pageOf(list, 0).items, hasLength(6));
+    });
+  });
+
   group('조사와 카드 문장', () {
     test('받침에 따라 로/으로', () {
       expect(ro('성산일출봉'), '으로');
