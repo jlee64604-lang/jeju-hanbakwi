@@ -5,10 +5,14 @@
 
 - 편의 시설(숙소 · 병원 …)은 넣지 않습니다. 관광지 · 음식점 · 추천 식당만.
 - 여행지에는 신화 코스 · 날씨 칸이 없어, 분류 · 테마 · 실내 여부로 정합니다(규칙은 docs/api.md 표와 같음).
-- 여행지는 한국어뿐이라 세 언어 칸 모두 한국어로 채웁니다.
+- 여행지는 한국어뿐이라, 번역(spot_translations 표)이 있는 칸만 영어 · 중국어로 채우고 없으면 한국어를 씁니다.
 """
 
+import logging
+
 from constants import CATEGORIES, FOOD_CATEGORIES
+
+log = logging.getLogger(__name__)
 
 SPOT_CATEGORIES = CATEGORIES + FOOD_CATEGORIES     # 아카이브에 넣는 여행지 분류
 FOOD = {"음식점", *FOOD_CATEGORIES}                  # → 아카이브 "food"
@@ -75,17 +79,33 @@ def image_of(spot: dict) -> dict | None:
     }
 
 
-def from_spot(spot: dict) -> dict:
-    """여행지 한 줄 → 아카이브 한 건(TamraItem 모양)."""
+def load_translations(repo) -> dict:
+    """{여행지 번호: {"en": {title, one_liner}, "zh": {...}}}. 표를 못 읽으면(011 을 아직 안 돌림 등) 빈 값 — 한국어로 보여 주면 되니까요."""
+    try:
+        rows = repo.list_spot_translations()
+    except Exception:  # noqa: BLE001 — 번역이 없다고 아카이브 전체가 죽으면 안 됩니다
+        log.warning("여행지 번역 표를 읽지 못해 한국어로 보여 줍니다(011_spot_translations.sql 적용 여부 확인).", exc_info=True)
+        return {}
+    out: dict = {}
+    for row in rows:
+        out.setdefault(row["spot_id"], {})[row["lang"]] = {"title": row.get("title") or "", "one_liner": row.get("one_liner") or ""}
+    return out
+
+
+def from_spot(spot: dict, translations: dict | None = None) -> dict:
+    """여행지 한 줄 → 아카이브 한 건(TamraItem 모양). translations 는 이 여행지 하나의 {"en": {...}, "zh": {...}}."""
     title = spot["title"]
     summary = summary_of(spot)
+    tr = translations or {}
+    name = {"ko": title, **{lang: (tr.get(lang, {}).get("title") or title) for lang in ("en", "zh")}}
+    short = {"ko": summary, **{lang: (tr.get(lang, {}).get("one_liner") or summary) for lang in ("en", "zh")}}
     has_location = spot.get("lat") is not None and spot.get("lng") is not None
     return {
         "id": f"{PREFIX}{spot['id']}",
         "category": "food" if spot.get("category") in FOOD else "place",
         "course": course_of(spot),
-        "name": {"ko": title, "en": title, "zh": title},
-        "summary": {"ko": summary, "en": summary, "zh": summary},
+        "name": name,
+        "summary": short,
         "location": {"lat": spot["lat"], "lng": spot["lng"]} if has_location else None,
         "image": image_of(spot),
         "source": TOURAPI_SOURCE if spot.get("source") == "tourapi" else SAMPLE_SOURCE,
@@ -109,14 +129,15 @@ def _key(name: str) -> str:
 
 
 def archive_items(samples: list[dict], spots: list[dict], category=None, course=None, weather=None,
-                  sample_names: list[str] = ()) -> list[dict]:
+                  sample_names: list[str] = (), translations: dict | None = None) -> list[dict]:
     """샘플(이미 거른 것) 뒤에 같은 조건으로 거른 여행지를 붙입니다.
 
     편의 시설은 빼고, 샘플에 이미 있는 이름(sample_names — 거르기 전 샘플 전체의 한국어 이름)과
     같은 여행지도 뺍니다. 성산일출봉 · 우도처럼 두 곳에 다 있으면 카드가 두 번 나오니까요(신화 이야기가 담긴 샘플을 남김).
     """
     known = {_key(n) for n in sample_names}
-    items = [from_spot(s) for s in spots if s.get("category") in SPOT_CATEGORIES and _key(s["title"]) not in known]
+    translations = translations or {}
+    items = [from_spot(s, translations.get(s["id"])) for s in spots if s.get("category") in SPOT_CATEGORIES and _key(s["title"]) not in known]
     items = [
         i for i in items
         if (not category or i["category"] == category)

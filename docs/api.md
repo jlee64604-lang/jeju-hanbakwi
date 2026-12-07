@@ -549,7 +549,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 | `category` | 음식점 · 추천 식당(한식 · 해산물 · 고기구이 · 국수 · 카페) → `food`, 관광지 · 문화시설 · 축제 · 레포츠 · 쇼핑 → `place` |
 | `course` | 음식 · 시장 · 체험 · 카페 → `jacheongbi`(자청비, 농사 · 먹거리), 바다 · 폭포 · 드라이브 → `yeongdeung`(영등할망, 바람 · 바다), 나머지(오름 · 숲 · 역사 …) → `seolmundae`(설문대할망) |
 | `weather` | 실내 → `rain`, 바다 · 드라이브 → `wind`, 실외 → `clear` (여럿일 수 있음) |
-| `name` · `summary` | 여행지는 한국어뿐이라 `ko` · `en` · `zh` 모두 한국어. 요약은 한 줄 소개(없으면 소개 글 앞부분) |
+| `name` · `summary` | 여행지의 `ko` 는 한국어. `en` · `zh` 는 `spot_translations` 표(`supabase/migrations/011_spot_translations.sql`)에 번역이 있는 칸만 그 값이고, 없거나 표가 없으면 한국어(칸마다 따로 되돌아감). 요약은 한 줄 소개(없으면 소개 글 앞부분) |
 | `image` | 사진 주소 · 출처(`image_credit` 을 ` · ` 로 나눠 저작자 · 라이선스) · 원본 주소. 사진이 없으면 null |
 | `source` | TourAPI 에서 받은 곳은 `public-data`(한국관광공사 TourAPI), 샘플 · 관리자가 넣은 곳은 `sample` |
 | `guide` · `related` | 빈 목록 |

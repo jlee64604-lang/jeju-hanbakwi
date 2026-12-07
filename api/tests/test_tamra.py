@@ -161,3 +161,25 @@ def test_다시_넣어도_늘어나지_않는다(loaded):
     rows = [tamra.to_row(item, i) for i, item in enumerate(tamra.load_samples())]
     loaded.upsert_tamra_items(rows)
     assert len(loaded.list_tamra_items()) == 20
+
+
+# ---------- 여행지 번역(주소) ----------
+def test_번역을_저장하면_목록과_한_건에_영어_번체로_나온다(client, loaded, repo):
+    # 샘플과 이름이 같은 여행지는 목록에서 빠지므로, 실제로 목록에 나온 첫 여행지를 골라 씁니다.
+    first_id = next(i["id"] for i in client.get("/tamra/items").json()["items"] if i["id"].startswith("spot-"))
+    first_spot = next(s for s in repo.spots if f"spot-{s['id']}" == first_id)
+    repo.upsert_spot_translations([{"spot_id": first_spot["id"], "lang": "en", "title": "Translated Name", "one_liner": "Translated line"}])
+    items = client.get("/tamra/items").json()["items"]
+    mine = next(i for i in items if i["id"] == f"spot-{first_spot['id']}")
+    assert mine["name"]["en"] == "Translated Name" and mine["summary"]["en"] == "Translated line"
+    assert mine["name"]["zh"] == first_spot["title"] and mine["name"]["ko"] == first_spot["title"]   # 번체는 없어 한국어
+    one = client.get(f"/tamra/items/spot-{first_spot['id']}").json()
+    assert one["name"]["en"] == "Translated Name"
+
+
+def test_번역_표가_없어도_목록은_한국어로_나온다(client, loaded, repo, monkeypatch):
+    def broken():
+        raise RuntimeError("relation spot_translations does not exist")
+    monkeypatch.setattr(repo, "list_spot_translations", broken)
+    res = client.get("/tamra/items")
+    assert res.status_code == 200 and res.json()["total"] > 20

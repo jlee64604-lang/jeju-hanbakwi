@@ -28,6 +28,20 @@ class FakeRepo:
         self.rate_events: list[dict] = []    # {"bucket", "at"} (ai_rate_events)
         self.tamra_items: list[dict] = []    # tamra_items 표의 줄 (테스트가 upsert_tamra_items 로 채움)
         self.ai_edits: list[dict] = []       # admin_ai_edits 표의 줄
+        self.spot_translations: list[dict] = []   # spot_translations 표의 줄 {spot_id, lang, title, one_liner}
+
+    # ---------- 여행지 번역 ----------
+    def list_spot_translations(self):
+        return [dict(r) for r in self.spot_translations]
+
+    def upsert_spot_translations(self, rows):
+        for row in rows:
+            old = next((r for r in self.spot_translations if r["spot_id"] == row["spot_id"] and r["lang"] == row["lang"]), None)
+            if old:
+                old.update(row)
+            else:
+                self.spot_translations.append(dict(row))
+        return len(rows)
 
     # ---------- TAMRA JEJU 샘플 ----------
     def list_tamra_items(self, category=None, course=None, weather=None, include_hidden=False, hidden=None):
