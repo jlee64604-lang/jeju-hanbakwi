@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/tamra/map-pins.css?v=2026-12-07d">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /*
   TAMRA JEJU 시안 — HTML/CSS/JS 한 파일. 서버 없이 /tamra 주소로 열립니다(next.config.ts rewrites).
@@ -1392,6 +1392,12 @@ function initialLang() {
   return nav.startsWith("zh") ? "zh-TW" : nav.startsWith("ko") ? "ko" : "en";
 }
 let lang = initialLang();
+// 번체 글꼴(약 500KB 정의)은 繁中 일 때만 받습니다. 한국어 · 영어 화면은 처음부터 받지 않아 첫 화면이 가볍습니다.
+function loadTcFont() {
+  if (document.getElementById("tcFont")) return;
+  const el = Object.assign(document.createElement("link"), { id: "tcFont", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" });
+  document.head.appendChild(el);
+}
 let courseId = COURSES[0].id;
 let answers = { flavor: null, scene: null, pace: null };
 // AI 신탁 결과. quiz: 퀴즈로 받은 것(신탁 칸), list: 내 탐라 리스트로 받은 것(리스트 칸). seq 로 늦게 온 앞 답을 버립니다.
@@ -1420,6 +1426,7 @@ function meters(c) { return meter(t("sweetness"), c.tasting.sweetness) + meter(t
 // ───────── 그리기 ─────────
 function renderStatic() {
   document.documentElement.lang = lang;
+  if (lang === "zh-TW") loadTcFont();
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll("[data-html]").forEach((el) => { el.innerHTML = t(el.dataset.html); }); // 이 파일 안의 고정 글만 씀
   $("#notice").textContent = t("notice");
