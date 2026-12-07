@@ -413,6 +413,7 @@ Map<String, dynamic> tamraBreweryJson({
   String course = 'jacheongbi',
   String status = 'open',
   bool? tasting = true,
+  List<Map<String, dynamic>> tours = const [],
 }) => {
   'id': id,
   'name': name,
@@ -431,14 +432,43 @@ Map<String, dynamic> tamraBreweryJson({
   'nearby_spots': [],
   'nearby_food': [],
   'sources': [],
+  'tours': tours,
 };
 
 /// 아카이브 화면 테스트용 세 곳: 전통주 · 와인(자청비 코스 밖) · 맥주.
 List<Map<String, dynamic>> tamraBrewerySamples() => [
   tamraBreweryJson(),
   tamraBreweryJson(id: 'wine1950', name: '1950 제주양조장', kind: 'wine', course: 'yeongdeung', tasting: null),
-  tamraBreweryJson(id: 'magpie', name: '맥파이 브루어리', kind: 'beer', course: 'yeongdeung'),
+  tamraBreweryJson(id: 'magpie', name: '맥파이 브루어리', kind: 'beer', course: 'yeongdeung', tours: [
+    tamraTourJson(),
+    tamraTourJson(id: 'magpie-class', name: '비어테이스팅 클래스', kind: 'class', price: null, schedule: null),
+  ]),
 ];
+
+/// 투어 한 가지의 가짜 서버 글(맥파이 평일 투어 모양). 값을 null 로 주면 "확인 못 한 칸".
+Map<String, dynamic> tamraTourJson({
+  String id = 'magpie-weekday',
+  String name = '양조장 투어 (평일)',
+  String kind = 'guided',
+  String? price = '1인 20,000원',
+  String? schedule = '평일 18:00',
+}) => {
+  'id': id,
+  'name': name,
+  'kind': kind,
+  'price': price,
+  'schedule': schedule,
+  'duration': null,
+  'group': null,
+  'age': '만 19세 이상 시음',
+  'language': null,
+  'booking_label': '네이버 예약',
+  'booking_url': 'https://naver.me/IDFUT0oh',
+  'inquiry_email': 'info@magpiebrewing.com',
+  'note': '감귤창고를 고친 양조장',
+  'source': 'https://www.magpiebrewing.com/tours',
+  'checked': '2026-12-07',
+};
 
 /// POST /tamra/oracle 의 가짜 답(규칙 방식 모양). [ids] 가 있으면 그 항목만(신화 · 없는 id 는 skipped),
 /// 없으면 샘플 세 건으로 하루를 짭니다. 전통주가 있으면 시음 날이고 논알코올 대안이 붙습니다.

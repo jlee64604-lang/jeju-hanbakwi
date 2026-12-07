@@ -146,6 +146,53 @@ class TamraBreweryLink {
       TamraBreweryLink(label: j['label'] as String, url: j['url'] as String);
 }
 
+/// 투어 · 체험 한 가지. 값이 null 이면 공식 자료에서 확인하지 못한 것(화면은 "예약 페이지에서 확인").
+class TamraBreweryTour {
+  const TamraBreweryTour({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.source,
+    required this.checked,
+    this.price,
+    this.schedule,
+    this.duration,
+    this.group,
+    this.age,
+    this.language,
+    this.bookingLabel,
+    this.bookingUrl,
+    this.inquiryEmail,
+    this.note = '',
+  });
+  final String id;
+  final String name;
+  final String kind; // guided · self_guided · class · diy · group
+  final String source;
+  final String checked; // 이 투어를 확인한 날
+  final String? price, schedule, duration, group, age, language;
+  final String? bookingLabel, bookingUrl, inquiryEmail;
+  final String note;
+
+  factory TamraBreweryTour.fromJson(Map<String, dynamic> j) => TamraBreweryTour(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        kind: (j['kind'] ?? 'guided') as String,
+        source: (j['source'] ?? '') as String,
+        checked: (j['checked'] ?? '') as String,
+        price: j['price'] as String?,
+        schedule: j['schedule'] as String?,
+        duration: j['duration'] as String?,
+        group: j['group'] as String?,
+        age: j['age'] as String?,
+        language: j['language'] as String?,
+        bookingLabel: j['booking_label'] as String?,
+        bookingUrl: j['booking_url'] as String?,
+        inquiryEmail: j['inquiry_email'] as String?,
+        note: (j['note'] ?? '') as String,
+      );
+}
+
 /// 서버(GET /tamra/breweries)의 술 빚는 곳 한 곳. docs/api.md · api/schemas.py 의 TamraBrewery 와 같습니다.
 /// 양조장 자료는 한국어로만 적혀 있습니다(세 언어 글이 아님).
 class TamraBrewery {
@@ -168,6 +215,7 @@ class TamraBrewery {
     this.nearbySpots = const [],
     this.nearbyFood = const [],
     this.sources = const [],
+    this.tours = const [],
   });
 
   final String id;
@@ -188,6 +236,7 @@ class TamraBrewery {
   final List<TamraBreweryNear> nearbySpots;
   final List<TamraBreweryNear> nearbyFood;
   final List<TamraBreweryLink> sources;
+  final List<TamraBreweryTour> tours; // 투어 · 체험 상세(없으면 빈 목록)
 
   factory TamraBrewery.fromJson(Map<String, dynamic> j) {
     final highlight = j['highlight'] as Map<String, dynamic>;
@@ -212,6 +261,7 @@ class TamraBrewery {
       nearbySpots: list(j['nearby_spots'], TamraBreweryNear.fromJson),
       nearbyFood: list(j['nearby_food'], TamraBreweryNear.fromJson),
       sources: list(j['sources'], TamraBreweryLink.fromJson),
+      tours: list(j['tours'], TamraBreweryTour.fromJson),
     );
   }
 }
