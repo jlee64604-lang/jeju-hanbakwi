@@ -423,6 +423,14 @@ void main() {
     expect(find.text('📍 양조장 · 전통주'), findsNothing);
   });
 
+  testWidgets('아카이브: 술 빚는 곳 카드는 압축형(작은 그림 타일, 카드 높이 150 이하)이다', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '탐라 가이드');
+    expect(find.byKey(const Key('brewery-tile')), findsWidgets);
+    final card = find.ancestor(of: find.text('📍 양조장 · 전통주'), matching: find.byType(Card)).first;
+    expect(tester.getSize(card).height, lessThanOrEqualTo(150));
+  });
+
   testWidgets('아카이브: 술 빚는 곳 카드를 누르면 상세 시트(확인 못 한 것은 "확인 못 함", 음주운전 안내, 지도)', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
     await openTab(tester, '탐라 가이드');
