@@ -125,6 +125,9 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/admin/archive` | 관리자 | TAMRA 아카이브 항목(신화 · 전통주 · 향토음식 · 장소) — 숨긴 것 포함 |
 | POST | `/admin/archive` | 관리자 | 아카이브 항목 추가 |
 | PATCH | `/admin/archive/{id}` | 관리자 | 아카이브 항목 수정 · 숨김 · 복구 |
+| GET | `/admin/dialect` | 관리자 | 제주어 사전 낱말 — 숨긴 것 · 확인 안 한 것 포함 |
+| POST | `/admin/dialect` | 관리자 | 낱말 추가(출처 1개 이상 필수) |
+| PATCH | `/admin/dialect/{id}` | 관리자 | 낱말 수정 · 숨김 · 복구 · 확인 표시 |
 | GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
@@ -391,6 +394,22 @@ DB 에 `supabase/migrations/010_tamra_hidden.sql`(숨김 칸)을 먼저 실행�
 - 숨긴 항목은 `GET /tamra/items` 목록에서 빠지고, `GET /tamra/items/{id}` 는 `404` 입니다(웹 · 앱 모두).
 - 주의: `python -m tools.sync_tamra` 로 샘플 파일을 다시 넣으면 샘플 20건의 내용은 파일 값으로 돌아갑니다(숨김 상태와 관리자가 추가한 항목은 남음).
 
+### 제주어 사전 관리 (2026-12-07 추가)
+
+제주어 사전(`GET /tamra/dialect`)의 낱말을 관리자가 추가 · 수정 · 숨김 · 복구합니다. 지우는 주소는 없습니다(숨겼다가 복구).
+DB 에 `supabase/migrations/011_tamra_dialect.sql`(표 + 처음 22개)을 먼저 실행합니다. 실행 전에는 서버가 JSON 파일을 읽어 공개 사전은 그대로 나오지만, 관리자 주소의 저장은 실패합니다.
+**출처 규칙**: 사전은 "열어 확인한 출처만 적는다"는 약속으로 만들어졌습니다. 그래서 출처(`sources`)가 1개 이상(이름 + `http(s)` 주소) 있어야 저장되고, `verified`(출처를 열어 확인함)를 `true` 로 해야 공개 사전에 나옵니다. AI 가 지어낸 뜻을 넣는 길은 없습니다.
+이번 단위는 사전 낱말 22개만 다룹니다. 여행 제주어(`/tamra/dialect/travel`)와 번역기(AI)의 낱말 근거는 아직 파일을 읽습니다(다음 단위).
+
+- `GET /admin/dialect?hidden=` → `{ "items": [ AdminDialectItem, ... ], "total": 22 }`. 화면 순서(`sort_no`)대로. `hidden=true` 면 숨긴 것만, `false` 면 보이는 것만.
+  AdminDialectItem 은 공개 낱말(`id` · `word` · `category` · `standard` · `explain` · `en` · `also` · `sources`)에 `verified` · `hidden` · `note`(내부 메모, 공개 안 함)가 더해진 모양입니다.
+- `POST /admin/dialect` → `201` AdminDialectItem.
+  - 필수: `word`(1~40자), `category`(1~30자, 자유 글), `standard`(1~200자), `explain`(1~1200자), `sources`(1~5개, 각 `name` 1~200자 + `url` `http://` 또는 `https://`).
+  - 선택: `en`(~300자), `also`(다른 표기, 10개까지), `note`(~500자), `verified`(기본 `false` = 임시 저장, 공개 안 됨).
+  - `id` 는 서버가 `d-짧은번호`(예: `d-a1b2c3`)로 정하고, 순서는 맨 뒤입니다.
+- `PATCH /admin/dialect/{id}` → 고친 뒤의 AdminDialectItem. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 복구는 `{ "hidden": false }`, 공개하려면 `{ "verified": true }`. `sources` 를 보내면 1개 이상이어야 합니다. 없는 id 면 `404`, 보낸 칸이 없으면 `400`, 칸에 `null` 을 보내면 `422`.
+- 낱말이 저장돼도 번역기(AI)의 근거 낱말에는 아직 반영되지 않습니다(다음 단위).
+
 ## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)
 
 기업이 낸 질문 세 가지를 지금 있는 데이터로 푼 샘플 기능입니다. 로그인 없이 볼 수 있습니다. 계산은 `api/services/topics.py`, 글과 샘플 자료는 `api/data/topic_coast.json` · `topic_global.json` · `topic_local.json` 에 있습니다.
@@ -582,7 +601,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 
 ### GET /tamra/dialect — 제주어 사전 (2026-12-04 추가)
 
-제주 고유 표현 22개(신구간 · 올레 · 숨비소리 · 괸당 …). 자료는 `api/data/tamra_dialect.json` 이고, 항목마다 **열어 확인한 출처**만 적었습니다. 로그인 없이 누구나 받습니다.
+제주 고유 표현 22개(신구간 · 올레 · 숨비소리 · 괸당 …). 자료는 DB 표 `tamra_dialect`(관리자가 편집, 처음 내용은 `api/data/tamra_dialect.json` 22개)이고, 항목마다 **열어 확인한 출처**만 적었습니다. 표가 비어 있거나 아직 없으면 예전처럼 그 JSON 파일을 읽습니다. 숨긴 낱말 · 확인 표시(`verified`)가 없는 낱말 · 출처가 없는 낱말은 나오지 않습니다. 로그인 없이 누구나 받습니다.
 
 ```json
 { "notice": "학습용 데이터…", "checked": "2026-12-04", "total": 22,

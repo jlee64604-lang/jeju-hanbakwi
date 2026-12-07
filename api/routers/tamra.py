@@ -54,9 +54,9 @@ def get_item(item_id: str, request: Request, repo=Depends(get_repo)):
 
 
 @router.get("/dialect", response_model=TamraDialect)
-def get_dialect():
-    """제주어 사전. 파일을 읽어 돌려주기만 합니다."""
-    return tamra_dialect.load()
+def get_dialect(repo=Depends(get_repo)):
+    """제주어 사전. DB 표(없으면 파일)를 읽어 돌려주기만 합니다."""
+    return tamra_dialect.load(repo)
 
 
 @router.get("/dialect/travel", response_model=TamraDialectTravel)

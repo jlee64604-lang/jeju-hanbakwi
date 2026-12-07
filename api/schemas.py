@@ -1,9 +1,9 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
 import datetime as dt  # 필드 이름 date 와 겹치지 않게 dt 로 부릅니다
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Spot(BaseModel):
@@ -703,6 +703,55 @@ class TamraDialect(BaseModel):
     checked: str
     total: int
     items: list[DialectItem]
+
+
+# ---------- 관리자: 제주어 사전 (/admin/dialect) ----------
+class DialectSourceIn(BaseModel):
+    """열어 확인한 출처 한 줄. 주소는 http(s) 만(자바스크립트 주소 같은 것은 막음)."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(min_length=1, max_length=200)
+    url: str = Field(pattern=r"^https?://\S+$", max_length=500)
+
+
+class DialectCreate(BaseModel):
+    """낱말 추가. 출처가 1개 이상 있어야 저장되고, verified 를 true 로 해야 공개 사전에 나옵니다."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    word: str = Field(min_length=1, max_length=40)
+    category: str = Field(min_length=1, max_length=30)
+    standard: str = Field(min_length=1, max_length=200)
+    explain: str = Field(min_length=1, max_length=1200)
+    en: str = Field(default="", max_length=300)
+    also: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default=[], max_length=10)
+    sources: list[DialectSourceIn] = Field(min_length=1, max_length=5)
+    verified: bool = False
+    note: str = Field(default="", max_length=500)
+
+
+class DialectPatch(BaseModel):
+    """보낸 칸만 고칩니다. 숨김(hidden) · 확인(verified)도 여기로. sources 를 보내면 1개 이상."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    word: str | None = Field(default=None, min_length=1, max_length=40)
+    category: str | None = Field(default=None, min_length=1, max_length=30)
+    standard: str | None = Field(default=None, min_length=1, max_length=200)
+    explain: str | None = Field(default=None, min_length=1, max_length=1200)
+    en: str | None = Field(default=None, max_length=300)
+    also: list[Annotated[str, Field(min_length=1, max_length=40)]] | None = Field(default=None, max_length=10)
+    sources: list[DialectSourceIn] | None = Field(default=None, min_length=1, max_length=5)
+    verified: bool | None = None
+    note: str | None = Field(default=None, max_length=500)
+    hidden: bool | None = None
+
+
+class AdminDialectItem(DialectItem):
+    """공개 낱말 + 확인 여부 · 숨김 여부 · 내부 메모(관리자 화면에만)."""
+    verified: bool = False
+    hidden: bool = False
+    note: str = ""
+
+
+class AdminDialectPage(BaseModel):
+    items: list[AdminDialectItem]
+    total: int
 
 class TravelPhrase(BaseModel):
     id: str
