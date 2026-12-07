@@ -540,7 +540,7 @@ footer p { margin: 2px 0; }
       <a href="#archive" data-t="navArchive"></a>
       <a href="#dialect" data-t="navDialect"></a>
       <a href="#passport" data-t="navPassport"></a>
-      <a href="/tamra/admin" data-t="adminLink">관리자</a>
+      <a href="/tamra/admin" id="adminNavLink" data-t="adminLink" hidden>관리자</a>
     </nav>
     <div class="top-actions">
       <div class="langs" role="group" aria-label="Language">
@@ -1795,11 +1795,12 @@ async function initAuth() {
       await loadScript(SUPABASE_JS);
       ai.sb = window.supabase.createClient(c.supabaseUrl, c.supabaseAnonKey);
       ai.session = (await ai.sb.auth.getSession()).data.session;
-      ai.sb.auth.onAuthStateChange((_event, session) => { ai.session = session; refreshQuota(); mapAuthChanged(); });
+      ai.sb.auth.onAuthStateChange((_event, session) => { ai.session = session; refreshQuota(); mapAuthChanged(); refreshAdminLink(); });
     } catch (e) { ai.sb = null; } // 로그인 도구를 못 받아도 나머지 화면은 그대로
   }
   ai.ready = true;
   refreshQuota();
+  refreshAdminLink();
 }
 // 개인정보 동의: 구글로 가기 전에 한 번 받습니다. 기록은 웹 본 화면(/privacy 쪽 로그인)과 같은 키라, 한쪽에서 동의하면 다시 묻지 않습니다.
 function readConsent() { try { return localStorage.getItem(P.CONSENT_KEY); } catch (e) { return null; } }
@@ -2307,6 +2308,22 @@ async function loadMapVisits() {
   renderMap();
 }
 function mapAuthChanged() { if (tmap.open) loadMapVisits(); }
+// "관리자" 메뉴는 /me 가 관리자라고 알려 줄 때만 보입니다. 숨기는 것은 편의일 뿐, 막는 일은 서버가 합니다.
+// 로그인 전 · 서버 오류 · 응답이 늦은 경우에는 숨긴 채로 둡니다(나머지 화면은 그대로).
+let adminSeq = 0;
+async function refreshAdminLink() {
+  const link = document.getElementById("adminNavLink");
+  if (!link) return;
+  const seq = ++adminSeq;
+  let admin = false;
+  try {
+    if (ai.sb && ai.session) {
+      const res = await mapFetch("/me");
+      admin = res.ok && (await res.json()).is_admin === true;
+    }
+  } catch (e) { admin = false; }
+  if (seq === adminSeq) link.hidden = !admin;
+}
 async function toggleVisit(id) {
   if (!ai.session) return;
   tmap.saveError = false;
