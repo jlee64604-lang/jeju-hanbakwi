@@ -14,11 +14,11 @@ import '../../tamra/tamra_content.dart';
 import '../../tamra/tamra_storage.dart';
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
+import '../../widgets/tamra_logo.dart';
 import 'archive_tab.dart';
 import 'brand_tab.dart';
 import 'decoder_tab.dart';
 import 'dialect_tab.dart';
-import 'logo_mark.dart';
 import 'my_list_screen.dart';
 import 'oracle_tab.dart';
 import 'passport_tab.dart';
@@ -171,7 +171,7 @@ class _Logo extends StatelessWidget {
           height: 34,
           decoration: BoxDecoration(gradient: TamraColors.grad, borderRadius: BorderRadius.circular(10)),
           alignment: Alignment.center,
-          child: const SizedBox(width: 13, height: 24, child: CustomPaint(painter: TamraBottleMark())),
+          child: const TamraLogoMark(height: 24), // 병 속 한라산(웹 머리글 로고와 같은 모양)
         ),
         const SizedBox(width: 10),
         const Flexible(

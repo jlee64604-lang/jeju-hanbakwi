@@ -1300,11 +1300,3 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 | 점검 | TAMRA 화면(`screens/tamra` · `tamra/` · 로그인 · 시작점 · 안드로이드 `tamra` · iOS)에서 "제주 한 바퀴" · 하단 탭 이름 · "내 여행" 탭 안내가 보이는지 찾음. 로그인 · 내 키 설정은 TAMRA 화면(`ai_bar.dart`) 안에 따로 있어 옛 화면으로 가지 않음 | ✅ 사용자에게 보이는 문구 없음(남은 것은 코드 주석 · 내부 패키지 이름 `jeju_hanbakwi` · 안드로이드 `MainActivity` 패키지 뿐, 앱 이름에는 쓰이지 않아 그대로 둠) |
 | 고침 | `ios/Runner/Info.plist` 의 `CFBundleName` 을 `TAMRA JEJU` 로 | ✅ `flutter test` 통과 · `flutter analyze` 새 문제 없음 |
 | 남은 것 | Supabase Redirect URLs 에 `com.goldmagnet.tamrajeju://login-callback` 추가(사용자) · iPhone 에 새 ID 로 재설치 후 로그인 · 말하기 · 지도 · 사진 확인 | ⏳ |
-
-### 머리글 로고 — 병 속 한라산 (2026-12-07)
-
-| 구분 | 한 일 | 확인 |
-|---|---|---|
-| 앱 | `lib/screens/tamra/logo_mark.dart`(CustomPaint, 웹 SVG 와 같은 좌표) 추가, `tamra_screen.dart` 머리글의 `Icons.liquor` 를 교체 | ✅ `flutter test`(tamra 화면 · 앱 38건) 통과 · 에뮬레이터에서 새 로고 확인 |
-| 웹 | `web/public/tamra/index.html` 머리글의 술병 SVG 를 병 속 한라산으로 교체 | ✅ 헤드리스 Chrome 으로 새 로고 확인 · `npm test` 236건 통과 |
-| 남은 것 | 웹은 main 에 합쳐지고 배포돼야 운영 주소에 반영됨. 하단 탭 아이콘(`home_shell.dart`)은 제주 한바퀴 앱 것이라 그대로 | ⏳ |
