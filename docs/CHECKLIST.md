@@ -1406,3 +1406,12 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 |---|---|---|
 | 웹 | `/tamra` 상단 메뉴의 "관리자"를 처음엔 숨기고(`#adminNavLink`), 구글 로그인 세션이 있을 때 `GET /me` 의 `is_admin` 이 `true` 이면 보임(`public/tamra/index.html` 의 `refreshAdminLink` — 로그인 확인 직후 · 로그인 상태가 바뀔 때 부름). 로그인 전 · 서버 오류 · 응답이 늦은 경우는 숨긴 채. 서버 · `docs/api.md` 는 그대로(막는 일은 서버가 함) | ✅ `tsc` · lint · 테스트 258건 · build 통과. 로컬 `next start` + 로그인 · `/me` 응답을 흉내 낸 확인: 로그인 전 숨김 · 관리자 아님 숨김 · 서버 500 숨김 · `is_admin` true 보임 · 로그아웃 뒤 다시 숨김 |
 | 한계 | 진짜 구글 로그인으로 관리자 계정이 메뉴를 보는 것은 아직 못 봄(운영 로그인 필요). 다른 세션(`tamra-translate-loading`)도 `index.html` 을 고치는 중이라 합칠 때 CHECKLIST 맨 끝에서 충돌할 수 있음 | ⏳ 배포 뒤 관리자 계정으로 확인 |
+
+## 웹: TAMRA 전용 설정 화면 `/tamra/settings` (2026-12-07, 웹 분석 보고서 1-3)
+
+TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하기"를 누르면 예전 "제주 한 바퀴" 설정 화면으로 가던 것을, TAMRA 머리말 · 밤바다 색의 전용 화면으로 바꿉니다(처음 만든 "돌아가기 줄" 방식은 쓰지 않기로 해 버림).
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | 새 주소 `/tamra/settings`(`app/tamra/settings/page.tsx` — 예전 `/settings` 화면을 그대로 재사용, 제목 "TAMRA 설정"). 머리말(`Header.tsx`)은 `/tamra/admin` 과 같이 "TAMRA JEJU · 설정" + "TAMRA 홈으로"만 보이고 제주 한 바퀴 메뉴 · 하단 탭은 없음. 색은 관리자와 같은 `globals.css` 의 TAMRA 토큰(`.tamra-admin-header`). `/tamra` 의 AI 키 링크 두 곳을 `/tamra/settings` 로. 이 화면에서 로그인 전이면 "내 AI 사용량" 칸에 구글 로그인 버튼을 바로 보여 줌(TAMRA 에는 "내 여행" 메뉴가 없어서) — `MyUsageSettings.tsx`. 서버 · `docs/api.md` 그대로. 예전 `/settings` 는 그대로 열림 | ✅ `tsc` · lint · 테스트 260건 · build 통과, 로컬 `next start`: `/tamra/settings` 200 · 어두운 TAMRA 화면 · 제주 한 바퀴 메뉴 · 하단 탭 없음 · `/settings` 200 · `/tamra` 의 링크 2곳이 `/tamra/settings` |
+| 한계 | 무료 횟수를 실제로 다 쓴 상태에서 링크를 눌러 보는 확인은 하지 않음. `/tamra/settings` 에서 구글 로그인 뒤 돌아오기는 Supabase 돌아올 주소 허용 목록에 따라 달라질 수 있음(`/tamra/admin` 과 같은 방식) | ⏳ |

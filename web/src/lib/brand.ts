@@ -30,4 +30,6 @@ export const NAV_ITEMS = [
 // 관리자(/me 의 is_admin)에게만 메뉴 끝에 더해 보이는 항목. 숨기는 것은 편의일 뿐, 막는 일은 서버가 합니다.
 export const ADMIN_NAV_ITEM = { href: "/tamra/admin", label: "관리자", icon: "shield" } as const; // 관리자 화면은 TAMRA 주소로 통일
 
+export const TAMRA_SETTINGS = { title: "TAMRA 설정", path: "/tamra/settings" } as const; // TAMRA 에서 AI 키를 넣는 설정 화면
+
 export const TAMRA_ADMIN = { name: "TAMRA JEJU", title: "TAMRA 관리자", path: "/tamra/admin" } as const;

@@ -1887,7 +1887,7 @@ async function aiFetch(path, body) {
 function aiNoticeHtml(key, wait) {
   const text = key === "aiSlowDown" ? t(key)(wait) : t(key);
   const action = key === "aiLogin" && ai.sb ? `<button type="button" class="mini" data-ai-login>${esc(t("aiLoginBtn"))}</button>`
-    : key === "aiQuotaOut" ? `<a href="/settings#ai-key">🔑 ${esc(t("aiUseOwnKey"))} →</a>` : "";
+    : key === "aiQuotaOut" ? `<a href="/tamra/settings">🔑 ${esc(t("aiUseOwnKey"))} →</a>` : "";
   return `<span class="ai-note"><span>${esc(key === "aiLogin" && !ai.sb ? t("aiLoginOff") : text)}</span>${action}</span>`;
 }
 function renderAiBars() {
@@ -1897,7 +1897,7 @@ function renderAiBars() {
   else if (v.kind === "login") html = ai.sb ? `🔒 ${esc(t("aiNeedLogin"))} <button type="button" class="mini" data-ai-login>${esc(t("aiLoginBtn"))}</button>` : `🔒 ${esc(t("aiLoginOff"))}`;
   else if (v.kind === "own") html = `🔑 ${esc(t("aiOwnKey"))}`;
   else if (v.kind === "free") html = `✨ ${esc(t("aiFree")(v.remaining, v.limit))}`;
-  else if (v.kind === "out") html = `⏳ ${esc(t("aiFreeOut"))} <a href="/settings#ai-key">${esc(t("aiUseOwnKey"))} →</a>`;
+  else if (v.kind === "out") html = `⏳ ${esc(t("aiFreeOut"))} <a href="/tamra/settings">${esc(t("aiUseOwnKey"))} →</a>`;
   // 로그인한 사람에게만 로그아웃 단추를 붙입니다. (낡은 로그인 정보를 스스로 지울 수 있게)
   if (html && ai.session) html += ` <button type="button" class="mini" data-ai-logout>${esc(t("aiLogout"))}</button>`;
   document.querySelectorAll("[data-ai-bar]").forEach((el) => { el.innerHTML = html; el.hidden = !html; });

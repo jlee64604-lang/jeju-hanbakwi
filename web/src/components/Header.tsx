@@ -13,7 +13,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { ADMIN_NAV_ITEM, BRAND, NAV_ITEMS, TAMRA_ADMIN } from "@/lib/brand";
+import { ADMIN_NAV_ITEM, BRAND, NAV_ITEMS, TAMRA_ADMIN, TAMRA_SETTINGS } from "@/lib/brand";
 import { useAuth } from "./AuthProvider";
 
 type NavItem = (typeof NAV_ITEMS)[number] | typeof ADMIN_NAV_ITEM;
@@ -37,11 +37,13 @@ function isActive(pathname: string, href: string) {
 export function Header() {
   const pathname = usePathname();
   const { me } = useAuth();
-  if (pathname === TAMRA_ADMIN.path) {
+  // TAMRA 전용 화면(관리자 · 설정)은 제주 한 바퀴 메뉴 · 하단 탭 없이 TAMRA 머리말만 보여 줍니다.
+  const tamraPage = pathname === TAMRA_ADMIN.path ? { href: TAMRA_ADMIN.path, label: "관리자" } : pathname === TAMRA_SETTINGS.path ? { href: TAMRA_SETTINGS.path, label: "설정" } : null;
+  if (tamraPage) {
     return (
       <header className="tamra-admin-header">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4">
-          <Link href={TAMRA_ADMIN.path} className="text-lg font-extrabold">{TAMRA_ADMIN.name} · 관리자</Link>
+          <Link href={tamraPage.href} className="text-lg font-extrabold">{TAMRA_ADMIN.name} · {tamraPage.label}</Link>
           <a href="/tamra" className="text-sm underline">TAMRA 홈으로</a>
         </div>
       </header>
