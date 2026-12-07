@@ -653,6 +653,25 @@ class BreweryLink(BaseModel):
     url: str
 
 
+class BreweryTour(BaseModel):
+    """투어 · 체험 한 가지. 값이 None 이면 공식 자료에서 확인하지 못한 것 — 화면은 '예약 페이지에서 확인'으로 보여 줍니다(추측 금지)."""
+    id: str
+    name: str
+    kind: Literal["guided", "self_guided", "class", "diy", "group"]   # 안내 투어 · 스스로 둘러보기 · 클래스 · 만들기 체험 · 단체
+    price: str | None = None
+    schedule: str | None = None
+    duration: str | None = None
+    group: str | None = None            # 인원 조건
+    age: str | None = None
+    language: str | None = None
+    booking_label: str | None = None    # 예: 네이버 예약
+    booking_url: str | None = None      # 공식 예약(또는 예약 대행) 주소. 우리는 예약 · 결제를 하지 않고 연결만 합니다.
+    inquiry_email: str | None = None    # 예: 영어 투어 문의
+    note: str = ""
+    source: str                          # 근거 주소
+    checked: str                         # 이 투어를 확인한 날
+
+
 class TamraBrewery(BaseModel):
     id: str
     name: str
@@ -671,6 +690,7 @@ class TamraBrewery(BaseModel):
     nearby_spots: list[BreweryNear]
     nearby_food: list[BreweryNear]
     sources: list[BreweryLink]
+    tours: list[BreweryTour] = []   # 투어 · 체험 상세(없으면 빈 목록)
 
 
 class TamraBreweryList(BaseModel):

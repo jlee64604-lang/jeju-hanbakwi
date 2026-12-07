@@ -34,7 +34,8 @@ def test_양조장_자료에_있는_곳은_가리키기만_하고_정보는_읽�
     raw = json.loads(tamra_board.BOARD_FILE.read_text(encoding="utf-8"))["items"]
     brewery_ids = {b["id"] for b in tamra_breweries.load()["breweries"]}
     refs = [i for i in raw if i.get("ref") == "breweries"]
-    assert {i["id"] for i in refs} == brewery_ids - {"bellapetra"}  # 방문할 수 없는 곳만 뺌
+    # 보드에 올리지 않은 곳: 방문할 수 없는 곳(bellapetra) · 보드를 만든 뒤(12-04) 투어 자료에 더한 곳(지역마다 술 장소 3곳 균형을 지킴)
+    assert {i["id"] for i in refs} == brewery_ids - {"bellapetra", "jejubeer", "gotbat"}
     for raw_item in refs:
         assert set(raw_item) <= {"id", "kind", "region", "ref", "location", "location_note"}  # 이름 · 주소를 따로 적지 않음
     # TourAPI 에서 받은 술 장소는 양조장 자료와 겹치지 않음

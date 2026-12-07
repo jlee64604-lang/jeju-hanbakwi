@@ -6,10 +6,10 @@ from services import tamra_breweries
 
 def test_양조장_목록을_누구나_받는다(client):
     body = client.get("/tamra/breweries").json()
-    assert body["total"] == len(body["breweries"]) == 7
-    assert body["checked"] == "2026-12-04"
+    assert body["total"] == len(body["breweries"]) == 9
+    assert body["checked"] == "2026-12-07"
     assert "운전" in body["notice"] and "19세" in body["notice"]
-    assert len({b["id"] for b in body["breweries"]}) == 7   # id 가 겹치지 않음
+    assert len({b["id"] for b in body["breweries"]}) == 9   # id 가 겹치지 않음
 
 
 def test_확인한_칸에는_출처가_있다():
@@ -39,3 +39,49 @@ def test_양조장마다_코스가_하나_있고_세_코스에_고루_있다():
     assert all(b["course"] in TAMRA_COURSES for b in breweries)
     assert {b["course"] for b in breweries} == set(TAMRA_COURSES)
     assert all("weather" not in b for b in breweries)
+
+
+# ---------------------------------------------------------------- 투어 · 체험 상세(tours)
+
+def tours_of(brewery_id):
+    return next(b for b in tamra_breweries.load()["breweries"] if b["id"] == brewery_id)["tours"]
+
+
+def test_투어는_근거_주소와_확인한_날이_있다():
+    for b in tamra_breweries.load()["breweries"]:
+        ids = [t["id"] for t in b["tours"]]
+        assert len(ids) == len(set(ids)), b["id"]   # 한 곳 안에서 id 가 겹치지 않음
+        for t in b["tours"]:
+            assert t["source"].startswith("https://"), t["id"]
+            assert len(t["checked"]) == 10, t["id"]
+            if t["booking_url"]:
+                assert t["booking_url"].startswith("https://") and t["booking_label"], t["id"]   # 예약 주소는 https + 이름표
+            assert t["name"] and t["kind"] in {"guided", "self_guided", "class", "diy", "group"}, t["id"]
+
+
+def test_맥파이_투어는_공식_안내의_요금과_시간표를_따른다():
+    tours = {t["id"]: t for t in tours_of("magpie")}
+    assert tours["magpie-weekday"]["price"] == "1인 20,000원" and "18:00" in tours["magpie-weekday"]["schedule"]
+    assert all(h in tours["magpie-weekend"]["schedule"] for h in ("13:00", "14:00", "16:00", "18:00"))
+    assert tours["magpie-class"]["group"] == "회당 최대 6명"
+    assert all(t["booking_url"] == "https://naver.me/IDFUT0oh" and t["inquiry_email"] == "info@magpiebrewing.com" for t in tours.values())
+
+
+def test_제주맥주는_요금과_시간을_모르면_비워_둔다():
+    """공식 페이지에 요금 · 시간표가 없어서 지어내지 않고 None(= 예약 페이지에서 확인)으로 둡니다."""
+    tours = tours_of("jejubeer")
+    assert {t["id"] for t in tours} == {"jejubeer-docent", "jejubeer-audio", "jejubeer-glass", "jejubeer-group"}
+    for t in tours:
+        assert t["price"] is None and t["schedule"] is None and t["duration"] is None, t["id"]
+    reservable = [t for t in tours if t["id"] != "jejubeer-group"]
+    assert all(t["booking_url"] == "https://booking.naver.com/booking/12/bizes/1288328" for t in reservable)
+
+
+def test_제주곶밭은_대행_사이트_예약이라고_밝힌다():
+    b = next(b for b in tamra_breweries.load()["breweries"] if b["id"] == "gotbat")
+    assert b["status"] == "check"          # 공식 사이트가 없어 방문 전 확인 필요
+    assert all("대행" in t["booking_label"] for t in b["tours"])
+
+
+def test_투어가_없는_곳은_빈_목록():
+    assert tours_of("bellapetra") == []
