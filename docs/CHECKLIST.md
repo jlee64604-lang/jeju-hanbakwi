@@ -1415,3 +1415,12 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 |---|---|---|
 | 웹 | 새 주소 `/tamra/settings`(`app/tamra/settings/page.tsx` — 예전 `/settings` 화면을 그대로 재사용, 제목 "TAMRA 설정"). 머리말(`Header.tsx`)은 `/tamra/admin` 과 같이 "TAMRA JEJU · 설정" + "TAMRA 홈으로"만 보이고 제주 한 바퀴 메뉴 · 하단 탭은 없음. 색은 관리자와 같은 `globals.css` 의 TAMRA 토큰(`.tamra-admin-header`). `/tamra` 의 AI 키 링크 두 곳을 `/tamra/settings` 로. 이 화면에서 로그인 전이면 "내 AI 사용량" 칸에 구글 로그인 버튼을 바로 보여 줌(TAMRA 에는 "내 여행" 메뉴가 없어서) — `MyUsageSettings.tsx`. 서버 · `docs/api.md` 그대로. 예전 `/settings` 는 그대로 열림 | ✅ `tsc` · lint · 테스트 260건 · build 통과, 로컬 `next start`: `/tamra/settings` 200 · 어두운 TAMRA 화면 · 제주 한 바퀴 메뉴 · 하단 탭 없음 · `/settings` 200 · `/tamra` 의 링크 2곳이 `/tamra/settings` |
 | 한계 | 무료 횟수를 실제로 다 쓴 상태에서 링크를 눌러 보는 확인은 하지 않음. `/tamra/settings` 에서 구글 로그인 뒤 돌아오기는 Supabase 돌아올 주소 허용 목록에 따라 달라질 수 있음(`/tamra/admin` 과 같은 방식) | ⏳ |
+
+## 웹: `/admin` 쪽 죽은 코드 정리 (2026-12-07, 웹 분석 보고서 2-1)
+
+화면 · 주소 · 동작은 그대로이고 코드만 줄입니다. `/admin` 은 `next.config.ts` 의 redirect 가 `/tamra/admin` 으로 넘기므로(307) `/admin` 용 코드는 실행되지 않았습니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | `app/admin/layout.tsx`(`/admin` 용 제목) 삭제. `app/admin/page.tsx` 를 `components/admin/AdminScreen.tsx` 로 옮기고 `/admin` · `/tamra/admin` 가르는 분기(`base`)를 없앰(항상 `TAMRA_ADMIN.path`). `app/tamra/admin/page.tsx` 는 새 위치에서 가져다 씀. `archiveEntry` 의 기본 주소를 `/tamra/admin` 으로, 테스트 맞춤. redirect · 서버 · `docs/api.md` 그대로 | ✅ `tsc` · lint · 테스트 260건 · build 통과(`.next` 의 옛 타입 파일은 지우고 다시 만듦), 로컬 `next start`: `/admin?tab=users` → 307 `/tamra/admin?tab=users`, `/tamra/admin` 200 · 제목 "TAMRA 관리자" · 화면 그대로 |
+| 한계 | 관리자로 로그인한 화면(탭 전환 · 표)은 이번에 다시 보지 않음(화면 코드는 옮기기만 하고 내용은 바꾸지 않음). 다른 폴더가 `admin/page.tsx` 를 고치고 있으면 합칠 때 충돌할 수 있음 | ⏳ 배포 뒤 관리자 로그인으로 확인 |
