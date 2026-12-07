@@ -1460,3 +1460,12 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 |---|---|---|
 | 웹 | 새 파일 `public/tamra/favicon.svg`(로고 술병) · `public/tamra/og.png`(1200×630, 약 480KB, 밤바다 남색 + 금색 로고 + "신의 술을 마시고, 전설을 걷다"). `public/tamra/index.html` 머리에 아이콘 링크 · `theme-color` · `og:*` · `twitter:card`. `/tamra/admin` · `/tamra/settings` 메타데이터에도 같은 아이콘(`sizes="any"` — 기본 `.ico` 보다 먼저 고르게). 서버 · `docs/api.md` 그대로 | ✅ `tsc` · lint · 테스트 274건 · build 통과, 로컬 `next start`: 두 파일 200(`image/svg+xml` · `image/png`), `/tamra` · `/tamra/admin` · `/tamra/settings` 의 `<head>` 에 아이콘 링크 · `og:image` 확인 |
 | 한계 | `og:image` 는 전체 주소여야 해서 운영 주소를 그대로 적음(도메인을 바꾸면 `index.html` 한 줄을 고칠 것). 공유 그림은 한국어 하나뿐이고 글자가 그림에 들어 있어 문구를 바꾸려면 그림을 새로 만들어야 함. 실제 탭 아이콘 · 카카오톡 등 메신저 미리보기는 못 봄(메신저는 미리보기를 오래 기억해 배포 직후엔 안 바뀔 수 있음). 사파리는 SVG 탭 아이콘을 쓰지 않아 기본 아이콘이 남을 수 있음 | ⏳ |
+
+## 웹: 서버 주소가 localhost 로 남은 운영 화면 오류 안내 (2026-12-07, 웹 분석 보고서 1-13)
+
+| 항목 | 상태 | 비고 |
+|---|---|---|
+| 내 PC · 에뮬레이터(localhost · 127.0.0.1 · 10.0.2.2)에서 열면 기존대로 `localhost:8000` 사용 | ✅ | 서버를 끈 상태에서 "Failed to fetch" 오류 상태로 정상 동작 확인 |
+| 그 밖의 주소에서 서버 주소가 비었거나 localhost 면 localhost 를 부르지 않고 "서버 주소가 설정되지 않았어요" 안내 (3개 언어) | ✅ | PC 의 내부망 주소(172.x)로 열어 안내문 확인 |
+| `tsc` · `lint` · 테스트 · 빌드 | ✅ | |
+| 운영 배포에서 환경변수 `NEXT_PUBLIC_API_URL` 을 일부러 비웠을 때의 모습 | ⏳ | 배포 한도(Vercel) 때문에 운영 확인 못 함. 서버 `resolveApiUrl` 은 빈 값을 localhost 로 채우므로 화면 쪽에서 막음 |
