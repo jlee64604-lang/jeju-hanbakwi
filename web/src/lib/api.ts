@@ -180,6 +180,8 @@ export const updateAdminSpot = (token: string, id: number, changes: SpotPatch) =
 // AI 명령: 미리보기(propose)는 DB 를 바꾸지 않고, 관리자가 고른 줄만 apply 로 저장합니다.
 export const proposeAdminAi = (token: string, command: string, category?: string) =>
   request<AiProposalPage>("/admin/ai/propose", { method: "POST", body: { command, category: category || undefined }, token });
+export const proposeAdminTranslate = (token: string, lang: string) =>
+  request<AiProposalPage>("/admin/ai/translate/propose", { method: "POST", body: { lang }, token });
 export const applyAdminAi = (token: string, command: string, changes: AiChange[]) =>
   request<AiApplyResult>("/admin/ai/apply", { method: "POST", body: { command, changes }, token });
 export const getAdminAiEdits = (token: string) =>

@@ -15,7 +15,22 @@ export const AI_FIELD_LABELS: Record<AiField, string> = {
   area: "지역",
   theme_tags: "테마",
   indoor: "실내/실외",
+  "title.en": "영어 이름",
+  "title.zh": "번체 이름",
+  "one_liner.en": "영어 한 줄 요약",
+  "one_liner.zh": "번체 한 줄 요약",
 };
+
+/** 번역 제안에서 고르는 언어. 서버 lang 값과 같습니다. */
+export const TRANSLATE_LANGS = [
+  { value: "en", label: "영어" },
+  { value: "zh", label: "繁體中文" },
+] as const;
+export type TranslateLang = (typeof TRANSLATE_LANGS)[number]["value"];
+
+/** 저장 기록에 남길 명령 글. */
+export const translateCommand = (lang: TranslateLang) =>
+  `여행지 번역 제안 (${TRANSLATE_LANGS.find((l) => l.value === lang)?.label})`;
 
 /** 칸의 값을 사람이 읽는 글자로. 빈 값은 "(비어 있음)". */
 export function formatAiValue(field: AiField, value: AiValue): string {
