@@ -6,6 +6,7 @@ import { resolveApiUrl } from "./apiUrl";
 import { detailText } from "./errorDetail";
 import { buildQuery, spotsQuery } from "./format";
 import type {
+  AdminArchiveItem,
   AdminSpot,
   AdminSpotPage,
   AdminSpotsParams,
@@ -16,6 +17,7 @@ import type {
   AiEdit,
   AiProposalPage,
   AiUndoResult,
+  ArchiveBody,
   CursorPage,
   CursorParams,
   Itinerary,
@@ -172,6 +174,14 @@ export const getAdminAiEdits = (token: string) =>
   request<{ items: AiEdit[] }>("/admin/ai/edits", { token });
 export const undoAdminAiEdit = (token: string, editId: number) =>
   request<AiUndoResult>(`/admin/ai/edits/${editId}/undo`, { method: "POST", token });
+
+// 아카이브 항목(신화 · 전통주 · 향토음식 · 장소) — 숨긴 것까지 받고, 추가 · 수정 · 숨김 · 복구합니다.
+export const getAdminArchiveItems = (token: string, hidden?: boolean) =>
+  request<{ items: AdminArchiveItem[]; total: number }>(`/admin/archive${buildQuery({ hidden })}`, { token });
+export const createArchiveItem = (token: string, body: ArchiveBody) =>
+  request<AdminArchiveItem>("/admin/archive", { method: "POST", body, token });
+export const updateArchiveItem = (token: string, id: string, changes: Partial<ArchiveBody> & { location?: ArchiveBody["location"]; image?: ArchiveBody["image"]; hidden?: boolean }) =>
+  request<AdminArchiveItem>(`/admin/archive/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
 
 /** 아카이브에서 함께 보여 주는 콘텐츠와 양조장 목록을 가져옵니다. */
 export async function getAdminArchive() {

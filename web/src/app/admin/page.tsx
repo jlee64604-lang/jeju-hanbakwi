@@ -16,15 +16,18 @@ import { Empty, ErrorBox, Loading } from "@/components/States";
 import { AdminSpotTable } from "@/components/admin/AdminSpotTable";
 import { AiCommandPanel } from "@/components/admin/AiCommandPanel";
 import { AdminUserTable } from "@/components/admin/AdminUserTable";
+import { AdminArchiveTable } from "@/components/admin/AdminArchiveTable";
+import { ArchiveItemForm } from "@/components/admin/ArchiveItemForm";
 import { SpotForm } from "@/components/admin/SpotForm";
 import { btnPrimary, chip } from "@/components/ui";
 import { useAdminSpots, type HiddenFilter } from "@/hooks/useAdminSpots";
+import { useAdminArchive, type ArchiveHiddenFilter } from "@/hooks/useAdminArchive";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { useAsync } from "@/hooks/useAsync";
 import { TAMRA_ADMIN } from "@/lib/brand";
-import { adminSections, archiveEntry, searchArchive } from "@/lib/adminArchive";
+import { adminSections, archiveEntry, searchAdminArchive, searchArchive } from "@/lib/adminArchive";
 import { getAdminArchive, getMeta } from "@/lib/api";
-import type { AdminSpot } from "@/lib/types";
+import type { AdminArchiveItem, AdminSpot } from "@/lib/types";
 
 export default function AdminPage() {
   return <Suspense fallback={<Loading />}><AdminEntry /></Suspense>;
@@ -85,7 +88,7 @@ function AdminContent({ token, myId, tab, base }: { base: "/admin" | "/tamra/adm
       ) : tab === "ai" ? (
         <AiCommandPanel token={token} />
       ) : tab === "archive" ? (
-        <ArchiveTab />
+        <ArchiveTab token={token} />
       ) : (
         <section aria-label="AI 사용량">
           <UsageView scope="admin" token={token} />
@@ -209,27 +212,61 @@ function SpotsTab({ token }: { token: string }) {
   );
 }
 
-function ArchiveTab() {
+const ARCHIVE_HIDDEN_OPTIONS: { label: string; value: ArchiveHiddenFilter }[] = [
+  { label: "전체", value: "" }, { label: "공개", value: "false" }, { label: "숨김", value: "true" },
+];
+
+function ArchiveTab({ token }: { token: string }) {
   const [query, setQuery] = useState("");
-  const archive = useAsync(getAdminArchive);
+  const [catalogQuery, setCatalogQuery] = useState("");
+  const [hidden, setHidden] = useState<ArchiveHiddenFilter>("");
+  const [editing, setEditing] = useState<AdminArchiveItem | null | "new">(null);
+  const archive = useAdminArchive(token, hidden);
+  const catalog = useAsync(getAdminArchive);
   if (archive.loading) return <Loading />;
-  if (archive.error) return <ErrorBox message={archive.error} onRetry={archive.reload} />;
-  const rows = searchArchive(archive.data ?? [], query);
+  if (archive.error && archive.items.length === 0) return <ErrorBox message={archive.error} onRetry={archive.reload} />;
+  const items = searchAdminArchive(archive.items, query);
+  const catalogRows = searchArchive(catalog.data ?? [], catalogQuery);
   return (
-    <section className="space-y-4" aria-label="TAMRA 아카이브">
-      <SearchBar label="아카이브 검색" placeholder="이름, 분류, 양조장 지역 또는 ID 검색" onSearch={setQuery} />
-      <p role="status" className="text-sm text-muted">검색 결과 {rows.length}건</p>
-      {rows.length === 0 ? <Empty title="조건에 맞는 자료가 없어요" /> : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {rows.map(row => (
-            <li key={row.category + row.id} className="rounded-card border border-line bg-surface p-4">
-              <strong>{row.name}</strong> · {row.category}
-              <p className="text-sm text-muted">{row.detail}</p>
-              <small>{row.id}</small>
-            </li>
-          ))}
-        </ul>
+    <section className="space-y-4" aria-label="TAMRA 아카이브 관리">
+      <p className="text-sm text-muted">신화·전통주·향토음식·장소 자료를 추가하고 고칠 수 있어요. 관광지는 ‘여행지’ 탭에서 관리합니다.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <SearchBar label="아카이브 검색" placeholder="이름, 소개, 분류 또는 ID 검색" onSearch={setQuery} />
+        <div className="flex gap-2" role="group" aria-label="공개 상태">
+          {ARCHIVE_HIDDEN_OPTIONS.map((option) => <button key={option.label} type="button" aria-pressed={hidden === option.value}
+            onClick={() => setHidden(option.value)} className={chip(hidden === option.value)}>{option.label}</button>)}
+        </div>
+        <button type="button" onClick={() => setEditing("new")} className={`${btnPrimary} ml-auto`}>아카이브 항목 추가</button>
+      </div>
+      {archive.actionError && <p role="alert" className="text-sm text-primary">{archive.actionError}</p>}
+      {archive.error && <ErrorBox message={archive.error} onRetry={archive.reload} />}
+      <p role="status" className="text-sm text-muted">전체 {archive.total}건 · 검색 결과 {items.length}건</p>
+      {items.length === 0 ? <Empty title="조건에 맞는 아카이브 항목이 없어요" hint="검색어를 바꾸거나 새 항목을 추가해 보세요." /> : (
+        <AdminArchiveTable items={items} busyId={archive.busyId} onEdit={setEditing} onSetHidden={archive.setHidden} />
       )}
+      {editing !== null && <ArchiveItemForm item={editing === "new" ? null : editing} onSubmit={(body) => archive.save(editing === "new" ? null : editing, body)} onClose={() => setEditing(null)} />}
+
+      <section className="space-y-4 border-t border-line pt-5" aria-label="공개 아카이브 전체 보기">
+        <div>
+          <h2 className="text-lg font-bold">공개 아카이브 전체 보기</h2>
+          <p className="text-sm text-muted">여행지와 양조장을 포함한 공개 자료예요. 여행지는 ‘여행지’ 탭, 양조장 자료는 서버 자료 파일에서 관리합니다.</p>
+        </div>
+        <SearchBar label="공개 아카이브 검색" placeholder="이름, 분류, 양조장 지역 또는 ID 검색" onSearch={setCatalogQuery} />
+        {catalog.loading ? <Loading /> : catalog.error ? <ErrorBox message={catalog.error} onRetry={catalog.reload} /> : (
+          <>
+            <p role="status" className="text-sm text-muted">공개 자료 {catalogRows.length}건</p>
+            {catalogRows.length === 0 ? <Empty title="조건에 맞는 공개 자료가 없어요" /> : (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {catalogRows.map((row) => <li key={`${row.category}-${row.id}`} className="min-w-0 rounded-card border border-line bg-surface p-4">
+                  <strong className="break-words">{row.name}</strong> · {row.category}
+                  <p className="break-words text-sm text-muted">{row.detail}</p>
+                  <small>{row.id}</small>
+                </li>)}
+              </ul>
+            )}
+          </>
+        )}
+      </section>
     </section>
   );
 }

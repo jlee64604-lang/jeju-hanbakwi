@@ -1,4 +1,5 @@
-"""관리자만 쓰는 주소: 사용자 목록 · 이용 정지, 여행지 목록 · 추가 · 수정 · 숨김, AI 명령으로 여행지 고치기.
+"""관리자만 쓰는 주소: 사용자 목록 · 이용 정지, 여행지 목록 · 추가 · 수정 · 숨김, AI 명령으로 여행지 고치기,
+TAMRA 아카이브 항목 추가 · 수정 · 숨김.
 
 모든 주소에 get_admin_user 를 붙입니다(아래 router 의 dependencies).
 관리자인지는 서버가 정합니다 — 환경변수 ADMIN_EMAILS 에 적힌 이메일로 로그인한 사람만 통과합니다.
@@ -15,10 +16,10 @@ from auth import get_admin_user
 from constants import AREAS, CATEGORIES, PLACE_CATEGORIES, THEMES
 from repo import get_repo
 from schemas import (
-    AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AiApplyRequest, AiApplyResult, AiCommand,
+    AdminArchiveItem, AdminArchivePage, ArchiveCreate, ArchivePatch, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AiApplyRequest, AiApplyResult, AiCommand,
     AiEditPage, AiProposalPage, AiUndoResult, SpotCreate, SpotPatch, UsageReport, User,
 )
-from services import admin_ai, usage
+from services import admin_ai, tamra_admin, usage
 from services.paging import cut_page
 from services.photos import with_photo_address, with_photo_addresses
 
@@ -159,3 +160,39 @@ def ai_undo(edit_id: int, repo=Depends(get_repo)):
         raise HTTPException(status_code=404, detail="기록을 찾을 수 없습니다.") from None
     except admin_ai.AlreadyUndone:
         raise HTTPException(status_code=409, detail="이미 되돌린 기록입니다.") from None
+
+
+# ---------------------------------------------------------------- TAMRA 아카이브 항목 (신화 · 전통주 · 향토음식 · 장소)
+
+# null 로 지울 수 있는 칸. 나머지 칸에 null 을 보내면 422 입니다.
+ARCHIVE_NULLABLE = {"location", "image"}
+
+
+@router.get("/archive", response_model=AdminArchivePage)
+def list_archive(
+    hidden: bool | None = Query(default=None, description="true = 숨긴 것만, false = 보이는 것만"),
+    repo=Depends(get_repo),
+):
+    rows = repo.list_tamra_items(include_hidden=True, hidden=hidden)
+    return {"items": [tamra_admin.to_admin(row) for row in rows], "total": len(rows)}
+
+
+@router.post("/archive", response_model=AdminArchiveItem, status_code=201)
+def add_archive_item(body: ArchiveCreate, repo=Depends(get_repo)):
+    rows = repo.list_tamra_items(include_hidden=True)
+    return tamra_admin.to_admin(repo.add_tamra_item(tamra_admin.new_row(body.model_dump(), rows)))
+
+
+@router.patch("/archive/{item_id}", response_model=AdminArchiveItem)
+def update_archive_item(item_id: str, body: ArchivePatch, repo=Depends(get_repo)):
+    changes = body.model_dump(exclude_unset=True)   # 보낸 칸만
+    if not changes:
+        raise HTTPException(status_code=400, detail="고칠 내용이 없습니다.")
+    if any(value is None and key not in ARCHIVE_NULLABLE for key, value in changes.items()):
+        raise HTTPException(status_code=422, detail="빈 값(null)으로는 고칠 수 없습니다.")
+    current = repo.get_tamra_item(item_id, include_hidden=True)
+    if current is None:
+        raise HTTPException(status_code=404, detail="아카이브 항목을 찾을 수 없습니다.")
+    rows = repo.list_tamra_items(include_hidden=True)
+    row = repo.update_tamra_item(item_id, tamra_admin.patch_changes(changes, current, rows))
+    return tamra_admin.to_admin(row)

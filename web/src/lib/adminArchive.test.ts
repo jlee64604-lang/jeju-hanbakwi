@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { archiveEntry, archiveRows, searchArchive } from "./adminArchive";
+import {
+  archiveEntry, archiveFormBody, archiveRows, archiveToForm, emptyArchiveForm, searchAdminArchive, searchArchive,
+} from "./adminArchive";
+import type { AdminArchiveItem } from "./types";
 
 const rows = () => archiveRows([
   { id: "myth-a", category: "myth", name: { ko: "설문대할망", en: "Seolmundae", zh: "創世女神" } },
@@ -26,6 +29,33 @@ describe("관리자 진입 경로", () => {
   });
   it.each([null, "other"])("기본 주소와 알 수 없는 메뉴는 통합 관리 홈을 연다", tab => {
     expect(archiveEntry(tab)).toEqual({ tab: "home", next: "/admin" });
+  });
+});
+
+describe("아카이브 편집 자료", () => {
+  const item: AdminArchiveItem = {
+    id: "food-a1b2c3", category: "food", course: "yeongdeung",
+    name: { ko: "몸국", en: "Momguk", zh: "海藻湯" },
+    summary: { ko: "모자반국", en: "Seaweed soup", zh: "海藻湯" },
+    location: { lat: 33.5, lng: 126.5 }, image: null,
+    source: { type: "sample", name: "직접 등록" }, weather: ["rain"],
+    guide: ["transit"], hidden: false,
+  };
+
+  it("수정할 때 현재 다국어 글과 위치를 폼에 채운다", () => {
+    const values = archiveToForm(item);
+    expect(values.nameEn).toBe("Momguk");
+    expect(values.lat).toBe("33.5");
+    expect(values.weather).toEqual(["rain"]);
+  });
+
+  it("필수 한국어 글과 선택 위치·사진을 서버 본문으로 바꾼다", () => {
+    const values = { ...emptyArchiveForm(), nameKo: "몸국", summaryKo: "제주 음식" };
+    const body = archiveFormBody(values);
+    expect(body.name).toEqual({ ko: "몸국", en: "", zh: "" });
+    expect(body.location).toBeNull();
+    expect(body.image).toBeNull();
+    expect(searchAdminArchive([{ ...item, name: body.name, summary: body.summary }], "몸국")).toHaveLength(1);
   });
 });
 
