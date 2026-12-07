@@ -1339,3 +1339,10 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 | 점검 | TAMRA 화면(`screens/tamra` · `tamra/` · 로그인 · 시작점 · 안드로이드 `tamra` · iOS)에서 "제주 한 바퀴" · 하단 탭 이름 · "내 여행" 탭 안내가 보이는지 찾음. 로그인 · 내 키 설정은 TAMRA 화면(`ai_bar.dart`) 안에 따로 있어 옛 화면으로 가지 않음 | ✅ 사용자에게 보이는 문구 없음(남은 것은 코드 주석 · 내부 패키지 이름 `jeju_hanbakwi` · 안드로이드 `MainActivity` 패키지 뿐, 앱 이름에는 쓰이지 않아 그대로 둠) |
 | 고침 | `ios/Runner/Info.plist` 의 `CFBundleName` 을 `TAMRA JEJU` 로 | ✅ `flutter test` 통과 · `flutter analyze` 새 문제 없음 |
 | 남은 것 | Supabase Redirect URLs 에 `com.goldmagnet.tamrajeju://login-callback` 추가(사용자) · iPhone 에 새 ID 로 재설치 후 로그인 · 말하기 · 지도 · 사진 확인 | ⏳ |
+
+### 앱 시작 화면 — 병 속 한라산이 차오르는 애니메이션 (2026-12-07)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `lib/screens/tamra/tamra_splash.dart`(새): 앱을 켜면 빈 병(한라산 능선만 흐리게)에서 능선 모양의 술이 차올라 로고가 완성되고 "TAMRA JEJU / MYTH & SPIRITS" 글자가 뜬 뒤 부드럽게 사라짐(약 2.8초). 뒤의 TAMRA 화면은 미리 만들어져 데이터를 불러오는 중이라 이 시간이 로딩 시간. `움직임 줄이기` 설정이면 다 찬 그림만 0.7초. `tamra_app.dart` 의 `splash` 로 시간을 바꾸거나 0 으로 끔(기존 테스트는 0). 로고 좌표는 `tamra_logo.dart` 를 그대로 씀(새 패키지 · 그림 파일 없음) | ✅ `flutter test` 새 4건 포함 통과 · `flutter analyze` 새 문제 없음 ✅ 그림을 0 · 25 · 50 · 75 · 100% 로 뽑아 확인 ✅ 에뮬레이터 실제 앱에서 시작 화면 → TAMRA 화면 전환 확인 |
+| 한계 | 기기가 앱을 띄우는 동안 보이는 시작 화면(안드로이드 `launch_background` · iOS `LaunchScreen`)은 정지 그림이라, 그 직후 빈 병에서 다시 시작함. 안드로이드 릴리스 빌드는 플러그인 lint 도구 오류(`lintVitalAnalyzeRelease`, 이번 변경과 무관)로 이 환경에서 실패 | ⏳ iPhone 에서 실제 모습 · 시간 느낌은 아직 못 봄 |
