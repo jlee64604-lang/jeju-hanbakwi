@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/tamra/map-pins.css?v=2026-12-07d">
+<link rel="stylesheet" href="/tamra/map-pins.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /*
@@ -799,10 +799,10 @@ footer p { margin: 2px 0; }
   <div class="modal souvenir" id="souvenirBody"></div>
 </dialog>
 
-<!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-04d"></script>
-<script src="/tamra/map.js?v=2026-12-07d"></script>
-<script src="/tamra/map-views.js?v=2026-12-07d"></script>
+<!-- 계산 파일. 서버가 매번 바뀌었는지 확인시키므로(ETag) 고쳐도 따로 버전 값을 바꿀 필요가 없습니다. -->
+<script src="/tamra/planner.js"></script>
+<script src="/tamra/map.js"></script>
+<script src="/tamra/map-views.js"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
