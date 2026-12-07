@@ -41,6 +41,8 @@ type Planner = {
   waitSeconds: (body: unknown) => number;
   quotaView: (quota: unknown, who: { loggedIn: boolean; hasUserKey: boolean }) => { kind: string; remaining?: number; limit?: number };
   factState: (fact: { ok: boolean | null } | null | undefined) => "yes" | "no" | "unknown";
+  ARCHIVE_PAGE: number;
+  pageOf: <T>(list: T[], shown: number) => { items: T[]; hasMore: boolean };
   archiveView: (category: string, sub: string) => { fetchCategory: string | null; showMakers: boolean; makerGroup: string };
   placeType: (kind: string) => string;
   breweriesFor: (list: { id: string; kind: string; course?: string }[], category: string, course?: string) => { id: string; kind: string }[];
@@ -385,5 +387,20 @@ describe("개인정보 동의 기록 (TAMRA 화면)", () => {
     expect(P.consentOk(null)).toBe(false);
     expect(P.consentOk("not json")).toBe(false);
     expect(P.consentOk(JSON.stringify({ version: "2020-01-01", at: "2020-01-01T00:00:00Z" }))).toBe(false);
+  });
+});
+
+describe("아카이브 6건씩 더보기 (pageOf)", () => {
+  const list = Array.from({ length: 13 }, (_, i) => i);
+  it("처음에는 6건, 더보기를 누를 때마다 6건씩 늘고 끝에서는 단추가 없다", () => {
+    expect(P.ARCHIVE_PAGE).toBe(6);
+    expect(P.pageOf(list, 6)).toEqual({ items: list.slice(0, 6), hasMore: true });
+    expect(P.pageOf(list, 12)).toEqual({ items: list.slice(0, 12), hasMore: true });
+    expect(P.pageOf(list, 18)).toEqual({ items: list, hasMore: false });
+  });
+  it("6건 이하 · 빈 목록 · 이상한 값에도 단추를 만들지 않는다", () => {
+    expect(P.pageOf(list.slice(0, 6), 6).hasMore).toBe(false);
+    expect(P.pageOf([], 6)).toEqual({ items: [], hasMore: false });
+    expect(P.pageOf(list, 0).items).toHaveLength(6);
   });
 });

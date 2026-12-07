@@ -10,25 +10,33 @@ import 'consent.dart';
 /// AndroidManifest.xml 의 intent-filter, Supabase 의 Redirect URLs 와 글자까지 같아야 합니다.
 const String appLoginCallback = 'com.goldmagnet.jejuhanbakwi://login-callback';
 
+/// TAMRA JEJU 전용 앱(`main_tamra.dart`)이 로그인 뒤 돌아올 딥링크. 앱마다 번들 ID 가 달라서 스킴도 따로 둡니다.
+/// 안드로이드 `tamra` 버전의 manifest · iOS Info.plist · Supabase Redirect URLs 와 글자까지 같아야 합니다.
+const String tamraLoginCallback = 'com.goldmagnet.tamrajeju://login-callback';
+
 /// 로그인 뒤 돌아올 주소. 웹은 지금 열려 있는 주소의 origin(예: `https://내앱.vercel.app`), 앱은 딥링크.
 /// 웹에서 비워 두면 Supabase 가 Site URL(Next.js 웹)로 보내 버리므로 꼭 넘깁니다.
 /// 이 주소도 Supabase 의 Redirect URLs 에 있어야 합니다.
-String loginRedirectUrl({required bool isWeb, required Uri base}) =>
-    isWeb ? base.origin : appLoginCallback;
+String loginRedirectUrl({required bool isWeb, required Uri base, String callback = appLoginCallback}) =>
+    isWeb ? base.origin : callback;
 
 /// 로그인 상태를 들고 있는 곳. Supabase 는 "로그인"에만 씁니다.
 /// (데이터 조회·저장은 전부 API 서버를 거칩니다.)
 class AuthService extends ChangeNotifier {
   /// [configured] 가 false 면 Supabase 를 건드리지 않습니다(수업 초반, 설정 값이 비어 있을 때).
-  AuthService({required this.configured, ConsentStore? consentStore})
+  AuthService({required this.configured, ConsentStore? consentStore, this.loginCallback = appLoginCallback})
       : consentStore = consentStore ?? (configured ? DeviceConsentStore() : MemoryConsentStore());
 
   /// 설정 값이 없는 상태(테스트나 수업 초반)용.
   AuthService.disabled()
       : configured = false,
+        loginCallback = appLoginCallback,
         consentStore = MemoryConsentStore();
 
   final bool configured;
+
+  /// 앱이 로그인 뒤 돌아올 딥링크(앱마다 다름: 제주 한 바퀴 [appLoginCallback], TAMRA [tamraLoginCallback]).
+  final String loginCallback;
 
   /// 개인정보 수집 · 이용 동의 기록을 두는 곳.
   final ConsentStore consentStore;
@@ -64,7 +72,7 @@ class AuthService extends ChangeNotifier {
     if (!configured) return;
     await Supabase.instance.client.auth.signInWithOAuth(
       OAuthProvider.google,
-      redirectTo: loginRedirectUrl(isWeb: kIsWeb, base: Uri.base),
+      redirectTo: loginRedirectUrl(isWeb: kIsWeb, base: Uri.base, callback: loginCallback),
     );
   }
 
@@ -92,10 +100,10 @@ class AuthService extends ChangeNotifier {
 }
 
 /// main.dart 에서 한 번 부르는 준비 함수.
-Future<AuthService> createAuthService() async {
+Future<AuthService> createAuthService({String loginCallback = appLoginCallback}) async {
   if (Config.hasSupabase) {
     // 패키지 최신 버전은 anonKey 대신 publishableKey 라는 이름을 씁니다(같은 공개 키 자리).
     await Supabase.initialize(url: Config.supabaseUrl, publishableKey: Config.supabaseAnonKey);
   }
-  return AuthService(configured: Config.hasSupabase)..start();
+  return AuthService(configured: Config.hasSupabase, loginCallback: loginCallback)..start();
 }

@@ -3,7 +3,9 @@
 // 이 파일이 하는 일: 관리자 화면 조립. 로그인 · 관리자 여부를 확인한 뒤 "사용자" / "여행지" / "AI 사용량" 탭을 보여 줍니다.
 // 화면에서 막는 것은 안내일 뿐이고, 진짜로 막는 일은 서버가 합니다(관리자가 아니면 /admin 주소가 403).
 // 데이터는 hooks/useAdminUsers.ts · useAdminSpots.ts, 표와 폼은 components/admin/ 에 있습니다.
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { LoginPanel } from "@/components/LoginPanel";
@@ -18,26 +20,35 @@ import { btnPrimary, chip } from "@/components/ui";
 import { useAdminSpots, type HiddenFilter } from "@/hooks/useAdminSpots";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { useAsync } from "@/hooks/useAsync";
-import { getMeta } from "@/lib/api";
+import { TAMRA_ADMIN } from "@/lib/brand";
+import { adminSections, archiveEntry, searchArchive } from "@/lib/adminArchive";
+import { getAdminArchive, getMeta } from "@/lib/api";
 import type { AdminSpot } from "@/lib/types";
 
 export default function AdminPage() {
+  return <Suspense fallback={<Loading />}><AdminEntry /></Suspense>;
+}
+
+function AdminEntry() {
+  const base = usePathname() === TAMRA_ADMIN.path ? TAMRA_ADMIN.path : "/admin";
+  const title = base === TAMRA_ADMIN.path ? TAMRA_ADMIN.title : "관리자";
+  const entry = archiveEntry(useSearchParams().get("tab"), base);
   const { loading, token, me, meLoading, meError, reloadMe } = useAuth();
 
   if (loading || meLoading) return <Loading />;
 
   if (!token) {
     return (
-      <Notice title="관리자" text="관리자 화면을 보려면 먼저 로그인해 주세요.">
-        <LoginPanel next="/admin" />
+      <Notice title={title} text="운영자로 등록된 Google 계정으로 로그인해 주세요.">
+        <LoginPanel next={entry.next} />
       </Notice>
     );
   }
   // 로그인은 했는데 /me 를 못 받았으면(서버가 꺼짐 등) 관리자인지 알 수 없으므로 다시 시도를 보여 줍니다.
   if (!me) return <ErrorBox message={meError ?? "내 정보를 불러오지 못했어요."} onRetry={reloadMe} />;
-  if (!me.is_admin) return <Notice title="관리자" text="관리자만 볼 수 있는 화면입니다." />;
+  if (!me.is_admin) return <Notice title={title} text="관리자만 볼 수 있는 화면입니다." />;
 
-  return <AdminContent token={token} myId={me.id} />;
+  return <AdminContent base={base} tab={entry.tab} token={token} myId={me.id} />;
 }
 
 function Notice({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
@@ -51,28 +62,27 @@ function Notice({ title, text, children }: { title: string; text: string; childr
   );
 }
 
-function AdminContent({ token, myId }: { token: string; myId: string }) {
-  const [tab, setTab] = useState<"users" | "spots" | "usage">("users");
-
+function AdminContent({ token, myId, tab, base }: { base: "/admin" | "/tamra/admin"; token: string; myId: string; tab: ReturnType<typeof archiveEntry>["tab"] }) {
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">관리자</h1>
-      <div className="flex gap-2" role="tablist" aria-label="관리자 보기">
-        <button type="button" role="tab" aria-selected={tab === "users"} onClick={() => setTab("users")} className={chip(tab === "users")}>
-          사용자
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "spots"} onClick={() => setTab("spots")} className={chip(tab === "spots")}>
-          여행지
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "usage"} onClick={() => setTab("usage")} className={chip(tab === "usage")}>
-          AI 사용량
-        </button>
-      </div>
+      <h1 className="text-2xl font-extrabold"><Link href={base}>TAMRA 통합 관리</Link></h1>
+      <nav className="grid gap-3 sm:grid-cols-2" aria-label="관리자 메뉴">
+        {adminSections.map(section => (
+          <Link key={section.id} href={`${base}?tab=${section.id}`}
+            aria-current={tab === section.id ? "page" : undefined}
+            className="rounded-card border border-line bg-surface p-4 hover:border-primary aria-[current=page]:border-primary">
+            <strong>{section.label}</strong>
+            <span className="block text-sm text-muted">{section.detail}</span>
+          </Link>
+        ))}
+      </nav>
       {/* 탭을 열 때만 데이터를 불러오도록 탭마다 작은 함수로 나눴습니다. */}
-      {tab === "users" ? (
+      {tab === "home" ? null : tab === "users" ? (
         <UsersTab token={token} myId={myId} />
       ) : tab === "spots" ? (
         <SpotsTab token={token} />
+      ) : tab === "archive" ? (
+        <ArchiveTab />
       ) : (
         <section aria-label="AI 사용량">
           <UsageView scope="admin" token={token} />
@@ -191,6 +201,31 @@ function SpotsTab({ token }: { token: string }) {
           onSubmit={(values) => spots.saveSpot(editing === "new" ? null : editing, values)}
           onClose={() => setEditing(null)}
         />
+      )}
+    </section>
+  );
+}
+
+function ArchiveTab() {
+  const [query, setQuery] = useState("");
+  const archive = useAsync(getAdminArchive);
+  if (archive.loading) return <Loading />;
+  if (archive.error) return <ErrorBox message={archive.error} onRetry={archive.reload} />;
+  const rows = searchArchive(archive.data ?? [], query);
+  return (
+    <section className="space-y-4" aria-label="TAMRA 아카이브">
+      <SearchBar label="아카이브 검색" placeholder="이름, 분류, 양조장 지역 또는 ID 검색" onSearch={setQuery} />
+      <p role="status" className="text-sm text-muted">검색 결과 {rows.length}건</p>
+      {rows.length === 0 ? <Empty title="조건에 맞는 자료가 없어요" /> : (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {rows.map(row => (
+            <li key={row.category + row.id} className="rounded-card border border-line bg-surface p-4">
+              <strong>{row.name}</strong> · {row.category}
+              <p className="text-sm text-muted">{row.detail}</p>
+              <small>{row.id}</small>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
