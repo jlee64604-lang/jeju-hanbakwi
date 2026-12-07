@@ -25,6 +25,23 @@ android {
         versionName = flutter.versionName
     }
 
+    // 같은 코드로 두 앱: jeju(기존, 기본) · tamra(TAMRA JEJU 단독 앱).
+    // 로그인 복귀 스킴 · 앱 이름은 manifest 자리표시자로 넘긴다.
+    flavorDimensions += "app"
+    productFlavors {
+        create("jeju") {
+            dimension = "app"
+            manifestPlaceholders["appLabel"] = "jeju_hanbakwi"
+            manifestPlaceholders["loginScheme"] = "com.goldmagnet.jejuhanbakwi"
+        }
+        create("tamra") {
+            dimension = "app"
+            applicationId = "com.goldmagnet.tamrajeju"
+            manifestPlaceholders["appLabel"] = "TAMRA JEJU"
+            manifestPlaceholders["loginScheme"] = "com.goldmagnet.tamrajeju"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

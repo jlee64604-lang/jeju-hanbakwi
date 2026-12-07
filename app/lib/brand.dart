@@ -11,4 +11,7 @@ class Brand {
 
   /// TAMRA JEJU(신화 · 전통주 · 미식 투어) 탭 이름. 그 안의 문구는 세 언어라 lib/tamra/tamra_strings.dart 에 둡니다.
   static const String tamraTab = '타무라';
+
+  /// TAMRA JEJU 전용 앱(`main_tamra.dart`)의 이름.
+  static const String tamraName = 'TAMRA JEJU';
 }
