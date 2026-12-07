@@ -118,6 +118,10 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | POST | `/admin/spots` | 관리자 | 여행지 추가 |
 | PATCH | `/admin/spots/{id}` | 관리자 | 여행지 수정 · 숨김 |
 | GET | `/admin/ai-usage` | 관리자 | 전체 AI 사용량(날짜별 · 사용자별) |
+| POST | `/admin/ai/propose` | 관리자 | AI 명령 → 여행지 수정안(미리보기, 저장 안 함) |
+| POST | `/admin/ai/apply` | 관리자 | 관리자가 고른 수정안만 저장 |
+| GET | `/admin/ai/edits` | 관리자 | AI 수정 저장 기록(최근 순) |
+| POST | `/admin/ai/edits/{id}/undo` | 관리자 | 저장한 묶음을 원래 값으로 되돌리기 |
 | GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
@@ -330,6 +334,43 @@ TAMRA 3D 지도에서 장소를 "다녀왔어요"로 표시합니다. 장소 id 
 - `POST /admin/spots` → `201` AdminSpot. 필수는 `title`(1~60자), `category`, `area`. 선택은 `address`, `one_liner`, `overview`, `theme_tags`(5개까지), `indoor`, `lat`, `lng`, `image_url`(`https://` 로 시작하거나 서버 사진 폴더의 `/photos/파일.jpg`), `image_credit`(200자까지, 저작자 · 라이선스), `image_source_url`(`https://`).
 - `PATCH /admin/spots/{id}` → 고친 뒤의 AdminSpot. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 다시 보이려면 `{ "hidden": false }`. 사진도 `image_url` · `image_credit` · `image_source_url` 로 바꿉니다(받는 모양은 추가와 같음, 엉뚱한 주소는 `422`). 출처 두 칸(`image_credit` · `image_source_url`)은 빈 글자 `""` 로 보내면 지워집니다 — 사진을 바꿀 때 옛 사진의 출처가 남지 않게 하려는 것입니다. 없는 번호면 `404`, 보낸 칸이 없으면 `400`.
 - `category` · `area` · `theme_tags` 는 `/meta` 의 선택지 안에서만 받습니다. 밖의 값이면 `422`.
+
+### AI 명령으로 여행지 고치기 (2026-12-07 추가)
+
+관리자가 글로 명령하면 Gemini 가 수정안을 내고, 관리자가 고른 줄만 저장합니다. **미리보기(propose)는 DB 를 바꾸지 않습니다.**
+
+- AI 가 바꿀 수 있는 칸은 `one_liner`(1~120자) · `category` · `area` · `theme_tags`(5개까지) · `indoor` 다섯 개뿐입니다.
+  이름 · 주소 · 좌표 · 사진 · 출처 · 숨김 · 소개(`overview`)는 바꾸지 못하고, 여행지를 새로 만들거나 지우지도 못합니다.
+- `category` 는 `/meta` 의 `categories` · `place_categories` · `food_categories`, `area` · `theme_tags` 는 `areas` · `themes` 안의 값만 받습니다.
+- 규칙을 어긴 수정안(없는 번호 · 허용하지 않은 칸 · 선택지 밖 · 길이 초과 · 지금 값과 같음)은 서버가 버립니다.
+
+`POST /admin/ai/propose` 요청 `{ "command": "요약이 비어 있는 관광지에 한 줄 요약 채워 줘", "category": "관광지" }`
+- `command` 2~300자. `category` 는 선택 — 주면 그 분류만 대상으로 합니다. 숨기지 않은 곳 중 번호 순으로 최대 150곳을 AI 에게 보냅니다.
+- 응답:
+```json
+{
+  "summary": "요약이 빈 3곳에 한 줄 요약을 채웠습니다.",
+  "checked": 83,
+  "dropped": 0,
+  "proposals": [
+    { "spot_id": 12, "title": "성산일출봉", "field": "one_liner", "before": "", "after": "해 뜨는 바다 위 분화구", "reason": "요약이 비어 있음" }
+  ]
+}
+```
+- `dropped` 는 AI 가 냈지만 서버가 버린 줄 수입니다(규칙 위반 · 지금 값과 같음). AI 의 `summary` 와 실제 수정안 수가 다를 수 있어 화면이 함께 보여 줍니다.
+- `before` 는 서버가 DB 에서 읽은 지금 값입니다(AI 가 정하지 않음). `theme_tags` 는 글자 목록, `indoor` 는 `true`/`false` 입니다.
+- 서버에 AI 키가 없으면 `503`, AI 가 답하지 못하면 `502`. 사용량은 `ai_usage` 표에 서버 키로 한 줄 적습니다.
+
+`POST /admin/ai/apply` 요청 `{ "command": "…", "changes": [ { "spot_id": 12, "field": "one_liner", "before": "", "after": "해 뜨는 바다 위 분화구" } ] }`
+- 관리자가 체크한 줄만 보냅니다(1~200줄). 서버가 칸 · 값을 다시 검사하고, 틀리면 `422`.
+- 지금 DB 값이 `before` 와 다르면(그사이 누가 고침) 그 줄은 저장하지 않고 `conflicts` 로 돌려줍니다.
+- 응답 `{ "edit_id": 5, "applied": [ 변경 줄, ... ], "conflicts": [ 변경 줄, ... ] }`. 저장된 줄이 없으면 `edit_id` 는 `null` 이고 기록도 남기지 않습니다.
+
+`GET /admin/ai/edits?size=20` → `{ "items": [ { "id": 5, "admin_email": "admin@example.com", "command": "…", "changes": [ 변경 줄(title 포함), ... ], "created_at": "…", "undone_at": null } ] }` 최근 순.
+
+`POST /admin/ai/edits/{id}/undo` → `{ "edit_id": 5, "restored": [ 변경 줄, ... ], "conflicts": [ 변경 줄, ... ] }`
+- 지금 값이 그때 저장한 `after` 와 같은 칸만 `before` 로 돌립니다. 그 뒤에 또 고친 칸은 건드리지 않고 `conflicts` 로 알립니다.
+- 없는 기록이면 `404`, 이미 되돌린 기록이면 `409`.
 
 ## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)
 

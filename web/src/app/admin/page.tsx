@@ -1,6 +1,6 @@
 "use client";
 
-// 이 파일이 하는 일: 관리자 화면 조립. 로그인 · 관리자 여부를 확인한 뒤 "사용자" / "여행지" / "AI 사용량" 탭을 보여 줍니다.
+// 이 파일이 하는 일: 관리자 화면 조립. 로그인 · 관리자 여부를 확인한 뒤 "사용자" / "여행지" / "AI 명령" / "AI 사용량" 탭을 보여 줍니다.
 // 화면에서 막는 것은 안내일 뿐이고, 진짜로 막는 일은 서버가 합니다(관리자가 아니면 /admin 주소가 403).
 // 데이터는 hooks/useAdminUsers.ts · useAdminSpots.ts, 표와 폼은 components/admin/ 에 있습니다.
 import { Suspense, useState } from "react";
@@ -14,6 +14,7 @@ import { SearchBar } from "@/components/SearchBar";
 import { UsageView } from "@/components/UsageView";
 import { Empty, ErrorBox, Loading } from "@/components/States";
 import { AdminSpotTable } from "@/components/admin/AdminSpotTable";
+import { AiCommandPanel } from "@/components/admin/AiCommandPanel";
 import { AdminUserTable } from "@/components/admin/AdminUserTable";
 import { SpotForm } from "@/components/admin/SpotForm";
 import { btnPrimary, chip } from "@/components/ui";
@@ -81,6 +82,8 @@ function AdminContent({ token, myId, tab, base }: { base: "/admin" | "/tamra/adm
         <UsersTab token={token} myId={myId} />
       ) : tab === "spots" ? (
         <SpotsTab token={token} />
+      ) : tab === "ai" ? (
+        <AiCommandPanel token={token} />
       ) : tab === "archive" ? (
         <ArchiveTab />
       ) : (

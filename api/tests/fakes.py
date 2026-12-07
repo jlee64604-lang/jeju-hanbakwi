@@ -27,6 +27,7 @@ class FakeRepo:
         self.ai_quota: dict = {}             # (user_id, day) → 쓴 횟수 (ai_quota_daily)
         self.rate_events: list[dict] = []    # {"bucket", "at"} (ai_rate_events)
         self.tamra_items: list[dict] = []    # tamra_items 표의 줄 (테스트가 upsert_tamra_items 로 채움)
+        self.ai_edits: list[dict] = []       # admin_ai_edits 표의 줄
 
     # ---------- TAMRA JEJU 샘플 ----------
     def list_tamra_items(self, category=None, course=None, weather=None):
@@ -100,6 +101,21 @@ class FakeRepo:
             return None
         spot.update(changes)
         return spot
+
+    # ---------- 관리자 AI 수정 기록 ----------
+    def add_ai_edit(self, row):
+        edit = {"id": len(self.ai_edits) + 1, "undone_at": None, "created_at": datetime.now(timezone.utc).isoformat(), **row}
+        self.ai_edits.append(edit)
+        return edit
+
+    def list_ai_edits(self, size=20):
+        return list(reversed(self.ai_edits))[:size]
+
+    def get_ai_edit(self, edit_id):
+        return next((e for e in self.ai_edits if e["id"] == edit_id), None)
+
+    def mark_ai_edit_undone(self, edit_id, at):
+        self.get_ai_edit(edit_id)["undone_at"] = at
 
     # ---------- 찜 ----------
     def list_favorites(self, user_id, before_id=None, size=20):

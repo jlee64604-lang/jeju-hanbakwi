@@ -1,4 +1,4 @@
-"""관리자만 쓰는 주소: 사용자 목록 · 이용 정지, 여행지 목록 · 추가 · 수정 · 숨김.
+"""관리자만 쓰는 주소: 사용자 목록 · 이용 정지, 여행지 목록 · 추가 · 수정 · 숨김, AI 명령으로 여행지 고치기.
 
 모든 주소에 get_admin_user 를 붙입니다(아래 router 의 dependencies).
 관리자인지는 서버가 정합니다 — 환경변수 ADMIN_EMAILS 에 적힌 이메일로 로그인한 사람만 통과합니다.
@@ -14,8 +14,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from auth import get_admin_user
 from constants import AREAS, CATEGORIES, PLACE_CATEGORIES, THEMES
 from repo import get_repo
-from schemas import AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, SpotCreate, SpotPatch, UsageReport, User
-from services import usage
+from schemas import (
+    AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AiApplyRequest, AiApplyResult, AiCommand,
+    AiEditPage, AiProposalPage, AiUndoResult, SpotCreate, SpotPatch, UsageReport, User,
+)
+from services import admin_ai, usage
 from services.paging import cut_page
 from services.photos import with_photo_address, with_photo_addresses
 
@@ -112,3 +115,47 @@ def ai_usage(days: int = Query(default=30, ge=1, le=90), repo=Depends(get_repo))
     rows = usage.read_usage(repo, days)
     user_ids = sorted({row["user_id"] for row in rows if row["user_id"]})
     return usage.report(rows, days, emails=repo.profile_emails(user_ids))
+
+
+# ---------------------------------------------------------------- AI 명령 (미리보기 → 승인 → 저장 → 되돌리기)
+
+@router.post("/ai/propose", response_model=AiProposalPage)
+def ai_propose(
+    body: AiCommand,
+    admin: User = Depends(get_admin_user),
+    ask=Depends(admin_ai.get_asker),
+    repo=Depends(get_repo),
+):
+    """AI 수정안만 돌려줍니다. DB 는 바꾸지 않습니다."""
+    if body.category is not None and body.category not in admin_ai.ALL_CATEGORIES:
+        raise HTTPException(status_code=422, detail="분류는 정해 둔 목록에서만 고를 수 있습니다.")
+    if ask is None:
+        raise HTTPException(status_code=503, detail="AI 명령이 아직 준비되지 않았어요(서버에 AI 키가 없음).")
+    try:
+        return admin_ai.propose(repo, ask, body.command, body.category, admin.id)
+    except admin_ai.AdminAIError:
+        raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
+
+
+@router.post("/ai/apply", response_model=AiApplyResult)
+def ai_apply(body: AiApplyRequest, admin: User = Depends(get_admin_user), repo=Depends(get_repo)):
+    """관리자가 고른 줄만 저장합니다. 그사이 값이 바뀐 줄은 conflicts 로 돌려줍니다."""
+    try:
+        return admin_ai.apply(repo, admin, body.command, [c.model_dump() for c in body.changes])
+    except admin_ai.BadChange as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+
+
+@router.get("/ai/edits", response_model=AiEditPage)
+def ai_edits(size: int = Query(default=20, ge=1, le=50), repo=Depends(get_repo)):
+    return {"items": repo.list_ai_edits(size)}
+
+
+@router.post("/ai/edits/{edit_id}/undo", response_model=AiUndoResult)
+def ai_undo(edit_id: int, repo=Depends(get_repo)):
+    try:
+        return admin_ai.undo(repo, edit_id)
+    except admin_ai.EditNotFound:
+        raise HTTPException(status_code=404, detail="기록을 찾을 수 없습니다.") from None
+    except admin_ai.AlreadyUndone:
+        raise HTTPException(status_code=409, detail="이미 되돌린 기록입니다.") from None

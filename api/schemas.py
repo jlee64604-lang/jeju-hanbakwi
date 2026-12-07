@@ -217,6 +217,71 @@ class SpotPatch(BaseModel):
     image_source_url: str | None = Field(default=None, max_length=300, pattern=r"^(https://\S+)?$")
 
 
+# ---------- 관리자 AI 명령 (POST /admin/ai/*) ----------
+# AI 가 바꿀 수 있는 칸. 이름 · 주소 · 사진 · 숨김 · 소개는 일부러 뺐습니다(사실을 지어낼 위험 · 되돌리기 어려움).
+AiField = Literal["one_liner", "category", "area", "theme_tags", "indoor"]
+AiValue = str | bool | list[str]
+
+
+class AiCommand(BaseModel):
+    command: str = Field(min_length=2, max_length=300)
+    category: str | None = None   # 주면 그 분류만 대상
+
+
+class AiChange(BaseModel):
+    """여행지 한 곳의 한 칸을 before → after 로 바꾸는 줄."""
+    spot_id: int
+    field: AiField
+    before: AiValue
+    after: AiValue
+
+
+class AiProposal(AiChange):
+    title: str = ""
+    reason: str = ""
+
+
+class AiProposalPage(BaseModel):
+    summary: str
+    checked: int            # AI 에게 보여 준 여행지 수
+    proposals: list[AiProposal]
+    dropped: int = 0        # AI 가 냈지만 서버가 버린 줄(규칙 위반 · 지금 값과 같음)
+
+
+class AiApplyRequest(BaseModel):
+    command: str = Field(default="", max_length=300)
+    changes: list[AiChange] = Field(min_length=1, max_length=200)
+
+
+class AiEditLine(AiChange):
+    title: str = ""
+
+
+class AiApplyResult(BaseModel):
+    edit_id: int | None
+    applied: list[AiEditLine]
+    conflicts: list[AiEditLine]
+
+
+class AiUndoResult(BaseModel):
+    edit_id: int
+    restored: list[AiEditLine]
+    conflicts: list[AiEditLine]
+
+
+class AiEdit(BaseModel):
+    id: int
+    admin_email: str = ""
+    command: str = ""
+    changes: list[AiEditLine]
+    created_at: str
+    undone_at: str | None = None
+
+
+class AiEditPage(BaseModel):
+    items: list[AiEdit]
+
+
 class UsageSummary(BaseModel):
     """AI 사용량을 더한 값. server_tokens_total 은 서버 키로 쓴 토큰(서비스가 내는 몫)입니다."""
 
