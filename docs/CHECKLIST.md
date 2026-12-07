@@ -1424,3 +1424,12 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 |---|---|---|
 | 웹 | `app/admin/layout.tsx`(`/admin` 용 제목) 삭제. `app/admin/page.tsx` 를 `components/admin/AdminScreen.tsx` 로 옮기고 `/admin` · `/tamra/admin` 가르는 분기(`base`)를 없앰(항상 `TAMRA_ADMIN.path`). `app/tamra/admin/page.tsx` 는 새 위치에서 가져다 씀. `archiveEntry` 의 기본 주소를 `/tamra/admin` 으로, 테스트 맞춤. redirect · 서버 · `docs/api.md` 그대로 | ✅ `tsc` · lint · 테스트 260건 · build 통과(`.next` 의 옛 타입 파일은 지우고 다시 만듦), 로컬 `next start`: `/admin?tab=users` → 307 `/tamra/admin?tab=users`, `/tamra/admin` 200 · 제목 "TAMRA 관리자" · 화면 그대로 |
 | 한계 | 관리자로 로그인한 화면(탭 전환 · 표)은 이번에 다시 보지 않음(화면 코드는 옮기기만 하고 내용은 바꾸지 않음). 다른 폴더가 `admin/page.tsx` 를 고치고 있으면 합칠 때 충돌할 수 있음 | ⏳ 배포 뒤 관리자 로그인으로 확인 |
+
+## 웹: TAMRA 화면 "아카이브" → "탐라 가이드" (2026-12-07)
+
+"아카이브"는 신화 · 술 · 음식 · 여행지를 한꺼번에 담은 목록(여행지 63건이 76%)에 비해 이름이 추상적이라 "탐라 가이드"로 바꿉니다(영어 "TAMRA Guide", 번체 "耽羅指南"). 서비스 이름과 이미 쓰는 "탐라 리스트" · "탐라 주신 기록"과 같은 규칙입니다.
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | `public/tamra/index.html` 의 화면 문구만 바꿈(3개 언어): 상단 메뉴 · 섹션 제목 · 영문 머리글 · 내 리스트 안내 2줄 · AI 신탁 안내 · 로딩 문구. 메뉴 이동 주소(`#archive`)와 서버 주소(`/tamra/items`), 코드 이름은 그대로 | ✅ `tsc` · lint · 테스트 260건 · build 통과, 로컬 `next start` 에서 한국어 · 번체 · 영어로 바꿔 메뉴와 제목 · 내 리스트 안내 확인 |
+| 한계 | 관리자 화면의 "TAMRA 아카이브" 메뉴(`lib/adminArchive.ts`)와 Flutter 앱의 "아카이브" 문구는 아직 그대로(웹 TAMRA 만 "가이드") — 따로 작업. 문구의 "타무라"(웹 TAMRA 2곳 · 설정 화면 1곳 · 앱 4곳)와 "탐라" 혼용도 그대로(다음 단위). 번체 "耽羅指南" 은 모국어 사용자 검토 필요 | ⏳ |
