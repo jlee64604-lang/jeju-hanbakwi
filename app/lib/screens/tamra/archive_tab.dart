@@ -27,7 +27,18 @@ class _ArchiveTabState extends State<ArchiveTab> {
   final Map<String, GlobalKey> _cardKeys = {};
   String? _flashId; // 함께 보기로 옮겨 온 카드를 잠깐 금색 테두리로
 
+  final GlobalKey _brewTop = GlobalKey(); // 술 빚는 곳 목록의 맨 위
+  final GlobalKey _itemsTop = GlobalKey(); // 샘플 카드 목록의 맨 위
+
   GlobalKey _keyOf(String id) => _cardKeys.putIfAbsent(id, GlobalKey.new);
+
+  /// 쪽을 넘긴 뒤 다시 그린 다음 프레임에, 그 목록의 맨 위가 화면 위쪽에 오게 옮깁니다.
+  void _toTop(GlobalKey anchor) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = anchor.currentContext;
+      if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0, duration: const Duration(milliseconds: 250));
+    });
+  }
 
   Future<void> _goto(String id) async {
     await widget.archive.reveal(id);
@@ -108,6 +119,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
     if (!a.showsBreweries) return const [];
     final shown = a.shownBreweries;
     final head = Padding(
+      key: _brewTop,
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(s.brewHead, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
     );
@@ -135,7 +147,16 @@ class _ArchiveTabState extends State<ArchiveTab> {
             ),
           ),
           for (final b in a.visibleBreweries) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s, checked: a.breweryChecked)),
-          if (a.hasMoreBreweries) _MoreButton(label: s.showMore, onPressed: a.showMoreBreweries, buttonKey: const Key('brewery-more')),
+          _Pager(
+            keyPrefix: 'brewery',
+            page: a.breweryPage,
+            pages: a.breweryPages,
+            s: s,
+            onPage: (p) {
+              a.goBreweryPage(p);
+              _toTop(_brewTop);
+            },
+          ),
           if (a.view.fetchCategory != null) // 샘플 없는 하위 분류면 제목도 숨김
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
@@ -161,6 +182,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
         if (a.view.fetchCategory == null) return const []; // 샘플 없는 하위 분류: 양조장 카드만
         if (a.items.isEmpty) return [TamraStateBox(message: s.empty)];
         return [
+          SizedBox.shrink(key: _itemsTop),
           for (final item in a.visibleItems)
             Padding(
               key: _keyOf(item.id),
@@ -178,29 +200,83 @@ class _ArchiveTabState extends State<ArchiveTab> {
                 },
               ),
             ),
-          if (a.hasMoreItems) _MoreButton(label: s.showMore, onPressed: a.showMoreItems, buttonKey: const Key('archive-more')),
+          _Pager(
+            keyPrefix: 'archive',
+            page: a.itemPage,
+            pages: a.itemPages,
+            s: s,
+            onPage: (p) {
+              a.goItemPage(p);
+              _toTop(_itemsTop);
+            },
+          ),
         ];
     }
   }
 }
 
 /// 목록 아래의 "더보기" 단추. 누르면 6건씩 더 보입니다.
-class _MoreButton extends StatelessWidget {
-  const _MoreButton({required this.label, required this.onPressed, required this.buttonKey});
-  final String label;
-  final VoidCallback onPressed;
-  final Key buttonKey;
+/// 쪽 번호 줄: `<  1 2 3 … n  >  >>`. 작은 주황 글씨, 지금 쪽만 주황 바탕. 한 쪽뿐이면 그리지 않습니다.
+class _Pager extends StatelessWidget {
+  const _Pager({required this.keyPrefix, required this.page, required this.pages, required this.s, required this.onPage});
+  final String keyPrefix; // 테스트용 키: '<keyPrefix>-page-3' · '<keyPrefix>-prev' · '-next' · '-last'
+  final int page;
+  final int pages;
+  final TamraStrings s;
+  final ValueChanged<int> onPage;
+
+  Widget _cell({Key? key, required String text, required String label, required bool on, required VoidCallback? onTap}) {
+    final enabled = onTap != null;
+    return Semantics(
+      label: label,
+      button: true,
+      selected: on,
+      excludeSemantics: true,
+      child: InkWell(
+        key: key,
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(color: on ? TamraColors.orange : null, borderRadius: BorderRadius.circular(8)),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: on ? TamraColors.bg : (enabled ? TamraColors.orange : TamraColors.muted.withValues(alpha: 0.4)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (pages <= 1) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Center(child: OutlinedButton(key: buttonKey, onPressed: onPressed, child: Text(label))),
+      padding: const EdgeInsets.only(top: 4, bottom: 14),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _cell(key: Key('$keyPrefix-prev'), text: '<', label: s.prevPage, on: false, onTap: page > 1 ? () => onPage(page - 1) : null),
+          for (final n in planner.pageNumbers(page, pages))
+            if (n == null)
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 2), child: Text('…', style: TextStyle(fontSize: 12, color: TamraColors.muted)))
+            else
+              _cell(key: Key('$keyPrefix-page-$n'), text: '$n', label: s.pageLabel(n), on: n == page, onTap: n == page ? null : () => onPage(n)),
+          _cell(key: Key('$keyPrefix-next'), text: '>', label: s.nextPage, on: false, onTap: page < pages ? () => onPage(page + 1) : null),
+          _cell(key: Key('$keyPrefix-last'), text: '>>', label: s.lastPage, on: false, onTap: page < pages ? () => onPage(pages) : null),
+        ],
+      ),
     );
   }
 }
 
-/// 가로로 넘겨 보는 단추 줄(좁은 화면에서 줄바꿈하면 단추가 너무 많아 보여서).
 class _FilterRow extends StatelessWidget {
   const _FilterRow({required this.children});
   final List<Widget> children;

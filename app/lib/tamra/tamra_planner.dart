@@ -112,13 +112,28 @@ List<TamraBrewery> breweriesFor(List<TamraBrewery> list, String group, String co
   return (fetchCategory: category, showMakers: category.isEmpty, makerGroup: '');
 }
 
-/// 아카이브 목록을 한꺼번에 띄우지 않고 이만큼씩 보여 주고 "더보기"로 늘립니다. 웹 planner.js 의 ARCHIVE_PAGE 와 같습니다.
+/// 아카이브 목록을 한꺼번에 띄우지 않고 이만큼씩 한 쪽으로 나눠 보여 줍니다. 웹 planner.js 의 ARCHIVE_PAGE 와 같습니다.
 const int archivePage = 6;
 
-/// [list] 에서 [shown] 건까지(최소 [archivePage] 건)만 잘라 보여 주고, 더 있는지 알려 줍니다. 웹 planner.js 의 pageOf 와 같습니다.
-({List<T> items, bool hasMore}) pageOf<T>(List<T> list, int shown) {
-  final n = shown < archivePage ? archivePage : shown;
-  return (items: list.length > n ? list.sublist(0, n) : list, hasMore: list.length > n);
+/// [list] 의 [page] 쪽(1부터, 범위 밖이면 가까운 쪽)만 잘라 주고, 전체 쪽 수도 알려 줍니다.
+({List<T> items, int page, int pages}) pageSlice<T>(List<T> list, int page) {
+  final pages = list.isEmpty ? 1 : (list.length + archivePage - 1) ~/ archivePage;
+  final p = page < 1 ? 1 : (page > pages ? pages : page);
+  final from = (p - 1) * archivePage;
+  final to = from + archivePage > list.length ? list.length : from + archivePage;
+  return (items: list.sublist(from, to), page: p, pages: pages);
+}
+
+/// 번호 줄에 그릴 번호: 1 · 2 · 3 · 지금 쪽과 앞뒤 · 마지막 쪽. 건너뛴 자리는 null(…). 6쪽 이하면 모두 보여 줍니다.
+List<int?> pageNumbers(int page, int pages) {
+  if (pages <= 6) return [for (var i = 1; i <= pages; i++) i];
+  final shown = <int>{1, 2, 3, page - 1, page, page + 1, pages}.where((n) => n >= 1 && n <= pages).toList()..sort();
+  final out = <int?>[];
+  for (var i = 0; i < shown.length; i++) {
+    if (i > 0 && shown[i] - shown[i - 1] > 1) out.add(null);
+    out.add(shown[i]);
+  }
+  return out;
 }
 
 /// 기념 카드의 한 줄: 어느 신의 코스에서 무엇을 찍었는지.

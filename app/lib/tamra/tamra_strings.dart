@@ -51,7 +51,11 @@ abstract class TamraStrings {
   String get seeCourse;
   String get retry;
   String get retryLoad;
-  String get showMore;
+  // 쪽 넘기기 번호 줄의 읽기 라벨(화면에는 숫자와 < > >> 만 보임)
+  String get prevPage;
+  String get nextPage;
+  String get lastPage;
+  String pageLabel(int n);
   String get resultNote;
   String get tourTitle;
   String get tourLead;
@@ -292,7 +296,13 @@ class _Ko extends TamraStrings {
   @override
   String get retryLoad => '다시 시도';
   @override
-  String get showMore => '더보기';
+  String get prevPage => '이전 쪽';
+  @override
+  String get nextPage => '다음 쪽';
+  @override
+  String get lastPage => '마지막 쪽';
+  @override
+  String pageLabel(int n) => '$n쪽';
 
   @override
   String get resultNote =>
@@ -977,7 +987,13 @@ class _ZhTw extends TamraStrings {
   @override
   String get retryLoad => '重試';
   @override
-  String get showMore => '查看更多';
+  String get prevPage => '上一頁';
+  @override
+  String get nextPage => '下一頁';
+  @override
+  String get lastPage => '最後一頁';
+  @override
+  String pageLabel(int n) => '第 $n 頁';
 
   @override
   String get resultNote => '以你選的風景決定路線、選的風味決定酒款。（依規則配對，未呼叫 AI）';
@@ -1647,7 +1663,13 @@ class _En extends TamraStrings {
   @override
   String get retryLoad => 'Try again';
   @override
-  String get showMore => 'Show more';
+  String get prevPage => 'Previous page';
+  @override
+  String get nextPage => 'Next page';
+  @override
+  String get lastPage => 'Last page';
+  @override
+  String pageLabel(int n) => 'Page $n';
 
   @override
   String get resultNote =>
