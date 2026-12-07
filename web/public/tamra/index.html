@@ -94,6 +94,15 @@ nav.links a[aria-current="true"]::after { content: ""; position: absolute; left:
 .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .my-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; color: var(--light); font-weight: 900; font-size: 14px;
   background: rgb(111 211 184 / .1); border: 1px solid rgb(111 211 184 / .45); border-radius: 16px; padding: 6px 10px 6px 13px; }
+.acct { position: relative; }
+.acct-btn { border: 1px solid var(--gold); background: var(--gold); color: #1a130b; border-radius: var(--pill); font-weight: 700; font-size: 13px; padding: 5px 12px; white-space: nowrap; cursor: pointer; }
+.acct-btn.avatar { width: 30px; height: 30px; padding: 0; display: inline-grid; place-items: center; font-size: 14px; }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 260px; max-width: calc(100vw - 24px); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; z-index: 60; font-size: 13.5px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+.acct-menu[hidden] { display: none; }
+.acct-menu small { color: var(--muted); display: block; }
+.acct-menu .em { margin: 2px 0 8px; overflow-wrap: anywhere; }
+.acct-menu .row { border-top: 1px solid var(--line); padding: 8px 0; }
+.acct-menu a, .acct-menu button.out { color: var(--gold); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .my-btn:hover { background: rgb(111 211 184 / .18); }
 .my-btn .star { font-size: 15px; }
 .my-btn b { min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--pill); background: var(--light); color: #0d1219; font-size: 13px; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
@@ -561,6 +570,7 @@ footer p { margin: 2px 0; }
         <button type="button" data-lang="en">EN</button>
       </div>
       <a class="my-btn" href="#mylist" id="myBtn"><span class="star" aria-hidden="true">★</span><span class="label" data-t="myBtn"></span><b id="myCount">0</b></a>
+      <div class="acct" id="acct" hidden><button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false"></button><div class="acct-menu" id="acctMenu" hidden></div></div>
     </div>
   </div>
 </header>
@@ -1293,7 +1303,7 @@ Object.assign(UI.en, {
 
 // AI 이용 규칙 문구 (세 언어): 로그인 · 무료 횟수 · 개인 키 · 막혔을 때 · 개인정보
 Object.assign(UI.ko, {
-  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인", aiLogout: "로그아웃",
+  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인", aiLogout: "로그아웃", acctLogin: "로그인", acctAccount: "로그인한 계정", acctKeySettings: "내 AI 키 설정",
   aiLoginOff: "로그인 설정이 아직 없어 AI 기능을 쓸 수 없어요.",
   aiFree: (r, l) => `무료 이용 ${r}/${l}회 남음`, aiOwnKey: "내 API 키로 이용 중",
   aiFreeOut: "오늘 무료 이용을 모두 썼어요.", aiUseOwnKey: "내 Gemini API 키로 계속 이용하기",
@@ -1304,7 +1314,7 @@ Object.assign(UI.ko, {
   footerPrivacy: "개인정보: AI 기능은 구글 로그인이 필요해요. 서버에는 하루 이용 횟수(사용자 id · 날짜 · 횟수)와 1분 제한용 기록(되돌릴 수 없게 바꾼 값, 10분 뒤 삭제)만 남고, 사진 · 질문 글 · 개인 API 키는 저장하지 않아요.",
 });
 Object.assign(UI["zh-TW"], {
-  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入", aiLogout: "登出",
+  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入", aiLogout: "登出", acctLogin: "登入", acctAccount: "已登入帳號", acctKeySettings: "我的 AI 金鑰設定",
   aiLoginOff: "尚未設定登入，暫時無法使用 AI 功能。",
   aiFree: (r, l) => `免費次數剩 ${r}/${l} 次`, aiOwnKey: "正在使用我的 API 金鑰",
   aiFreeOut: "今天的免費次數已用完。", aiUseOwnKey: "用我的 Gemini API 金鑰繼續使用",
@@ -1315,7 +1325,7 @@ Object.assign(UI["zh-TW"], {
   footerPrivacy: "個人資料：AI 功能需以 Google 登入。伺服器只保存每日使用次數（使用者 id・日期・次數）與每分鐘限制用的紀錄（不可還原的雜湊值，10 分鐘後刪除）；不保存照片、提問內容或個人 API 金鑰。",
 });
 Object.assign(UI.en, {
-  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google", aiLogout: "Sign out",
+  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google", aiLogout: "Sign out", acctLogin: "Sign in", acctAccount: "Signed-in account", acctKeySettings: "My AI key settings",
   aiLoginOff: "Sign-in isn’t set up yet, so AI features are unavailable.",
   aiFree: (r, l) => `${r}/${l} free uses left`, aiOwnKey: "Using my own API key",
   aiFreeOut: "You’ve used all of today’s free uses.", aiUseOwnKey: "Keep going with my Gemini API key",
@@ -1934,7 +1944,39 @@ function renderAiBars() {
   // 로그인한 사람에게만 로그아웃 단추를 붙입니다. (낡은 로그인 정보를 스스로 지울 수 있게)
   if (html && ai.session) html += ` <button type="button" class="mini" data-ai-logout>${esc(t("aiLogout"))}</button>`;
   document.querySelectorAll("[data-ai-bar]").forEach((el) => { el.innerHTML = html; el.hidden = !html; });
+  renderAcct();
 }
+// 머리말 내 정보: 로그인 전엔 "로그인" 단추, 후엔 이름 첫 글자 동그라미 + 메뉴(이메일 · 남은 횟수 · 키 설정 · 로그아웃)
+function renderAcct() {
+  const box = $("#acct");
+  if (!box) return;
+  if (!ai.ready || !ai.sb) { box.hidden = true; return; } // 로그인 도구가 없으면 숨깁니다
+  box.hidden = false;
+  const btn = $("#acctBtn"), menu = $("#acctMenu");
+  if (!ai.session) {
+    btn.className = "acct-btn"; btn.textContent = t("acctLogin"); btn.dataset.mode = "login";
+    btn.setAttribute("aria-expanded", "false"); menu.hidden = true; menu.innerHTML = "";
+    return;
+  }
+  const email = ai.session.user?.email || "";
+  btn.className = "acct-btn avatar"; btn.textContent = (email[0] || "•").toUpperCase(); btn.dataset.mode = "menu";
+  const v = P.quotaView(ai.quota, { loggedIn: true, hasUserKey: Boolean(userKey()) });
+  const quota = v.kind === "own" ? `🔑 ${t("aiOwnKey")}` : v.kind === "free" ? `✨ ${t("aiFree")(v.remaining, v.limit)}`
+    : v.kind === "out" ? `⏳ ${t("aiFreeOut")}` : "";
+  menu.innerHTML = `<small>${esc(t("acctAccount"))}</small><div class="em">${esc(email)}</div>`
+    + (quota ? `<div class="row">${esc(quota)}</div>` : "")
+    + `<div class="row"><a href="/tamra/settings">🔑 ${esc(t("acctKeySettings"))} →</a></div>`
+    + `<div class="row"><button type="button" class="out" data-ai-logout>${esc(t("aiLogout"))}</button></div>`;
+}
+function closeAcct() { const m = $("#acctMenu"); if (m) m.hidden = true; const b = $("#acctBtn"); if (b) b.setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("#acctBtn");
+  if (btn) {
+    if (btn.dataset.mode === "login") { signIn(); return; }
+    const m = $("#acctMenu"); m.hidden = !m.hidden; btn.setAttribute("aria-expanded", String(!m.hidden));
+  } else if (!e.target.closest("#acctMenu")) closeAcct();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAcct(); });
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-ai-login]")) signIn();
   if (e.target.closest("[data-ai-logout]") && ai.sb) ai.sb.auth.signOut(); // 상태 변화는 onAuthStateChange 가 화면에 반영
