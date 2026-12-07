@@ -1373,3 +1373,10 @@ GitHub에 게시된 README와 저장소의 실제 제출 파일을 대조해 루
 | 구분 | 한 일 | 확인 |
 |---|---|---|
 | 웹 | 예전 주소 `/admin` 으로 오면 `/tamra/admin` 으로 넘겨 줌(`next.config.ts` 의 `redirects`, 임시 307 — `?tab=` 그대로). 예전 사이트 머리글의 "관리자" 단추(`ADMIN_NAV_ITEM`)도 `/tamra/admin` 으로 | ✅ lint · tsc · vitest 258건 · build ✅ 로컬: `/admin?tab=ai` → 307 → `/tamra/admin?tab=ai`(TAMRA 머리글), `/admin` → `/tamra/admin`, `/tamra/admin` 200 · ⏳ 운영 배포 뒤 확인 |
+
+## 웹: 첫 주소 `/` 를 TAMRA 로 (2026-12-07, 웹 분석 보고서 1-1)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | 사이트 첫 주소 `/` 로 오면 `/tamra` 로 넘겨 줌(`next.config.ts` 의 `redirects`, 임시 307 — 그 줄만 지우면 원래대로). 예전 홈 파일(`src/app/page.tsx`)은 그대로 두고 `/explore` · `/planner` · `/my` 등 다른 예전 화면도 그대로 열림 | ✅ `tsc` · lint · 테스트 258건 · build 통과, 로컬 `next start` 에서 `/` → 307 `/tamra`, `/admin` → 307 `/tamra/admin`, `/explore` 200 |
+| 한계 | 예전 화면의 로고 · "홈" 메뉴를 누르면 TAMRA 로 감(예전 홈은 열 수 없음) | ⏳ 운영 배포 뒤 주소 확인은 머지 · 배포 후에 |

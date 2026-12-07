@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
   rewrites: async () => [{ source: "/tamra", destination: "/tamra/index.html" }],
   // 관리자 화면은 TAMRA 주소(/tamra/admin)로 통일합니다. 예전 주소 /admin 으로 와도 그쪽으로 보냅니다(?tab= 은 그대로 이어짐).
   // permanent: false(307) — 브라우저가 오래 기억하지 않아, 나중에 되돌리기 쉽습니다.
-  redirects: async () => [{ source: "/admin", destination: "/tamra/admin", permanent: false }],
+  // 사이트 첫 주소 / 도 TAMRA 로 보냅니다(예전 "제주 한 바퀴" 홈은 파일만 남고 열리지 않음). 이 줄을 지우면 원래대로 돌아갑니다.
+  redirects: async () => [
+    { source: "/", destination: "/tamra", permanent: false },
+    { source: "/admin", destination: "/tamra/admin", permanent: false },
+  ],
   // Tailwind CSS v4 를 Turbopack 에서 처리하는 설정 (create-next-app 이 만들어 준 그대로)
   turbopack: {
     rules: {
