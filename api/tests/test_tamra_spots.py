@@ -1,6 +1,15 @@
 """여행지(spots) → TAMRA 아카이브 모양 (services/tamra_spots.py) 와 /tamra/items 합치기."""
 
+import pytest
+
+from services import tamra
 from services import tamra_spots as ts
+
+
+@pytest.fixture
+def loaded(repo):
+    repo.upsert_tamra_items([tamra.to_row(item, i) for i, item in enumerate(tamra.load_samples())])
+    return repo
 
 SPOT = {"id": 7, "title": "성산일출봉", "category": "관광지", "lat": 33.45, "lng": 126.94, "indoor": False,
         "theme_tags": ["바다", "오름"], "one_liner": "바다 위 분화구", "overview": "긴 소개",
@@ -52,6 +61,12 @@ def test_요약_사진_출처의_빈칸():
     assert ts.from_spot(spot(lat=None))["location"] is None
 
 
+def test_샘플과_이름이_같은_여행지는_뺀다():
+    spots = [spot(id=1, title="성산일출봉"), spot(id=2, title="제주 돌문화공원"), spot(id=3, title="만장굴")]
+    kept = ts.archive_items([], spots, sample_names=["성산일출봉", "제주돌문화공원"])
+    assert [i["id"] for i in kept] == ["spot-3"]   # 띄어쓰기가 달라도 같은 곳
+
+
 def test_spot_id_읽기():
     assert ts.spot_id("spot-12") == 12
     assert ts.spot_id("spot-x") is None and ts.spot_id("myth-seolmundae") is None
@@ -79,6 +94,11 @@ def test_숨긴_여행지는_목록에도_한_건에도_없다(client, repo):
     hidden = f"spot-{repo.spots[0]['id']}"
     assert hidden not in {i["id"] for i in client.get("/tamra/items").json()["items"]}
     assert client.get(f"/tamra/items/{hidden}").status_code == 404
+
+
+def test_주소_목록에_샘플과_같은_이름은_한_번만(client, loaded):
+    names = [i["name"]["ko"] for i in client.get("/tamra/items").json()["items"]]
+    assert "성산일출봉" in names and len(names) == len(set(names))
 
 
 def test_여행지_한_건과_없는_번호(client, repo):

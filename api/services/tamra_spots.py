@@ -103,9 +103,20 @@ def spot_id(item_id: str) -> int | None:
     return int(rest) if rest.isdigit() else None
 
 
-def archive_items(samples: list[dict], spots: list[dict], category=None, course=None, weather=None) -> list[dict]:
-    """샘플(이미 거른 것) 뒤에 같은 조건으로 거른 여행지를 붙입니다. 편의 시설은 뺍니다."""
-    items = [from_spot(s) for s in spots if s.get("category") in SPOT_CATEGORIES]
+def _key(name: str) -> str:
+    """이름 비교용: 띄어쓰기를 빼고 봅니다("제주 돌문화공원" = "제주돌문화공원")."""
+    return "".join(name.split())
+
+
+def archive_items(samples: list[dict], spots: list[dict], category=None, course=None, weather=None,
+                  sample_names: list[str] = ()) -> list[dict]:
+    """샘플(이미 거른 것) 뒤에 같은 조건으로 거른 여행지를 붙입니다.
+
+    편의 시설은 빼고, 샘플에 이미 있는 이름(sample_names — 거르기 전 샘플 전체의 한국어 이름)과
+    같은 여행지도 뺍니다. 성산일출봉 · 우도처럼 두 곳에 다 있으면 카드가 두 번 나오니까요(신화 이야기가 담긴 샘플을 남김).
+    """
+    known = {_key(n) for n in sample_names}
+    items = [from_spot(s) for s in spots if s.get("category") in SPOT_CATEGORIES and _key(s["title"]) not in known]
     items = [
         i for i in items
         if (not category or i["category"] == category)

@@ -33,7 +33,9 @@ def list_items(
     rows = repo.list_tamra_items(category=category, course=course, weather=weather)
     # 샘플 뒤에 관리자 탭의 여행지(관광지 · 음식점)를 아카이브 모양으로 붙입니다(services/tamra_spots.py).
     spots = with_photo_addresses(repo.list_by_categories(tamra_spots.SPOT_CATEGORIES), request)
-    items = tamra_spots.archive_items([tamra.from_row(row) for row in rows], spots, category=category, course=course, weather=weather)
+    sample_names = [row["name"]["ko"] for row in repo.list_tamra_items()]   # 샘플과 이름이 같은 여행지는 빼려고(거르기 전 전체)
+    items = tamra_spots.archive_items([tamra.from_row(row) for row in rows], spots, category=category, course=course,
+                                      weather=weather, sample_names=sample_names)
     return {"notice": tamra.NOTICE, "total": len(items), "items": items}
 
 
