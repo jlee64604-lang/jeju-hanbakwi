@@ -421,6 +421,8 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .a-meta { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); display: grid; gap: 3px; }
 .a-meta a { color: var(--muted); }
 .a-meta a:hover { color: var(--gold); }
+.more-row { display: flex; justify-content: center; margin-top: 16px; }
+.more-row:empty { display: none; }
 .state { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 18px; margin-top: 16px; color: var(--muted); }
 .state.error { border-color: rgb(240 140 134 / .5); color: var(--wrong); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
 /* AI 응답 기다림: 모래시계가 뒤집히고 금빛 막대가 흘러 멈춘 것처럼 보이지 않게 함 */
@@ -538,6 +540,7 @@ footer p { margin: 2px 0; }
       <a href="#archive" data-t="navArchive"></a>
       <a href="#dialect" data-t="navDialect"></a>
       <a href="#passport" data-t="navPassport"></a>
+      <a href="/tamra/admin" data-t="adminLink">관리자</a>
     </nav>
     <div class="top-actions">
       <div class="langs" role="group" aria-label="Language">
@@ -654,10 +657,12 @@ footer p { margin: 2px 0; }
         <p class="note" id="brewNotice"></p>
         <div id="brewState" role="status" aria-live="polite"></div>
         <div class="brew-grid" id="brewGrid"></div>
+        <div class="more-row" id="brewMore"></div>
       </div>
       <h3 class="sub-head" id="sampleHead" hidden></h3>
       <div id="archiveState" role="status" aria-live="polite"></div>
       <div class="archive-grid" id="archiveGrid"></div>
+      <div class="more-row" id="archiveMore"></div>
     </div>
   </section>
 
@@ -801,7 +806,7 @@ const UI = {
     alsoTry: (spirit) => `오늘 고른 풍미라면 ${spirit}도 꼭 맛보세요.`,
     paceDeep: "추천 페이스: 양조장 해설과 향토 페어링에 시간을 넉넉히 두세요.",
     paceBalance: "추천 페이스: 코어 두 곳 사이에 라이트 스톱 하나로 쉬어 가세요.",
-    seeCourse: "이 코스 자세히 보기", retry: "다시 고르기",
+    seeCourse: "이 코스 자세히 보기", retry: "다시 고르기", showMore: "더보기",
     resultNote: "고른 풍경으로 코스를, 고른 풍미로 술을 짝지은 결과예요. (AI 호출 없이 규칙으로 고름)",
     tourTitle: "신화·양조장(Core) × 요즘 핫플(Light) 투어",
     tourLead: "깊이 있는 양조장 테이스팅과 향토 미식 사이에 감성 카페·디저트를 배치해 피로 없는 여정을 설계했습니다.",
@@ -854,7 +859,7 @@ const UI = {
     alsoTry: (spirit) => `依你選的風味，也別錯過 ${spirit}。`,
     paceDeep: "建議節奏：多留些時間給釀酒廠導覽與鄉土搭配。",
     paceBalance: "建議節奏：在兩個核心行程之間，安排一個輕量休息站。",
-    seeCourse: "查看這條路線", retry: "重新選擇",
+    seeCourse: "查看這條路線", retry: "重新選擇", showMore: "查看更多",
     resultNote: "以你選的風景決定路線、選的風味決定酒款。（依規則配對，未呼叫 AI）",
     tourTitle: "神話・釀酒廠（Core）× 熱門景點（Light）之旅",
     tourLead: "在深度釀酒廠品飲與鄉土美食之間，安排時尚咖啡廳與甜點，設計不疲累的旅程。",
@@ -907,7 +912,7 @@ const UI = {
     alsoTry: (spirit) => `For the flavor you picked, don’t miss ${spirit} too.`,
     paceDeep: "Suggested pace: give the brewery tour and local pairing plenty of time.",
     paceBalance: "Suggested pace: slot one Light stop between the two Core stops.",
-    seeCourse: "See this course", retry: "Choose again",
+    seeCourse: "See this course", retry: "Choose again", showMore: "Show more",
     resultNote: "Your landscape picks the course and your flavor picks the spirit. (Simple rules — no AI call)",
     tourTitle: "Myth & Brewery (Core) × Hot spots (Light) tours",
     tourLead: "Between deep brewery tastings and local food, we placed trendy cafés and desserts for a journey without fatigue.",
@@ -1279,6 +1284,7 @@ Object.assign(UI.ko, {
   aiLogin: "AI 기능은 로그인이 필요해요.", aiQuotaOut: "오늘 무료 이용을 모두 썼어요. 내 키로 계속 쓰거나 내일 다시 와 주세요.",
   aiSlowDown: (n) => `요청이 너무 잦아요. ${n}초 뒤에 다시 시도해 주세요.`,
   aiBotCheck: "사람인지 확인하지 못했어요. 다시 시도해 주세요.", aiBlocked: "이 주소에서는 AI 기능을 쓸 수 없어요.",
+  adminLink: "관리자",
   footerPrivacy: "개인정보: AI 기능은 구글 로그인이 필요해요. 서버에는 하루 이용 횟수(사용자 id · 날짜 · 횟수)와 1분 제한용 기록(되돌릴 수 없게 바꾼 값, 10분 뒤 삭제)만 남고, 사진 · 질문 글 · 개인 API 키는 저장하지 않아요.",
 });
 Object.assign(UI["zh-TW"], {
@@ -1289,6 +1295,7 @@ Object.assign(UI["zh-TW"], {
   aiLogin: "AI 功能需要登入。", aiQuotaOut: "今天的免費次數已用完。可改用自己的金鑰，或明天再來。",
   aiSlowDown: (n) => `請求太頻繁了，請在 ${n} 秒後再試。`,
   aiBotCheck: "無法確認你是真人，請再試一次。", aiBlocked: "此網址無法使用 AI 功能。",
+  adminLink: "管理後台",
   footerPrivacy: "個人資料：AI 功能需以 Google 登入。伺服器只保存每日使用次數（使用者 id・日期・次數）與每分鐘限制用的紀錄（不可還原的雜湊值，10 分鐘後刪除）；不保存照片、提問內容或個人 API 金鑰。",
 });
 Object.assign(UI.en, {
@@ -1299,6 +1306,7 @@ Object.assign(UI.en, {
   aiLogin: "AI features need a sign-in.", aiQuotaOut: "You’ve used all of today’s free uses. Continue with your own key, or come back tomorrow.",
   aiSlowDown: (n) => `Too many requests. Please try again in ${n} seconds.`,
   aiBotCheck: "We couldn’t confirm you’re human. Please try again.", aiBlocked: "AI features aren’t available from this address.",
+  adminLink: "Admin",
   footerPrivacy: "Privacy: AI features need a Google sign-in. The server keeps only daily use counts (user id · date · count) and per-minute limit records (irreversibly hashed, deleted after 10 minutes). Photos, questions and personal API keys are never stored.",
 });
 
@@ -1752,7 +1760,7 @@ $("#passport").addEventListener("click", (e) => { if (e.target.closest("#souveni
 
 // ───────── 탐라 아카이브: 서버(/tamra/items)에서 받아 오기 ─────────
 // 서버 주소는 웹 서버가 /tamra/config.json 으로 알려 줍니다(.env 의 NEXT_PUBLIC_API_URL). 못 받으면 내 PC 의 서버.
-const archive = { category: "", sub: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {} };
+const archive = { category: "", sub: "", course: "", weather: "", status: "loading", items: [], notice: "", error: "", seq: 0, index: {}, shown: P.ARCHIVE_PAGE };
 let config = null;
 async function getConfig() {
   if (config) return config;
@@ -1907,6 +1915,7 @@ async function fetchItems(query) {
 }
 async function loadArchive() {
   const seq = ++archive.seq; // 늦게 온 앞 요청의 답은 버립니다(필터를 빨리 바꿀 때)
+  archive.shown = brew.shown = P.ARCHIVE_PAGE; // 필터를 바꾸면 처음 6건부터
   const view = P.archiveView(archive.category, archive.sub);
   if (view.fetchCategory === null) { Object.assign(archive, { status: "done", items: [], error: "" }); renderArchive(); return; }
   archive.status = "loading"; renderArchive();
@@ -1999,7 +2008,7 @@ function renderArchive() {
   renderArchiveFilters();
   renderBrew();
   if (P.archiveView(archive.category, archive.sub).fetchCategory === null) {
-    $("#archiveNotice").textContent = ""; $("#archiveState").innerHTML = ""; $("#archiveGrid").innerHTML = ""; $("#sampleHead").hidden = true;
+    $("#archiveNotice").textContent = ""; $("#archiveState").innerHTML = ""; $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = ""; $("#sampleHead").hidden = true;
     return;
   }
   $("#sampleHead").hidden = $("#brewBlock").hidden; // 양조장 묶음이 같이 보일 때만 샘플에도 제목
@@ -2008,18 +2017,24 @@ function renderArchive() {
     ? `ⓘ ${archive.notice} · ${t("count")(archive.items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
   if (archive.status === "loading") {
     $("#archiveState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
-    $("#archiveGrid").innerHTML = "";
+    $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
   } else if (archive.status === "error") {
     $("#archiveState").innerHTML = `<div class="state error"><span>${esc(t("loadError"))} (${esc(archive.error)})</span>
       <button type="button" class="btn btn-ghost" id="archiveRetry">${esc(t("retry"))}</button></div>`;
-    $("#archiveGrid").innerHTML = "";
+    $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
   } else if (archive.items.length === 0) {
     $("#archiveState").innerHTML = `<div class="state">${esc(t("empty"))}</div>`;
-    $("#archiveGrid").innerHTML = "";
+    $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
   } else {
     $("#archiveState").innerHTML = "";
-    $("#archiveGrid").innerHTML = archive.items.map(archiveCard).join("");
+    const page = P.pageOf(archive.items, archive.shown);
+    $("#archiveGrid").innerHTML = page.items.map(archiveCard).join("");
+    moreButton("#archiveMore", page.hasMore, "archive");
   }
+}
+// "더보기" 단추: 더 보여 줄 것이 있을 때만 그립니다
+function moreButton(sel, hasMore, which) {
+  $(sel).innerHTML = hasMore ? `<button type="button" class="btn btn-ghost" data-more="${which}">${esc(t("showMore"))}</button>` : "";
 }
 
 // 함께 보기의 항목으로 이동: 지금 걸러진 목록에 없으면 필터를 풀고 다시 받은 뒤 그 카드로
@@ -2028,6 +2043,8 @@ async function gotoItem(id) {
     Object.assign(archive, { category: "", course: "", weather: "" });
     await loadArchive();
   }
+  const at = archive.items.findIndex((i) => i.id === id);
+  if (at >= archive.shown) { archive.shown = at + 1; renderArchive(); } // 아직 안 펼친 카드면 거기까지 펼침
   const card = document.getElementById(`a-${id}`);
   if (!card) return;
   card.scrollIntoView({ block: "center" });
@@ -2043,7 +2060,12 @@ $("#archive").addEventListener("click", (e) => {
   const saveBtn = e.target.closest("[data-save]");
   const goto = e.target.closest("[data-goto]");
   const courseGo = e.target.closest("[data-course-go]");
-  if (cat) { archive.category = cat.dataset.cat; archive.sub = ""; loadArchive(); } // 큰 분류를 바꾸면 하위는 "전체"로
+  const more = e.target.closest("[data-more]");
+  if (more) {
+    if (more.dataset.more === "brew") { brew.shown += P.ARCHIVE_PAGE; renderBrew(); $("#brewMore button")?.focus(); }
+    else { archive.shown += P.ARCHIVE_PAGE; renderArchive(); $("#archiveMore button")?.focus(); }
+  }
+  else if (cat) { archive.category = cat.dataset.cat; archive.sub = ""; loadArchive(); } // 큰 분류를 바꾸면 하위는 "전체"로
   else if (sub) { archive.sub = sub.dataset.sub; loadArchive(); }
   else if (course) { archive.course = course.dataset.arcCourse; loadArchive(); }
   else if (weather) { archive.weather = weather.dataset.weather; loadArchive(); }
@@ -2137,7 +2159,7 @@ Object.assign(UI.en, {
 });
 
 const KIND_EMOJI = { traditional: "🍶", soju: "🥃", beer: "🍺", fruit: "🍊", wine: "🍷" };
-const brew = { status: "loading", list: [], checked: "", notice: "", error: "", open: "" };
+const brew = { status: "loading", list: [], checked: "", notice: "", error: "", open: "", shown: P.ARCHIVE_PAGE };
 async function loadBrew() {
   brew.status = "loading"; renderBrew();
   try {
@@ -2180,7 +2202,9 @@ function renderBrew() {
       <button type="button" class="btn btn-ghost" id="brewRetry">${esc(t("retry"))}</button></div>`;
   else if (!shown.length) $("#brewState").innerHTML = `<div class="state">${esc(t("empty"))}</div>`;
   else $("#brewState").innerHTML = "";
-  $("#brewGrid").innerHTML = brew.status === "done" ? shown.map(brewCard).join("") : "";
+  const brewPage = P.pageOf(brew.status === "done" ? shown : [], brew.shown);
+  $("#brewGrid").innerHTML = brewPage.items.map(brewCard).join("");
+  moreButton("#brewMore", brewPage.hasMore, "brew");
   if (brew.open && $("#brewDialog").open) renderBrewDetail(); // 언어를 바꾸면 열린 창도 다시 그림
 }
 function nearList(rows) {
@@ -2683,9 +2707,9 @@ async function openSouvenir() {
 }
 
 // ───────── 머리말 메뉴: 누른 칸으로 이동하고, 지금 보고 있는 칸을 표시 ─────────
-const NAV_IDS = [...document.querySelectorAll("nav.links a")].map((a) => a.getAttribute("href").slice(1));
+const NAV_IDS = [...document.querySelectorAll('nav.links a[href^="#"]')].map((a) => a.getAttribute("href").slice(1));
 function setCurrentNav(id) {
-  document.querySelectorAll("nav.links a").forEach((a) => {
+  document.querySelectorAll('nav.links a[href^="#"]').forEach((a) => {
     const on = a.getAttribute("href") === `#${id}`;
     if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     // 좁은 화면에서 메뉴가 옆으로 밀려 있으면 지금 칸이 보이게 메뉴만 옆으로 옮깁니다(페이지는 그대로)
@@ -2703,7 +2727,7 @@ let navTicking = false;
 window.addEventListener("scroll", () => { if (navTicking) return; navTicking = true; requestAnimationFrame(() => { navTicking = false; updateCurrentNav(); }); }, { passive: true });
 window.addEventListener("scrollend", updateCurrentNav); // 화면 그리기가 쉬는 동안(뒤에 숨은 창)에도 멈춘 자리에서 한 번 더 맞춤
 window.addEventListener("resize", updateCurrentNav);
-document.querySelector("nav.links").addEventListener("click", (e) => { const a = e.target.closest("a"); if (a) setCurrentNav(a.getAttribute("href").slice(1)); });
+document.querySelector("nav.links").addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (a) setCurrentNav(a.getAttribute("href").slice(1)); });
 
 // ───────── 메뉴판 사진 읽기: 사진 → 브라우저에서 줄이기 → 서버(POST /tamra/menu-decode) → 메뉴 이름 · 가격 ─────────
 // 사진은 줄이는 동안만 이 화면에 있고 저장하지 않습니다. 계산(크기 · 요청 · 오류 문구)은 planner.js.

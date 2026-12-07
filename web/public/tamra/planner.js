@@ -353,7 +353,15 @@
     return new Uint8Array(view.buffer);
   }
 
+  // 아카이브 목록은 한꺼번에 띄우지 않고 ARCHIVE_PAGE 건씩 보여 주고 "더보기"로 늘립니다.
+  const ARCHIVE_PAGE = 6;
+  function pageOf(list, shown) {
+    const n = Math.max(ARCHIVE_PAGE, shown | 0);
+    return { items: list.slice(0, n), hasMore: list.length > n };
+  }
+
   root.TamraPlanner = {
+    ARCHIVE_PAGE, pageOf,
     VOICE_RATE, VOICE_MAX_SECONDS, wavFromSamples,
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,

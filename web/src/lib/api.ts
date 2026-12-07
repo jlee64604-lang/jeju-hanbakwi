@@ -1,6 +1,7 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 새 서버 주소를 쓰려면 여기에 함수를 하나 더하세요.
 // 주소·응답 모양은 docs/api.md 를 따릅니다.
+import { archiveRows, type ArchiveBrewery, type ArchiveItem } from "./adminArchive";
 import { resolveApiUrl } from "./apiUrl";
 import { detailText } from "./errorDetail";
 import { buildQuery, spotsQuery } from "./format";
@@ -156,3 +157,12 @@ export const createAdminSpot = (token: string, body: SpotCreate) =>
   request<AdminSpot>("/admin/spots", { method: "POST", body, token });
 export const updateAdminSpot = (token: string, id: number, changes: SpotPatch) =>
   request<AdminSpot>(`/admin/spots/${id}`, { method: "PATCH", body: changes, token });
+
+/** 아카이브에서 함께 보여 주는 콘텐츠와 양조장 목록을 가져옵니다. */
+export async function getAdminArchive() {
+  const [content, producers] = await Promise.all([
+    request<{ items: ArchiveItem[] }>("/tamra/items"),
+    request<{ breweries: ArchiveBrewery[] }>("/tamra/breweries"),
+  ]);
+  return archiveRows(content.items, producers.breweries);
+}
