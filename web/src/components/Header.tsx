@@ -13,7 +13,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { ADMIN_NAV_ITEM, BRAND, NAV_ITEMS } from "@/lib/brand";
+import { ADMIN_NAV_ITEM, BRAND, NAV_ITEMS, TAMRA_ADMIN } from "@/lib/brand";
 import { useAuth } from "./AuthProvider";
 
 type NavItem = (typeof NAV_ITEMS)[number] | typeof ADMIN_NAV_ITEM;
@@ -37,6 +37,16 @@ function isActive(pathname: string, href: string) {
 export function Header() {
   const pathname = usePathname();
   const { me } = useAuth();
+  if (pathname === TAMRA_ADMIN.path) {
+    return (
+      <header className="tamra-admin-header">
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4">
+          <Link href={TAMRA_ADMIN.path} className="text-lg font-extrabold">{TAMRA_ADMIN.name} · 관리자</Link>
+          <a href="/tamra" className="text-sm underline">TAMRA 홈으로</a>
+        </div>
+      </header>
+    );
+  }
   // /me 가 관리자라고 알려 줄 때만 "관리자" 메뉴를 더합니다(로그인 전·확인 전에는 보이지 않음).
   const items: readonly NavItem[] = me?.is_admin
     ? [...NAV_ITEMS, ADMIN_NAV_ITEM]

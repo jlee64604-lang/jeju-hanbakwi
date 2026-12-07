@@ -114,6 +114,8 @@ Authentication → URL Configuration 에서:
 | Site URL | 웹 주소 (처음 값은 `http://localhost:3000`). 바꾸고 **Save changes** |
 | Redirect URLs | **Add URL** 을 눌러 한 줄에 하나씩 넣고 **Save URLs**: `http://localhost:3000/my`, `http://localhost:3000/planner`, `<웹 주소>/my`, `<웹 주소>/planner`, `com.goldmagnet.jejuhanbakwi://login-callback`. 앱 웹 빌드 주소는 5단계에서 더합니다 |
 
+TAMRA 관리자 로그인을 운영할 때는 실제 웹 도메인의 `/tamra/admin`과 관리 메뉴 쿼리가 붙은 복귀 주소도 허용하세요. 로컬에서 이 화면을 확인할 때는 사용하는 로컬 주소(예: `http://127.0.0.1:3027/tamra/admin`)도 등록합니다.
+
 Redirect URLs 에 없는 주소로는 돌아오지 못합니다. 로그인 뒤 엉뚱한 화면이 열리면 여기를 먼저 봅니다.
 
 ### 4-2. Google Cloud Console — 동의 화면과 OAuth 클라이언트
