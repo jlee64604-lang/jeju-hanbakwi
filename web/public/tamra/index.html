@@ -63,6 +63,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 @media (max-width: 1180px) { html { scroll-padding-top: 124px; } } /* 메뉴가 둘째 줄로 내려가 머리말이 높아짐 */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+/* 한글이 낱말 중간에서 끊기지 않게 (한국어 화면에만 적용). 줄은 끝까지 채워 이어 씁니다 */
+:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+button, h1, h2, h3, h4 { text-wrap: balance; }
+/* 사전 카드처럼 폭이 좁은 곳은 마지막 줄에 한두 글자(↗ 등)만 남지 않게 */
+.dialect-grid p, .dialect-grid a, .d-std, .d-also { text-wrap: pretty; }
+/* 오늘의 신탁 · 메뉴 디코더 머리말(소제목 · 제목 · 설명문)을 다른 섹션처럼 모두 왼쪽 정렬 */
+section.block .center { text-align: left; }
+/* 섹션 설명문은 화면 폭을 끝까지 쓰고, 모자랄 때만 띄어쓰기 자리에서 줄을 바꿈 (예전 680px 제한 때문에 여백이 남아도 줄이 넘어갔음) */
+body section.block .lead { max-width: none; word-break: keep-all; }  /* 아래쪽 section.block .lead(680px)보다 앞서도록 body 를 붙임 */
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
