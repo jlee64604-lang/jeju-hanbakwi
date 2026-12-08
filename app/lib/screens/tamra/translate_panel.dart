@@ -79,6 +79,8 @@ class _TranslatePanelState extends State<TranslatePanel> {
                   maxLength: planner.translateMaxChars,
                   minLines: 2,
                   maxLines: 4,
+                  keyboardType: TextInputType.text, // 여러 줄이어도 키보드 줄바꿈 키를 '완료'로
+                  textInputAction: TextInputAction.done,
                   decoration: InputDecoration(hintText: t['place']),
                 ),
                 Row(children: [

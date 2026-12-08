@@ -74,6 +74,7 @@ abstract class TamraStrings {
   String get noDrive;
   String get coreKind;
   String get lightKind;
+  String get placesTitle; // 신탁 결과의 '이 코스의 장소' 상자 제목
   String get itin1;
   String get itin2;
   String get itin3;
@@ -188,6 +189,9 @@ abstract class TamraStrings {
   String get aiOwnKey;
   String get aiFreeOut;
   String get aiUseOwnKey;
+  String get acctLogin; // 머리말 계정 메뉴
+  String get acctSignedIn;
+  String get acctKeySettings;
   String get aiLogin;
   String get aiQuotaOut;
   String aiSlowDown(int seconds);
@@ -353,6 +357,9 @@ class _Ko extends TamraStrings {
 
   @override
   String get lightKind => 'LIGHT · 핫플 리프레시';
+
+  @override
+  String get placesTitle => '이 코스의 장소';
 
   @override
   String get itin1 => '양조장 투어 & 테이스팅';
@@ -837,6 +844,15 @@ class _Ko extends TamraStrings {
   String get aiUseOwnKey => '내 Gemini API 키로 계속 이용하기';
 
   @override
+  String get acctLogin => '로그인';
+
+  @override
+  String get acctSignedIn => '로그인한 계정';
+
+  @override
+  String get acctKeySettings => '내 AI 키 설정';
+
+  @override
   String get aiLogin => 'AI 기능은 로그인이 필요해요.';
 
   @override
@@ -1055,6 +1071,9 @@ class _ZhTw extends TamraStrings {
 
   @override
   String get lightKind => 'LIGHT · 熱門充電';
+
+  @override
+  String get placesTitle => '這條路線的地點';
 
   @override
   String get itin1 => '釀酒廠導覽與品飲';
@@ -1521,6 +1540,15 @@ class _ZhTw extends TamraStrings {
   String get aiUseOwnKey => '用我的 Gemini API 金鑰繼續使用';
 
   @override
+  String get acctLogin => '登入';
+
+  @override
+  String get acctSignedIn => '已登入帳號';
+
+  @override
+  String get acctKeySettings => '我的 AI 金鑰設定';
+
+  @override
   String get aiLogin => 'AI 功能需要登入。';
 
   @override
@@ -1746,6 +1774,9 @@ class _En extends TamraStrings {
 
   @override
   String get lightKind => 'LIGHT · Hot-spot refresh';
+
+  @override
+  String get placesTitle => 'Places on this course';
 
   @override
   String get itin1 => 'Brewery tour & tasting';
@@ -2275,6 +2306,15 @@ class _En extends TamraStrings {
 
   @override
   String get aiUseOwnKey => 'Keep going with my Gemini API key';
+
+  @override
+  String get acctLogin => 'Sign in';
+
+  @override
+  String get acctSignedIn => 'Signed in as';
+
+  @override
+  String get acctKeySettings => 'My AI key settings';
 
   @override
   String get aiLogin => 'AI features need a sign-in.';

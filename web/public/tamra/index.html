@@ -202,6 +202,10 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .plan .slot .save { margin-top: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--pill); padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .plan .slot .save[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1a130b; }
 .plan .sober { margin-top: 18px; padding: 14px 16px; border-radius: var(--radius-sm); background: rgb(111 211 184 / .08); border: 1px solid rgb(111 211 184 / .35); }
+.plan .places { margin-top: 18px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
+.plan .places p { margin: 2px 0; }
+.plan .places .pl-label { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.plan .places .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .plan .sober ul { margin: 6px 0 0; padding-left: 18px; }
 .plan .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .oracle-go { display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -894,7 +898,7 @@ const UI = {
     sweetness: "당도", acidity: "산미", body: "바디감",
     lmBtn: "구글 지도 핀 & 라스트 마일 길찾기 카드", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · 신화 & 미식", lightKind: "LIGHT · 핫플 리프레시",
-    itin1: "양조장 투어 & 테이스팅", itin2: "향토 페어링 식사", itin3: "리프레시",
+    placesTitle: "이 코스의 장소", itin1: "양조장 투어 & 테이스팅", itin2: "향토 페어링 식사", itin3: "리프레시",
     noDrive: "음주운전은 절대 안 됩니다. 시음이 있는 날은 차를 두고 버스 · 택시로 이동하세요. 한 잔이라도 마셨다면 운전대를 잡지 마세요.",
     lmTitle: "라스트 마일 길찾기 카드", walk: "버스 하차 후 걷는 길", photoSoon: "사진 준비 중",
     taxiTitle: "택시 기사님께 보여 주세요", taxiBtn: "기사님용 카드 크게 보기", mapBtn: "구글 지도에서 보기",
@@ -948,7 +952,7 @@ const UI = {
     sweetness: "甜度", acidity: "酸度", body: "酒體",
     lmBtn: "Google 地圖定位與最後一哩指引卡", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · 神話與美食", lightKind: "LIGHT · 熱門充電",
-    itin1: "釀酒廠導覽與品飲", itin2: "鄉土餐酒搭配", itin3: "充電站",
+    placesTitle: "這條路線的地點", itin1: "釀酒廠導覽與品飲", itin2: "鄉土餐酒搭配", itin3: "充電站",
     noDrive: "酒後絕對不可開車。有品飲行程的日子，請把車留下，改搭公車或計程車。即使只喝一杯，也請不要開車。",
     lmTitle: "最後一哩指引卡", walk: "公車下車後的步行路線", photoSoon: "照片準備中",
     taxiTitle: "請出示給計程車司機", taxiBtn: "放大司機用韓文卡", mapBtn: "在 Google 地圖查看",
@@ -1002,7 +1006,7 @@ const UI = {
     sweetness: "Sweet", acidity: "Acidity", body: "Body",
     lmBtn: "Google Maps pin & last-mile guide card", itinTitle: "RECOMMENDED DAY ITINERARY (CORE × LIGHT)",
     coreKind: "CORE · Myth & Food", lightKind: "LIGHT · Hot-spot refresh",
-    itin1: "Brewery tour & tasting", itin2: "Local pairing meal", itin3: "Refresh",
+    placesTitle: "Places on this course", itin1: "Brewery tour & tasting", itin2: "Local pairing meal", itin3: "Refresh",
     noDrive: "Never drink and drive. On tasting days, leave the car behind and take a bus or taxi. Even after one glass, don’t get behind the wheel.",
     lmTitle: "Last-mile guide card", walk: "Walking from the bus stop", photoSoon: "Photo coming",
     taxiTitle: "Show this to your taxi driver", taxiBtn: "Open the driver card", mapBtn: "Open in Google Maps",
@@ -1619,6 +1623,14 @@ function planHtml(d, where) {
   }).join("");
   const sober = d.sober.length ? `<div class="sober"><b>${esc(t("soberTitle"))}</b><ul>${d.sober.map((s) =>
     `<li><b>${esc(items[s.item_id] ? pick(items[s.item_id].name) : s.item_id)}</b> → ${esc(s.text)}</li>`).join("")}</ul></div>` : "";
+  // 코스 탭으로 가지 않아도 술 · 음식 · 장소와 지도 · 길안내를 바로 보게 합니다.
+  const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(course.mapQuery);
+  const places = `<div class="places" data-places><b>📍 ${esc(t("placesTitle"))}</b>
+    <p class="pl-label">🍶 ${esc(t("itin1"))}</p><p><b>${esc(x.spirit)}</b></p><p class="muted">${esc(x.region)}</p>
+    <p class="pl-label">🍽️ ${esc(t("itin2"))}</p><p><b>${esc(x.food)}</b></p>
+    <p class="pl-label">🌸 ${esc(t("itin3"))}</p><p><b>${esc(x.place)}</b></p><p class="muted">${esc(x.activity)}</p>
+    <div class="row"><a class="btn btn-ghost" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">🗺 ${esc(t("mapBtn"))} ↗</a>
+      <button type="button" class="btn btn-ghost" data-plan-lm="${course.id}">📍 ${esc(t("lmBtn"))}</button></div></div>`;
   const skipped = d.skipped.length ? `<p class="note">${esc(t("skippedNote")(d.skipped.length))}</p>` : "";
   const again = where === "quiz" ? `<button type="button" class="btn btn-ghost" data-plan-again>${esc(t("planAgain"))}</button>` : "";
   return `<div class="plan">
@@ -1630,6 +1642,7 @@ function planHtml(d, where) {
     ${skipped}
     ${tabs}
     ${days}
+    ${places}
     ${sober}
     <p class="no-drive" role="note"><span aria-hidden="true">🚫</span> ${esc(t("noDrive"))}</p>
     <div class="actions">
@@ -1849,9 +1862,11 @@ $("#noteAsk").addEventListener("click", (e) => {
 // 신탁 결과 안의 단추(두 곳 모두): 코스 · 패스포트로, ☆ 담기, 다시 시도, 다시 고르기
 function onPlanClick(where, e) {
   const go = e.target.closest("[data-go]");
+  const lm = e.target.closest("[data-plan-lm]");
   const saveBtn = e.target.closest("[data-plan-save]");
   const dayTab = e.target.closest("[data-day-tab]");
   if (dayTab) { plans[where].dayTab = Number(dayTab.dataset.dayTab); renderPlan(where); $(`${PLAN_BOX[where]} [data-day-tab="${dayTab.dataset.dayTab}"]`)?.focus(); }
+  else if (lm) { courseId = lm.dataset.planLm; openLastMile(); } // 길안내 카드는 선택된 코스 기준
   else if (go) { courseId = go.dataset.go; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
   else if (saveBtn) {
     const item = plans[where].data?.items.find((i) => i.id === saveBtn.dataset.planSave);

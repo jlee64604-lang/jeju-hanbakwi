@@ -21,11 +21,14 @@ import { AdminArchiveTable } from "@/components/admin/AdminArchiveTable";
 import { ArchiveItemForm } from "@/components/admin/ArchiveItemForm";
 import { AdminDialectTable } from "@/components/admin/AdminDialectTable";
 import { DialectForm } from "@/components/admin/DialectForm";
+import { AdminBreweryCourseList } from "@/components/admin/AdminBreweryCourseList";
+import { BreweryCourseForm } from "@/components/admin/BreweryCourseForm";
 import { SpotForm } from "@/components/admin/SpotForm";
 import { btnPrimary, chip } from "@/components/ui";
 import { useAdminSpots, type HiddenFilter } from "@/hooks/useAdminSpots";
 import { useAdminArchive, type ArchiveHiddenFilter } from "@/hooks/useAdminArchive";
 import { useAdminDialect, type DialectHiddenFilter } from "@/hooks/useAdminDialect";
+import { useAdminBreweryCourse } from "@/hooks/useAdminBreweryCourse";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { useAsync } from "@/hooks/useAsync";
 import { TAMRA_ADMIN } from "@/lib/brand";
@@ -33,7 +36,7 @@ import { searchAdminDialect } from "@/lib/adminDialect";
 import { parseSpotGap, type SpotGap } from "@/lib/adminSummary";
 import { adminSections, archiveEntry, searchAdminArchive, searchArchive } from "@/lib/adminArchive";
 import { getAdminArchive, getMeta } from "@/lib/api";
-import type { AdminArchiveItem, AdminDialectItem, AdminSpot } from "@/lib/types";
+import type { AdminArchiveItem, AdminBreweryCourse, AdminDialectItem, AdminSpot } from "@/lib/types";
 
 export default function AdminScreen() {
   return <Suspense fallback={<Loading />}><AdminEntry /></Suspense>;
@@ -96,6 +99,8 @@ function AdminContent({ token, myId, tab }: { token: string; myId: string; tab: 
         <AiCommandPanel token={token} />
       ) : tab === "archive" ? (
         <ArchiveTab token={token} />
+      ) : tab === "breweries" ? (
+        <BreweryCourseTab token={token} />
       ) : tab === "dialect" ? (
         <DialectTab token={token} />
       ) : (
@@ -240,6 +245,23 @@ function SpotsTab({ token }: { token: string }) {
 const ARCHIVE_HIDDEN_OPTIONS: { label: string; value: ArchiveHiddenFilter }[] = [
   { label: "전체", value: "" }, { label: "공개", value: "false" }, { label: "숨김", value: "true" },
 ];
+
+function BreweryCourseTab({ token }: { token: string }) {
+  const [editing, setEditing] = useState<AdminBreweryCourse | null>(null);
+  const breweries = useAdminBreweryCourse(token);
+  if (breweries.loading) return <Loading />;
+  if (breweries.error && breweries.items.length === 0) return <ErrorBox message={breweries.error} onRetry={breweries.reload} />;
+  return (
+    <section className="space-y-4" aria-label="양조장 코스 숫자 칸 관리">
+      <p className="text-sm text-muted">양조장 하루 코스를 짤 때 쓰는 숫자 칸(운영 요일 · 시간, 투어 요일 · 시각, 근처 장소의 거리 · 시간 · 휴무)을 고칠 수 있어요. 고친 값은 서버 자료 파일 위에 얹히고, ‘원본으로 되돌리기’로 언제든 파일 값으로 돌아갑니다. 소개 · 투어 설명 · 출처는 여기서 고치지 않습니다.</p>
+      {breweries.actionError && <p role="alert" className="text-sm text-primary">{breweries.actionError}</p>}
+      {breweries.error && <ErrorBox message={breweries.error} onRetry={breweries.reload} />}
+      <p role="status" className="text-sm text-muted">양조장 {breweries.total}곳 · 고쳐 쓰는 곳 {breweries.items.filter((i) => i.edited).length}곳</p>
+      <AdminBreweryCourseList items={breweries.items} busyId={breweries.busyId} onEdit={setEditing} onReset={breweries.reset} />
+      {editing !== null && <BreweryCourseForm key={editing.brewery_id} item={editing} onSubmit={(body) => breweries.save(editing, body)} onClose={() => setEditing(null)} />}
+    </section>
+  );
+}
 
 function DialectTab({ token }: { token: string }) {
   const [query, setQuery] = useState("");

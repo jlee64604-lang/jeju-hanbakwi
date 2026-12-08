@@ -16,10 +16,10 @@ from auth import get_admin_user
 from constants import AREAS, CATEGORIES, PLACE_CATEGORIES, THEMES
 from repo import get_repo
 from schemas import (
-    AdminArchiveItem, AdminArchivePage, ArchiveCreate, ArchivePatch, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AiApplyRequest, AiApplyResult, AiCommand,
+    AdminArchiveItem, AdminArchivePage, AdminBreweryCourse, AdminBreweryCourseList, BreweryCourseEdit, ArchiveCreate, ArchivePatch, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AiApplyRequest, AiApplyResult, AiCommand,
     AdminDialectItem, AdminDialectPage, AiEditPage, AiProposalPage, AiTranslateCommand, AiUndoResult, DialectCreate, DialectPatch, SpotCreate, SpotPatch, UsageReport, User,
 )
-from services import admin_ai, admin_translate, tamra_admin, tamra_dialect_admin, usage
+from services import admin_ai, admin_translate, brewery_course_edit, tamra_admin, tamra_breweries, tamra_dialect_admin, usage
 from services.paging import cut_page
 from services.photos import with_photo_address, with_photo_addresses
 
@@ -242,3 +242,42 @@ def update_dialect(word_id: str, body: DialectPatch, repo=Depends(get_repo)):
     if row is None:
         raise HTTPException(status_code=404, detail="제주어 낱말을 찾을 수 없습니다.")
     return tamra_dialect_admin.to_admin(row)
+
+
+# ---------------------------------------------------------------- 양조장 하루 코스 숫자 칸
+
+def _course_row(brewery: dict, edited: bool) -> dict:
+    return {"brewery_id": brewery["id"], "name": brewery["name"], "edited": edited, "course": brewery_course_edit.view(brewery)}
+
+
+def _find_brewery(brewery_id: str) -> dict:
+    brewery = next((b for b in tamra_breweries.load()["breweries"] if b["id"] == brewery_id), None)
+    if brewery is None:
+        raise HTTPException(status_code=404, detail="그런 양조장이 없습니다.")
+    return brewery
+
+
+@router.get("/breweries/course", response_model=AdminBreweryCourseList)
+def list_brewery_course(repo=Depends(get_repo)):
+    found = brewery_course_edit.overrides(repo)
+    items = [_course_row(brewery_course_edit.apply(b, found.get(b["id"])), b["id"] in found) for b in tamra_breweries.load()["breweries"]]
+    return {"items": items, "total": len(items)}
+
+
+@router.put("/breweries/{brewery_id}/course", response_model=AdminBreweryCourse)
+def save_brewery_course(brewery_id: str, body: BreweryCourseEdit, repo=Depends(get_repo)):
+    brewery = _find_brewery(brewery_id)
+    course = body.model_dump(exclude_unset=True)
+    bad = brewery_course_edit.unknown_keys(brewery, course)
+    if bad:
+        raise HTTPException(status_code=422, detail="이 양조장에 없는 항목입니다: " + ", ".join(bad))
+    repo.set_brewery_course(brewery_id, course)
+    return _course_row(brewery_course_edit.apply(brewery, course), True)
+
+
+@router.delete("/breweries/{brewery_id}/course", response_model=AdminBreweryCourse)
+def reset_brewery_course(brewery_id: str, repo=Depends(get_repo)):
+    """덮어쓴 값을 지워 JSON 원본 값으로 되돌립니다(원본 글은 지워지지 않음)."""
+    brewery = _find_brewery(brewery_id)
+    repo.delete_brewery_course(brewery_id)
+    return _course_row(brewery, False)

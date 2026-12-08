@@ -29,6 +29,8 @@ class FakeRepo:
         self.tamra_items: list[dict] = []    # tamra_items 표의 줄 (테스트가 upsert_tamra_items 로 채움)
         self.ai_edits: list[dict] = []       # admin_ai_edits 표의 줄
         self.dialect: list[dict] = []        # tamra_dialect 표의 줄 (비어 있으면 서버는 JSON 파일을 읽음)
+        self.brewery_course: dict[str, dict] = {}   # tamra_brewery_course 표(양조장id → 덮어쓴 코스 숫자 칸)
+        self.brewery_course_down = False     # True 면 이 표 읽기가 실패함(표가 아직 없을 때를 흉내)
         self.dialect_down = False            # True 면 사전 표 읽기가 실패함(표가 아직 없을 때를 흉내)
         self.spot_translations: list[dict] = []   # spot_translations 표의 줄 {spot_id, lang, title, one_liner}
 
@@ -104,6 +106,19 @@ class FakeRepo:
             return None
         item.update(changes)
         return item
+
+    # ---------- 양조장 하루 코스 숫자 칸 ----------
+    def list_brewery_course(self):
+        if self.brewery_course_down:
+            raise RuntimeError("relation \"tamra_brewery_course\" does not exist")
+        return [{"brewery_id": k, "course": v} for k, v in self.brewery_course.items()]
+
+    def set_brewery_course(self, brewery_id, course):
+        self.brewery_course[brewery_id] = course
+        return {"brewery_id": brewery_id, "course": course}
+
+    def delete_brewery_course(self, brewery_id):
+        return self.brewery_course.pop(brewery_id, None) is not None
 
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,

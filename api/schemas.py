@@ -721,6 +721,60 @@ class BreweryCourse(BaseModel):
     notes: list[str] = []                # 계산에 쓴 가정(이동 속도 · 머무는 시간)
 
 
+DayKey = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+_HHMM = r"([01]\d|2[0-3]):[0-5]\d"
+
+
+def _check_open(v: str | None) -> str | None:
+    """"HH:MM-HH:MM" 이고 여는 시각이 닫는 시각보다 앞이어야 합니다(24:00 까지 허용)."""
+    if v is None:
+        return v
+    import re
+    if not re.fullmatch(f"{_HHMM}-({_HHMM}|24:00)", v) or v.split("-")[0] >= v.split("-")[1]:
+        raise ValueError('운영 시간은 "09:00-18:00" 모양이고 여는 시각이 닫는 시각보다 앞이어야 합니다.')
+    return v
+
+
+class CourseTourEdit(BaseModel):
+    """관리자가 덮어쓰는 투어 코스 숫자 칸."""
+    days: list[DayKey] = []
+    starts: list[Annotated[str, Field(pattern="^" + _HHMM + "$")]] = []
+    minutes: int | None = Field(default=None, ge=1, le=600)
+
+
+class CourseNearEdit(BaseModel):
+    """관리자가 덮어쓰는 근처 장소 코스 숫자 칸."""
+    km: float | None = Field(default=None, ge=0, le=100)
+    open: str | None = None
+    closed_days: list[DayKey] = []
+    slot: Literal["before", "after", "both"] | None = None
+    meal: Literal["lunch", "dinner", "both"] | None = None
+
+    _v_open = field_validator("open")(_check_open)
+
+
+class BreweryCourseEdit(BaseModel):
+    """양조장 하나의 덮어쓴 코스 숫자 칸 전체. 보낸 값으로 통째로 바뀝니다(보내지 않은 칸은 JSON 원본 값)."""
+    open_days: list[DayKey] | None = None
+    open: str | None = None
+    tours: dict[str, CourseTourEdit] = {}       # 키 = 투어 id
+    nearby: dict[str, CourseNearEdit] = {}      # 키 = 근처 장소 이름
+
+    _v_open = field_validator("open")(_check_open)
+
+
+class AdminBreweryCourse(BaseModel):
+    brewery_id: str
+    name: str
+    edited: bool                                # 관리자가 덮어쓴 값이 있는지
+    course: BreweryCourseEdit                   # 지금 적용 중인 값(JSON + 덮어쓴 값)
+
+
+class AdminBreweryCourseList(BaseModel):
+    items: list[AdminBreweryCourse]
+    total: int
+
+
 class TamraBrewery(BaseModel):
     id: str
     name: str

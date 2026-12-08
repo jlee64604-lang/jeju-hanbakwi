@@ -70,6 +70,7 @@ class _DialectTabState extends State<DialectTab> {
             TextField(
               controller: _search,
               onChanged: dialect.setQuery,
+              textInputAction: TextInputAction.done,
               decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: t['search']),
             ),
             if (dialect.status == DialectStatus.done) ...[

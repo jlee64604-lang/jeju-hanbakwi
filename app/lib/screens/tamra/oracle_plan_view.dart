@@ -11,6 +11,7 @@ import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
 import 'ai_bar.dart';
+import 'tamra_dialogs.dart';
 import 'tamra_widgets.dart';
 
 /// AI 신탁 플래너의 결과 칸: 신탁 글 → 하루씩 시간표(Core × Light) → 논알코올 대안 → 음주운전 금지 안내.
@@ -128,6 +129,8 @@ class _PlanState extends State<_Plan> {
             if (day.tasting) _TastingMove(s: s, maps: planner.dayMaps(day, index)),
             for (final slot in day.slots) _slot(slot, index[slot.itemId]),
           ],
+          const SizedBox(height: 8),
+          _PlaceBox(c: c, s: s, course: course),
           if (d.sober.isNotEmpty) ...[const SizedBox(height: 8), _Sober(d: d, index: index, lang: c.lang, s: s)],
           const SizedBox(height: 14),
           NoDriveNote(text: s.noDrive),
@@ -228,6 +231,64 @@ class _TastingMove extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// 결과에서 바로 보는 이 코스의 장소: 술 빚는 곳 · 음식 · 하이라이트 장소 + 지도 · 길 안내.
+/// 코스 탭에 있던 내용을 결과 화면에도 보여 줍니다(코스 탭으로 가지 않아도 확인).
+class _PlaceBox extends StatelessWidget {
+  const _PlaceBox({required this.c, required this.s, required this.course});
+  final TamraController c;
+  final TamraStrings s;
+  final TamraCourse course;
+
+  @override
+  Widget build(BuildContext context) {
+    final x = course.text(c.lang);
+    Widget row(String emoji, String label, String text, {String? sub}) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(child: Text(emoji, style: const TextStyle(fontSize: 18))),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: const TextStyle(color: TamraColors.muted, fontSize: 12)),
+                    Text(text, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    if (sub != null) Text(sub, style: const TextStyle(color: TamraColors.muted, fontSize: 13)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+    return TamraBox(
+      key: const Key('oraclePlaceBox'),
+      color: TamraColors.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('📍 ${s.placesTitle}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          row('🍶', s.itin1, x.spirit, sub: x.region),
+          row('🍽️', s.itin2, x.food),
+          row('🌸', s.itin3, x.place, sub: x.activity),
+          Wrap(spacing: 8, runSpacing: 4, children: [
+            OutlinedButton(onPressed: () => openExternal(planner.searchUrl(course.mapQuery)), child: Text('🗺 ${s.mapBtn}')),
+            OutlinedButton(
+              onPressed: () {
+                c.selectCourse(course.id); // 길 안내 카드는 선택된 코스 기준이라 이 결과의 코스로 맞춥니다.
+                showLastMile(context, c);
+              },
+              child: Text('📍 ${s.lmBtn}'),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
 }
 
 /// 운전자를 위한 논알코올 대안. 일정에 들어간 전통주마다 한 줄(서버가 정함).

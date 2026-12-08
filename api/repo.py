@@ -13,6 +13,7 @@
   list_visits(user_id) → [장소 id] / add_visit / remove_visit  (TAMRA 지도의 다녀온 곳)
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
+  list_brewery_course() → [{brewery_id, course}] / set_brewery_course(brewery_id, course) → 저장한 줄 / delete_brewery_course(brewery_id) → 지웠으면 True  (관리자가 덮어쓴 하루 코스 숫자 칸)
   list_tamra_items(category, course, weather, include_hidden, hidden) / get_tamra_item(item_id, include_hidden) / upsert_tamra_items(rows)
   add_tamra_item(row) / update_tamra_item(item_id, changes) → 한 줄 (없으면 None)   (TAMRA JEJU 아카이브)
   list_dialect(include_hidden, hidden) / get_dialect(word_id, include_hidden) / add_dialect(row) / update_dialect(word_id, changes)   (TAMRA 제주어 사전)
@@ -344,6 +345,19 @@ class SupabaseRepo:
         """고친 뒤의 한 줄. 없는 id 면 None."""
         result = self.db.table("tamra_dialect").update(changes).eq("id", word_id).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 양조장 하루 코스 숫자 칸(관리자가 덮어쓴 값) ----------
+    def list_brewery_course(self) -> list[dict]:
+        return self.db.table("tamra_brewery_course").select("brewery_id,course").execute().data
+
+    def set_brewery_course(self, brewery_id: str, course: dict) -> dict:
+        """양조장 하나의 덮어쓴 값을 통째로 바꿔 저장(없으면 새로)."""
+        row = {"brewery_id": brewery_id, "course": course, "updated_at": "now()"}
+        return self.db.table("tamra_brewery_course").upsert(row, on_conflict="brewery_id").execute().data[0]
+
+    def delete_brewery_course(self, brewery_id: str) -> bool:
+        """덮어쓴 값을 지워 JSON 원본 값으로 되돌림. 지운 줄이 있었으면 True."""
+        return bool(self.db.table("tamra_brewery_course").delete().eq("brewery_id", brewery_id).execute().data)
 
 
 def get_repo() -> SupabaseRepo:

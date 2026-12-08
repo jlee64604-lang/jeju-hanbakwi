@@ -37,6 +37,7 @@ class _TitleDialogState extends State<_TitleDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
+        textInputAction: TextInputAction.done,
         decoration: const InputDecoration(hintText: '예: 부모님과 제주'),
       ),
       actions: [

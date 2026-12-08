@@ -67,3 +67,29 @@ def test_주소는_코스를_돌려주고_잘못된_값은_거절한다(client):
     assert client.get("/tamra/breweries/magpie/course", params={"day": "xx"}).status_code == 422
     assert client.get("/tamra/breweries/magpie/course", params={"day": "wed", "at": "25:99"}).status_code == 422
     assert client.get("/tamra/breweries/없는곳/course", params={"day": "wed"}).status_code == 404
+
+
+def test_한라산소주_금요일_투어는_코스가_되고_월요일은_휴무다():
+    r = brewery_course.build(_brewery("hallasan"), "fri", "hallasan-factory", "14:00")
+    assert r["mode"] == "tour"
+    assert next(s for s in r["steps"] if s["kind"] == "tour")["start"] == "14:00"
+    assert any("40분으로 가정" in n for n in r["notes"])          # 안내 시간 자료가 없음을 밝힘
+    assert brewery_course.build(_brewery("hallasan"), "mon", "hallasan-factory")["steps"] == []
+
+
+def test_제주샘주는_수요일_모들한상이_휴무라_꽁순이네만_점심에_붙는다():
+    r = brewery_course.build(_brewery("saemju"), "wed")
+    assert _names(r, "meal") == ["꽁순이네"]
+    r2 = brewery_course.build(_brewery("saemju"), "tue")           # 꽁순이네 화요일 휴무
+    assert {"name": "꽁순이네", "reason": "화요일 휴무"} in r2["omitted"]
+
+
+def test_시트러스는_주말이_휴무다():
+    assert brewery_course.build(_brewery("citrus"), "sat")["steps"] == []
+
+
+def test_제주맥주_방문_코스에도_근처_관광지가_앞에_붙는다():
+    r = brewery_course.build(_brewery("jejubeer"), "sat")
+    spots = _names(r, "spot")
+    assert spots and r["steps"][-1]["kind"] == "taproom"          # 관광지 → … → 방문 순서
+    assert r["steps"][0]["start"] < r["steps"][-1]["start"]
