@@ -72,6 +72,19 @@ class _BrewerySheet extends StatelessWidget {
         if (planner.autoNearRows(b).isNotEmpty) _AutoNear(title: label('autoNear'), rows: planner.autoNearRows(b), approx: label('approx'), unit: label('kmUnit'), note: label('autoNote')),
         const SizedBox(height: 10),
         Text('ⓘ ${label('corkage')}', style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5)),
+        const SizedBox(height: 10),
+        // 미성년자 보호자 관리 · 음주 경고(웹 상세 창의 .b-warn 과 같은 문구). 술을 팔지 않아 입장 팝업 대신 안내 상자로 둠
+        Container(
+          key: const Key('brewery-warn'),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: TamraColors.gold.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(TamraRadius.small),
+            border: Border.all(color: TamraColors.gold.withValues(alpha: 0.35)),
+          ),
+          child: Text('🔞 ${label('minor')}\n🚫 ${label('drink')}', style: const TextStyle(fontSize: 12.5, height: 1.6)),
+        ),
         if (b.sources.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(label('sources'), style: const TextStyle(fontWeight: FontWeight.w700)),

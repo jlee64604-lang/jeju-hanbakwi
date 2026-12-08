@@ -476,6 +476,17 @@ void main() {
     expect(find.textContaining('시각은 모두 추정'), findsOneWidget);
   });
 
+  testWidgets('아카이브: 술 빚는 곳 상세 시트에 미성년자 보호자 관리 · 음주 경고 안내 상자가 있다', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '탐라 가이드');
+    await tester.tap(find.text('제주샘주'));
+    await tester.pumpAndSettle();
+    final sheet = find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(find.byKey(const Key('brewery-warn')), 200, scrollable: sheet);
+    expect(find.textContaining('미성년자는 보호자의 관리가 필요해요'), findsOneWidget);
+    expect(find.textContaining('지나친 음주는 건강을 해칩니다'), findsOneWidget);
+  });
+
   testWidgets('아카이브: 코스 숫자 칸(open_days)이 없는 양조장에는 하루 코스 상자가 없다', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
     await openTab(tester, '탐라 가이드');
@@ -512,6 +523,8 @@ void main() {
     await openTab(tester, '탐라 가이드');
     await tester.tap(find.text('제주샘주'));
     await tester.pumpAndSettle();
+    final sheet = find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(find.text('📍 지도에서 보기'), 200, scrollable: sheet); // 안내 상자가 늘어 단추가 아래로 밀림
     expect(find.text('📍 지도에서 보기'), findsOneWidget); // 시트 단추(카드 뒤 샘플의 '↗ 링크'와 구분)
     expect(find.text('확인 못 함'), findsOneWidget); // 구매
     expect(find.textContaining('064-799-4225', findRichText: true), findsOneWidget);
