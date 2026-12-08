@@ -16,6 +16,7 @@
   list_tamra_items(category, course, weather, include_hidden, hidden) / get_tamra_item(item_id, include_hidden) / upsert_tamra_items(rows)
   add_tamra_item(row) / update_tamra_item(item_id, changes) → 한 줄 (없으면 None)   (TAMRA JEJU 아카이브)
   list_dialect(include_hidden, hidden) / get_dialect(word_id, include_hidden) / add_dialect(row) / update_dialect(word_id, changes)   (TAMRA 제주어 사전)
+  list_spot_translations() → [{spot_id, lang, title, one_liner}] / upsert_spot_translations(rows)   (여행지 영어 · 번체 번역)
   add_ai_edit(row) / list_ai_edits(size) / get_ai_edit(edit_id) / mark_ai_edit_undone(edit_id, at)   (관리자 AI 수정 기록)
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
@@ -255,6 +256,17 @@ class SupabaseRepo:
         rows = self.db.table("profiles").select("id,email").in_("id", user_ids).execute().data
         return {row["id"]: row["email"] for row in rows}
 
+
+    # ---------- 여행지 번역 (012_spot_translations.sql) ----------
+    def list_spot_translations(self) -> list[dict]:
+        """모든 여행지의 번역(영어 · 번체). 수백 줄 안팎이라 나눠 받지 않습니다."""
+        return self.db.table("spot_translations").select("*").limit(5000).execute().data
+
+    def upsert_spot_translations(self, rows: list[dict]) -> int:
+        """(spot_id, lang) 이 같으면 덮어씁니다. 넣은 줄 수."""
+        if not rows:
+            return 0
+        return len(self.db.table("spot_translations").upsert(rows, on_conflict="spot_id,lang").execute().data)
 
     # ---------- 관리자 AI 수정 기록 (009_admin_ai_edits.sql) ----------
     def add_ai_edit(self, row: dict) -> dict:

@@ -13,6 +13,7 @@ import { MoreButton } from "@/components/MoreButton";
 import { SearchBar } from "@/components/SearchBar";
 import { UsageView } from "@/components/UsageView";
 import { Empty, ErrorBox, Loading } from "@/components/States";
+import { AdminHome } from "@/components/admin/AdminHome";
 import { AdminSpotTable } from "@/components/admin/AdminSpotTable";
 import { AiCommandPanel } from "@/components/admin/AiCommandPanel";
 import { AdminUserTable } from "@/components/admin/AdminUserTable";
@@ -29,6 +30,7 @@ import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { useAsync } from "@/hooks/useAsync";
 import { TAMRA_ADMIN } from "@/lib/brand";
 import { searchAdminDialect } from "@/lib/adminDialect";
+import { parseSpotGap, type SpotGap } from "@/lib/adminSummary";
 import { adminSections, archiveEntry, searchAdminArchive, searchArchive } from "@/lib/adminArchive";
 import { getAdminArchive, getMeta } from "@/lib/api";
 import type { AdminArchiveItem, AdminDialectItem, AdminSpot } from "@/lib/types";
@@ -84,7 +86,9 @@ function AdminContent({ token, myId, tab }: { token: string; myId: string; tab: 
         ))}
       </nav>
       {/* 탭을 열 때만 데이터를 불러오도록 탭마다 작은 함수로 나눴습니다. */}
-      {tab === "home" ? null : tab === "users" ? (
+      {tab === "home" ? (
+        <AdminHome token={token} />
+      ) : tab === "users" ? (
         <UsersTab token={token} myId={myId} />
       ) : tab === "spots" ? (
         <SpotsTab token={token} />
@@ -143,12 +147,21 @@ const HIDDEN_OPTIONS: { label: string; value: HiddenFilter }[] = [
   { label: "숨긴 곳", value: "true" },
 ];
 
+const GAP_OPTIONS: { label: string; value: SpotGap }[] = [
+  { label: "정보 전체", value: "" },
+  { label: "사진 없음", value: "photo" },
+  { label: "좌표 없음", value: "coords" },
+];
+
 function SpotsTab({ token }: { token: string }) {
   const [q, setQ] = useState("");
   const [hidden, setHidden] = useState<HiddenFilter>("");
+  // 빠진 정보 보기(첫 화면 요약에서 ?tab=spots&gap=photo 로 들어오면 처음부터 켜짐)
+  const gapParam = useSearchParams().get("gap");
+  const [gap, setGap] = useState<SpotGap>(() => parseSpotGap(gapParam));
   // 폼: null = 닫힘, "new" = 추가, AdminSpot = 그 여행지 수정
   const [editing, setEditing] = useState<AdminSpot | "new" | null>(null);
-  const spots = useAdminSpots(token, q, hidden);
+  const spots = useAdminSpots(token, q, hidden, gap);
   const meta = useAsync(getMeta); // 분류·지역·테마 선택지
   const list = spots.list;
 
@@ -166,6 +179,13 @@ function SpotsTab({ token }: { token: string }) {
               onClick={() => setHidden(option.value)}
               className={chip(hidden === option.value)}
             >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2" role="group" aria-label="빠진 정보">
+          {GAP_OPTIONS.map((option) => (
+            <button key={option.label} type="button" aria-pressed={gap === option.value} onClick={() => setGap(option.value)} className={chip(gap === option.value)}>
               {option.label}
             </button>
           ))}

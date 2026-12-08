@@ -35,7 +35,8 @@ def list_items(
     spots = with_photo_addresses(repo.list_by_categories(tamra_spots.SPOT_CATEGORIES), request)
     sample_names = [row["name"]["ko"] for row in repo.list_tamra_items()]   # 샘플과 이름이 같은 여행지는 빼려고(거르기 전 전체)
     items = tamra_spots.archive_items([tamra.from_row(row) for row in rows], spots, category=category, course=course,
-                                      weather=weather, sample_names=sample_names)
+                                      weather=weather, sample_names=sample_names,
+                                      translations=tamra_spots.load_translations(repo))
     return {"notice": tamra.NOTICE, "total": len(items), "items": items}
 
 
@@ -46,7 +47,7 @@ def get_item(item_id: str, request: Request, repo=Depends(get_repo)):
         spot = repo.get_spot(number)
         if spot is None or spot.get("category") not in tamra_spots.SPOT_CATEGORIES:
             raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")
-        return tamra_spots.from_spot(with_photo_address(spot, request))
+        return tamra_spots.from_spot(with_photo_address(spot, request), tamra_spots.load_translations(repo).get(number))
     row = repo.get_tamra_item(item_id)
     if row is None:
         raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")

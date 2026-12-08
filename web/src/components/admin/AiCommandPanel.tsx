@@ -8,7 +8,7 @@ import { Empty, ErrorBox, Loading } from "@/components/States";
 import { btnOutline, btnPrimary, btnSmall, card, chip, inputClass } from "@/components/ui";
 import { useAdminAi } from "@/hooks/useAdminAi";
 import { useAsync } from "@/hooks/useAsync";
-import { AI_EXAMPLES, AI_FIELD_LABELS, formatAiValue, proposalKey } from "@/lib/adminAi";
+import { AI_EXAMPLES, AI_FIELD_LABELS, TRANSLATE_LANGS, formatAiValue, proposalKey, type TranslateLang } from "@/lib/adminAi";
 import { getMeta } from "@/lib/api";
 import type { AiEditLine } from "@/lib/types";
 
@@ -17,6 +17,7 @@ export function AiCommandPanel({ token }: { token: string }) {
   const meta = useAsync(getMeta); // 대상 분류 고르기
   const [command, setCommand] = useState("");
   const [category, setCategory] = useState("");
+  const [lang, setLang] = useState<TranslateLang>("en");
   const categories = meta.data ? [...meta.data.categories, ...(meta.data.place_categories ?? []), ...(meta.data.food_categories ?? [])] : [];
   const canSend = command.trim().length >= 2 && ai.busy === null;
 
@@ -61,6 +62,24 @@ export function AiCommandPanel({ token }: { token: string }) {
           AI 는 한 줄 요약 · 분류 · 지역 · 테마 · 실내/실외만 제안합니다. 저장하기 전에는 아무것도 바뀌지 않아요.
         </p>
       </form>
+
+      <section className={`${card} space-y-3 border-primary p-4`} aria-label="여행지 번역 제안">
+        <h2 className="font-semibold">여행지 번역 제안</h2>
+        <p className="text-sm text-muted">
+          번역이 아직 없는 여행지의 이름 · 한 줄 요약을 30곳씩 번역해 제안해요. 다 끝나면 다시 눌러 이어서 하세요. 저장하기 전에는 아무것도 바뀌지 않아요.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {TRANSLATE_LANGS.map((l) => (
+            <button key={l.value} type="button" className={chip(lang === l.value)} aria-pressed={lang === l.value} onClick={() => setLang(l.value)}>
+              {l.label}
+            </button>
+          ))}
+          <button type="button" className={`${btnPrimary} ml-auto`} disabled={ai.busy !== null} onClick={() => ai.translate(lang)}>
+            <Sparkles size={16} aria-hidden="true" />
+            {ai.busy === "propose" ? "AI 가 번역하는 중..." : "번역 제안 받기"}
+          </button>
+        </div>
+      </section>
 
       {ai.error && <ErrorBox message={ai.error} />}
       {ai.busy === "propose" && <Loading text="AI 가 여행지를 살펴보고 있어요. 10~30초쯤 걸려요." />}

@@ -19,8 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/tamra/map-pins.css?v=2026-12-07d">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tamra/map-pins.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /*
   TAMRA JEJU 시안 — HTML/CSS/JS 한 파일. 서버 없이 /tamra 주소로 열립니다(next.config.ts rewrites).
@@ -94,6 +94,15 @@ nav.links a[aria-current="true"]::after { content: ""; position: absolute; left:
 .top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .my-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; color: var(--light); font-weight: 900; font-size: 14px;
   background: rgb(111 211 184 / .1); border: 1px solid rgb(111 211 184 / .45); border-radius: 16px; padding: 6px 10px 6px 13px; }
+.acct { position: relative; }
+.acct-btn { border: 1px solid var(--gold); background: var(--gold); color: #1a130b; border-radius: var(--pill); font-weight: 700; font-size: 13px; padding: 5px 12px; white-space: nowrap; cursor: pointer; }
+.acct-btn.avatar { width: 30px; height: 30px; padding: 0; display: inline-grid; place-items: center; font-size: 14px; }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 260px; max-width: calc(100vw - 24px); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; z-index: 60; font-size: 13.5px; box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
+.acct-menu[hidden] { display: none; }
+.acct-menu small { color: var(--muted); display: block; }
+.acct-menu .em { margin: 2px 0 8px; overflow-wrap: anywhere; }
+.acct-menu .row { border-top: 1px solid var(--line); padding: 8px 0; }
+.acct-menu a, .acct-menu button.out { color: var(--gold); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .my-btn:hover { background: rgb(111 211 184 / .18); }
 .my-btn .star { font-size: 15px; }
 .my-btn b { min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--pill); background: var(--light); color: #0d1219; font-size: 13px; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
@@ -445,6 +454,8 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .a-body p { margin: 0; color: #c3cbd6; font-size: 13.5px; }
 .a-meta { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); display: grid; gap: 3px; }
 .a-meta a { color: var(--muted); }
+.copy-link { justify-self: start; background: none; border: 0; border-bottom: 1px dashed var(--gold); color: var(--gold); font: inherit; padding: 0; cursor: pointer; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); border-radius: var(--pill); padding: 8px 16px; font-size: 13px; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
 .a-meta a:hover { color: var(--gold); }
 .more-row { display: flex; justify-content: center; margin-top: 16px; }
 .more-row:empty { display: none; }
@@ -588,6 +599,7 @@ footer p { margin: 2px 0; }
         <button type="button" data-lang="en">EN</button>
       </div>
       <a class="my-btn" href="#mylist" id="myBtn"><span class="star" aria-hidden="true">★</span><span class="label" data-t="myBtn"></span><b id="myCount">0</b></a>
+      <div class="acct" id="acct" hidden><button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false"></button><div class="acct-menu" id="acctMenu" hidden></div></div>
     </div>
   </div>
 </header>
@@ -817,10 +829,10 @@ footer p { margin: 2px 0; }
   <div class="modal souvenir" id="souvenirBody"></div>
 </dialog>
 
-<!-- 계산 파일. 고치면 ?v= 값을 바꿔 브라우저가 옛 파일을 계속 쓰지 않게 합니다. -->
-<script src="/tamra/planner.js?v=2026-12-04d"></script>
-<script src="/tamra/map.js?v=2026-12-07d"></script>
-<script src="/tamra/map-views.js?v=2026-12-07d"></script>
+<!-- 계산 파일. 서버가 매번 바뀌었는지 확인시키므로(ETag) 고쳐도 따로 버전 값을 바꿀 필요가 없습니다. -->
+<script src="/tamra/planner.js"></script>
+<script src="/tamra/map.js"></script>
+<script src="/tamra/map-views.js"></script>
 <script>
 // ───────── 화면 문구 (세 언어) ─────────
 const UI = {
@@ -1326,7 +1338,7 @@ Object.assign(UI.en, {
 
 // AI 이용 규칙 문구 (세 언어): 로그인 · 무료 횟수 · 개인 키 · 막혔을 때 · 개인정보
 Object.assign(UI.ko, {
-  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인", aiLogout: "로그아웃",
+  aiNeedLogin: "AI 기능은 구글 로그인 후 하루 5회 무료로 쓸 수 있어요.", aiLoginBtn: "구글로 로그인", aiLogout: "로그아웃", acctLogin: "로그인", acctAccount: "로그인한 계정", acctKeySettings: "내 AI 키 설정",
   aiLoginOff: "로그인 설정이 아직 없어 AI 기능을 쓸 수 없어요.",
   aiFree: (r, l) => `무료 이용 ${r}/${l}회 남음`, aiOwnKey: "내 API 키로 이용 중",
   aiFreeOut: "오늘 무료 이용을 모두 썼어요.", aiUseOwnKey: "내 Gemini API 키로 계속 이용하기",
@@ -1337,7 +1349,7 @@ Object.assign(UI.ko, {
   footerPrivacy: "개인정보: AI 기능은 구글 로그인이 필요해요. 서버에는 하루 이용 횟수(사용자 id · 날짜 · 횟수)와 1분 제한용 기록(되돌릴 수 없게 바꾼 값, 10분 뒤 삭제)만 남고, 사진 · 질문 글 · 개인 API 키는 저장하지 않아요.",
 });
 Object.assign(UI["zh-TW"], {
-  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入", aiLogout: "登出",
+  aiNeedLogin: "AI 功能需以 Google 登入，每天可免費使用 5 次。", aiLoginBtn: "以 Google 登入", aiLogout: "登出", acctLogin: "登入", acctAccount: "已登入帳號", acctKeySettings: "我的 AI 金鑰設定",
   aiLoginOff: "尚未設定登入，暫時無法使用 AI 功能。",
   aiFree: (r, l) => `免費次數剩 ${r}/${l} 次`, aiOwnKey: "正在使用我的 API 金鑰",
   aiFreeOut: "今天的免費次數已用完。", aiUseOwnKey: "用我的 Gemini API 金鑰繼續使用",
@@ -1348,7 +1360,7 @@ Object.assign(UI["zh-TW"], {
   footerPrivacy: "個人資料：AI 功能需以 Google 登入。伺服器只保存每日使用次數（使用者 id・日期・次數）與每分鐘限制用的紀錄（不可還原的雜湊值，10 分鐘後刪除）；不保存照片、提問內容或個人 API 金鑰。",
 });
 Object.assign(UI.en, {
-  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google", aiLogout: "Sign out",
+  aiNeedLogin: "AI features need a Google sign-in — 5 free uses a day.", aiLoginBtn: "Sign in with Google", aiLogout: "Sign out", acctLogin: "Sign in", acctAccount: "Signed-in account", acctKeySettings: "My AI key settings",
   aiLoginOff: "Sign-in isn’t set up yet, so AI features are unavailable.",
   aiFree: (r, l) => `${r}/${l} free uses left`, aiOwnKey: "Using my own API key",
   aiFreeOut: "You’ve used all of today’s free uses.", aiUseOwnKey: "Keep going with my Gemini API key",
@@ -1434,6 +1446,27 @@ function initialLang() {
   return nav.startsWith("zh") ? "zh-TW" : nav.startsWith("ko") ? "ko" : "en";
 }
 let lang = initialLang();
+// 서버가 한국어로만 주는 안내문(ⓘ 줄): 한국어는 서버 문장을 그대로, 영어 · 繁中 은 아래 번역을 씁니다. (원어민 검수 전)
+Object.assign(UI["zh-TW"], {
+  noticeArchive: "學習用範例資料。僅神話名稱取自公共資料；說明、酒、美食與地點為自行撰寫的範例。後面接續的旅遊景點（景點、餐廳）為管理員登錄的資訊。",
+  noticeBrew: "內容已對照官方網站、地方政府與新聞報導確認。費用與時間可能變動，出發前請先來電確認。僅限滿 19 歲以上試飲，飲酒後請勿開車。",
+  noticeTravel: "旅途中好用的濟州語。濟州語與標準語的對照僅收錄已從濟州特別自治道網站等出處確認者，英文與中文釋義為我們自行翻譯。非敬語的說法請勿對長輩使用。",
+});
+Object.assign(UI.en, {
+  noticeArchive: "Learning sample data. Only the myth names come from public data; descriptions, drinks, food and places are our own examples. The travel spots that follow (attractions, restaurants) are information entered by the administrator.",
+  noticeBrew: "Checked against official sites, local-government pages and news. Prices and hours may change, so please call before you visit. Tastings are for ages 19 and over; if you drink, don’t drive.",
+  noticeTravel: "Handy Jeju phrases for your trip. Jeju–standard Korean pairs are shown only when confirmed from sources such as the Jeju Province website; the English and Chinese meanings are our own translations. Don’t use casual (non-honorific) phrases with elders.",
+});
+const serverNotice = (key, text) => (lang === "ko" ? text : t(key));
+Object.assign(UI.ko, { copyLink: "링크 복사", copied: "링크를 복사했어요", copyPrompt: "이 주소를 복사해 주세요" });
+Object.assign(UI["zh-TW"], { copyLink: "複製連結", copied: "已複製連結", copyPrompt: "請複製這個網址" });
+Object.assign(UI.en, { copyLink: "Copy link", copied: "Link copied", copyPrompt: "Copy this address" });
+// 번체 글꼴(약 500KB 정의)은 繁中 일 때만 받습니다. 한국어 · 영어 화면은 처음부터 받지 않아 첫 화면이 가볍습니다.
+function loadTcFont() {
+  if (document.getElementById("tcFont")) return;
+  const el = Object.assign(document.createElement("link"), { id: "tcFont", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" });
+  document.head.appendChild(el);
+}
 let courseId = COURSES[0].id;
 let answers = { flavor: null, scene: null, pace: null };
 // AI 신탁 결과. quiz: 퀴즈로 받은 것(신탁 칸), list: 내 탐라 리스트로 받은 것(리스트 칸). seq 로 늦게 온 앞 답을 버립니다.
@@ -1462,6 +1495,7 @@ function meters(c) { return meter(t("sweetness"), c.tasting.sweetness) + meter(t
 // ───────── 그리기 ─────────
 function renderStatic() {
   document.documentElement.lang = lang;
+  if (lang === "zh-TW") loadTcFont();
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll("[data-html]").forEach((el) => { el.innerHTML = t(el.dataset.html); }); // 이 파일 안의 고정 글만 씀
   $("#notice").textContent = t("notice");
@@ -1969,7 +2003,39 @@ function renderAiBars() {
   // 로그인한 사람에게만 로그아웃 단추를 붙입니다. (낡은 로그인 정보를 스스로 지울 수 있게)
   if (html && ai.session) html += ` <button type="button" class="mini" data-ai-logout>${esc(t("aiLogout"))}</button>`;
   document.querySelectorAll("[data-ai-bar]").forEach((el) => { el.innerHTML = html; el.hidden = !html; });
+  renderAcct();
 }
+// 머리말 내 정보: 로그인 전엔 "로그인" 단추, 후엔 이름 첫 글자 동그라미 + 메뉴(이메일 · 남은 횟수 · 키 설정 · 로그아웃)
+function renderAcct() {
+  const box = $("#acct");
+  if (!box) return;
+  if (!ai.ready || !ai.sb) { box.hidden = true; return; } // 로그인 도구가 없으면 숨깁니다
+  box.hidden = false;
+  const btn = $("#acctBtn"), menu = $("#acctMenu");
+  if (!ai.session) {
+    btn.className = "acct-btn"; btn.textContent = t("acctLogin"); btn.dataset.mode = "login";
+    btn.setAttribute("aria-expanded", "false"); menu.hidden = true; menu.innerHTML = "";
+    return;
+  }
+  const email = ai.session.user?.email || "";
+  btn.className = "acct-btn avatar"; btn.textContent = (email[0] || "•").toUpperCase(); btn.dataset.mode = "menu";
+  const v = P.quotaView(ai.quota, { loggedIn: true, hasUserKey: Boolean(userKey()) });
+  const quota = v.kind === "own" ? `🔑 ${t("aiOwnKey")}` : v.kind === "free" ? `✨ ${t("aiFree")(v.remaining, v.limit)}`
+    : v.kind === "out" ? `⏳ ${t("aiFreeOut")}` : "";
+  menu.innerHTML = `<small>${esc(t("acctAccount"))}</small><div class="em">${esc(email)}</div>`
+    + (quota ? `<div class="row">${esc(quota)}</div>` : "")
+    + `<div class="row"><a href="/tamra/settings">🔑 ${esc(t("acctKeySettings"))} →</a></div>`
+    + `<div class="row"><button type="button" class="out" data-ai-logout>${esc(t("aiLogout"))}</button></div>`;
+}
+function closeAcct() { const m = $("#acctMenu"); if (m) m.hidden = true; const b = $("#acctBtn"); if (b) b.setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("#acctBtn");
+  if (btn) {
+    if (btn.dataset.mode === "login") { signIn(); return; }
+    const m = $("#acctMenu"); m.hidden = !m.hidden; btn.setAttribute("aria-expanded", String(!m.hidden));
+  } else if (!e.target.closest("#acctMenu")) closeAcct();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAcct(); });
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-ai-login]")) signIn();
   if (e.target.closest("[data-ai-logout]") && ai.sb) ai.sb.auth.signOut(); // 상태 변화는 onAuthStateChange 가 화면에 반영
@@ -2074,7 +2140,7 @@ function archiveCard(item) {
       ${guideBadges(item)}
       <p>${esc(pick(item.summary))}</p>
       ${relatedLinks(item)}
-      <div class="a-meta">${photo}${map}${source}</div>
+      <div class="a-meta">${photo}${map}${source}<button type="button" class="copy-link" data-copylink="${esc(item.id)}">🔗 ${esc(t("copyLink"))}</button></div>
     </div>
   </article>`;
 }
@@ -2090,7 +2156,7 @@ function renderArchive() {
   const items = P.filterArchive(archive.items, archive.q); // 검색어가 있으면 받아 둔 목록에서 거름(서버는 다시 부르지 않음)
   const hasGuide = items.some((i) => i.guide && i.guide.length);
   $("#archiveNotice").textContent = archive.status === "done" && archive.notice
-    ? `ⓘ ${archive.notice} · ${t("count")(items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
+    ? `ⓘ ${serverNotice("noticeArchive", archive.notice)} · ${t("count")(items.length)}${hasGuide ? ` · ${t("guideNote")}` : ""}` : "";
   if (archive.status === "loading") {
     $("#archiveState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
     $("#archiveGrid").innerHTML = ""; $("#archiveMore").innerHTML = "";
@@ -2172,6 +2238,22 @@ $("#archive").addEventListener("click", (e) => {
   else if (goto) gotoItem(goto.dataset.goto);
   else if (courseGo) { courseId = courseGo.dataset.courseGo; renderCourses(); renderPassport(); $("#tour").scrollIntoView(); }
   else if (e.target.closest("#archiveRetry")) loadArchive();
+});
+
+// "링크 복사": 이 카드를 가리키는 주소를 클립보드에 넣습니다. 복사가 막힌 브라우저에서는 주소를 직접 보여 줍니다.
+function showToast(text) {
+  document.querySelector(".toast")?.remove();
+  const el = Object.assign(document.createElement("div"), { className: "toast", textContent: text });
+  el.setAttribute("role", "status");
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+$("#archive").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-copylink]");
+  if (!btn) return;
+  const url = P.itemShareUrl(location.origin, btn.dataset.copylink);
+  try { await navigator.clipboard.writeText(url); showToast(`✓ ${t("copied")}`); }
+  catch (err) { window.prompt(t("copyPrompt"), url); }
 });
 
 // ───────── 아카이브의 "술 빚는 곳" (서버 /tamra/breweries) ─────────
@@ -2289,7 +2371,7 @@ function renderBrew() {
   // 술과 무관한 분류(신화 · 음식 · 장소)면 묶음을 숨김. 양조장 분류에서는 비어도 "없음" 안내를 보임.
   $("#brewBlock").hidden = !view.showMakers || (brew.status === "done" && !shown.length && archive.category !== "maker");
   $("#brewHead").textContent = t("brewHead");
-  $("#brewNotice").textContent = brew.status === "done" ? `ⓘ ${brew.notice}` : "";
+  $("#brewNotice").textContent = brew.status === "done" ? `ⓘ ${serverNotice("noticeBrew", brew.notice)}` : "";
   if (brew.status === "loading") $("#brewState").innerHTML = `<div class="state">${esc(t("loading"))}</div>`;
   else if (brew.status === "error") $("#brewState").innerHTML = `<div class="state error"><span>${esc(t("loadError"))} (${esc(brew.error)})</span>
       <button type="button" class="btn btn-ghost" id="brewRetry">${esc(t("retry"))}</button></div>`;
@@ -2623,7 +2705,7 @@ function renderTravel() {
     <button type="button" class="btn btn-ghost" id="travelClose">${esc(t("close"))}</button></div>
     <div class="filters" role="group">${chips}</div>
     <div role="status" aria-live="polite">${body}</div>
-    ${travel.status === "done" ? `<p class="note">ⓘ ${esc(travel.notice)} ${esc(t("dialectLicense"))}</p>` : ""}`;
+    ${travel.status === "done" ? `<p class="note">ⓘ ${esc(serverNotice("noticeTravel", travel.notice))} ${esc(t("dialectLicense"))}</p>` : ""}`;
 }
 function openTravel() {
   travel.open = true; travel.category = "";
@@ -2936,7 +3018,16 @@ $("#menuPhoto").addEventListener("change", (e) => {
 
 function renderAll() { renderDialect(); renderTravel(); renderDtr(); renderMap(); renderStatic(); renderOracle(); renderCourses(); renderDishes(); renderPassport(); renderArchive(); renderMyList(); renderMenuScan(); renderAiBars(); }
 renderAll();
-loadArchive();
+// 공유 주소(/tamra#item=아이디)로 들어오면 가이드의 그 카드로 내려가 반짝입니다. 목록에 없는 id 는 조용히 무시합니다.
+async function openItemFromHash() {
+  const id = P.parseItemHash(location.hash);
+  if (!id) return;
+  await gotoItem(id);
+  // 사진이 늦게 뜨면 카드 위치가 밀리므로, 잠시 뒤 한 번 더 가운데로 맞춥니다.
+  setTimeout(() => document.getElementById(`a-${id}`)?.scrollIntoView({ block: "center" }), 900);
+}
+window.addEventListener("hashchange", openItemFromHash);
+loadArchive().then(openItemFromHash);
 loadBrew();
 loadDialect();
 initAuth();

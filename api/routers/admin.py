@@ -17,9 +17,9 @@ from constants import AREAS, CATEGORIES, PLACE_CATEGORIES, THEMES
 from repo import get_repo
 from schemas import (
     AdminArchiveItem, AdminArchivePage, ArchiveCreate, ArchivePatch, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AiApplyRequest, AiApplyResult, AiCommand,
-    AdminDialectItem, AdminDialectPage, AiEditPage, AiProposalPage, AiUndoResult, DialectCreate, DialectPatch, SpotCreate, SpotPatch, UsageReport, User,
+    AdminDialectItem, AdminDialectPage, AiEditPage, AiProposalPage, AiTranslateCommand, AiUndoResult, DialectCreate, DialectPatch, SpotCreate, SpotPatch, UsageReport, User,
 )
-from services import admin_ai, tamra_admin, tamra_dialect_admin, usage
+from services import admin_ai, admin_translate, tamra_admin, tamra_dialect_admin, usage
 from services.paging import cut_page
 from services.photos import with_photo_address, with_photo_addresses
 
@@ -134,6 +134,22 @@ def ai_propose(
         raise HTTPException(status_code=503, detail="AI 명령이 아직 준비되지 않았어요(서버에 AI 키가 없음).")
     try:
         return admin_ai.propose(repo, ask, body.command, body.category, admin.id)
+    except admin_ai.AdminAIError:
+        raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
+
+
+@router.post("/ai/translate/propose", response_model=AiProposalPage)
+def ai_translate_propose(
+    body: AiTranslateCommand,
+    admin: User = Depends(get_admin_user),
+    ask=Depends(admin_translate.get_asker),
+    repo=Depends(get_repo),
+):
+    """번역이 아직 없는 여행지(한 번에 30곳)의 이름 · 한 줄 요약 번역 제안만 돌려줍니다. DB 는 바꾸지 않습니다(저장은 /ai/apply)."""
+    if ask is None:
+        raise HTTPException(status_code=503, detail="AI 번역이 아직 준비되지 않았어요(서버에 AI 키가 없음).")
+    try:
+        return admin_translate.propose(repo, ask, body.lang, admin.id)
     except admin_ai.AdminAIError:
         raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
 

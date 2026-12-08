@@ -10,14 +10,20 @@
 
 import json
 import logging
+import re
 from datetime import datetime, timezone
 
 from constants import AREAS, CATEGORIES, FOOD_CATEGORIES, PLACE_CATEGORIES, THEMES
-from services import gemini
+from services import gemini, tamra_spots
 
 log = logging.getLogger(__name__)
 
 EDITABLE = ("one_liner", "category", "area", "theme_tags", "indoor")
+# 번역 칸("칸.언어"). AI 명령(propose)은 위 다섯 칸만 내고, 이 칸들은 번역 제안(admin_translate)만 냅니다.
+# 저장 · 되돌리기는 같은 흐름(apply · undo)을 쓰려고 여기서 함께 검사합니다.
+TRANSLATION_FIELDS = ("title.en", "title.zh", "one_liner.en", "one_liner.zh")
+TITLE_MAX = 80
+_HANGUL = re.compile("[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]")
 ALL_CATEGORIES = CATEGORIES + PLACE_CATEGORIES + FOOD_CATEGORIES
 MAX_SPOTS = 150          # 한 번에 AI 에게 보여 줄 여행지 수(토큰 · 시간 제한)
 MAX_PROPOSALS = 100
@@ -126,11 +132,22 @@ def clean_value(field: str, value):
         if value in ("true", "false"):
             return value == "true"
         raise BadChange("실내 여부는 true · false 만 받습니다.")
+    if field in TRANSLATION_FIELDS:
+        limit = TITLE_MAX if field.startswith("title.") else ONE_LINER_MAX
+        if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
+            raise BadChange(f"번역은 1~{limit}자 글자여야 합니다.")
+        if _HANGUL.search(value):
+            raise BadChange("번역에 한글이 남아 있습니다.")
+        return value.strip()
     raise BadChange("AI 가 바꿀 수 없는 칸입니다.")
 
 
-def current_value(spot: dict, field: str):
-    """DB 의 지금 값. 비어 있는 칸(None)은 비교하기 쉽게 빈 값으로 맞춥니다."""
+def current_value(spot: dict, field: str, translations: dict | None = None):
+    """DB 의 지금 값. 비어 있는 칸(None)은 비교하기 쉽게 빈 값으로 맞춥니다.
+    번역 칸("title.en" 등)은 translations({여행지 번호: {언어: {title, one_liner}}})에서 읽고, 없으면 빈 값."""
+    if field in TRANSLATION_FIELDS:
+        name, lang = field.split(".")
+        return ((translations or {}).get(spot["id"], {}).get(lang, {}).get(name)) or ""
     value = spot.get(field)
     if field == "theme_tags":
         return list(value or [])
@@ -209,10 +226,13 @@ def check_lines(repo, lines: list[dict], value_now: str) -> tuple[list[dict], li
     """각 줄의 DB 값이 line[value_now] 와 같은지 봅니다. → (바꿀 줄, 충돌한 줄). 아직 아무것도 쓰지 않습니다.
     저장(before 와 같아야 함)과 되돌리기(after 와 같아야 함)가 같은 규칙을 씁니다."""
     ready, conflicts = [], []
+    translations = None
+    if any(line["field"] in TRANSLATION_FIELDS for line in lines):
+        translations = tamra_spots.load_translations(repo)   # 한 번만 읽음
     for line in lines:
         spot = repo.get_spot(line["spot_id"], include_hidden=True)
         line = {**line, "title": spot.get("title", "") if spot else line.get("title", "")}
-        if spot is None or current_value(spot, line["field"]) != line[value_now]:
+        if spot is None or current_value(spot, line["field"], translations) != line[value_now]:
             conflicts.append(line)
         else:
             ready.append(line)
@@ -222,10 +242,17 @@ def check_lines(repo, lines: list[dict], value_now: str) -> tuple[list[dict], li
 def write_lines(repo, lines: list[dict], value_new: str) -> None:
     """각 줄의 칸을 line[value_new] 로 씁니다. 한 곳은 한 번에 고칩니다."""
     changes_by_spot: dict[int, dict] = {}
+    translation_rows: dict[tuple[int, str], dict] = {}
     for line in lines:
-        changes_by_spot.setdefault(line["spot_id"], {})[line["field"]] = line[value_new]
+        if line["field"] in TRANSLATION_FIELDS:
+            name, lang = line["field"].split(".")
+            translation_rows.setdefault((line["spot_id"], lang), {"spot_id": line["spot_id"], "lang": lang})[name] = line[value_new]
+        else:
+            changes_by_spot.setdefault(line["spot_id"], {})[line["field"]] = line[value_new]
     for spot_id, changes in changes_by_spot.items():
         repo.update_spot(spot_id, changes)
+    if translation_rows:
+        repo.upsert_spot_translations(list(translation_rows.values()))   # 칸을 되돌릴 땐 빈 글자 → 한국어로 보임
 
 
 def apply(repo, admin, command: str, changes: list[dict]) -> dict:

@@ -224,7 +224,9 @@ export type DialectBody = Omit<AdminDialectItem, "id" | "hidden">;
 
 // ---------- 관리자 AI 명령 (POST /admin/ai/*) ----------
 /** AI 가 바꿀 수 있는 칸. 이름 · 주소 · 사진 · 숨김 · 소개는 바꾸지 못합니다. */
-export type AiField = "one_liner" | "category" | "area" | "theme_tags" | "indoor";
+export type AiField =
+  | "one_liner" | "category" | "area" | "theme_tags" | "indoor"
+  | "title.en" | "title.zh" | "one_liner.en" | "one_liner.zh"; // 뒤 넷은 번역 칸("칸.언어")
 export type AiValue = string | boolean | string[];
 
 /** 여행지 한 곳의 한 칸을 before → after 로 바꾸는 줄. */

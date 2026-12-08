@@ -106,3 +106,42 @@ def test_여행지_한_건과_없는_번호(client, repo):
     body = client.get(f"/tamra/items/spot-{first['id']}").json()
     assert body["name"]["ko"] == first["title"]
     assert client.get("/tamra/items/spot-99999").status_code == 404
+
+
+# ---------- 번역(spot_translations) ----------
+def test_번역이_있으면_영어_번체_칸을_채운다():
+    tr = {"en": {"title": "Seongsan Ilchulbong", "one_liner": "A crater rising from the sea"},
+          "zh": {"title": "城山日出峰", "one_liner": "海上的火山口"}}
+    item = ts.from_spot(SPOT, tr)
+    assert item["name"] == {"ko": "성산일출봉", "en": "Seongsan Ilchulbong", "zh": "城山日出峰"}
+    assert item["summary"] == {"ko": "바다 위 분화구", "en": "A crater rising from the sea", "zh": "海上的火山口"}
+
+
+def test_번역이_일부만_있으면_빈_칸은_한국어로():
+    tr = {"en": {"title": "Seongsan Ilchulbong", "one_liner": ""}}   # 영어 이름만, 요약 · 번체는 없음
+    item = ts.from_spot(SPOT, tr)
+    assert item["name"] == {"ko": "성산일출봉", "en": "Seongsan Ilchulbong", "zh": "성산일출봉"}
+    assert item["summary"] == {"ko": "바다 위 분화구", "en": "바다 위 분화구", "zh": "바다 위 분화구"}
+
+
+def test_load_translations는_여행지_번호_언어_순으로_묶는다(repo):
+    repo.upsert_spot_translations([
+        {"spot_id": 7, "lang": "en", "title": "A", "one_liner": "a"},
+        {"spot_id": 7, "lang": "zh", "title": "甲", "one_liner": "乙"},
+        {"spot_id": 9, "lang": "en", "title": "B", "one_liner": ""},
+    ])
+    got = ts.load_translations(repo)
+    assert got[7]["zh"] == {"title": "甲", "one_liner": "乙"} and got[9]["en"]["title"] == "B"
+
+
+def test_번역_표를_못_읽어도_빈_값을_주고_죽지_않는다():
+    class Broken:
+        def list_spot_translations(self):
+            raise RuntimeError("relation spot_translations does not exist")
+    assert ts.load_translations(Broken()) == {}
+
+
+def test_archive_items가_번역을_여행지_번호로_찾아_붙인다():
+    spots = [spot(id=1, title="만장굴"), spot(id=2, title="정방폭포")]
+    items = ts.archive_items([], spots, translations={2: {"en": {"title": "Jeongbang Falls", "one_liner": "x"}}})
+    assert items[0]["name"]["en"] == "만장굴" and items[1]["name"]["en"] == "Jeongbang Falls"

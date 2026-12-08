@@ -30,6 +30,20 @@ class FakeRepo:
         self.ai_edits: list[dict] = []       # admin_ai_edits 표의 줄
         self.dialect: list[dict] = []        # tamra_dialect 표의 줄 (비어 있으면 서버는 JSON 파일을 읽음)
         self.dialect_down = False            # True 면 사전 표 읽기가 실패함(표가 아직 없을 때를 흉내)
+        self.spot_translations: list[dict] = []   # spot_translations 표의 줄 {spot_id, lang, title, one_liner}
+
+    # ---------- 여행지 번역 ----------
+    def list_spot_translations(self):
+        return [dict(r) for r in self.spot_translations]
+
+    def upsert_spot_translations(self, rows):
+        for row in rows:
+            old = next((r for r in self.spot_translations if r["spot_id"] == row["spot_id"] and r["lang"] == row["lang"]), None)
+            if old:
+                old.update(row)
+            else:
+                self.spot_translations.append(dict(row))
+        return len(rows)
 
     # ---------- TAMRA JEJU 샘플 ----------
     def list_tamra_items(self, category=None, course=None, weather=None, include_hidden=False, hidden=None):
