@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/tamra_course_controller.dart';
 import '../../models/tamra.dart';
 import '../../tamra/tamra_planner.dart' as planner;
 import '../../tamra/tamra_strings.dart';
@@ -7,7 +8,9 @@ import '../../theme.dart';
 import 'tamra_widgets.dart';
 
 /// 술 빚는 곳 상세. 투어 · 시음 · 구매는 확인한 근거(출처)와 함께, 확인 못 한 것은 "확인 못 함"으로 둡니다.
-Future<void> showBrewerySheet(BuildContext context, {required TamraBrewery b, required TamraStrings s, String checked = ''}) {
+typedef CourseLoader = Future<TamraDayCourse> Function(String id, {required String day, String? tour, String? at});
+
+Future<void> showBrewerySheet(BuildContext context, {required TamraBrewery b, required TamraStrings s, String checked = '', CourseLoader? loadCourse}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -17,17 +20,18 @@ Future<void> showBrewerySheet(BuildContext context, {required TamraBrewery b, re
       expand: false,
       initialChildSize: 0.8,
       maxChildSize: 0.95,
-      builder: (ctx, scroll) => _BrewerySheet(b: b, s: s, checked: checked, scroll: scroll),
+      builder: (ctx, scroll) => _BrewerySheet(b: b, s: s, checked: checked, scroll: scroll, loadCourse: loadCourse),
     ),
   );
 }
 
 class _BrewerySheet extends StatelessWidget {
-  const _BrewerySheet({required this.b, required this.s, required this.checked, required this.scroll});
+  const _BrewerySheet({required this.b, required this.s, required this.checked, required this.scroll, this.loadCourse});
   final TamraBrewery b;
   final TamraStrings s;
   final String checked;
   final ScrollController scroll;
+  final CourseLoader? loadCourse;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +66,7 @@ class _BrewerySheet extends StatelessWidget {
           for (final tour in b.tours) _TourCard(tour: tour, brewery: b, s: s),
           Text(label('tourNote'), style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5)),
         ],
+        if (loadCourse != null && planner.courseAvailable(b)) _CourseBox(brewery: b, s: s, loader: loadCourse!),
         if (b.nearbySpots.isNotEmpty) _Near(label('spots'), b.nearbySpots),
         if (b.nearbyFood.isNotEmpty) _Near(label('food'), b.nearbyFood),
         if (planner.autoNearRows(b).isNotEmpty) _AutoNear(title: label('autoNear'), rows: planner.autoNearRows(b), approx: label('approx'), unit: label('kmUnit'), note: label('autoNote')),
@@ -229,5 +234,133 @@ class _TourCard extends StatelessWidget {
         ]),
       ]),
     );
+  }
+}
+
+/// 하루 코스: 요일 · 투어를 고르면 서버가 투어 시각에 맞춰 짠 시간표를 보여 줍니다.
+class _CourseBox extends StatefulWidget {
+  const _CourseBox({required this.brewery, required this.s, required this.loader});
+  final TamraBrewery brewery;
+  final TamraStrings s;
+  final CourseLoader loader;
+  @override
+  State<_CourseBox> createState() => _CourseBoxState();
+}
+
+class _CourseBoxState extends State<_CourseBox> {
+  late final TamraCourseController c = TamraCourseController(brewery: widget.brewery, loader: widget.loader);
+
+  @override
+  void dispose() { c.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.s.brewSheet;
+    String l(String k) => t[k] ?? '';
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) {
+        final starts = c.pickedTour?.starts ?? const <String>[];
+        return Padding(
+          key: const Key('course-box'),
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l('courseHead'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            const SizedBox(height: 4),
+            Text(l('courseLead'), style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5)),
+            const SizedBox(height: 8),
+            // 요일 7개는 한 줄에 맞춥니다(영어 Mon · Tue 도 들어가게 칩 안쪽 여백을 줄임)
+            Row(children: [
+              for (final d in planner.courseDays)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: ChoiceChip(
+                      key: Key('course-day-$d'),
+                      label: SizedBox(width: double.infinity, child: Text(l('d_$d'), textAlign: TextAlign.center)),
+                      labelPadding: EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
+                      showCheckmark: false,
+                      selected: c.day == d,
+                      onSelected: (_) => c.pickDay(d),
+                    ),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              DropdownButton<String>(
+                key: const Key('course-tour'),
+                value: c.tour,
+                items: [
+                  DropdownMenuItem(value: '', child: Text(l('courseNoTour'))),
+                  for (final x in c.tours) DropdownMenuItem(value: x.id, child: Text(x.name)),
+                ],
+                onChanged: (v) => c.pickTour(v ?? ''),
+              ),
+              if (starts.length > 1)
+                DropdownButton<String>(
+                  key: const Key('course-at'),
+                  value: c.at.isNotEmpty ? c.at : starts.first,
+                  items: [for (final x in starts) DropdownMenuItem(value: x, child: Text(x))],
+                  onChanged: (v) => c.pickAt(v ?? ''),
+                ),
+              FilledButton(key: const Key('course-go'), onPressed: c.load, child: Text(l('courseGo'))),
+            ]),
+            const SizedBox(height: 8),
+            _result(l),
+          ]),
+        );
+      },
+    );
+  }
+
+  Widget _result(String Function(String) l) {
+    switch (c.status) {
+      case CourseStatus.idle:
+        return const SizedBox.shrink();
+      case CourseStatus.loading:
+        return Text(l('courseLoading'), style: const TextStyle(color: TamraColors.muted));
+      case CourseStatus.error:
+        return Text(l('courseErr'), style: const TextStyle(color: TamraColors.wrong));
+      case CourseStatus.done:
+        final r = c.course!;
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (r.steps.isEmpty) Text(l('courseEmpty'), style: const TextStyle(color: TamraColors.muted)),
+          for (final x in r.steps)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: TamraColors.bg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: x.kind == 'tour' ? TamraColors.light : TamraColors.line),
+              ),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(
+                  width: 56,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(x.start, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text('~${x.end}', style: const TextStyle(color: TamraColors.muted, fontSize: 12)),
+                  ]),
+                ),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${l('ck_${x.kind}')} · ${x.name}', style: const TextStyle(fontWeight: FontWeight.w700, height: 1.4)),
+                    if (x.travelMin != null) Text(l('courseTravel').replaceAll('{n}', '${x.travelMin}'), style: const TextStyle(color: TamraColors.muted, fontSize: 12)),
+                    if (x.note.isNotEmpty) Text(x.note, style: const TextStyle(color: TamraColors.muted, fontSize: 12, height: 1.4)),
+                  ]),
+                ),
+              ]),
+            ),
+          if (r.omitted.isNotEmpty)
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text('${l('courseOmit')} (${r.omitted.length})', style: const TextStyle(fontSize: 13)),
+              children: [for (final o in r.omitted) Align(alignment: Alignment.centerLeft, child: Text('· ${o.name} — ${o.reason}', style: const TextStyle(fontSize: 12.5, height: 1.5)))],
+            ),
+          Text(l('courseEstimate'), style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5)),
+        ]);
+    }
   }
 }

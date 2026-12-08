@@ -451,6 +451,39 @@ void main() {
     expect(find.textContaining('예약 · 결제는 각 예약 사이트에서'), findsOneWidget);
   });
 
+  testWidgets('아카이브: 상세 시트의 하루 코스 — 요일 · 투어를 고르고 코스 보기를 누르면 서버가 짠 시간표가 나온다', (tester) async {
+    final api = FakeApi(tamraBreweries: tamraBrewerySamples());
+    await pumpTamra(tester, api);
+    await openTab(tester, '탐라 가이드');
+    await tester.tap(find.text('맥파이 브루어리'));
+    await tester.pumpAndSettle();
+    final sheet = find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(find.byKey(const Key('course-box')), 200, scrollable: sheet);
+    await tester.ensureVisible(find.byKey(const Key('course-day-wed')));
+    await tester.tap(find.byKey(const Key('course-day-wed')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('course-tour')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('양조장 투어 (평일)').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('course-go')));
+    await tester.tap(find.byKey(const Key('course-go')));
+    await tester.pumpAndSettle();
+    expect(api.courseCalls.single, {'id': 'magpie', 'day': 'wed', 'tour': 'magpie-weekday', 'at': '18:00'});
+    expect(find.text('관광 · 불탑사 · 원당사지'), findsOneWidget);
+    expect(find.text('이동 약 17분'), findsOneWidget);
+    expect(find.textContaining('코스에 넣지 못한 곳 (1)'), findsOneWidget);
+    expect(find.textContaining('시각은 모두 추정'), findsOneWidget);
+  });
+
+  testWidgets('아카이브: 코스 숫자 칸(open_days)이 없는 양조장에는 하루 코스 상자가 없다', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '탐라 가이드');
+    await tester.tap(find.text('제주샘주'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('course-box'), skipOffstage: false), findsNothing);
+  });
+
   testWidgets('아카이브: 술 빚는 곳 상세 시트에 근처 더 보기(가까운 순 · 직선 거리 · 대략 좌표는 "약")', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
     await openTab(tester, '탐라 가이드');

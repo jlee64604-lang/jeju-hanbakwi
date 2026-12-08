@@ -363,6 +363,18 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .brew-modal .tour dd.ask { color: var(--muted); }
 .brew-modal .tour .t-note { margin: 0; font-size: 12.5px; color: var(--muted); }
 .brew-modal .tour .row { margin-top: 4px; }
+.brew-modal .course-days { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.brew-modal .course-days .filter { min-width: 40px; padding: 6px 10px; }
+.brew-modal .course-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 10px; }
+.brew-modal .course-pick label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.brew-modal .course-pick select { font: inherit; font-size: 13.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; }
+.brew-modal .course-steps { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.brew-modal .course-steps li { display: grid; grid-template-columns: 56px 1fr; gap: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px; }
+.brew-modal .course-steps li.k-tour { border-color: var(--kc, var(--line)); }
+.brew-modal .course-steps time { font-weight: 700; font-size: 14px; display: grid; }
+.brew-modal .course-steps time small, .brew-modal .course-steps small { font-weight: 400; font-size: 12px; }
+.brew-modal .course-steps li > div { display: grid; gap: 2px; }
+.brew-modal .course-omit { font-size: 12.5px; margin-bottom: 6px; }
 .brew-modal .tour .t-meta { font-size: 11.5px; color: var(--muted); }
 .brew-modal .tour .t-meta a { color: var(--muted); }
 .brew-modal .tours-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
@@ -1391,6 +1403,12 @@ Object.assign(UI.ko, {
   tourHead: "🎟 투어 · 체험", tourRow: { price: "요금", schedule: "시간", duration: "소요", group: "인원", age: "나이", language: "언어" },
   tourAsk: "예약 페이지에서 확인", tourMail: "✉️ 영어 투어 문의 메일", tourChecked: (d) => `확인한 날 ${d}`, tourSource: "근거",
   tourNote: "예약 · 결제는 각 예약 사이트에서 진행돼요. 요금 · 시간은 바뀔 수 있으니 예약 전에 다시 확인하세요. 마신 뒤에는 운전하지 말고 택시 · 대리운전을 이용하세요.",
+  courseHead: "🗓 하루 코스 짜기", courseLead: "요일과 투어를 고르면 투어 시각에 맞춰 앞뒤 관광지 · 식당을 붙여 드려요.",
+  courseDay: "요일", courseTour: "투어", courseNoTour: "투어 없이 들르기", courseAt: "시작 시각", courseGo: "코스 보기", courseLoading: "코스를 짜는 중…",
+  courseEmpty: "이 요일에는 코스를 만들 수 없어요.", courseOmit: "코스에 넣지 못한 곳", courseErr: "코스를 불러오지 못했어요.",
+  courseTravel: (n) => `이동 약 ${n}분`, courseEstimate: "ⓘ 시각은 모두 추정이에요(이동은 직선 거리 기준). 가기 전에 운영 시간을 다시 확인하세요.",
+  courseKinds: { spot: "관광", meal: "식사", tour: "투어", taproom: "탭룸" },
+  courseDays: { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토", sun: "일" },
 });
 Object.assign(UI["zh-TW"], {
   placeTypes: { maker: "酒廠", winery: "酒莊", brewery: "啤酒廠" },
@@ -1406,6 +1424,12 @@ Object.assign(UI["zh-TW"], {
   tourHead: "🎟 導覽・體驗", tourRow: { price: "費用", schedule: "時間", duration: "時長", group: "人數", age: "年齡", language: "語言" },
   tourAsk: "請至預約頁面確認", tourMail: "✉️ 英語導覽詢問信", tourChecked: (d) => `確認日期 ${d}`, tourSource: "依據",
   tourNote: "預約與付款在各預約網站進行。費用與時間可能變動，預約前請再確認。飲酒後請勿開車，請搭計程車或找代駕。",
+  courseHead: "🗓 安排一日行程", courseLead: "選擇星期與導覽，就會依導覽時間前後排入景點與餐廳。",
+  courseDay: "星期", courseTour: "導覽", courseNoTour: "不參加導覽，直接去", courseAt: "開始時間", courseGo: "查看行程", courseLoading: "排行程中…",
+  courseEmpty: "這一天無法排出行程。", courseOmit: "未能排入的地方", courseErr: "無法載入行程。",
+  courseTravel: (n) => `移動約 ${n} 分`, courseEstimate: "ⓘ 時間皆為推估（移動以直線距離計算）。出發前請再確認營業時間。",
+  courseKinds: { spot: "景點", meal: "用餐", tour: "導覽", taproom: "酒吧" },
+  courseDays: { mon: "一", tue: "二", wed: "三", thu: "四", fri: "五", sat: "六", sun: "日" },
 });
 Object.assign(UI.en, {
   placeTypes: { maker: "Distillery", winery: "Winery", brewery: "Brewery" },
@@ -1421,6 +1445,12 @@ Object.assign(UI.en, {
   tourHead: "🎟 Tours & experiences", tourRow: { price: "Price", schedule: "Times", duration: "Length", group: "Group", age: "Age", language: "Language" },
   tourAsk: "Check on the booking page", tourMail: "✉️ Email to ask for an English tour", tourChecked: (d) => `Checked ${d}`, tourSource: "Source",
   tourNote: "Booking and payment happen on each booking site. Prices and times can change, so check again before you book. If you drink, don’t drive — take a taxi or a designated driver.",
+  courseHead: "🗓 Plan a day", courseLead: "Pick a day and a tour — we’ll fit sights and meals around the tour time.",
+  courseDay: "Day", courseTour: "Tour", courseNoTour: "Just drop in (no tour)", courseAt: "Start time", courseGo: "Show plan", courseLoading: "Planning…",
+  courseEmpty: "No plan can be made for this day.", courseOmit: "Left out", courseErr: "Couldn’t load the plan.",
+  courseTravel: (n) => `~${n} min travel`, courseEstimate: "ⓘ All times are estimates (travel is based on straight-line distance). Check opening hours before you go.",
+  courseKinds: { spot: "Sight", meal: "Meal", tour: "Tour", taproom: "Taproom" },
+  courseDays: { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" },
 });
 
 Object.assign(UI.ko, {
@@ -2401,6 +2431,47 @@ function tourCard(tour, b) {
     ${tour.note ? `<p class="t-note">${esc(tour.note)}</p>` : ""}${links}
     <span class="t-meta">${esc(t("tourChecked")(tour.checked))} · <a href="${esc(tour.source)}" target="_blank" rel="noopener noreferrer">${esc(t("tourSource"))} ↗</a></span></li>`;
 }
+// 하루 코스: 요일 · 투어 · 시각을 고르면 서버(/tamra/breweries/{id}/course)가 시간표를 짜 줍니다(계산은 서버)
+const course = { brew: "", day: "", tour: "", at: "", status: "idle", data: null };
+function courseBox(b) {
+  if (!P.courseAvailable(b)) return "";
+  if (course.brew !== b.id) Object.assign(course, { brew: b.id, day: P.todayKey(new Date()), tour: "", at: "", status: "idle", data: null });
+  const tours = P.toursOnDay(b, course.day);
+  if (course.tour && !tours.some((x) => x.id === course.tour)) Object.assign(course, { tour: "", at: "" });
+  const picked = tours.find((x) => x.id === course.tour);
+  const dayBtns = P.COURSE_DAYS.map((d) => `<button type="button" class="filter" data-course-day="${d}" aria-pressed="${d === course.day}">${esc(t("courseDays")[d])}</button>`).join("");
+  const tourSel = `<label>${esc(t("courseTour"))}<select id="courseTour"><option value="">${esc(t("courseNoTour"))}</option>${tours.map((x) => `<option value="${esc(x.id)}"${x.id === course.tour ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`;
+  const starts = picked && picked.starts && picked.starts.length > 1 ? picked.starts : [];
+  const atSel = starts.length ? `<label>${esc(t("courseAt"))}<select id="courseAt">${starts.map((x) => `<option value="${x}"${x === course.at ? " selected" : ""}>${x}</option>`).join("")}</select></label>` : "";
+  return `<h4>${esc(t("courseHead"))}</h4><p class="tours-note" style="margin:0 0 8px">${esc(t("courseLead"))}</p>
+    <div class="course-days" role="group" aria-label="${esc(t("courseDay"))}">${dayBtns}</div>
+    <div class="course-pick">${tourSel}${atSel}<button type="button" class="btn btn-grad" id="courseGo">${esc(t("courseGo"))}</button></div>
+    <div id="courseResult" aria-live="polite">${courseResult()}</div>`;
+}
+function courseResult() {
+  if (course.status === "loading") return `<div class="state">${esc(t("courseLoading"))}</div>`;
+  if (course.status === "error") return `<div class="state error">${esc(t("courseErr"))}</div>`;
+  const c = course.data;
+  if (course.status !== "done" || !c) return "";
+  const steps = c.steps.length ? `<ol class="course-steps">${c.steps.map((x) => `<li class="k-${esc(x.kind)}"><time>${esc(x.start)}<small>~${esc(x.end)}</small></time>
+      <div><b>${esc(t("courseKinds")[x.kind] || "")} · ${esc(x.name)}</b>${x.travel_min != null ? ` <small class="muted">${esc(t("courseTravel")(x.travel_min))}</small>` : ""}
+      ${x.note ? `<small class="muted">${esc(x.note)}</small>` : ""}</div></li>`).join("")}</ol>` : `<div class="state">${esc(t("courseEmpty"))}</div>`;
+  const omit = c.omitted.length ? `<details class="course-omit"><summary>${esc(t("courseOmit"))} (${c.omitted.length})</summary><ul>${c.omitted.map((o) => `<li>${esc(o.name)} <small class="muted">· ${esc(o.reason)}</small></li>`).join("")}</ul></details>` : "";
+  return `${steps}${omit}<p class="tours-note">${esc(t("courseEstimate"))}</p>`;
+}
+async function loadCourse() {
+  const b = brew.list.find((x) => x.id === brew.open);
+  if (!b) return;
+  const picked = P.toursOnDay(b, course.day).find((x) => x.id === course.tour);
+  const at = course.at || (picked && picked.starts && picked.starts[0]) || "";
+  course.status = "loading"; $("#courseResult").innerHTML = courseResult();
+  try {
+    const res = await fetch(`${await getApiBase()}${P.coursePath(b.id, { day: course.day, tour: course.tour, at })}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    course.data = await res.json(); course.status = "done";
+  } catch (e) { course.status = "error"; }
+  const box = $("#courseResult"); if (box) box.innerHTML = courseResult();
+}
 function renderBrewDetail() {
   const b = brew.list.find((x) => x.id === brew.open);
   if (!b) return;
@@ -2421,6 +2492,7 @@ function renderBrewDetail() {
     <ul class="facts">${fact("tour")}${fact("tasting")}${fact("buy")}
       <li><b>🕘 ${esc(t("brewHours"))}</b><span>${esc(b.hours)}</span></li></ul>
     ${b.tours && b.tours.length ? `<h4>${esc(t("tourHead"))}</h4><ul class="tours">${b.tours.map((x) => tourCard(x, b)).join("")}</ul><p class="tours-note">${esc(t("tourNote"))}</p>` : ""}
+    <div id="courseBox">${courseBox(b)}</div>
     ${b.nearby_spots.length ? `<h4>${esc(t("brewNearSpots"))}</h4><div class="near">${nearList(b.nearby_spots)}</div>` : ""}
     ${b.nearby_food.length ? `<h4>${esc(t("brewNearFood"))}</h4><div class="near">${nearList(b.nearby_food)}</div>` : ""}
     ${P.autoNearRows(b).length ? `<h4>${esc(t("brewNearAuto"))}</h4><div class="near">${P.autoNearRows(b).map((r) => `<span>${esc(r.name)} <small>· ${esc(t("brewKm")(r.km, r.approx))}</small></span>`).join("")}</div><p class="tours-note">${esc(t("brewNearAutoNote"))}</p>` : ""}
@@ -2438,6 +2510,15 @@ $("#archive").addEventListener("click", (e) => {
   const card = e.target.closest("[data-brew]");
   if (card) { brew.open = card.dataset.brew; renderBrewDetail(); openDialog($("#brewDialog")); }
   else if (e.target.closest("#brewRetry")) loadBrew();
+});
+$("#brewDialog").addEventListener("click", (e) => {
+  const dayBtn = e.target.closest("[data-course-day]");
+  if (dayBtn) { course.day = dayBtn.dataset.courseDay; course.status = "idle"; course.data = null; const b = brew.list.find((x) => x.id === brew.open); $("#courseBox").innerHTML = courseBox(b); }
+  else if (e.target.closest("#courseGo")) loadCourse();
+});
+$("#brewDialog").addEventListener("change", (e) => {
+  if (e.target.id === "courseTour") { course.tour = e.target.value; course.at = ""; course.status = "idle"; course.data = null; const b = brew.list.find((x) => x.id === brew.open); $("#courseBox").innerHTML = courseBox(b); }
+  else if (e.target.id === "courseAt") { course.at = e.target.value; course.status = "idle"; course.data = null; $("#courseResult").innerHTML = ""; }
 });
 $("#brewDialog").addEventListener("click", (e) => {
   // 바깥(어두운 배경)을 누르거나 닫기 단추를 누르면 닫고, 눌렀던 카드로 초점을 돌려줌

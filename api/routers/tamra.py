@@ -5,6 +5,7 @@ POST /tamra/menu-decode(메뉴판 사진 읽기)도 같습니다. 읽는 일은 
 사전 비교(성공 · 확인 필요 · 실패)는 services/menu_match.py 가 합니다.
 """
 
+import re
 import time
 from functools import partial
 from typing import Literal
@@ -15,8 +16,8 @@ from config import settings
 from auth import get_current_user
 from deps import AiTicket, get_dialect_listener, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
-from schemas import AiQuota, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraDialectTravel, TamraOracle, TamraOracleRequest, User
-from services import ai_guard, brewery_nearby, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle, tamra_spots
+from schemas import AiQuota, BreweryCourse, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraDialectTravel, TamraOracle, TamraOracleRequest, User
+from services import ai_guard, brewery_course, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle, tamra_spots, brewery_nearby
 from services.photos import with_photo_address, with_photo_addresses
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
@@ -76,6 +77,19 @@ def get_board():
 def list_breweries(repo=Depends(get_repo)):
     """술길 양조장 · 와이너리 · 브루어리. 누구나 볼 수 있습니다. 손 조사 근처 목록 뒤에 DB 관광지를 거리순으로 덧붙입니다."""
     return brewery_nearby.attach(tamra_breweries.load(), repo)
+
+
+@router.get("/breweries/{brewery_id}/course", response_model=BreweryCourse)
+def brewery_day_course(brewery_id: str, day: str, tour: str | None = None, at: str | None = None):
+    """투어(또는 방문) 시각에 맞춘 하루 코스. day 는 mon … sun, at 은 "HH:MM". 누구나 볼 수 있습니다."""
+    if day not in brewery_course.DAYS:
+        raise HTTPException(status_code=422, detail="day 는 mon, tue, wed, thu, fri, sat, sun 중 하나여야 합니다.")
+    if at is not None and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", at):
+        raise HTTPException(status_code=422, detail="at 은 HH:MM 모양이어야 합니다.")
+    brewery = next((b for b in tamra_breweries.load()["breweries"] if b["id"] == brewery_id), None)
+    if brewery is None:
+        raise HTTPException(status_code=404, detail="그런 양조장이 없습니다.")
+    return brewery_course.build(brewery, day, tour, at)
 
 
 @router.get("/ai-quota", response_model=AiQuota)

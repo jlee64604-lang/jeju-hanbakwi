@@ -134,6 +134,16 @@ Uri? tourMailto(TamraBreweryTour t, TamraBrewery b) {
   return Uri(scheme: 'mailto', path: email, query: 'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}');
 }
 
+/// 하루 코스 요일 키(서버 `day` 값과 같음, 웹 planner.js 와 같은 규칙). DateTime.weekday 는 월요일이 1.
+const courseDays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+String todayKey(DateTime d) => courseDays[d.weekday - 1];
+
+/// 코스 계산용 숫자 칸(여는 요일)이 있는 양조장만 코스를 짤 수 있습니다.
+bool courseAvailable(TamraBrewery b) => b.openDays.isNotEmpty;
+
+/// 그 요일에 있는 투어(days 칸이 있는 것만).
+List<TamraBreweryTour> toursOnDay(TamraBrewery b, String day) => [for (final t in b.tours) if (t.days.contains(day)) t];
+
 /// 술 종류 → 아카이브의 하위 분류. 전통주 · 소주는 spirit, 와인 · 과실주는 winery, 맥주는 brewery.
 const _breweryGroup = {'traditional': 'spirit', 'soju': 'spirit', 'wine': 'winery', 'fruit': 'winery', 'beer': 'brewery'};
 

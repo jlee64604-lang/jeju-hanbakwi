@@ -753,6 +753,12 @@ class _Ko extends TamraStrings {
         'tourHead': '🎟 투어 · 체험', 'price': '요금', 'schedule': '시간', 'duration': '소요', 'group': '인원', 'age': '나이', 'language': '언어',
         'ask': '예약 페이지에서 확인', 'mail': '✉️ 영어 투어 문의 메일', 'source': '근거',
         'tourNote': '예약 · 결제는 각 예약 사이트에서 진행돼요. 요금 · 시간은 바뀔 수 있으니 예약 전에 다시 확인하세요. 마신 뒤에는 운전하지 말고 택시 · 대리운전을 이용하세요.',
+        'courseHead': '🗓 하루 코스 짜기', 'courseLead': '요일과 투어를 고르면 투어 시각에 맞춰 앞뒤 관광지 · 식당을 붙여 드려요.',
+        'courseTour': '투어', 'courseNoTour': '투어 없이 들르기', 'courseAt': '시작 시각', 'courseGo': '코스 보기', 'courseLoading': '코스를 짜는 중…',
+        'courseEmpty': '이 요일에는 코스를 만들 수 없어요.', 'courseOmit': '코스에 넣지 못한 곳', 'courseErr': '코스를 불러오지 못했어요.',
+        'courseTravel': '이동 약 {n}분', 'courseEstimate': 'ⓘ 시각은 모두 추정이에요(이동은 직선 거리 기준). 가기 전에 운영 시간을 다시 확인하세요.',
+        'ck_spot': '관광', 'ck_meal': '식사', 'ck_tour': '투어', 'ck_taproom': '탭룸',
+        'd_mon': '월', 'd_tue': '화', 'd_wed': '수', 'd_thu': '목', 'd_fri': '금', 'd_sat': '토', 'd_sun': '일',
       };
 
   @override
@@ -1430,6 +1436,12 @@ class _ZhTw extends TamraStrings {
         'tourHead': '🎟 導覽・體驗', 'price': '費用', 'schedule': '時間', 'duration': '時長', 'group': '人數', 'age': '年齡', 'language': '語言',
         'ask': '請至預約頁面確認', 'mail': '✉️ 英語導覽詢問信', 'source': '依據',
         'tourNote': '預約與付款在各預約網站進行。費用與時間可能變動，預約前請再確認。飲酒後請勿開車，請搭計程車或找代駕。',
+        'courseHead': '🗓 安排一日行程', 'courseLead': '選擇星期與導覽，就會依導覽時間前後排入景點與餐廳。',
+        'courseTour': '導覽', 'courseNoTour': '不參加導覽，直接去', 'courseAt': '開始時間', 'courseGo': '查看行程', 'courseLoading': '排行程中…',
+        'courseEmpty': '這一天無法排出行程。', 'courseOmit': '未能排入的地方', 'courseErr': '無法載入行程。',
+        'courseTravel': '移動約 {n} 分', 'courseEstimate': 'ⓘ 時間皆為推估（移動以直線距離計算）。出發前請再確認營業時間。',
+        'ck_spot': '景點', 'ck_meal': '用餐', 'ck_tour': '導覽', 'ck_taproom': '酒吧',
+        'd_mon': '一', 'd_tue': '二', 'd_wed': '三', 'd_thu': '四', 'd_fri': '五', 'd_sat': '六', 'd_sun': '日',
       };
 
   @override
@@ -2169,6 +2181,12 @@ class _En extends TamraStrings {
         'tourHead': '🎟 Tours & experiences', 'price': 'Price', 'schedule': 'Times', 'duration': 'Length', 'group': 'Group', 'age': 'Age', 'language': 'Language',
         'ask': 'Check on the booking page', 'mail': '✉️ Email to ask for an English tour', 'source': 'Source',
         'tourNote': 'Booking and payment happen on each booking site. Prices and times can change, so check again before you book. If you drink, don’t drive — take a taxi or a designated driver.',
+        'courseHead': '🗓 Plan a day', 'courseLead': 'Pick a day and a tour — we’ll fit sights and meals around the tour time.',
+        'courseTour': 'Tour', 'courseNoTour': 'Just drop in (no tour)', 'courseAt': 'Start time', 'courseGo': 'Show plan', 'courseLoading': 'Planning…',
+        'courseEmpty': 'No plan can be made for this day.', 'courseOmit': 'Left out', 'courseErr': 'Couldn’t load the plan.',
+        'courseTravel': '~{n} min travel', 'courseEstimate': 'ⓘ All times are estimates (travel is based on straight-line distance). Check opening hours before you go.',
+        'ck_spot': 'Sight', 'ck_meal': 'Meal', 'ck_tour': 'Tour', 'ck_taproom': 'Taproom',
+        'd_mon': 'Mon', 'd_tue': 'Tue', 'd_wed': 'Wed', 'd_thu': 'Thu', 'd_fri': 'Fri', 'd_sat': 'Sat', 'd_sun': 'Sun',
       };
 
   @override

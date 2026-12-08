@@ -152,6 +152,20 @@ class FakeApi extends ApiClient {
     return TamraBreweryList.fromJson({'checked': '2026-12-04', 'notice': '확인한 내용입니다.', 'breweries': tamraBreweries});
   }
 
+  /// 하루 코스(GET /tamra/breweries/{id}/course)의 가짜 답. 부른 값은 courseCalls 에 쌓입니다.
+  final courseCalls = <Map<String, String?>>[];
+  @override
+  Future<TamraDayCourse> getTamraBreweryCourse(String id, {required String day, String? tour, String? at}) async {
+    courseCalls.add({'id': id, 'day': day, 'tour': tour, 'at': at});
+    return TamraDayCourse.fromJson({
+      'steps': [
+        {'kind': 'spot', 'start': '16:33', 'end': '17:33', 'name': '불탑사 · 원당사지', 'note': '무료', 'travel_min': 17},
+        {'kind': 'tour', 'start': '18:00', 'end': '18:40', 'name': '양조장 투어 (평일)', 'note': '', 'travel_min': null},
+      ],
+      'omitted': [{'name': '금뽕똘', 'reason': '운영 시간에 맞지 않음'}],
+    });
+  }
+
   @override
   Future<TamraList> getTamraItems({String? category, String? course, String? weather}) async {
     tamraCalls.add({'category': category, 'course': course, 'weather': weather});
@@ -415,6 +429,7 @@ Map<String, dynamic> tamraBreweryJson({
   bool? tasting = true,
   List<Map<String, dynamic>> tours = const [],
   List<Map<String, dynamic>> nearbyAuto = const [],
+  List<String> openDays = const [],
 }) => {
   'id': id,
   'name': name,
@@ -435,15 +450,16 @@ Map<String, dynamic> tamraBreweryJson({
   'sources': [],
   'tours': tours,
   'nearby_auto': nearbyAuto,
+  'open_days': openDays,
 };
 
 /// 아카이브 화면 테스트용 세 곳: 전통주 · 와인(자청비 코스 밖) · 맥주.
 List<Map<String, dynamic>> tamraBrewerySamples() => [
   tamraBreweryJson(),
   tamraBreweryJson(id: 'wine1950', name: '1950 제주양조장', kind: 'wine', course: 'yeongdeung', tasting: null),
-  tamraBreweryJson(id: 'magpie', name: '맥파이 브루어리', kind: 'beer', course: 'yeongdeung', tours: [
+  tamraBreweryJson(id: 'magpie', name: '맥파이 브루어리', kind: 'beer', course: 'yeongdeung', openDays: ['wed', 'thu', 'fri', 'sat', 'sun'], tours: [
     tamraTourJson(),
-    tamraTourJson(id: 'magpie-class', name: '비어테이스팅 클래스', kind: 'class', price: null, schedule: null),
+    tamraTourJson(id: 'magpie-class', name: '비어테이스팅 클래스', kind: 'class', price: null, schedule: null, days: ['wed', 'thu', 'fri'], starts: []),
   ], nearbyAuto: [
     {'spot_id': 12, 'name': '함덕해수욕장', 'category': '관광지', 'address': '제주시 조천읍', 'distance_km': 6.6, 'approx': false},
     {'spot_id': 11, 'name': '제주4·3평화공원', 'category': '문화시설', 'address': '제주시 봉개동', 'distance_km': 5.8, 'approx': true},
@@ -457,6 +473,8 @@ Map<String, dynamic> tamraTourJson({
   String kind = 'guided',
   String? price = '1인 20,000원',
   String? schedule = '평일 18:00',
+  List<String> days = const ['mon', 'tue', 'wed', 'thu', 'fri'],
+  List<String> starts = const ['18:00'],
 }) => {
   'id': id,
   'name': name,
@@ -473,6 +491,8 @@ Map<String, dynamic> tamraTourJson({
   'note': '감귤창고를 고친 양조장',
   'source': 'https://www.magpiebrewing.com/tours',
   'checked': '2026-12-07',
+  'days': days,
+  'starts': starts,
 };
 
 /// POST /tamra/oracle 의 가짜 답(규칙 방식 모양). [ids] 가 있으면 그 항목만(신화 · 없는 id 는 skipped),

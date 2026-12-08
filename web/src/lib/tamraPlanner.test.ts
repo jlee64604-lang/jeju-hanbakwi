@@ -51,6 +51,11 @@ type Planner = {
   telHref: (tel: string) => string | null;
   tourRows: (tour: Record<string, unknown>) => { key: string; value: string | null; unknown: boolean }[];
   tourBookingUrl: (tour: { booking_url?: string | null }) => string | null;
+  COURSE_DAYS: string[];
+  todayKey: (d: Date) => string;
+  courseAvailable: (b: { open_days?: string[] }) => boolean;
+  toursOnDay: (b: { tours?: { id: string; days?: string[] }[] }, day: string) => { id: string }[];
+  coursePath: (id: string, q: { day: string; tour?: string; at?: string }) => string;
   tourMailto: (tour: { kind: string; name: string; inquiry_email?: string | null }, brewery: { name: string }) => string | null;
   autoNearRows: (brewery: { nearby_auto?: unknown } | null) => { name: string; category: string; km: number; approx: boolean }[];
   CONSENT_KEY: string;
@@ -462,5 +467,26 @@ describe("아카이브 쪽 넘기기 (pageSlice · pageNumbers)", () => {
     expect(P.pageNumbers(6, 12)).toEqual([1, 2, 3, null, 5, 6, 7, null, 12]);
     expect(P.pageNumbers(4, 12)).toEqual([1, 2, 3, 4, 5, null, 12]);
     expect(P.pageNumbers(12, 12)).toEqual([1, 2, 3, null, 11, 12]);
+  });
+  describe("하루 코스 (4단계 서버 주소 · 5단계 화면)", () => {
+    it("Date 를 월요일 시작 요일 키로 바꾼다 (일요일 = sun)", () => {
+      expect(P.todayKey(new Date(2026, 11, 7))).toBe("mon"); // 2026-12-07 월요일
+      expect(P.todayKey(new Date(2026, 11, 13))).toBe("sun");
+    });
+    it("open_days 가 있는 양조장만 코스를 짤 수 있다", () => {
+      expect(P.courseAvailable({ open_days: ["wed"] })).toBe(true);
+      expect(P.courseAvailable({ open_days: [] })).toBe(false);
+      expect(P.courseAvailable({})).toBe(false);
+    });
+    it("그 요일에 있는 투어만 고른다 (days 칸 없는 투어는 뺀다)", () => {
+      const b = { tours: [{ id: "a", days: ["sat", "sun"] }, { id: "b", days: ["wed"] }, { id: "c" }] };
+      expect(P.toursOnDay(b, "sat").map((t) => t.id)).toEqual(["a"]);
+      expect(P.toursOnDay(b, "mon")).toEqual([]);
+    });
+    it("서버 주소: 값이 있는 것만 붙이고 id 는 인코딩한다", () => {
+      expect(P.coursePath("magpie", { day: "wed" })).toBe("/tamra/breweries/magpie/course?day=wed");
+      expect(P.coursePath("magpie", { day: "sat", tour: "magpie-weekend", at: "16:00" })).toBe("/tamra/breweries/magpie/course?day=sat&tour=magpie-weekend&at=16%3A00");
+      expect(P.coursePath("a b", { day: "mon" })).toContain("/a%20b/");
+    });
   });
 });
