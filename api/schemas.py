@@ -659,6 +659,16 @@ class BreweryNear(BaseModel):
     meal: Literal["lunch", "dinner", "both"] | None = None   # 점심 · 저녁 · 둘 다 (음식점)
 
 
+class BreweryAutoNear(BaseModel):
+    """DB 관광지에서 거리순으로 찾은 근처 한 곳. distance_km 는 직선 거리, approx 가 True 면 양조장 좌표가 대략이라 거리도 대략입니다."""
+    spot_id: int
+    name: str
+    category: str
+    address: str = ""
+    distance_km: float
+    approx: bool = False
+
+
 class BreweryLink(BaseModel):
     label: str
     url: str
@@ -732,6 +742,7 @@ class TamraBrewery(BaseModel):
     nearby_food: list[BreweryNear]
     sources: list[BreweryLink]
     tours: list[BreweryTour] = []   # 투어 · 체험 상세(없으면 빈 목록)
+    nearby_auto: list[BreweryAutoNear] = []   # DB 관광지를 거리순으로 붙인 근처 목록(좌표가 없거나 DB 가 안 되면 빈 목록)
 
 
 class TamraBreweryList(BaseModel):

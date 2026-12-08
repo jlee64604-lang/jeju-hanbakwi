@@ -17,7 +17,7 @@ from auth import get_current_user
 from deps import AiTicket, get_dialect_listener, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
 from schemas import AiQuota, BreweryCourse, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraDialectTravel, TamraOracle, TamraOracleRequest, User
-from services import ai_guard, brewery_course, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle, tamra_spots
+from services import ai_guard, brewery_course, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle, tamra_spots, brewery_nearby
 from services.photos import with_photo_address, with_photo_addresses
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
@@ -74,9 +74,9 @@ def get_board():
 
 
 @router.get("/breweries", response_model=TamraBreweryList)
-def list_breweries():
-    """술길 양조장 · 와이너리 · 브루어리. 누구나 볼 수 있습니다."""
-    return tamra_breweries.load()
+def list_breweries(repo=Depends(get_repo)):
+    """술길 양조장 · 와이너리 · 브루어리. 누구나 볼 수 있습니다. 손 조사 근처 목록 뒤에 DB 관광지를 거리순으로 덧붙입니다."""
+    return brewery_nearby.attach(tamra_breweries.load(), repo)
 
 
 @router.get("/breweries/{brewery_id}/course", response_model=BreweryCourse)

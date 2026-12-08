@@ -103,6 +103,16 @@ List<({String key, String? value})> tourRows(TamraBreweryTour t) {
   ];
 }
 
+/// 서버가 붙여 준 "근처 더 보기"(웹 planner.js 의 autoNearRows 와 같음). 이름이 있고 거리가 올바른 줄만 가까운 순으로.
+List<TamraBreweryAutoNear> autoNearRows(TamraBrewery b) {
+  final rows = [for (final n in b.nearbyAuto) if (n.name.isNotEmpty && n.distanceKm.isFinite && n.distanceKm >= 0) n];
+  rows.sort((a, c) => a.distanceKm.compareTo(c.distanceKm));
+  return rows;
+}
+
+/// 거리 숫자만(7.0 → "7", 5.8 → "5.8"). 단위와 "약" 은 문구에서 붙입니다.
+String kmNumber(double km) => km == km.roundToDouble() ? km.toInt().toString() : km.toString();
+
 /// 예약 주소. 예약을 대신하지 않고 https 주소로 연결만 합니다. https 가 아니거나 없으면 null.
 Uri? tourBookingUrl(TamraBreweryTour t) {
   final url = t.bookingUrl;

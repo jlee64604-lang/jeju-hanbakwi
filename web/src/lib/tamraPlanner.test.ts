@@ -57,6 +57,7 @@ type Planner = {
   toursOnDay: (b: { tours?: { id: string; days?: string[] }[] }, day: string) => { id: string }[];
   coursePath: (id: string, q: { day: string; tour?: string; at?: string }) => string;
   tourMailto: (tour: { kind: string; name: string; inquiry_email?: string | null }, brewery: { name: string }) => string | null;
+  autoNearRows: (brewery: { nearby_auto?: unknown } | null) => { name: string; category: string; km: number; approx: boolean }[];
   CONSENT_KEY: string;
   consentOk: (raw: string | null) => boolean;
   consentRecord: (now?: Date) => string;
@@ -390,6 +391,26 @@ describe("술길 양조장", () => {
     expect(rows.find((r) => r.key === "price")).toMatchObject({ value: null, unknown: true });
     expect(rows.find((r) => r.key === "group")).toMatchObject({ value: "2인 이상", unknown: false });
     expect(P.tourRows({ price: "1인 20,000원", schedule: "토 13:00" }).every((r) => !r.unknown)).toBe(true);
+  });
+
+  it("근처 더 보기는 올바른 줄만 가까운 순으로 돌려준다", () => {
+    const rows = P.autoNearRows({ nearby_auto: [
+      { spot_id: 2, name: "먼 곳", category: "관광지", distance_km: 6.6, approx: true },
+      { spot_id: 1, name: "가까운 곳", category: "관광지", distance_km: 1.1 },
+      { spot_id: 3, name: "", distance_km: 2 },            // 이름 없음 → 버림
+      { spot_id: 4, name: "거리 없음", distance_km: null }, // 거리 없음 → 버림
+      { spot_id: 5, name: "음수 거리", distance_km: -1 },   // 이상한 값 → 버림
+    ] });
+    expect(rows.map((r) => r.name)).toEqual(["가까운 곳", "먼 곳"]);
+    expect(rows[0]).toMatchObject({ km: 1.1, approx: false });
+    expect(rows[1]).toMatchObject({ km: 6.6, approx: true });
+  });
+
+  it("근처 더 보기가 없거나 이상한 모양이면 빈 목록이다", () => {
+    expect(P.autoNearRows({})).toEqual([]);
+    expect(P.autoNearRows({ nearby_auto: null })).toEqual([]);
+    expect(P.autoNearRows({ nearby_auto: "x" })).toEqual([]);
+    expect(P.autoNearRows(null)).toEqual([]);
   });
 
   it("예약 주소는 https 만 연결한다", () => {

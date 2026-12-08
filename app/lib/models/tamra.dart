@@ -199,6 +199,25 @@ class TamraBreweryTour {
       );
 }
 
+/// 서버가 DB 관광지에서 거리순으로 붙여 준 근처 한 곳(nearby_auto). distanceKm 는 직선 거리이고,
+/// approx 가 true 면 양조장 좌표가 대략이라 거리도 대략입니다.
+class TamraBreweryAutoNear {
+  const TamraBreweryAutoNear({required this.spotId, required this.name, this.category = '', this.address = '', required this.distanceKm, this.approx = false});
+  final int spotId;
+  final String name, category, address;
+  final double distanceKm;
+  final bool approx;
+
+  factory TamraBreweryAutoNear.fromJson(Map<String, dynamic> j) => TamraBreweryAutoNear(
+        spotId: (j['spot_id'] as num).toInt(),
+        name: j['name'] as String,
+        category: (j['category'] ?? '') as String,
+        address: (j['address'] ?? '') as String,
+        distanceKm: (j['distance_km'] as num).toDouble(),
+        approx: j['approx'] == true,
+      );
+}
+
 /// 서버(GET /tamra/breweries)의 술 빚는 곳 한 곳. docs/api.md · api/schemas.py 의 TamraBrewery 와 같습니다.
 /// 양조장 자료는 한국어로만 적혀 있습니다(세 언어 글이 아님).
 class TamraBrewery {
@@ -223,6 +242,7 @@ class TamraBrewery {
     this.sources = const [],
     this.tours = const [],
     this.openDays = const [],
+    this.nearbyAuto = const [],
   });
 
   final String id;
@@ -245,6 +265,7 @@ class TamraBrewery {
   final List<TamraBreweryLink> sources;
   final List<TamraBreweryTour> tours; // 투어 · 체험 상세(없으면 빈 목록)
   final List<String> openDays; // 하루 코스 계산용: 여는 요일(mon … sun). 비면 코스를 짤 수 없음
+  final List<TamraBreweryAutoNear> nearbyAuto; // DB 관광지를 거리순으로 붙인 근처 목록(없으면 빈 목록)
 
   factory TamraBrewery.fromJson(Map<String, dynamic> j) {
     final highlight = j['highlight'] as Map<String, dynamic>;
@@ -271,6 +292,7 @@ class TamraBrewery {
       sources: list(j['sources'], TamraBreweryLink.fromJson),
       tours: list(j['tours'], TamraBreweryTour.fromJson),
       openDays: [for (final d in (j['open_days'] as List? ?? const [])) d as String],
+      nearbyAuto: list(j['nearby_auto'], TamraBreweryAutoNear.fromJson),
     );
   }
 }

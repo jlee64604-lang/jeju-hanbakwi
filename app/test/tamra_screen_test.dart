@@ -484,6 +484,29 @@ void main() {
     expect(find.byKey(const Key('course-box'), skipOffstage: false), findsNothing);
   });
 
+  testWidgets('아카이브: 술 빚는 곳 상세 시트에 근처 더 보기(가까운 순 · 직선 거리 · 대략 좌표는 "약")', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '탐라 가이드');
+    await tester.tap(find.text('맥파이 브루어리'));
+    await tester.pumpAndSettle();
+    final sheet = find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable));
+    final first = find.byKey(const Key('auto-near-11')); // 5.8km 가 더 가까워 먼저 나온다
+    await tester.scrollUntilVisible(first, 200, scrollable: sheet);
+    expect(find.text('근처 더 보기'), findsOneWidget);
+    expect(find.text('· 제주4·3평화공원 — 약 5.8km'), findsOneWidget); // approx 라서 "약"
+    expect(find.text('· 함덕해수욕장 — 6.6km'), findsOneWidget);
+    expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(find.byKey(const Key('auto-near-12'))).dy));
+    expect(find.textContaining('직선 거리로 찾은 것'), findsOneWidget);
+  });
+
+  testWidgets('아카이브: 근처 더 보기가 없는 술 빚는 곳 상세에는 그 칸이 없다', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '탐라 가이드');
+    await tester.tap(find.text('제주샘주'));
+    await tester.pumpAndSettle();
+    expect(find.text('근처 더 보기'), findsNothing);
+  });
+
   testWidgets('아카이브: 술 빚는 곳 카드를 누르면 상세 시트(확인 못 한 것은 "확인 못 함", 음주운전 안내, 지도)', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
     await openTab(tester, '탐라 가이드');

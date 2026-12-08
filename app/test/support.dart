@@ -428,6 +428,7 @@ Map<String, dynamic> tamraBreweryJson({
   String status = 'open',
   bool? tasting = true,
   List<Map<String, dynamic>> tours = const [],
+  List<Map<String, dynamic>> nearbyAuto = const [],
   List<String> openDays = const [],
 }) => {
   'id': id,
@@ -448,6 +449,7 @@ Map<String, dynamic> tamraBreweryJson({
   'nearby_food': [],
   'sources': [],
   'tours': tours,
+  'nearby_auto': nearbyAuto,
   'open_days': openDays,
 };
 
@@ -458,6 +460,9 @@ List<Map<String, dynamic>> tamraBrewerySamples() => [
   tamraBreweryJson(id: 'magpie', name: '맥파이 브루어리', kind: 'beer', course: 'yeongdeung', openDays: ['wed', 'thu', 'fri', 'sat', 'sun'], tours: [
     tamraTourJson(),
     tamraTourJson(id: 'magpie-class', name: '비어테이스팅 클래스', kind: 'class', price: null, schedule: null, days: ['wed', 'thu', 'fri'], starts: []),
+  ], nearbyAuto: [
+    {'spot_id': 12, 'name': '함덕해수욕장', 'category': '관광지', 'address': '제주시 조천읍', 'distance_km': 6.6, 'approx': false},
+    {'spot_id': 11, 'name': '제주4·3평화공원', 'category': '문화시설', 'address': '제주시 봉개동', 'distance_km': 5.8, 'approx': true},
   ]),
 ];
 

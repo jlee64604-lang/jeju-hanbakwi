@@ -69,6 +69,7 @@ class _BrewerySheet extends StatelessWidget {
         if (loadCourse != null && planner.courseAvailable(b)) _CourseBox(brewery: b, s: s, loader: loadCourse!),
         if (b.nearbySpots.isNotEmpty) _Near(label('spots'), b.nearbySpots),
         if (b.nearbyFood.isNotEmpty) _Near(label('food'), b.nearbyFood),
+        if (planner.autoNearRows(b).isNotEmpty) _AutoNear(title: label('autoNear'), rows: planner.autoNearRows(b), approx: label('approx'), unit: label('kmUnit'), note: label('autoNote')),
         const SizedBox(height: 10),
         Text('ⓘ ${label('corkage')}', style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5)),
         if (b.sources.isNotEmpty) ...[
@@ -155,6 +156,24 @@ class _Near extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
           for (final n in items) Text('· ${n.name}${n.note.isNotEmpty ? ' — ${n.note}' : ''}', style: const TextStyle(height: 1.5)),
+        ]),
+      );
+}
+
+/// 서버가 DB 관광지에서 거리순으로 붙여 준 "근처 더 보기". 손 조사 목록 아래에 놓고, 직선 거리라는 안내를 붙입니다.
+class _AutoNear extends StatelessWidget {
+  const _AutoNear({required this.title, required this.rows, required this.approx, required this.unit, required this.note});
+  final String title, approx, unit, note;
+  final List<TamraBreweryAutoNear> rows;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          for (final n in rows)
+            Text('· ${n.name} — ${n.approx ? approx : ''}${planner.kmNumber(n.distanceKm)}$unit', key: Key('auto-near-${n.spotId}'), style: const TextStyle(height: 1.5)),
+          const SizedBox(height: 2),
+          Text(note, style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5)),
         ]),
       );
 }
