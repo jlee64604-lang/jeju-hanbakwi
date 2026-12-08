@@ -18,13 +18,14 @@
       "tasting": { "ok": true, "text": "체험 중 고소리술 · 오메기술 시음", "source": "https://www.ktriptips.com/kor/tourspot/2554570" },
       "buy": { "ok": null, "text": "온라인 판매는 확인, 현장 구매는 확인 못 함", "source": "https://jejusaemju.co.kr" },
       "hours": "09:30~18:00 (12~13시 휴게) · 설 · 추석 휴무",
+      "open_days": ["mon","tue","wed","thu","fri","sat","sun"], "open": "09:30-18:00",
       "nearby_spots": [
-        { "name": "상가리야자숲", "note": "약 2km" },
-        { "name": "항파두리 항몽유적지", "note": "거리 확인 못 함" }
+        { "name": "상가리야자숲", "note": "약 2km", "km": 2.0 },
+        { "name": "항파두리 항몽유적지", "note": "직선 약 6.7km · 무료 · 17:30까지 입장", "km": 6.7, "open": "09:00-17:30", "slot": "before" }
       ],
       "nearby_food": [
-        { "name": "꽁순이네", "note": "고기국수 · 화요일 휴무" },
-        { "name": "모들한상", "note": "한식 · 수요일 휴무" }
+        { "name": "꽁순이네", "note": "고기국수 · 화요일 휴무", "km": 0.3, "open": "10:00-16:30", "closed_days": ["tue"], "meal": "lunch" },
+        { "name": "모들한상", "note": "한식 · 수요일 휴무", "km": 2.6, "open": "11:00-15:00", "closed_days": ["wed"], "meal": "lunch" }
       ],
       "sources": [
         { "label": "제주샘주 공식 홈페이지", "url": "https://jejusaemju.co.kr" },
@@ -73,16 +74,37 @@
       "tasting": { "ok": true, "text": "투어에 시음 포함 (못 마시면 감귤주스 · 조릿대차)", "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050" },
       "buy": { "ok": null, "text": "기프트숍(13~17시)은 있음, 술 판매는 확인 못 함", "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050" },
       "hours": "투어는 금 · 토 · 일만",
+      "open_days": ["fri","sat","sun"],
       "nearby_spots": [
         { "name": "비양도 조망 (옥상정원)", "note": "공장 안" },
-        { "name": "협재해수욕장", "note": "거리 확인 못 함" }
+        { "name": "협재해수욕장", "note": "직선 약 2.8km(양조장 위치가 대략이라 거리도 대략) · 무료 · 상시 개방", "km": 2.8, "open": "00:00-24:00", "slot": "both" }
       ],
       "nearby_food": [
-        { "name": "한림칼국수", "note": "후기 기준 · 수요일 휴무" },
-        { "name": "협재 수우동", "note": "후기 기준" }
+        { "name": "한림칼국수", "note": "후기 기준 · 수요일 휴무", "km": 0.3, "open": "08:00-15:30", "closed_days": ["wed"], "meal": "lunch" },
+        { "name": "협재 수우동", "note": "후기 기준", "km": 2.1 }
       ],
       "sources": [
         { "label": "비짓제주 (2026-08-31 갱신)", "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050" }
+      ],
+      "tours": [
+        {
+          "id": "hallasan-factory",
+          "name": "공장 견학 투어",
+          "kind": "guided",
+          "price": null,
+          "schedule": "금 · 토 · 일 13:00 · 14:00 · 15:00 · 16:00",
+          "duration": null,
+          "group": null,
+          "age": null,
+          "language": null,
+          "booking_label": null,
+          "booking_url": null,
+          "inquiry_email": null,
+          "days": ["fri","sat","sun"], "starts": ["13:00","14:00","15:00","16:00"], "minutes": null,
+          "note": "공식 홈페이지에서 예약합니다. 요금 · 소요 시간은 확인하지 못했습니다.",
+          "source": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008050",
+          "checked": "2026-12-07"
+        }
       ]
     },
     {
@@ -187,9 +209,10 @@
       "tasting": { "ok": true, "text": "시음 가능", "source": "https://www.sooldalda.com/breweries/%EC%8B%9C%ED%8A%B8%EB%9F%AC%EC%8A%A4" },
       "buy": { "ok": true, "text": "현장 구매 가능", "source": "https://www.sooldalda.com/breweries/%EC%8B%9C%ED%8A%B8%EB%9F%AC%EC%8A%A4" },
       "hours": "평일 10:00~17:00 (12~13시 점심)",
+      "open_days": ["mon","tue","wed","thu","fri"], "open": "10:00-17:00",
       "nearby_spots": [
-        { "name": "휴애리 자연생활공원", "note": "같은 신례리" },
-        { "name": "위미동백나무군락", "note": "12~2월 동백" }
+        { "name": "휴애리 자연생활공원", "note": "같은 신례리", "km": 1.2, "open": "09:00-16:30", "slot": "before" },
+        { "name": "위미동백나무군락", "note": "12~2월 동백", "km": 5.9 }
       ],
       "nearby_food": [
         { "name": "희야네식당", "note": "후기 기준" },
@@ -357,7 +380,7 @@
       "id": "gotbat",
       "course": "seolmundae",
       "name": "제주곶밭",
-      "kind": "soju",
+      "kind": "traditional",
       "area": "서귀포시",
       "address": "제주특별자치도 서귀포시 일주서로 1262",
       "tel": "064-739-1254",

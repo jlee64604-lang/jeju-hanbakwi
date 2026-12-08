@@ -105,6 +105,8 @@ def build(brewery: dict, day: str, tour_id: str | None = None, at: str | None = 
 
     if mode == "tour":
         arrive = start - ARRIVE_BUFFER
+        if not tour.get("minutes"):
+            notes.append("이 투어는 안내 시간 자료가 없어 40분으로 가정했습니다.")
         end_tour = start + (tour.get("minutes") or 40)
         used: set = set()
         meal = _pick(lunch_pool, day, lambda t: (arrive - t - STAY_MEAL, arrive - t), omitted, used) if LUNCH_FROM <= start <= LUNCH_TO + 120 else None

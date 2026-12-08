@@ -99,3 +99,8 @@ def test_맥파이와_제주맥주는_손으로_확인한_근처_목록이_있�
         # 거리 · 시간을 모르는 항목을 숫자처럼 보이게 적지 않는다
         for near in by_id[key]["nearby_spots"] + by_id[key]["nearby_food"]:
             assert "확인 못 함" not in near["note"]
+
+
+def test_제주곶밭은_진_증류와_막걸리_체험이라_소주가_아니라_전통주로_표기한다():
+    b = next(b for b in tamra_breweries.load()["breweries"] if b["id"] == "gotbat")
+    assert b["kind"] == "traditional"
