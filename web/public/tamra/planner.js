@@ -278,6 +278,15 @@
     return (items || []).filter((i) => searchMatches([i.id, ...Object.values(i.name || {}), ...Object.values(i.summary || {})], query));
   }
   /** 양조장을 검색어로 거릅니다. 이름 · 지역 · 소개 · 대표 상품 이름. */
+  /** 공유 주소(#item=아이디)에서 아카이브 항목 id 를 꺼냅니다. 모양이 다르면 null (주소에 든 글자를 믿지 않음). */
+  function parseItemHash(hash) {
+    const m = /^#item=([A-Za-z0-9_-]{1,64})$/.exec(String(hash || ""));
+    return m ? m[1] : null;
+  }
+
+  /** 항목 하나를 가리키는 공유 주소. */
+  function itemShareUrl(origin, id) { return `${origin}/tamra#item=${encodeURIComponent(id)}`; }
+
   function filterBreweries(list, query) {
     return (list || []).filter((b) => searchMatches([b.name, b.area, b.summary, b.highlight && b.highlight.name], query));
   }
@@ -395,21 +404,31 @@
     return new Uint8Array(view.buffer);
   }
 
-  // 아카이브 목록은 한꺼번에 띄우지 않고 ARCHIVE_PAGE 건씩 보여 주고 "더보기"로 늘립니다.
+  // 아카이브 목록은 한꺼번에 띄우지 않고 ARCHIVE_PAGE 건씩 한 쪽으로 나눠 번호 줄로 넘깁니다. 앱 tamra_planner.dart 의 pageSlice 와 같습니다.
   const ARCHIVE_PAGE = 6;
-  function pageOf(list, shown) {
-    const n = Math.max(ARCHIVE_PAGE, shown | 0);
-    return { items: list.slice(0, n), hasMore: list.length > n };
+  // list 의 page 쪽(1부터, 범위 밖이면 가까운 쪽)만 잘라 주고, 전체 쪽 수도 알려 줍니다.
+  function pageSlice(list, page) {
+    const pages = Math.max(1, Math.ceil(list.length / ARCHIVE_PAGE));
+    const p = Math.min(pages, Math.max(1, page | 0));
+    return { items: list.slice((p - 1) * ARCHIVE_PAGE, p * ARCHIVE_PAGE), page: p, pages };
+  }
+  // 번호 줄에 그릴 번호: 1 · 2 · 3 · 지금 쪽과 앞뒤 · 마지막 쪽. 건너뛴 자리는 null(…). 6쪽 이하면 모두 보여 줍니다.
+  function pageNumbers(page, pages) {
+    if (pages <= 6) return Array.from({ length: pages }, (_, i) => i + 1);
+    const shown = [...new Set([1, 2, 3, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((x, y) => x - y);
+    const out = [];
+    shown.forEach((n, i) => { if (i > 0 && n - shown[i - 1] > 1) out.push(null); out.push(n); });
+    return out;
   }
 
   root.TamraPlanner = {
-    ARCHIVE_PAGE, pageOf,
+    ARCHIVE_PAGE, pageSlice, pageNumbers,
     VOICE_RATE, VOICE_MAX_SECONDS, wavFromSamples,
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, filterArchive, filterBreweries, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto,
+    factState, breweriesFor, filterArchive, filterBreweries, parseItemHash, itemShareUrl, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto,
     CONSENT_KEY, consentOk, consentRecord,
     dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };

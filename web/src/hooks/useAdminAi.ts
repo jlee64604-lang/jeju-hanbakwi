@@ -3,8 +3,8 @@
 // 이 파일이 하는 일: 관리자 "AI 명령" 탭의 상태 — 명령 보내기(미리보기) · 체크 · 저장 · 기록 보기 · 되돌리기.
 // 미리보기는 DB 를 바꾸지 않습니다. 저장은 관리자가 체크한 줄만 보냅니다.
 import { useCallback, useState } from "react";
-import { applyAdminAi, errorMessage, getAdminAiEdits, proposeAdminAi, undoAdminAiEdit } from "@/lib/api";
-import { pickChanges, proposalKey } from "@/lib/adminAi";
+import { applyAdminAi, errorMessage, getAdminAiEdits, proposeAdminAi, proposeAdminTranslate, undoAdminAiEdit } from "@/lib/api";
+import { pickChanges, proposalKey, translateCommand, type TranslateLang } from "@/lib/adminAi";
 import type { AiApplyResult, AiProposalPage, AiUndoResult } from "@/lib/types";
 import { useAsync } from "./useAsync";
 
@@ -30,6 +30,24 @@ export function useAdminAi(token: string) {
       setPreview(page);
       setPreviewCommand(command);
       setSelected(new Set(page.proposals.map(proposalKey))); // 처음에는 모두 체크. 관리자가 뺄 줄을 고릅니다
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  // 번역 제안: 명령 대신 언어만 보냅니다. 미리보기 · 저장 · 되돌리기는 위와 같은 길을 씁니다.
+  async function translate(lang: TranslateLang) {
+    setBusy("propose");
+    setError(null);
+    setApplied(null);
+    setUndone(null);
+    try {
+      const page = await proposeAdminTranslate(token, lang);
+      setPreview(page);
+      setPreviewCommand(translateCommand(lang));
+      setSelected(new Set(page.proposals.map(proposalKey)));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -81,5 +99,5 @@ export function useAdminAi(token: string) {
     }
   }
 
-  return { preview, selected, busy, error, applied, undone, edits, propose, toggle, toggleAll, apply, undo };
+  return { preview, selected, busy, error, applied, undone, edits, propose, translate, toggle, toggleAll, apply, undo };
 }

@@ -1,4 +1,4 @@
-# API 명세 — 제주 한 바퀴
+# API 명세 — 제주 한 바퀴 · TAMRA JEJU
 
 웹(Next.js)과 앱(Flutter)이 함께 쓰는 약속입니다. 서버(FastAPI)는 이 문서대로 응답합니다.
 
@@ -119,6 +119,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | PATCH | `/admin/spots/{id}` | 관리자 | 여행지 수정 · 숨김 |
 | GET | `/admin/ai-usage` | 관리자 | 전체 AI 사용량(날짜별 · 사용자별) |
 | POST | `/admin/ai/propose` | 관리자 | AI 명령 → 여행지 수정안(미리보기, 저장 안 함) |
+| POST | `/admin/ai/translate/propose` | 관리자 | 번역이 없는 여행지의 이름 · 한 줄 요약 영어 / 번체 번역 제안(저장 안 함) |
 | POST | `/admin/ai/apply` | 관리자 | 관리자가 고른 수정안만 저장 |
 | GET | `/admin/ai/edits` | 관리자 | AI 수정 저장 기록(최근 순) |
 | POST | `/admin/ai/edits/{id}/undo` | 관리자 | 저장한 묶음을 원래 값으로 되돌리기 |
@@ -135,10 +136,16 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/tamra/items` | - | TAMRA 아카이브 — 샘플(신화 · 전통주 · 향토음식 · 장소) + 여행지(관광지 · 음식점, `spot-번호`) (`category` · `course` · `weather` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 아카이브 한 건 — 샘플 id 또는 `spot-번호` (없으면 404) |
 | GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 9곳 — 투어(요금 · 시간표 · 예약 주소) · 시음 · 구매 · 주변 (출처 포함) |
+| GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 7곳 — 투어 · 시음 · 구매 · 주변 (출처 포함) |
+| GET | `/tamra/dialect` | 없음 | 제주어 사전 — 제주 고유 표현 22개, 항목마다 출처 포함 (본문: GET /tamra/dialect) |
+| GET | `/tamra/board` | 없음 | 술길 보드 장소 20곳 (본문: GET /tamra/board) |
+| POST | `/tamra/oracle` | 로그인 | AI 신탁 플래너 — 퀴즈 + 자유 입력으로 코스 짜기 (AI 공통 규칙) |
+| POST | `/tamra/oracle-rule` | 없음 | STEP 4 가 빈 신탁 — 규칙으로만 코스 짜기 (AI 안 씀 · 무료) |
+| POST | `/tamra/oracle-chat` | 로그인 | STEP 4 자유 문장 신탁 (AI 공통 규칙) |
 | GET | `/tamra/dialect/travel` | 없음 | 여행 중 쓰기 좋은 제주어 문장 · 낱말(분류 · 상황 · 영어 · 중국어 뜻 · 출처) |
 | POST | `/tamra/dialect/translate` | 로그인 | 제주 말 글 → AI 가 표준어 · 영어 · 중국어로 번역(추정, 사전 낱말 근거) |
 | POST | `/tamra/dialect/listen` | 로그인 | 짧은 말 소리 → AI 가 들은 글 + 표준어 · 영어 · 중국어 · 제주어 번역(추정, 소리는 저장하지 않음) |
-| POST | `/tamra/menu-decode` | - | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
+| POST | `/tamra/menu-decode` | 로그인 | 메뉴판 사진 → AI(Gemini)가 읽고 메뉴 사전과 비교해 성공 · 확인 필요 · 실패 (사진은 저장하지 않음) |
 | GET | `/tamra/ai-quota` | 로그인 | 오늘 남은 무료 AI 이용 횟수(AI 신탁 · 메뉴판 읽기 합산) |
 
 ### GET /status
@@ -345,7 +352,7 @@ TAMRA 3D 지도에서 장소를 "다녀왔어요"로 표시합니다. 장소 id 
 
 관리자가 글로 명령하면 Gemini 가 수정안을 내고, 관리자가 고른 줄만 저장합니다. **미리보기(propose)는 DB 를 바꾸지 않습니다.**
 
-- AI 가 바꿀 수 있는 칸은 `one_liner`(1~120자) · `category` · `area` · `theme_tags`(5개까지) · `indoor` 다섯 개뿐입니다.
+- AI 명령이 바꿀 수 있는 칸은 `one_liner`(1~120자) · `category` · `area` · `theme_tags`(5개까지) · `indoor` 다섯 개뿐입니다(번역 칸은 아래 번역 제안이 따로 냅니다).
   이름 · 주소 · 좌표 · 사진 · 출처 · 숨김 · 소개(`overview`)는 바꾸지 못하고, 여행지를 새로 만들거나 지우지도 못합니다.
 - `category` 는 `/meta` 의 `categories` · `place_categories` · `food_categories`, `area` · `theme_tags` 는 `areas` · `themes` 안의 값만 받습니다.
 - 규칙을 어긴 수정안(없는 번호 · 허용하지 않은 칸 · 선택지 밖 · 길이 초과 · 지금 값과 같음)은 서버가 버립니다.
@@ -366,6 +373,13 @@ TAMRA 3D 지도에서 장소를 "다녀왔어요"로 표시합니다. 장소 id 
 - `dropped` 는 AI 가 냈지만 서버가 버린 줄 수입니다(규칙 위반 · 지금 값과 같음). AI 의 `summary` 와 실제 수정안 수가 다를 수 있어 화면이 함께 보여 줍니다.
 - `before` 는 서버가 DB 에서 읽은 지금 값입니다(AI 가 정하지 않음). `theme_tags` 는 글자 목록, `indoor` 는 `true`/`false` 입니다.
 - 서버에 AI 키가 없으면 `503`, AI 가 답하지 못하면 `502`. 사용량은 `ai_usage` 표에 서버 키로 한 줄 적습니다.
+
+`POST /admin/ai/translate/propose` 요청 `{ "lang": "en" }` (`en` 영어 · `zh` 중국어 번체) — 여행지 이름 · 한 줄 요약 번역 제안 (2026-12-07 추가)
+- 아카이브에 나오는 분류의 숨기지 않은 여행지 중, 그 언어 번역이 아직 비어 있는 곳을 번호 순으로 **한 번에 30곳**까지 AI 에게 보냅니다. 다 되면 다시 눌러 이어서 합니다. 모두 번역돼 있으면 AI 를 부르지 않고 `checked: 0`.
+- 응답은 `POST /admin/ai/propose` 와 같은 모양(`summary` · `checked` · `dropped` · `proposals`)이고, `field` 는 `title.en` · `one_liner.en` · `title.zh` · `one_liner.zh`("칸.언어") 입니다. `before` 는 지금 저장된 번역(없으면 빈 글자).
+- 서버가 버리는 줄: 번역에 한글이 남음 · 비어 있음 · 길이 초과(이름 80자 · 요약 120자) · 없는 번호 · 지금 값과 같음. 이름은 공식 / 통용 표기를 쓰도록 AI 에게 지시합니다.
+- **저장 · 되돌리기는 아래 apply · undo 를 그대로 씁니다**(번역 칸은 `spot_translations` 표에 저장 — 011 마이그레이션 필요). 되돌리면 그 칸은 빈 글자가 되어 한국어로 보입니다.
+- 서버에 AI 키가 없으면 `503`, AI 가 답하지 못하면 `502`, 지원하지 않는 언어는 `422`. 사용량은 `ai_usage` 표에 서버 키로 한 줄 적습니다.
 
 `POST /admin/ai/apply` 요청 `{ "command": "…", "changes": [ { "spot_id": 12, "field": "one_liner", "before": "", "after": "해 뜨는 바다 위 분화구" } ] }`
 - 관리자가 체크한 줄만 보냅니다(1~200줄). 서버가 칸 · 값을 다시 검사하고, 틀리면 `422`.
@@ -563,7 +577,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 | `category` | 음식점 · 추천 식당(한식 · 해산물 · 고기구이 · 국수 · 카페) → `food`, 관광지 · 문화시설 · 축제 · 레포츠 · 쇼핑 → `place` |
 | `course` | 음식 · 시장 · 체험 · 카페 → `jacheongbi`(자청비, 농사 · 먹거리), 바다 · 폭포 · 드라이브 → `yeongdeung`(영등할망, 바람 · 바다), 나머지(오름 · 숲 · 역사 …) → `seolmundae`(설문대할망) |
 | `weather` | 실내 → `rain`, 바다 · 드라이브 → `wind`, 실외 → `clear` (여럿일 수 있음) |
-| `name` · `summary` | 여행지는 한국어뿐이라 `ko` · `en` · `zh` 모두 한국어. 요약은 한 줄 소개(없으면 소개 글 앞부분) |
+| `name` · `summary` | 여행지의 `ko` 는 한국어. `en` · `zh` 는 `spot_translations` 표(`supabase/migrations/012_spot_translations.sql`)에 번역이 있는 칸만 그 값이고, 없거나 표가 없으면 한국어(칸마다 따로 되돌아감). 요약은 한 줄 소개(없으면 소개 글 앞부분) |
 | `image` | 사진 주소 · 출처(`image_credit` 을 ` · ` 로 나눠 저작자 · 라이선스) · 원본 주소. 사진이 없으면 null |
 | `source` | TourAPI 에서 받은 곳은 `public-data`(한국관광공사 TourAPI), 샘플 · 관리자가 넣은 곳은 `sample` |
 | `guide` · `related` | 빈 목록 |
@@ -725,7 +739,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 
 ### POST /tamra/oracle — AI 신탁 플래너 (2026-12-02 추가)
 
-신탁 퀴즈의 세 가지 선택과 자유 입력으로 TAMRA 코스를 짜 줍니다. 누구나 쓸 수 있습니다(로그인 없음).
+신탁 퀴즈의 세 가지 선택과 자유 입력으로 TAMRA 코스를 짜 줍니다. **로그인 필요**, 아래 'AI 기능 공통 규칙'을 지납니다.
 **후보는 `tamra_items` 의 항목뿐**이고, AI 가 목록에 없는 id 를 내면 버립니다. AI 를 쓸 수 없거나 답이 이상하면 규칙으로 대신 짭니다.
 
 요청 — 두 가지 방식:
@@ -881,9 +895,9 @@ STEP 4 에 문장이 있을 때 부릅니다. 서버가 Gemini 로 두 단계를
 | 503 | `메뉴판 해독이 아직 준비되지 않았어요.` | 서버에 `GEMINI_API_KEY` 가 없고 가상 모드도 꺼져 있음 |
 | 502 | `AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.` | AI 쪽 오류 · 시간 초과 · 무료 사용량 초과 |
 
-## AI 기능 공통 규칙 — AI 신탁 플래너 · 메뉴판 읽기 (2026-12-03 추가)
+## AI 기능 공통 규칙 — AI 신탁 플래너 · 메뉴판 읽기 · 제주어 번역 (2026-12-03 추가)
 
-`POST /tamra/oracle`(AI 신탁) · `POST /tamra/oracle-chat`(STEP 4 문장) 과 `POST /tamra/menu-decode`(메뉴판 읽기)는 Gemini 를 쓰므로 **같은 규칙**을 지납니다. 규칙의 숫자는 `api/services/ai_guard.py` 맨 위 상수입니다.
+`POST /tamra/oracle`(AI 신탁) · `POST /tamra/oracle-chat`(STEP 4 문장) · `POST /tamra/menu-decode`(메뉴판 읽기) 와 `POST /tamra/dialect/translate` · `/dialect/listen`(제주어 번역 · 음성)은 Gemini 를 쓰므로 **같은 규칙**을 지납니다. 규칙의 숫자는 `api/services/ai_guard.py` 맨 위 상수입니다.
 
 | 상수 | 기본값 | 뜻 |
 |---|---|---|
