@@ -5,6 +5,7 @@
 결과: portfolio/tamra_portfolio.pdf
 """
 import base64
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -65,6 +66,18 @@ def capture_screens(folder: Path) -> dict[str, str]:
         archive.get_by_role("button").filter(has_text="제주샘주").first.click()
         page.wait_for_timeout(500)
         save("brewery")
+        page.locator("#brewDialog").evaluate("el=>el.close()")
+
+        archive.get_by_role("button").filter(has_text="맥파이 브루어리").first.click()
+        page.wait_for_selector("#brewDialog[open]")
+        page.wait_for_timeout(600)
+        modal = page.locator("#brewDialog .brew-modal")
+        modal.evaluate("el=>{el.scrollTop=380}")
+        page.wait_for_timeout(500)
+        save("tour")
+        modal.evaluate("el=>{el.scrollTop=1250}")
+        page.wait_for_timeout(500)
+        save("nearby")
         page.locator("#brewDialog").evaluate("el=>el.close()")
 
         page.goto(WEB + "#decoder", wait_until="domcontentloaded")
@@ -165,14 +178,14 @@ def build_html(shots: dict[str, str]) -> str:
       <div class='kicker'>PORTFOLIO · INTERACTIVE GASTRONOMY TRAVEL PLATFORM</div>
       <h1>양조장을 따라<br>제주를 맛보다</h1>
       <p class='lead'>유럽 와이너리 투어의 떼루아 경험을 제주에 옮겨,<br>양조장 · 신화 · 향토 음식을 엮는 미식 여행 플랫폼</p>
-      <div class='cover-meta'><div>만든 사람<br><b>이정훈</b></div><div>제작 기간<br><b>2026.11.30 ~ 2026.12.04</b></div><div>서비스 구성<br><b>웹 · 앱 · API · 데이터베이스</b></div><div>웹 주소<br><b>jeju-hanbakwi-jlee64604-5451.vercel.app/tamra</b></div><div>GitHub<br><b>github.com/jlee64604-lang/jeju-hanbakwi</b></div><div>제작 기준<br><b>공개 배포 화면 · 문서 · 저장소</b></div></div>
+      <div class='cover-meta'><div>만든 사람<br><b>이정훈</b></div><div>제작 기간<br><b>2026.11.30 ~ 2026.12.08</b></div><div>서비스 구성<br><b>웹 · 앱 · API · 데이터베이스</b></div><div>웹 주소<br><b>jeju-hanbakwi-jlee64604-5451.vercel.app/tamra</b></div><div>GitHub<br><b>github.com/jlee64604-lang/jeju-hanbakwi</b></div><div>제작 기준<br><b>공개 배포 화면 · 문서 · 저장소</b></div></div>
       <img class='hero-shot' src='{q('hero')}' alt='TAMRA JEJU 첫 화면'>
     """, cover=True))
 
     pages.append(make_page(2, "", f"""
       <div class='kicker'>01 · 한눈에 보기</div><h1>무엇을 만들었나</h1>
       <p class='lead'>제주 술을 파는 목록에서 한 걸음 더 나아가, 어떤 술을 좋아하는지에서 출발해 양조장 방문과 음식, 지역의 이야기를 한 여정으로 잇습니다.</p>
-      <div class='metric-grid'><div class='metric'><b>7곳</b><span>출처를 확인한 실제 술 빚는 곳</span></div><div class='metric'><b>3개</b><span>신화와 지역을 엮은 테마 코스</span></div><div class='metric'><b>20건</b><span>신화·술·음식·장소 샘플 아카이브</span></div><div class='metric'><b>3개 언어</b><span>한국어 · 번체 중국어 · 영어</span></div></div>
+      <div class='metric-grid'><div class='metric'><b>9곳</b><span>출처를 확인한 실제 술 빚는 곳 · 투어 9종</span></div><div class='metric'><b>3개</b><span>신화와 지역을 엮은 테마 코스</span></div><div class='metric'><b>20건</b><span>신화·술·음식·장소 샘플 아카이브</span></div><div class='metric'><b>3개 언어</b><span>한국어 · 번체 중국어 · 영어</span></div></div>
       <table class='table'><tr><th>서비스가 하는 일</th><th>여행자에게 주는 도움</th></tr><tr><td>취향 고르기</td><td>술의 풍미 · 제주의 풍경 · 여행 속도를 선택해 코스 기준을 잡습니다.</td></tr><tr><td>코스 설계</td><td>양조장과 시음 · 향토 음식 · 신화 이야기를 하루 여정으로 엮습니다.</td></tr><tr><td>현장 지원</td><td>양조장별 방문 정보와 메뉴 뜻, 이동 안내를 확인합니다.</td></tr></table>
       <div class='callout'>소개 영상은 양조장 중심 여행 설계 흐름을 담았습니다. 이 포트폴리오는 강사님 샘플의 개요 · 배경 · 구조 · 기능 · 화면 · 데이터 · API · 품질 · 배포 순서를 참고해 TAMRA JEJU 내용으로 다시 구성했습니다.</div>
       <div class='contents'><b>02</b> 배경과 목표　　<b>03</b> 이용자와 설계 원칙<br><b>04</b> 사용자 여정　　<b>05</b> 시스템 구조<br><b>06</b> 도구와 층 나누기　<b>07</b> 사용 사례와 기능 명세<br><b>08</b> 취향 선택　　<b>09</b> 코스 구성<br><b>10</b> 양조장 아카이브　<b>11</b> 메뉴 스토리텔링<br><b>12</b> 지도·언어 지원　<b>13</b> DB·API·보안<br><b>14</b> 품질·배포·한계</div>
@@ -267,7 +280,7 @@ def build_html(shots: dict[str, str]) -> str:
       <img class='shot shot-sm' src='{q('archive')}'>
       <p class='caption'>‘양조장’ 필터를 고른 실제 배포 화면</p>
       <div class='grid2' style='margin-top:4mm'><div><h3>분류와 검색</h3><p>전통주·소주 양조장, 와이너리, 브루어리를 구분해 찾습니다. 신화 코스와 연결해 술과 지역을 함께 봅니다.</p><h3>상태 표현</h3><p>운영 확인, 방문 전 확인, 상시 개방 여부를 구분합니다.</p></div><div><h3>방문 가능 항목</h3><p>투어·시음·구매 정보를 각각 ✓ · ✕ · ⏳로 표시합니다. 확인되지 않은 내용은 미확인 상태로 남깁니다.</p><h3>출처</h3><p>업체 공식 자료·지자체 관광 정보·기사 등 확인한 링크와 확인 날짜를 제공합니다.</p></div></div>
-      <div class='metric-grid'><div class='metric'><b>7</b><span>기록한 실제 장소</span></div><div class='metric'><b>5종</b><span>술 종류</span></div><div class='metric'><b>3</b><span>신화 테마 코스</span></div><div class='metric'><b>출처</b><span>방문 조건마다 연결</span></div></div>
+      <div class='metric-grid'><div class='metric'><b>9</b><span>기록한 실제 장소</span></div><div class='metric'><b>5종</b><span>술 종류</span></div><div class='metric'><b>3</b><span>신화 테마 코스</span></div><div class='metric'><b>출처</b><span>방문 조건마다 연결</span></div></div>
     """))
 
     pages.append(make_page(15, "", f"""
@@ -276,6 +289,24 @@ def build_html(shots: dict[str, str]) -> str:
       <p class='caption'>제주샘주 상세 예시 · 방문 가능 조건과 출처를 펼쳐 확인</p>
       <table class='table'><tr><th>보여 주는 정보</th><th>예시</th></tr><tr><td>장소와 대표 상품</td><td>제주샘주 · 고소리술 · 제주 좁쌀 전통 증류주</td></tr><tr><td>투어와 시음</td><td>체험 형태 · 예약 조건 · 시음 여부</td></tr><tr><td>운영</td><td>시간 · 휴무 · 전화</td></tr><tr><td>주변</td><td>관광지와 식당, 거리 확인 여부</td></tr><tr><td>출처</td><td>확인한 날과 근거 링크</td></tr></table>
       <div class='callout warning'>가격·시간·예약 조건은 바뀔 수 있습니다. 자료가 확인되지 않은 칸을 사실처럼 채우지 않고 방문 전에 직접 확인하도록 알립니다.</div>
+    """))
+
+    pages.append(make_page(0, "", f"""
+      <div class='kicker'>14-2 · 투어와 예약 연결</div><h1>요금·시간·예약을 한 카드에</h1>
+      <img class='shot shot-sm' src='{q('tour')}'>
+      <p class='caption'>맥파이 브루어리 상세의 투어 카드 · 실제 배포 화면</p>
+      <table class='table'><tr><th>양조장</th><th>투어 · 체험</th><th>예약 연결</th></tr><tr><td>맥파이 브루어리</td><td>양조장 투어 1인 20,000원(평일 18:00 · 주말 13·14·16·18시) · 테이스팅 클래스 40,000원(최대 6명)</td><td>네이버 예약</td></tr><tr><td>제주맥주 양조장</td><td>도슨트 · 오디오 · 전용잔 · 단체 4종 (요금 · 시간표는 공식 페이지에 없어 예약 페이지에서 확인)</td><td>네이버 예약 업체 페이지</td></tr><tr><td>제주곶밭</td><td>진 증류 클래스 · 감귤 막걸리 빚기 2종</td><td>대행 사이트(WAUG)</td></tr></table>
+      <div class='callout'>카드에는 요금 · 시간 · 소요 · 정원 · 연령 · 언어 · 예약 버튼 · 영어 투어 문의 메일 초안이 있습니다. 투어마다 근거 주소(https)와 확인한 날(2026-12-07)을 적고, 모르는 값은 비워 두어 &quot;예약 페이지에서 확인&quot;으로 보여 줍니다.</div>
+      <div class='callout warning'>예약 · 결제는 대신 하지 않고 업체의 예약 페이지로 보냅니다. 맥파이 예약 버튼을 지도 장소 화면이 아니라 네이버 예약 항목으로 바로 연결하는 수정은 다음 배포에 반영합니다 ⏳.</div>
+    """))
+
+    pages.append(make_page(0, "", f"""
+      <div class='kicker'>14-3 · 투어 앞뒤 일정 잇기</div><h1>근처 관광지와 음식점</h1>
+      <img class='shot shot-sm' src='{q('nearby')}'>
+      <p class='caption'>맥파이 상세의 근처 목록 · 거리 · 요금 · 시간을 한 줄에</p>
+      <table class='table'><tr><th>양조장</th><th>근처 관광지 (투어 전)</th><th>근처 음식점</th></tr><tr><td>맥파이 브루어리</td><td>절물자연휴양림 · 불탑사 · 삼양동 유적 · 도련 감귤나무 숲</td><td>금뽕똘(점심) · 고우니가든(점심 · 저녁)</td></tr><tr><td>제주맥주 양조장</td><td>금능 · 협재 해변 · 한림공원 · 금능석물원 · 월령선인장군락지</td><td>협재온다정 · 비양놀(카페)</td></tr></table>
+      <div class='callout'>맥파이 평일 투어는 18:00 시작이라 관광지는 투어 전 낮에, 식사는 투어 뒤 저녁(고우니가든 22:00까지)으로 나눴습니다. 비양도는 막배(15:45)가 투어보다 빨라 뺐습니다.</div>
+      <div class='callout warning'>손으로 조사한 목록입니다(2026-12-07). 거리는 한국관광공사 목록의 반올림 직선 값이고 이동 시간은 공식 값을 못 찾았습니다. 영업 여부는 자료 갱신일 기준이라 방문 전 전화로 확인해야 합니다 ⏳. 이후 단계에서 DB의 관광지를 거리순으로 자동 추천할 계획입니다.</div>
     """))
 
     pages.append(make_page(16, "", f"""
@@ -300,16 +331,24 @@ def build_html(shots: dict[str, str]) -> str:
       <div class='callout'>이 기능들은 양조장 중심의 핵심 여정을 보완합니다. 외국인과 제주 초행자가 장소와 음식, 지역 표현을 이해하도록 돕습니다.</div>
     """))
 
+    pages.append(make_page(0, "", """
+      <div class='kicker'>17-2 · 운영자가 고치는 화면</div><h1>관리자 화면과 제주어 사전 DB</h1>
+      <p class='lead'>코드를 고치지 않고도 운영자가 자료를 바꾸도록, 관리자 화면(/tamra/admin)에서 탭별로 관리합니다. 관리자 계정으로 로그인해야 열려 이 PDF에는 화면 캡처를 넣지 않았습니다.</p>
+      <table class='table'><tr><th>탭</th><th>하는 일</th></tr><tr><td>현황 요약</td><td>첫 화면 카드로 항목 수와 확인 필요 항목을 한눈에</td></tr><tr><td>여행지</td><td>숨김 · 복구, 사진 없음 · 좌표 없음 걸러 보기</td></tr><tr><td>탐라 가이드</td><td>아카이브 항목 추가 · 수정 · 숨김 · 복구, 항목 고유 주소 · 링크 복사</td></tr><tr><td>제주어 사전</td><td>낱말 추가 · 수정 · 숨김 · 복구 (출처 필수)</td></tr><tr><td>AI 명령 · 번역 제안</td><td>AI가 낸 수정안을 사람이 승인한 줄만 저장, 여행지 이름 · 한 줄 요약의 영어 · 번체 번역 제안</td></tr></table>
+      <div class='grid2'><div class='card'><h3>사전을 DB로 옮긴 이유</h3><p>서버는 DB(tamra_dialect)를 먼저 읽고 표가 없거나 비면 파일로 대신합니다. 번역기(AI)에 주는 근거 낱말도 같은 DB 사전에서 읽어, 사전을 고치면 번역기 근거도 함께 바뀝니다.</p></div><div class='card'><h3>안전 장치</h3><p>관리자 주소는 로그인 없이 열면 401입니다. 공개 목록에는 출처가 있고 숨기지 않은 낱말만 나갑니다. 삭제 주소는 만들지 않았습니다.</p></div></div>
+      <div class='callout warning'>관리자 화면의 저장 동작은 운영 DB를 바꾸므로 배포에서 눌러 확인하지 않았습니다 ⏳. 번역 제안은 012 마이그레이션 실행 뒤에 동작합니다.</div>
+    """))
+
     pages.append(make_page(19, "", """
       <div class='kicker'>18 · 데이터베이스 구조</div><h1>샘플 정보와 사용자 기록</h1>
       <div class='architecture' style='grid-template-columns:1fr 15mm 1.2fr 15mm 1fr'><div class='node orange'><b>tamra_items</b><br>신화 · 술 · 음식 · 장소<br>샘플 20건</div><div class='arr'>→</div><div class='node'><b>API / repository</b><br>조회 · 필터 · 권한 확인<br>외부 호출</div><div class='arr'>→</div><div class='node green'><b>Supabase</b><br>PostgreSQL<br>영속 저장</div></div>
-      <table class='table'><tr><th>데이터</th><th>역할</th><th>주의</th></tr><tr><td>tamra_items</td><td>신화·전통주·음식·장소 코스용 샘플 20건</td><td>설명과 장소는 학습용 예시임을 표시</td></tr><tr><td>tamra_breweries</td><td>출처를 확인한 실제 술 빚는 곳 7곳</td><td>영업 정보는 변할 수 있어 방문 전 재확인</td></tr><tr><td>tamra_board</td><td>3D 지도 보드 장소와 설명</td><td>대략 위치와 샘플 항목을 구분</td></tr><tr><td>tamra_visits</td><td>로그인 사용자의 방문 장소</td><td>모든 질의에 사용자 ID 조건</td></tr><tr><td>AI 이용 기록</td><td>하루 횟수·짧은 요청 제한</td><td>사진과 질문 원문은 저장하지 않음</td></tr></table>
+      <table class='table'><tr><th>데이터</th><th>역할</th><th>주의</th></tr><tr><td>tamra_items</td><td>신화·전통주·음식·장소 코스용 샘플 20건</td><td>설명과 장소는 학습용 예시임을 표시</td></tr><tr><td>tamra_breweries</td><td>출처를 확인한 실제 술 빚는 곳 9곳 · 투어 9종 · 근처 목록</td><td>영업 정보는 변할 수 있어 방문 전 재확인</td></tr><tr><td>tamra_dialect</td><td>제주어 사전 22개 (DB 우선, 비면 파일)</td><td>출처 필수 · 숨김/복구 · 관리자만 수정</td></tr><tr><td>spot_translations</td><td>여행지 영어·번체 번역 (012 마이그레이션)</td><td>서버만 읽고 씀 · 비면 한국어</td></tr><tr><td>tamra_board</td><td>3D 지도 보드 장소와 설명</td><td>대략 위치와 샘플 항목을 구분</td></tr><tr><td>tamra_visits</td><td>로그인 사용자의 방문 장소</td><td>모든 질의에 사용자 ID 조건</td></tr><tr><td>AI 이용 기록</td><td>하루 횟수·짧은 요청 제한</td><td>사진과 질문 원문은 저장하지 않음</td></tr></table>
       <div class='callout'>DB 접근은 `api/repo.py`로 모읍니다. 화면은 서버 API를 이용하며, 개인 데이터는 인증된 사용자 범위에서 다룹니다.</div>
     """))
 
     pages.append(make_page(20, "", """
       <div class='kicker'>19 · API 명세</div><h1>웹과 앱이 함께 쓰는 약속</h1>
-      <table class='table'><tr><th>메서드</th><th>주소</th><th>로그인</th><th>기능</th></tr><tr><td>GET</td><td>/tamra/items</td><td>없음</td><td>신화·술·음식·장소 아카이브와 필터</td></tr><tr><td>GET</td><td>/tamra/breweries</td><td>없음</td><td>출처가 있는 양조장·와이너리·브루어리 7곳</td></tr><tr><td>GET</td><td>/tamra/board</td><td>없음</td><td>3D 지도와 보드 장소</td></tr><tr><td>POST</td><td>/tamra/oracle</td><td>AI 정책에 따름</td><td>취향·조건을 바탕으로 코스 후보 반환</td></tr><tr><td>POST</td><td>/tamra/menu-decode</td><td>AI 정책에 따름</td><td>메뉴판을 읽어 사전과 비교</td></tr><tr><td>GET / PUT / DELETE</td><td>/me/tamra/visits</td><td>필요</td><td>내가 다녀온 곳을 조회·표시·삭제</td></tr><tr><td>GET</td><td>/tamra/dialect · /travel</td><td>없음</td><td>제주어 사전과 여행 표현</td></tr></table>
+      <table class='table'><tr><th>메서드</th><th>주소</th><th>로그인</th><th>기능</th></tr><tr><td>GET</td><td>/tamra/items</td><td>없음</td><td>신화·술·음식·장소 아카이브와 필터</td></tr><tr><td>GET</td><td>/tamra/breweries</td><td>없음</td><td>출처가 있는 양조장·와이너리·브루어리 9곳 (투어 · 근처 목록 포함)</td></tr><tr><td>GET</td><td>/tamra/board</td><td>없음</td><td>3D 지도와 보드 장소</td></tr><tr><td>POST</td><td>/tamra/oracle</td><td>AI 정책에 따름</td><td>취향·조건을 바탕으로 코스 후보 반환</td></tr><tr><td>POST</td><td>/tamra/menu-decode</td><td>AI 정책에 따름</td><td>메뉴판을 읽어 사전과 비교</td></tr><tr><td>GET / PUT / DELETE</td><td>/me/tamra/visits</td><td>필요</td><td>내가 다녀온 곳을 조회·표시·삭제</td></tr><tr><td>GET</td><td>/tamra/dialect · /travel</td><td>없음</td><td>제주어 사전과 여행 표현</td></tr><tr><td>GET / POST / PATCH</td><td>/admin/dialect</td><td>관리자</td><td>사전 추가·수정·숨김·복구</td></tr></table>
       <div class='code'>웹·앱 → lib/api.ts / api_client.dart → FastAPI router
                                   → service → repo.py → DB</div>
       <p>요청 주소와 응답 모양은 `docs/api.md`를 기준으로 관리합니다. 화면과 API 계약을 함께 바꾸도록 프로젝트 규칙에 기록했습니다.</p>
@@ -324,8 +363,8 @@ def build_html(shots: dict[str, str]) -> str:
 
     pages.append(make_page(22, "", """
       <div class='kicker'>21 · 테스트와 확인</div><h1>검증 기록과 화면 확인</h1>
-      <div class='metric-grid'><div class='metric'><b>435</b><span>서버 pytest</span></div><div class='metric'><b>227</b><span>웹 Vitest</span></div><div class='metric'><b>252</b><span>앱 Flutter test</span></div><div class='metric'><b>3</b><span>서버·웹·앱</span></div></div>
-      <table class='table'><tr><th>대상</th><th>문서에 기록된 확인</th><th>기록 날짜</th></tr><tr><td>양조장 데이터 API</td><td>실제 장소 7곳 · 출처 · 투어·시음 상태 · 사용자별 방문 기록</td><td>2026-12-04</td></tr><tr><td>웹</td><td>아카이브 분류 · 지도 · 여행 제주어 · 반응형 화면</td><td>2026-12-04</td></tr><tr><td>앱</td><td>아카이브 필터 · TAMRA 화면 · API 흐름</td><td>2026-12-04</td></tr><tr><td>제출 PDF</td><td>실제 배포 화면 캡처 · PDF 페이지 수·텍스트·렌더 확인</td><td>이번 생성</td></tr></table>
+      <div class='metric-grid'><div class='metric'><b>517</b><span>서버 pytest</span></div><div class='metric'><b>302</b><span>웹 Vitest</span></div><div class='metric'><b>348</b><span>앱 Flutter test</span></div><div class='metric'><b>3</b><span>서버·웹·앱</span></div></div>
+      <table class='table'><tr><th>대상</th><th>문서에 기록된 확인</th><th>기록 날짜</th></tr><tr><td>양조장 데이터 API</td><td>실제 장소 9곳 · 투어 9종 · 근처 목록 · 출처 · 사용자별 방문 기록</td><td>2026-12-04 · 12-07</td></tr><tr><td>배포 서버 · 웹 · 앱</td><td>/status 정상 · 9곳 · 투어 9종 · 사전 22개 응답, 웹과 아이폰 앱에서 투어 카드 · 예약 버튼 직접 확인</td><td>2026-12-08</td></tr><tr><td>웹</td><td>아카이브 분류 · 지도 · 여행 제주어 · 반응형 화면</td><td>2026-12-04</td></tr><tr><td>앱</td><td>아카이브 필터 · TAMRA 화면 · API 흐름</td><td>2026-12-04</td></tr><tr><td>제출 PDF</td><td>실제 배포 화면 캡처 · PDF 페이지 수·텍스트·렌더 확인</td><td>이번 생성</td></tr></table>
       <div class='callout'>자동 테스트 숫자는 `docs/CHECKLIST.md`의 마지막 기록을 옮겼습니다. 이번 PDF 생성에서 전체 테스트를 다시 실행하지 않았습니다.</div>
     """))
 
@@ -339,7 +378,7 @@ def build_html(shots: dict[str, str]) -> str:
 
     pages.append(make_page(24, "", """
       <div class='kicker'>23 · 한계와 다음 단계</div><h1>확인된 범위와 남은 일</h1>
-      <div class='grid2'><div><h3>확인된 범위</h3><ul><li>현재 배포 웹의 브랜드·코스·아카이브 화면</li><li>양조장 7곳과 출처 링크</li><li>코스 상세의 시간표·페어링·이동 안전 안내</li><li>웹·앱·API 테스트 기록</li><li>3D 지도와 모바일 폭 레이아웃</li></ul></div><div><h3>다음 단계</h3><ul><li>실제 이용자와 코스 선택 과정을 관찰</li><li>운영 시간·예약·시음 정보 정기 갱신</li><li>외국어 문구를 원어민과 검수</li><li>실제 휴대폰에서 지도·외부 링크 확인</li><li>대중교통과 양조장 이동 시간을 더 정확히 연결</li></ul></div></div>
+      <div class='grid2'><div><h3>확인된 범위</h3><ul><li>현재 배포 웹의 브랜드·코스·아카이브 화면</li><li>양조장 9곳 · 투어 카드 · 예약 연결 · 출처 링크</li><li>코스 상세의 시간표·페어링·이동 안전 안내</li><li>웹·앱·API 테스트 기록</li><li>3D 지도와 모바일 폭 레이아웃</li></ul></div><div><h3>다음 단계</h3><ul><li>실제 이용자와 코스 선택 과정을 관찰</li><li>운영 시간·예약·시음 정보 정기 갱신</li><li>외국어 문구를 원어민과 검수</li><li>실제 휴대폰에서 지도·외부 링크 확인</li><li>대중교통과 양조장 이동 시간을 더 정확히 연결</li></ul></div></div>
       <div class='callout warning'>양조장 방문 정보는 바뀔 수 있습니다. 포트폴리오의 날짜와 출처를 확인하고 실제 방문 전 업체에 문의해야 합니다.</div>
       <p class='small'>PDF에 포함한 데이터 수와 테스트 수는 문서에 남은 확인 기록 기준입니다. 확인 날짜가 없는 내용은 확정 정보로 표시하지 않았습니다.</p>
     """))
@@ -354,6 +393,8 @@ def build_html(shots: dict[str, str]) -> str:
       <p style='position:absolute;bottom:26mm;left:16mm;color:#cbd2dc'>감사합니다</p>
     """, end=True))
 
+    # 쪽을 끼워 넣어도 번호가 어긋나지 않게, 맨 아래 번호를 순서대로 다시 적는다
+    pages = [re.sub(r"<span>\d\d</span></div></section>$", f"<span>{i:02d}</span></div></section>", pg) for i, pg in enumerate(pages, start=1)]
     return "<!doctype html><html lang='ko'><meta charset='utf-8'><title>TAMRA JEJU 포트폴리오</title><style>" + CSS + "</style><body>" + "".join(pages) + "</body></html>"
 
 
