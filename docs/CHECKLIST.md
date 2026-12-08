@@ -1857,3 +1857,9 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | PPT `portfolio/tamra_portfolio.pptx` 41장 | ✅ 새 슬라이드 3장 · 테스트 숫자(546 · 314 · 362) · 실측 표 갱신, Keynote 로 내보내 화면 확인 |
 | PDF `portfolio/tamra_portfolio.pdf` | ⏳ 이번에는 만들지 않음(옛 28쪽 그대로) |
 | 영상 속 장면 · 음성 내용 | ⏳ 직접 재생해 확인하지 못함(길이 · 해상도만 확인) |
+
+## 제출물 폴더: 강사님 예시 자료 정리 (2026-12-08)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 문서 | `portfolio/` 에서 「제주 한 바퀴」 예시 제출물 4개(`jeju_intro.mp4` · `jeju_portfolio.pdf` · `jeju_portfolio.pptx` · `qr_web.png`, 약 17.7MB)를 지움. `portfolio/README.md` 위쪽 예시 부분을 빼고 제목을 TAMRA 제출물로, 표에 배포 주소 · `qr_tamra.png` 줄 추가 | ✅ 저장소 전체에서 네 파일을 쓰는 코드 · TAMRA 문서 없음(`tools/make_video.py` · `docs/live-test.md` 의 `jeju_intro.mp4` 는 스크립트 결과 파일 이름이라 그대로 둠) · `qr_tamra.png` 를 읽으면 `…vercel.app/tamra` 가 나오고 사이트 응답 200 |
