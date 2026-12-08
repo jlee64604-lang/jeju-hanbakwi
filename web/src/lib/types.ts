@@ -222,6 +222,20 @@ export type AdminDialectItem = {
 /** POST /admin/dialect 본문. PATCH 는 이 모양의 일부 + hidden. */
 export type DialectBody = Omit<AdminDialectItem, "id" | "hidden">;
 
+// ---------- 관리자 양조장 하루 코스 숫자 칸 (GET/PUT/DELETE /admin/breweries/…/course) ----------
+export type CourseDay = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+export type CourseTourValues = { days: CourseDay[]; starts: string[]; minutes: number | null };
+export type CourseNearValues = {
+  km: number | null; open: string | null; closed_days: CourseDay[];
+  slot: "before" | "after" | "both" | null; meal: "lunch" | "dinner" | "both" | null;
+};
+/** 양조장 하나의 코스 숫자 칸. tours 의 키 = 투어 id, nearby 의 키 = 근처 장소 이름. */
+export type BreweryCourseValues = {
+  open_days: CourseDay[]; open: string | null;
+  tours: Record<string, CourseTourValues>; nearby: Record<string, CourseNearValues>;
+};
+export type AdminBreweryCourse = { brewery_id: string; name: string; edited: boolean; course: BreweryCourseValues };
+
 // ---------- 관리자 AI 명령 (POST /admin/ai/*) ----------
 /** AI 가 바꿀 수 있는 칸. 이름 · 주소 · 사진 · 숨김 · 소개는 바꾸지 못합니다. */
 export type AiField =

@@ -17,7 +17,7 @@ from auth import get_current_user
 from deps import AiTicket, get_dialect_listener, get_dialect_translator, get_menu_reader, get_oracle_chat_recommender, get_oracle_chat_understander, get_tamra_oracle_asker, guard_ai
 from repo import get_repo
 from schemas import AiQuota, BreweryCourse, DialectListened, DialectListenRequest, DialectTranslateRequest, DialectTranslation, MenuDecodeRequest, MenuDecodeResult, OracleChatReply, OracleChatRequest, TamraItem, TamraList, TamraBreweryList, TamraBoard, TamraDialect, TamraDialectTravel, TamraOracle, TamraOracleRequest, User
-from services import ai_guard, brewery_course, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle, tamra_spots, brewery_nearby
+from services import ai_guard, brewery_course, brewery_course_edit, gemini, menu_decode, oracle_chat_ai, tamra, tamra_board, tamra_breweries, tamra_dialect, tamra_dialect_ai, tamra_oracle, tamra_spots, brewery_nearby
 from services.photos import with_photo_address, with_photo_addresses
 
 router = APIRouter(prefix="/tamra", tags=["TAMRA JEJU"])
@@ -76,17 +76,17 @@ def get_board():
 @router.get("/breweries", response_model=TamraBreweryList)
 def list_breweries(repo=Depends(get_repo)):
     """술길 양조장 · 와이너리 · 브루어리. 누구나 볼 수 있습니다. 손 조사 근처 목록 뒤에 DB 관광지를 거리순으로 덧붙입니다."""
-    return brewery_nearby.attach(tamra_breweries.load(), repo)
+    return brewery_nearby.attach(brewery_course_edit.apply_all(tamra_breweries.load(), repo), repo)
 
 
 @router.get("/breweries/{brewery_id}/course", response_model=BreweryCourse)
-def brewery_day_course(brewery_id: str, day: str, tour: str | None = None, at: str | None = None):
+def brewery_day_course(brewery_id: str, day: str, tour: str | None = None, at: str | None = None, repo=Depends(get_repo)):
     """투어(또는 방문) 시각에 맞춘 하루 코스. day 는 mon … sun, at 은 "HH:MM". 누구나 볼 수 있습니다."""
     if day not in brewery_course.DAYS:
         raise HTTPException(status_code=422, detail="day 는 mon, tue, wed, thu, fri, sat, sun 중 하나여야 합니다.")
     if at is not None and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", at):
         raise HTTPException(status_code=422, detail="at 은 HH:MM 모양이어야 합니다.")
-    brewery = next((b for b in tamra_breweries.load()["breweries"] if b["id"] == brewery_id), None)
+    brewery = next((b for b in brewery_course_edit.apply_all(tamra_breweries.load(), repo)["breweries"] if b["id"] == brewery_id), None)
     if brewery is None:
         raise HTTPException(status_code=404, detail="그런 양조장이 없습니다.")
     return brewery_course.build(brewery, day, tour, at)

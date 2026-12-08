@@ -126,6 +126,9 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/admin/archive` | 관리자 | TAMRA 아카이브 항목(신화 · 전통주 · 향토음식 · 장소) — 숨긴 것 포함 |
 | POST | `/admin/archive` | 관리자 | 아카이브 항목 추가 |
 | PATCH | `/admin/archive/{id}` | 관리자 | 아카이브 항목 수정 · 숨김 · 복구 |
+| GET | `/admin/breweries/course` | 관리자 | 양조장별 하루 코스 숫자 칸(지금 적용 중인 값 + 덮어썼는지) |
+| PUT | `/admin/breweries/{id}/course` | 관리자 | 코스 숫자 칸 덮어쓰기(양조장 하나, 통째로) |
+| DELETE | `/admin/breweries/{id}/course` | 관리자 | 덮어쓴 값을 지워 JSON 원본 값으로 되돌리기 |
 | GET | `/admin/dialect` | 관리자 | 제주어 사전 낱말 — 숨긴 것 · 확인 안 한 것 포함 |
 | POST | `/admin/dialect` | 관리자 | 낱말 추가(출처 1개 이상 필수) |
 | PATCH | `/admin/dialect/{id}` | 관리자 | 낱말 수정 · 숨김 · 복구 · 확인 표시 |
@@ -653,6 +656,22 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 - 방문 코스(`mode: visit`)도 도착 시각 앞에 점심과 관광지를 붙이고(관광지 → 식사 → 방문), 방문 뒤 저녁은 붙이지 않습니다.
 - 휴무 요일이면 `steps` 가 비고 `omitted` 에 이유가 나옵니다. 잘못된 `day` · `at` 은 422, 없는 양조장은 404.
 - 계산용 숫자 칸(모두 선택): 양조장 `open_days` · `open`, 투어 `days` · `starts` · `minutes`, 근처 항목 `km` · `open` · `closed_days` · `slot`(관광지) · `meal`(음식점). `/tamra/breweries` 응답에도 그대로 실립니다.
+
+### 관리자: 양조장 하루 코스 숫자 칸 (2026-12-08 추가)
+
+양조장 자료는 저장소의 JSON 파일이라 운영 서버가 고쳐 쓸 수 없습니다. 그래서 **코스 숫자 칸만** DB 표(`tamra_brewery_course`, 013 SQL)에 덮어쓴 값으로 저장하고, 서버가 읽을 때 JSON 위에 얹습니다. 소개 · 투어 설명 · 출처 같은 글은 계속 파일에서 옵니다. 표가 없거나 비어 있으면 JSON 값을 그대로 씁니다. 공개 주소(`/tamra/breweries`, `/tamra/breweries/{id}/course`)에도 덮어쓴 값이 반영됩니다.
+
+- `GET /admin/breweries/course` → `{ "items": [ { "brewery_id", "name", "edited", "course": {...} } ], "total": 9 }`. `course` 는 지금 적용 중인 값(원본 + 덮어쓴 값).
+- `PUT /admin/breweries/{id}/course` 본문(모두 선택, 보낸 칸만 덮어씀):
+
+```json
+{ "open_days": ["wed","thu","fri","sat","sun"], "open": "12:00-20:00",
+  "tours": { "magpie-weekday": { "days": ["mon","tue","wed","thu","fri"], "starts": ["18:00"], "minutes": 40 } },
+  "nearby": { "금뽕똘": { "km": 2.5, "open": "11:00-16:00", "closed_days": ["sun"], "slot": null, "meal": "lunch" } } }
+```
+
+  `tours` 의 키는 투어 id, `nearby` 의 키는 근처 장소 이름(그 양조장의 `nearby_spots` · `nearby_food` 에 있는 것). 이 양조장에 없는 키 · 잘못된 요일(`mon`…`sun` 밖) · `"HH:MM"` 이 아닌 시각 · 여는 시각이 닫는 시각보다 늦은 `open` · 음수 `km` 는 `422`, 없는 양조장은 `404`. 고친 뒤의 항목(`edited: true`)을 돌려줍니다.
+- `DELETE /admin/breweries/{id}/course` → 덮어쓴 값을 지우고 원본 값의 항목(`edited: false`)을 돌려줍니다. 원본 글은 지워지지 않습니다.
 
 ### GET /tamra/dialect — 제주어 사전 (2026-12-04 추가)
 

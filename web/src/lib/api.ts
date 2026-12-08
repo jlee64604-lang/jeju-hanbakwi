@@ -7,6 +7,7 @@ import { detailText } from "./errorDetail";
 import { buildQuery, spotsQuery } from "./format";
 import type {
   AdminArchiveItem,
+  AdminBreweryCourse,
   AdminDialectItem,
   AdminSpot,
   AdminSpotPage,
@@ -19,6 +20,7 @@ import type {
   AiProposalPage,
   AiUndoResult,
   ArchiveBody,
+  BreweryCourseValues,
   DialectBody,
   CursorPage,
   CursorParams,
@@ -200,6 +202,12 @@ export const updateArchiveItem = (token: string, id: string, changes: Partial<Ar
   request<AdminArchiveItem>(`/admin/archive/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
 
 /** 아카이브에서 함께 보여 주는 콘텐츠와 양조장 목록을 가져옵니다. */
+export const getAdminBreweryCourse = (token: string) =>
+  request<{ items: AdminBreweryCourse[]; total: number }>("/admin/breweries/course", { token });
+export const saveBreweryCourse = (token: string, id: string, body: BreweryCourseValues) =>
+  request<AdminBreweryCourse>(`/admin/breweries/${encodeURIComponent(id)}/course`, { method: "PUT", body, token });
+export const resetBreweryCourse = (token: string, id: string) =>
+  request<AdminBreweryCourse>(`/admin/breweries/${encodeURIComponent(id)}/course`, { method: "DELETE", token });
 export const getAdminDialect = (token: string, hidden?: boolean) =>
   request<{ items: AdminDialectItem[]; total: number }>(`/admin/dialect${buildQuery({ hidden })}`, { token });
 export const createDialect = (token: string, body: DialectBody) =>
