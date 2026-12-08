@@ -6,8 +6,8 @@
 결과: portfolio/tamra_intro.mp4
 
 로그인 없이 볼 수 있는 공개 화면만 녹화합니다. 양조장 중심 여행 설계와
-신화·미식 코스, 양조장 아카이브, 메뉴 스토리텔링을 보여 줍니다.
-로그인과 AI 코스 생성은 실행하지 않습니다.
+신화·미식 코스, 술 빚는 곳 9곳과 투어 카드(예약 · 근처 목록), 메뉴 디코더,
+제주어 사전을 보여 줍니다. 로그인, AI 호출, 예약 버튼 클릭은 하지 않습니다.
 """
 import asyncio
 import shutil
@@ -30,13 +30,14 @@ VOICE = "ko-KR-SunHiNeural"
 W, H = 1280, 720
 
 SCENES = [
-    ("intro", "타무라 제주는 유럽 와이너리 투어처럼 제주 양조장을 여행의 중심에 놓고, 술과 음식, 지역 이야기를 엮어 미식 여행을 설계하도록 돕는 인터랙티브 웹 플랫폼입니다."),
-    ("terroir", "제주 화산암반수와 좁쌀, 감귤, 바닷바람이 술의 풍미를 만듭니다. 양조장을 찾아가 맛을 보고, 지역 음식과 함께 즐기는 떼루아 여행을 제안합니다."),
-    ("preferences", "여행자는 좋아하는 술의 풍미와 걷고 싶은 지역, 여행 속도를 선택해 취향을 구체화합니다. 감귤 향과 동부 바다, 양조장과 로컬 미식 중심처럼 원하는 방향을 고를 수 있습니다."),
-    ("route", "신화와 양조장, 음식 페어링을 한 코스로 연결합니다. 영등할망의 바람과 바다 이야기를 따라 동부 해안에서 감귤 와인을 만나고, 옥돔과 성게미역국을 곁들이는 일정입니다."),
-    ("makers", "아카이브에서는 전통주 양조장과 와이너리, 브루어리를 찾아봅니다. 투어와 시음, 구매 가능 여부를 확인하고 방문 전에 운영 시간과 예약을 다시 확인할 수 있습니다."),
-    ("story", "여행 중 만나는 제주 음식도 이야기와 함께 소개합니다. 메뉴 디코더는 음식 이름의 오역을 바로잡고, 유래와 어울리는 술, 식당에서 보여 줄 주문 카드를 안내합니다."),
-    ("closing", "양조장을 따라 제주를 맛보고, 신화와 지역의 이야기를 걷는 여행. 타무라 제주는 취향에 맞는 미식 코스를 찾고 계획하는 여정을 돕습니다. 시음이 있다면 대중교통과 택시를 이용하세요."),
+    ("intro", "타무라 제주는 유럽의 와이너리 투어처럼, 제주 양조장을 여행의 중심에 놓은 웹 서비스입니다. 취향에 맞는 술 빚는 곳을 찾고, 투어를 예약하고, 근처 관광지와 식당까지 이어서 하루 코스로 즐길 수 있습니다."),
+    ("preferences", "먼저 좋아하는 술의 풍미와 가고 싶은 지역, 여행 속도를 고르면 취향에 맞는 코스를 제안합니다."),
+    ("route", "신화와 양조장, 음식 페어링을 한 코스로 엮었습니다. 영등할망의 바람을 따라 동부 해안에서 감귤 와인을 만나고, 옥돔과 성게미역국을 곁들이는 일정입니다."),
+    ("makers", "탐라 가이드의 술 빚는 곳에는 전통주와 맥주, 와인, 증류주까지 아홉 곳이 있습니다. 투어와 시음, 구매 가능 여부를 한눈에 확인합니다."),
+    ("tour", "맥파이 브루어리를 열어 보면 투어 카드가 나옵니다. 요금과 시간표, 예약 버튼이 있고, 예약은 네이버 예약 페이지로 이어집니다. 가까운 관광지와 음식점도 함께 보여 줘서 투어 앞뒤 일정을 짜기 쉽습니다."),
+    ("story", "여행 중 만나는 제주 음식은 메뉴 디코더가 도와줍니다. 이름의 유래와 어울리는 술을 알려 주고, 메뉴판 사진을 올리면 AI가 읽어 줍니다."),
+    ("dialect", "제주어 사전에는 출처를 열어 확인한 스물두 개의 말이 있습니다. 삼춘처럼 여행 중에 듣는 말을 검색해 뜻과 영어 풀이를 볼 수 있고, 표준어를 제주어로 바꾸는 번역기도 있습니다."),
+    ("closing", "양조장을 따라 제주를 맛보는 여행. 타무라 제주와 함께 취향에 맞는 코스를 짜 보세요. 시음을 하신다면 대중교통이나 택시를 이용해 주세요."),
 ]
 
 CAPTION_JS = """(() => { const show=()=>{let t=''; try{t=sessionStorage.getItem('tamra_cap')||''}catch(e){}
@@ -89,14 +90,6 @@ def record(durations):
         page.wait_for_timeout(800)
         hold(end)
 
-        page.goto(WEB + "#brand", wait_until="domcontentloaded")
-        page.wait_for_timeout(2200)
-        page.locator("#brand").scroll_into_view_if_needed()
-        end = begin("terroir")
-        page.wait_for_timeout(1800)
-        page.mouse.wheel(0, 280)
-        hold(end)
-
         page.goto(WEB + "#oracle", wait_until="domcontentloaded")
         page.wait_for_timeout(1800)
         oracle = page.locator("#oracle")
@@ -124,15 +117,45 @@ def record(durations):
         archive.scroll_into_view_if_needed()
         archive.get_by_role("button", name="양조장", exact=True).click()
         page.wait_for_timeout(500)
+        page.locator("#brewBlock").evaluate("el=>el.scrollIntoView({block:'start'})")
         end = begin("makers")
-        page.mouse.wheel(0, 380)
+        page.mouse.wheel(0, 200)
         hold(end)
+
+        # 맥파이 상세: 투어 카드 · 예약 버튼 · 근처 목록 (예약 버튼은 누르지 않습니다)
+        page.locator('#brewGrid [data-brew="magpie"]').click()
+        page.wait_for_selector("#brewDialog[open]")
+        page.wait_for_timeout(600)
+        end = begin("tour")
+        modal = page.locator("#brewDialog .brew-modal")
+        page.wait_for_timeout(1500)
+        for y in (420, 840, 1260, 1680):
+            modal.evaluate("(el,y)=>el.scrollTo({top:y,behavior:'smooth'})", y)
+            page.wait_for_timeout(1700)
+        hold(end)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(400)
 
         page.goto(WEB + "#decoder", wait_until="domcontentloaded")
         page.wait_for_timeout(1800)
         page.locator("#decoder").scroll_into_view_if_needed()
         end = begin("story")
+        page.wait_for_timeout(1500)
+        page.locator("#dishes button").first.click()
+        page.wait_for_timeout(2800)      # 식당에서 보여 줄 주문 카드가 뜬 모습
+        page.keyboard.press("Escape")    # 다음 장면을 가리지 않게 닫습니다
+        page.wait_for_timeout(500)
         page.mouse.wheel(0, 300)
+        hold(end)
+
+        page.goto(WEB + "#dialect", wait_until="domcontentloaded")
+        page.wait_for_timeout(1800)
+        page.locator("#dialect").scroll_into_view_if_needed()
+        end = begin("dialect")
+        page.wait_for_timeout(1500)
+        page.locator("#dialectQ").fill("삼춘")
+        page.wait_for_timeout(1500)
+        page.mouse.wheel(0, 350)
         hold(end)
 
         page.goto(WEB + "#tour", wait_until="domcontentloaded")
