@@ -28,10 +28,10 @@
 
 | 번호 | 무엇 | 어디 |
 |---|---|---|
-| 1 | 기능 구현 · 소개 영상 (2분 8초, 음성 해설 · 자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
+| 1 | 기능 구현 · 소개 영상 (2분 34초, 음성 해설 · 자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
 | 2 | 포트폴리오 (PDF 28쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
 | 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra> · 서버 <https://jeju-hanbakwi-api-jlee.vercel.app/docs> · [QR 그림](portfolio/qr_tamra.png) |
-| 4 | 포트폴리오 pptx (38장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
+| 4 | 포트폴리오 pptx (41장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
 
 <img src="portfolio/qr_tamra.png" alt="웹으로 가는 QR 코드" width="180">
 
