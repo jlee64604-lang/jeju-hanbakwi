@@ -451,6 +451,8 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .filters.weather .filter[data-weather="clear"] { --wc: var(--clear); color: var(--clear); }
 .filters.weather .filter[aria-pressed="true"] { background: var(--wc); border: 1px solid var(--wc); color: #0d1219; box-shadow: 0 6px 18px color-mix(in srgb, var(--wc) 35%, transparent); }
 .filters.weather .hint { align-self: center; font-size: 12px; color: var(--muted); }
+/* 양조장 상세 안내: 미성년자 보호자 관리 · 음주 경고 */
+.b-warn { font-size: 12.5px; line-height: 1.6; margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: rgb(240 180 80 / .10); border: 1px solid rgb(240 180 80 / .35); color: #f2dcb0; }
 /* 음주 여행자 안내 뱃지 (양조장 · 식당 카드) */
 .guides { display: flex; flex-wrap: wrap; gap: 5px; }
 .guide { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: var(--pill); background: rgb(111 211 184 / .12); color: var(--light); border: 1px solid rgb(111 211 184 / .3); white-space: nowrap; }
@@ -1326,7 +1328,7 @@ Object.assign(UI.ko, {
   brewStatus: { open: "운영 확인", check: "방문 전 확인", private: "상시 개방 안 함" },
   facts: { tour: "투어", tasting: "시음", buy: "구매" }, factMark: { yes: "가능", no: "안 함", unknown: "확인 못 함" },
   brewHours: "운영", brewCall: "전화", brewMap: "지도", brewNearSpots: "주변 관광지", brewNearFood: "주변 음식점",
-  brewCorkage: "콜키지(술 반입)는 확인하지 못했어요. 가게에 먼저 물어보세요.", brewSources: "출처", brewSource: "출처",
+  brewCorkage: "콜키지(술 반입)는 확인하지 못했어요. 가게에 먼저 물어보세요.", brewMinor: "미성년자는 보호자의 관리가 필요해요. 시음과 구매는 만 19세 이상만 할 수 있어요. 시음 여부는 양조장 안내를 따르세요.", brewDrink: "지나친 음주는 건강을 해칩니다. 마신 뒤에는 절대 운전하지 마세요.", brewSources: "출처", brewSource: "출처",
   brewChecked: (d) => `확인한 날 ${d}`, brewKo: "",
 });
 Object.assign(UI["zh-TW"], {
@@ -1337,7 +1339,7 @@ Object.assign(UI["zh-TW"], {
   brewStatus: { open: "確認營業", check: "出發前請確認", private: "不對外開放" },
   facts: { tour: "導覽", tasting: "試飲", buy: "購買" }, factMark: { yes: "可以", no: "不提供", unknown: "未確認" },
   brewHours: "營業", brewCall: "電話", brewMap: "地圖", brewNearSpots: "周邊景點", brewNearFood: "周邊餐廳",
-  brewCorkage: "未確認是否可自帶酒水（開瓶費），請先詢問店家。", brewSources: "資料來源", brewSource: "來源",
+  brewCorkage: "未確認是否可自帶酒水（開瓶費），請先詢問店家。", brewMinor: "未成年人需由監護人陪同管理。試飲與購買僅限滿19歲者，是否可試飲請依酒廠公告。", brewDrink: "飲酒過量有害健康。飲酒後請勿開車。", brewSources: "資料來源", brewSource: "來源",
   brewChecked: (d) => `確認日期 ${d}`, brewKo: "詳細內容以韓文標示。",
 });
 Object.assign(UI.en, {
@@ -1348,7 +1350,7 @@ Object.assign(UI.en, {
   brewStatus: { open: "Open (checked)", check: "Check before visiting", private: "Not open to walk-ins" },
   facts: { tour: "Tour", tasting: "Tasting", buy: "Buy" }, factMark: { yes: "Yes", no: "No", unknown: "Not checked" },
   brewHours: "Hours", brewCall: "Call", brewMap: "Map", brewNearSpots: "Nearby sights", brewNearFood: "Nearby food",
-  brewCorkage: "BYOB (corkage) not checked — ask the restaurant first.", brewSources: "Sources", brewSource: "source",
+  brewCorkage: "BYOB (corkage) not checked — ask the restaurant first.", brewMinor: "Minors need a guardian's supervision. Tasting and buying are for ages 19 and over only; follow each brewery's tasting rules.", brewDrink: "Drinking too much harms your health. Never drive after drinking.", brewSources: "Sources", brewSource: "source",
   brewChecked: (d) => `Checked ${d}`, brewKo: "Details are written in Korean.",
 });
 
@@ -2242,6 +2244,7 @@ function renderBrewDetail() {
     ${b.nearby_spots.length ? `<h4>${esc(t("brewNearSpots"))}</h4><div class="near">${nearList(b.nearby_spots)}</div>` : ""}
     ${b.nearby_food.length ? `<h4>${esc(t("brewNearFood"))}</h4><div class="near">${nearList(b.nearby_food)}</div>` : ""}
     <p class="muted" style="font-size:12px;margin:8px 0 0">🍾 ${esc(t("brewCorkage"))}</p>
+    <p class="b-warn">🔞 ${esc(t("brewMinor"))}<br>🚫 ${esc(t("brewDrink"))}</p>
     <div class="row">
       ${tel ? `<a class="btn btn-ghost" href="${esc(tel)}">📞 ${esc(t("brewCall"))} ${esc(b.tel)}</a>` : ""}
       <a class="btn btn-ghost" href="${esc(P.breweryMapUrl(b))}" target="_blank" rel="noopener noreferrer">📍 ${esc(t("brewMap"))} ↗</a>
