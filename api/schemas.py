@@ -651,6 +651,12 @@ class BreweryHighlight(BaseModel):
 class BreweryNear(BaseModel):
     name: str
     note: str = ""
+    # 아래는 하루 코스 계산용 숫자 칸입니다(모르면 비워 둠 → 코스에서 빠지고 이유가 나옴). note 의 글은 화면에 그대로 보입니다.
+    km: float | None = None             # 양조장에서 직선 거리(km)
+    open: str | None = None             # 여는 시간 "HH:MM-HH:MM"
+    closed_days: list[str] = []         # 쉬는 요일: mon tue wed thu fri sat sun
+    slot: Literal["before", "after", "both"] | None = None   # 투어 전 · 후 · 둘 다 어울림 (관광지)
+    meal: Literal["lunch", "dinner", "both"] | None = None   # 점심 · 저녁 · 둘 다 (음식점)
 
 
 class BreweryLink(BaseModel):
@@ -673,8 +679,36 @@ class BreweryTour(BaseModel):
     booking_url: str | None = None      # 공식 예약(또는 예약 대행) 주소. 우리는 예약 · 결제를 하지 않고 연결만 합니다.
     inquiry_email: str | None = None    # 예: 영어 투어 문의
     note: str = ""
+    days: list[str] = []                 # 하루 코스 계산용: 이 투어가 있는 요일(mon … sun)
+    starts: list[str] = []               # 시작 시각 "HH:MM" 목록(정해지지 않았으면 빈 목록)
+    minutes: int | None = None           # 안내 시간(분)
     source: str                          # 근거 주소
     checked: str                         # 이 투어를 확인한 날
+
+
+class CourseStep(BaseModel):
+    """하루 코스의 한 칸. 시각은 계산한 값이라 '추정'입니다."""
+    kind: Literal["spot", "meal", "tour", "taproom"]
+    start: str                           # "HH:MM"
+    end: str                             # "HH:MM"
+    name: str
+    note: str = ""
+    travel_min: int | None = None        # 앞 장소에서 오는 이동 시간 추정(분)
+
+
+class CourseOmitted(BaseModel):
+    name: str
+    reason: str
+
+
+class BreweryCourse(BaseModel):
+    brewery_id: str
+    day: str
+    mode: Literal["tour", "visit"]       # tour: 투어 시작 시각에 맞춤 · visit: 방문 시각에 맞춤
+    tour_id: str | None = None
+    steps: list[CourseStep]
+    omitted: list[CourseOmitted] = []
+    notes: list[str] = []                # 계산에 쓴 가정(이동 속도 · 머무는 시간)
 
 
 class TamraBrewery(BaseModel):
@@ -692,6 +726,8 @@ class TamraBrewery(BaseModel):
     tasting: BreweryFact
     buy: BreweryFact
     hours: str
+    open_days: list[str] = []            # 하루 코스 계산용: 여는 요일(mon … sun)
+    open: str | None = None              # 하루 코스 계산용: 여는 시간 "HH:MM-HH:MM"
     nearby_spots: list[BreweryNear]
     nearby_food: list[BreweryNear]
     sources: list[BreweryLink]
