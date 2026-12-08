@@ -64,7 +64,11 @@ def test_맥파이_투어는_공식_안내의_요금과_시간표를_따른다()
     assert tours["magpie-weekday"]["price"] == "1인 20,000원" and "18:00" in tours["magpie-weekday"]["schedule"]
     assert all(h in tours["magpie-weekend"]["schedule"] for h in ("13:00", "14:00", "16:00", "18:00"))
     assert tours["magpie-class"]["group"] == "회당 최대 6명"
-    assert all(t["booking_url"] == "https://naver.me/IDFUT0oh" and t["inquiry_email"] == "info@magpiebrewing.com" for t in tours.values())
+    assert all(t["inquiry_email"] == "info@magpiebrewing.com" for t in tours.values())
+    # 네이버 지도 장소 화면을 거치지 않고 예약 항목 화면으로 바로 들어간다
+    base = "https://booking.naver.com/booking/12/bizes/215881/items/"
+    assert tours["magpie-weekday"]["booking_url"] == tours["magpie-weekend"]["booking_url"] == base + "3310071"
+    assert tours["magpie-class"]["booking_url"] == base + "4798237"
 
 
 def test_제주맥주는_요금과_시간을_모르면_비워_둔다():
