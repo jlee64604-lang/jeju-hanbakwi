@@ -175,6 +175,21 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).maxLength, 500);
   });
 
+  testWidgets('신탁 결과: 코스 탭에 가지 않아도 "이 코스의 장소" 상자에 술 · 음식 · 장소와 지도 · 길안내 단추가 보인다', (tester) async {
+    await pumpTamra(tester, FakeApi()..aiQuota = const AiQuota(limit: 5, used: 0, remaining: 5), auth: LoginAuth(loggedIn: true));
+    await openTab(tester, 'AI 신탁 플래너');
+    await askOracle(tester);
+    final box = find.byKey(const Key('oraclePlaceBox'));
+    await scrollTo(tester, box);
+    expect(box, findsOneWidget);
+    expect(find.descendant(of: box, matching: find.text('📍 이 코스의 장소')), findsOneWidget);
+    expect(find.descendant(of: box, matching: find.text('보롬왓 & 서귀포 로컬 디저트 카페')), findsOneWidget);
+    expect(find.descendant(of: box, matching: find.textContaining('구글 지도에서 보기')), findsOneWidget);
+    await tester.tap(find.descendant(of: box, matching: find.textContaining('라스트 마일')));
+    await tester.pumpAndSettle();
+    expect(find.text('기사님, 서귀포 표선면 성읍민속마을 인근 로컬 양조장으로 모셔다 주세요.'), findsWidgets); // 길안내 카드가 열림
+  });
+
   testWidgets('AI 이용 규칙: 로그인 안내 → 로그인 → 무료 n/5 → 다 쓰면 내 키 설정으로', (tester) async {
     final api = FakeApi()..aiQuota = const AiQuota(limit: 5, used: 1, remaining: 4);
     final auth = LoginAuth();

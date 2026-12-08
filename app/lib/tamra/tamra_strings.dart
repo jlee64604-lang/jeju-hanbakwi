@@ -74,6 +74,7 @@ abstract class TamraStrings {
   String get noDrive;
   String get coreKind;
   String get lightKind;
+  String get placesTitle; // 신탁 결과의 '이 코스의 장소' 상자 제목
   String get itin1;
   String get itin2;
   String get itin3;
@@ -356,6 +357,9 @@ class _Ko extends TamraStrings {
 
   @override
   String get lightKind => 'LIGHT · 핫플 리프레시';
+
+  @override
+  String get placesTitle => '이 코스의 장소';
 
   @override
   String get itin1 => '양조장 투어 & 테이스팅';
@@ -1069,6 +1073,9 @@ class _ZhTw extends TamraStrings {
   String get lightKind => 'LIGHT · 熱門充電';
 
   @override
+  String get placesTitle => '這條路線的地點';
+
+  @override
   String get itin1 => '釀酒廠導覽與品飲';
 
   @override
@@ -1767,6 +1774,9 @@ class _En extends TamraStrings {
 
   @override
   String get lightKind => 'LIGHT · Hot-spot refresh';
+
+  @override
+  String get placesTitle => 'Places on this course';
 
   @override
   String get itin1 => 'Brewery tour & tasting';
