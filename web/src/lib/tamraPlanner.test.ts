@@ -42,12 +42,16 @@ type Planner = {
   quotaView: (quota: unknown, who: { loggedIn: boolean; hasUserKey: boolean }) => { kind: string; remaining?: number; limit?: number };
   factState: (fact: { ok: boolean | null } | null | undefined) => "yes" | "no" | "unknown";
   ARCHIVE_PAGE: number;
-  pageOf: <T>(list: T[], shown: number) => { items: T[]; hasMore: boolean };
+  pageSlice: <T>(list: T[], page: number) => { items: T[]; page: number; pages: number };
+  pageNumbers: (page: number, pages: number) => (number | null)[];
   archiveView: (category: string, sub: string) => { fetchCategory: string | null; showMakers: boolean; makerGroup: string };
   placeType: (kind: string) => string;
   breweriesFor: (list: { id: string; kind: string; course?: string }[], category: string, course?: string) => { id: string; kind: string }[];
   breweryMapUrl: (b: { name: string; address: string }) => string;
   telHref: (tel: string) => string | null;
+  tourRows: (tour: Record<string, unknown>) => { key: string; value: string | null; unknown: boolean }[];
+  tourBookingUrl: (tour: { booking_url?: string | null }) => string | null;
+  tourMailto: (tour: { kind: string; name: string; inquiry_email?: string | null }, brewery: { name: string }) => string | null;
   CONSENT_KEY: string;
   consentOk: (raw: string | null) => boolean;
   consentRecord: (now?: Date) => string;
@@ -374,6 +378,32 @@ describe("술길 양조장", () => {
     expect(P.telHref("064-799-4225")).toBe("tel:0647994225");
     expect(P.telHref("")).toBeNull();
   });
+
+  it("투어 칸: 요금 · 시간은 늘 보이고(없으면 '예약 페이지에서 확인'), 나머지는 값이 있을 때만", () => {
+    const rows = P.tourRows({ price: null, schedule: null, duration: null, group: "2인 이상", age: null, language: null });
+    expect(rows.map((r) => r.key)).toEqual(["price", "schedule", "group"]);
+    expect(rows.find((r) => r.key === "price")).toMatchObject({ value: null, unknown: true });
+    expect(rows.find((r) => r.key === "group")).toMatchObject({ value: "2인 이상", unknown: false });
+    expect(P.tourRows({ price: "1인 20,000원", schedule: "토 13:00" }).every((r) => !r.unknown)).toBe(true);
+  });
+
+  it("예약 주소는 https 만 연결한다", () => {
+    expect(P.tourBookingUrl({ booking_url: "https://naver.me/IDFUT0oh" })).toBe("https://naver.me/IDFUT0oh");
+    expect(P.tourBookingUrl({ booking_url: "http://a.b" })).toBeNull();
+    expect(P.tourBookingUrl({ booking_url: "javascript:alert(1)" })).toBeNull();
+    expect(P.tourBookingUrl({ booking_url: null })).toBeNull();
+  });
+
+  it("영어 투어 문의 메일: 문의 주소가 있을 때만, 제목에 [Tour] 또는 [Tasting Class]", () => {
+    const brewery = { name: "맥파이 브루어리" };
+    const tour = P.tourMailto({ kind: "guided", name: "양조장 투어", inquiry_email: "info@magpiebrewing.com" }, brewery)!;
+    expect(tour.startsWith("mailto:info@magpiebrewing.com?subject=")).toBe(true);
+    expect(decodeURIComponent(tour)).toContain("[Tour] English tour request");
+    expect(decodeURIComponent(tour)).toContain("Number of people:");
+    const cls = P.tourMailto({ kind: "class", name: "비어테이스팅 클래스", inquiry_email: "info@magpiebrewing.com" }, brewery)!;
+    expect(decodeURIComponent(cls)).toContain("[Tasting Class]");
+    expect(P.tourMailto({ kind: "guided", name: "x", inquiry_email: null }, brewery)).toBeNull();
+  });
 });
 
 describe("개인정보 동의 기록 (TAMRA 화면)", () => {
@@ -390,17 +420,26 @@ describe("개인정보 동의 기록 (TAMRA 화면)", () => {
   });
 });
 
-describe("아카이브 6건씩 더보기 (pageOf)", () => {
+describe("아카이브 쪽 넘기기 (pageSlice · pageNumbers)", () => {
   const list = Array.from({ length: 13 }, (_, i) => i);
-  it("처음에는 6건, 더보기를 누를 때마다 6건씩 늘고 끝에서는 단추가 없다", () => {
+  it("한 쪽에 6건씩, 마지막 쪽은 남은 만큼", () => {
     expect(P.ARCHIVE_PAGE).toBe(6);
-    expect(P.pageOf(list, 6)).toEqual({ items: list.slice(0, 6), hasMore: true });
-    expect(P.pageOf(list, 12)).toEqual({ items: list.slice(0, 12), hasMore: true });
-    expect(P.pageOf(list, 18)).toEqual({ items: list, hasMore: false });
+    expect(P.pageSlice(list, 1)).toEqual({ items: list.slice(0, 6), page: 1, pages: 3 });
+    expect(P.pageSlice(list, 2).items).toEqual(list.slice(6, 12));
+    expect(P.pageSlice(list, 3).items).toEqual([12]);
   });
-  it("6건 이하 · 빈 목록 · 이상한 값에도 단추를 만들지 않는다", () => {
-    expect(P.pageOf(list.slice(0, 6), 6).hasMore).toBe(false);
-    expect(P.pageOf([], 6)).toEqual({ items: [], hasMore: false });
-    expect(P.pageOf(list, 0).items).toHaveLength(6);
+  it("범위 밖 쪽 · 빈 목록 · 6건 이하는 가까운 쪽으로 바로잡고 쪽 수는 1", () => {
+    expect(P.pageSlice(list, 0).page).toBe(1);
+    expect(P.pageSlice(list, 99)).toEqual({ items: [12], page: 3, pages: 3 });
+    expect(P.pageSlice([], 1)).toEqual({ items: [], page: 1, pages: 1 });
+    expect(P.pageSlice(list.slice(0, 6), 1).pages).toBe(1);
+  });
+  it("번호 줄: 6쪽 이하는 모두, 많으면 1 2 3 · 지금 쪽 앞뒤 · 끝 쪽 사이를 …(null)로 (앱과 같은 규칙)", () => {
+    expect(P.pageNumbers(1, 1)).toEqual([1]);
+    expect(P.pageNumbers(2, 6)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(P.pageNumbers(1, 12)).toEqual([1, 2, 3, null, 12]);
+    expect(P.pageNumbers(6, 12)).toEqual([1, 2, 3, null, 5, 6, 7, null, 12]);
+    expect(P.pageNumbers(4, 12)).toEqual([1, 2, 3, 4, 5, null, 12]);
+    expect(P.pageNumbers(12, 12)).toEqual([1, 2, 3, null, 11, 12]);
   });
 });

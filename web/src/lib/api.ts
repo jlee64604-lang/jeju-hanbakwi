@@ -7,6 +7,7 @@ import { detailText } from "./errorDetail";
 import { buildQuery, spotsQuery } from "./format";
 import type {
   AdminArchiveItem,
+  AdminDialectItem,
   AdminSpot,
   AdminSpotPage,
   AdminSpotsParams,
@@ -18,6 +19,7 @@ import type {
   AiProposalPage,
   AiUndoResult,
   ArchiveBody,
+  DialectBody,
   CursorPage,
   CursorParams,
   Itinerary,
@@ -160,6 +162,18 @@ export const setUserSuspended = (token: string, userId: string, suspended: boole
   request<AdminUser>(`/admin/users/${userId}`, { method: "PATCH", body: { suspended }, token });
 export const getAdminSpots = (token: string, params: AdminSpotsParams = {}) =>
   request<AdminSpotPage>(`/admin/spots${buildQuery(params)}`, { token });
+/** 숨긴 곳을 포함한 여행지 전체(첫 화면 요약용). 한 번에 50곳씩 이어 받고, 안전하게 최대 20번까지만 받는다. */
+export async function getAllAdminSpots(token: string, filter: { q?: string; hidden?: boolean } = {}): Promise<AdminSpot[]> {
+  const all: AdminSpot[] = [];
+  let cursor: number | null | undefined;
+  for (let i = 0; i < 20; i++) {
+    const page: AdminSpotPage = await getAdminSpots(token, { ...filter, size: 50, cursor });
+    all.push(...page.items);
+    if (page.next_cursor === null) break;
+    cursor = page.next_cursor;
+  }
+  return all;
+}
 export const createAdminSpot = (token: string, body: SpotCreate) =>
   request<AdminSpot>("/admin/spots", { method: "POST", body, token });
 export const updateAdminSpot = (token: string, id: number, changes: SpotPatch) =>
@@ -168,6 +182,8 @@ export const updateAdminSpot = (token: string, id: number, changes: SpotPatch) =
 // AI 명령: 미리보기(propose)는 DB 를 바꾸지 않고, 관리자가 고른 줄만 apply 로 저장합니다.
 export const proposeAdminAi = (token: string, command: string, category?: string) =>
   request<AiProposalPage>("/admin/ai/propose", { method: "POST", body: { command, category: category || undefined }, token });
+export const proposeAdminTranslate = (token: string, lang: string) =>
+  request<AiProposalPage>("/admin/ai/translate/propose", { method: "POST", body: { lang }, token });
 export const applyAdminAi = (token: string, command: string, changes: AiChange[]) =>
   request<AiApplyResult>("/admin/ai/apply", { method: "POST", body: { command, changes }, token });
 export const getAdminAiEdits = (token: string) =>
@@ -184,6 +200,13 @@ export const updateArchiveItem = (token: string, id: string, changes: Partial<Ar
   request<AdminArchiveItem>(`/admin/archive/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
 
 /** 아카이브에서 함께 보여 주는 콘텐츠와 양조장 목록을 가져옵니다. */
+export const getAdminDialect = (token: string, hidden?: boolean) =>
+  request<{ items: AdminDialectItem[]; total: number }>(`/admin/dialect${buildQuery({ hidden })}`, { token });
+export const createDialect = (token: string, body: DialectBody) =>
+  request<AdminDialectItem>("/admin/dialect", { method: "POST", body, token });
+export const updateDialect = (token: string, id: string, changes: Partial<DialectBody> & { hidden?: boolean }) =>
+  request<AdminDialectItem>(`/admin/dialect/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
+
 export async function getAdminArchive() {
   const [content, producers] = await Promise.all([
     request<{ items: ArchiveItem[] }>("/tamra/items"),

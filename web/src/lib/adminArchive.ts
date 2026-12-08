@@ -92,6 +92,7 @@ export const adminSections = [
   { id: "spots", label: "여행지", detail: "여행지 등록·수정과 숨김·복구" },
   { id: "ai", label: "AI 명령", detail: "글로 시키면 AI 가 여행지 수정안을 내요(승인 뒤 저장)" },
   { id: "archive", label: "탐라 가이드", detail: "신화·전통주·음식·장소 추가와 수정" },
+  { id: "dialect", label: "제주어 사전", detail: "낱말 추가·수정과 숨김·복구(출처 필수)" },
   { id: "usage", label: "AI 사용량", detail: "기간별·사용자별 이용 현황" },
 ] as const;
 

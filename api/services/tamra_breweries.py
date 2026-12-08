@@ -10,6 +10,7 @@ DATA_FILE = Path(__file__).parent.parent / "data" / "tamra_breweries.json"
 
 
 def load() -> dict:
-    """파일 그대로(확인한 날 · 안내 · 양조장 목록)에 개수만 더해 돌려줍니다."""
+    """파일 그대로(확인한 날 · 안내 · 양조장 목록)에 개수만 더해 돌려줍니다. 투어(tours) 칸이 없는 곳은 빈 목록으로 맞춥니다."""
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-    return {**data, "total": len(data["breweries"])}
+    breweries = [{**b, "tours": b.get("tours", [])} for b in data["breweries"]]
+    return {**data, "breweries": breweries, "total": len(breweries)}

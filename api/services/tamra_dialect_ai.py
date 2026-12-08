@@ -10,6 +10,8 @@ import base64
 import binascii
 import json
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -17,6 +19,25 @@ from services import gemini, tamra_dialect
 
 TIMEOUT_MS = 30_000
 MAX_AUDIO_BYTES = 2 * 1024 * 1024   # WAV 16kHz 모노로 약 60초. Vercel 요청 크기(4.5MB) 안에 들게
+
+
+# 이번 요청에서 근거로 쓸 사전 낱말. 라우터가 DB 에서 읽어 with_items 로 넣어 주고, 없으면 load() 가 읽습니다.
+# 왜 이렇게: ask 함수들의 모양(text, api_key)을 그대로 두고도(테스트의 가짜 번역기 포함) 낱말 출처만 바꾸려는 것입니다.
+_items_var: ContextVar = ContextVar("dialect_items", default=None)
+
+
+@contextmanager
+def with_items(items: list[dict]):
+    token = _items_var.set(items)
+    try:
+        yield
+    finally:
+        _items_var.reset(token)
+
+
+def _items() -> list[dict]:
+    items = _items_var.get()
+    return items if items is not None else tamra_dialect.load()["items"]
 
 
 class BadAudio(Exception):
@@ -68,7 +89,7 @@ class _AiRead(BaseModel):
 
 def _glossary() -> str:
     """사전 낱말 + 보조 자료(어미 · 어려운 예문). 어려운 문장은 낱말보다 어미에서 틀리기 쉬워서 함께 줍니다."""
-    lines = [f"{i['id']}: {i['word']} — {i['standard']}" for i in tamra_dialect.load()["items"]]
+    lines = [f"{i['id']}: {i['word']} — {i['standard']}" for i in _items()]
     aux = tamra_dialect.load_aux()
     lines.append("\n말 조각·어미 풀이(제주어 문장을 풀 때 이 풀이를 우선한다):")
     for e in aux["endings"]:
@@ -101,7 +122,7 @@ def ask_mock(text: str, delay: float = 0.0, api_key: str | None = None) -> str:
     """가상 모드(비용 0원): 사전의 낱말이 글에 있으면 그 풀이를 이어 붙여 대강 풀어 줍니다."""
     if delay > 0:
         time.sleep(delay)
-    hits = [i for i in tamra_dialect.load()["items"] if i["word"] in text]
+    hits = [i for i in _items() if i["word"] in text]
     standard = " / ".join(f"{i['word']}: {i['standard']}" for i in hits) or f"(가상 번역) {text}"
     en = " / ".join(i["en"] for i in hits) or f"(mock) {text}"
     return json.dumps({"standard": standard, "en": en, "zh": f"(模擬) {text}", "jeju": f"(가상) {text}", "matched": [i["id"] for i in hits]},
@@ -110,7 +131,7 @@ def ask_mock(text: str, delay: float = 0.0, api_key: str | None = None) -> str:
 
 def _finish(text: str, read: "_AiRead") -> dict:
     """AI 답 → 응답 칸. 사전에 있는 id 만 · 중복 없이 남깁니다."""
-    known = {i["id"] for i in tamra_dialect.load()["items"]}
+    known = {i["id"] for i in _items()}
     matched = [m for i, m in enumerate(read.matched) if m in known and m not in read.matched[:i]]
     return {"original": text, "standard": read.standard.strip(), "en": read.en.strip(), "zh": read.zh.strip(), "jeju": read.jeju.strip(), "matched": matched}
 

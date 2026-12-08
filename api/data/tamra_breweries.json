@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-04",
+  "checked": "2026-12-07",
   "course_note": "코스는 지역을 보고 어울리는 곳에 임의로 배치했습니다(설문대할망 = 서귀포 · 중산간, 영등할망 = 동쪽, 자청비 = 서쪽). 양조장은 날씨와 관계없이 방문할 수 있어 날씨 칸이 없습니다.",
-  "notice": "2026-12-04 에 공식 홈페이지 · 지자체 · 기사로 확인한 내용입니다. 요금 · 시간은 바뀔 수 있으니 방문 전 전화로 확인하세요. 만 19세 이상만 시음할 수 있고, 마셨다면 운전하지 마세요.",
+  "notice": "2026-12-07 에 공식 홈페이지 · 지자체 · 예약 안내로 확인한 내용입니다(투어 칸마다 확인한 날이 따로 있습니다). 요금 · 시간은 바뀔 수 있으니 예약 전에 공식 예약 페이지나 전화로 확인하세요. 만 19세 이상만 시음할 수 있고, 마셨다면 운전하지 마세요.",
   "breweries": [
     {
       "id": "saemju",
@@ -101,12 +101,71 @@
       "buy": { "ok": null, "text": "병 · 캔 현장 판매는 확인 못 함", "source": "https://shop.magpiebrewing.com" },
       "hours": "수~일 12:00~20:00 · 월 · 화 휴무",
       "nearby_spots": [
-        { "name": "절물자연휴양림", "note": "거리 확인 못 함" }
+        { "name": "절물자연휴양림", "note": "직선 약 8km, 차로 이동 · 성인 1,000원 · 17:00까지(11~2월) · 연중무휴 · 투어 전 낮에" },
+        { "name": "불탑사 · 원당사지", "note": "약 3.4km · 무료 · 상시 개방 · 보물 오층석탑" },
+        { "name": "삼양동 유적", "note": "약 3.5km · 무료 · 09:00~18:00 · 연중무휴" },
+        { "name": "도련 감귤나무 숲", "note": "약 2.8km · 감귤 따기 2kg 12,000원 · 10:30~17:00 · 네이버 예약 · 12:00~12:40 준비 시간" }
       ],
-      "nearby_food": [],
+      "nearby_food": [
+        { "name": "금뽕똘", "note": "점심 · 갈치조림 · 약 2.5km · 11:00~16:00 · 일요일 휴무 · 전화 확인" },
+        { "name": "고우니가든", "note": "점심 · 저녁 · 말요리 코스 · 약 3.4km · 10:00~22:00 · 연중무휴 · 투어 후에도 가능" }
+      ],
       "sources": [
         { "label": "맥파이 공식 투어 안내", "url": "https://www.magpiebrewing.com/tours" },
         { "label": "관광 정보 (2026-11-03 갱신)", "url": "https://www.ktriptips.com/kor/tourspot/2469467" }
+      ],
+      "tours": [
+        {
+          "id": "magpie-weekday",
+          "name": "양조장 투어 (평일)",
+          "kind": "guided",
+          "price": "1인 20,000원",
+          "schedule": "평일 18:00 (월 · 화는 휴무)",
+          "duration": "안내 약 30~40분 + 탭룸 자유 시간",
+          "group": null,
+          "age": "시음은 만 19세 이상 · 미성년은 보호자와 함께 투어 가능 · 미취학 아동은 참여 불가",
+          "language": "한국어 (영어 투어는 예약 전에 이메일로 문의)",
+          "booking_label": "네이버 예약",
+          "booking_url": "https://naver.me/IDFUT0oh",
+          "inquiry_email": "info@magpiebrewing.com",
+          "note": "1970년대 감귤창고를 고친 양조장을 둘러봅니다. 이메일 문의 제목에 [Tour] 와 날짜 · 시간 · 인원 · 언어를 적습니다.",
+          "source": "https://www.magpiebrewing.com/tours",
+          "checked": "2026-12-07"
+        },
+        {
+          "id": "magpie-weekend",
+          "name": "양조장 투어 (주말)",
+          "kind": "guided",
+          "price": "1인 20,000원",
+          "schedule": "토 · 일 13:00 · 14:00 · 16:00 · 18:00",
+          "duration": "안내 약 30~40분 + 탭룸 자유 시간",
+          "group": null,
+          "age": "시음은 만 19세 이상 · 미성년은 보호자와 함께 투어 가능 · 미취학 아동은 참여 불가",
+          "language": "한국어 (영어 투어는 예약 전에 이메일로 문의)",
+          "booking_label": "네이버 예약",
+          "booking_url": "https://naver.me/IDFUT0oh",
+          "inquiry_email": "info@magpiebrewing.com",
+          "note": "이메일 문의 제목에 [Tour] 와 날짜 · 시간 · 인원 · 언어를 적습니다.",
+          "source": "https://www.magpiebrewing.com/tours",
+          "checked": "2026-12-07"
+        },
+        {
+          "id": "magpie-class",
+          "name": "비어테이스팅 클래스",
+          "kind": "class",
+          "price": "1인 40,000원",
+          "schedule": "수 · 목 · 금 오후",
+          "duration": "약 40분 (앉아서 진행)",
+          "group": "회당 최대 6명",
+          "age": "만 19세 이상 시음",
+          "language": "한국어 (영어는 이메일로 문의)",
+          "booking_label": "네이버 예약",
+          "booking_url": "https://naver.me/IDFUT0oh",
+          "inquiry_email": "info@magpiebrewing.com",
+          "note": "맥주 8종을 보드 2개로 맛봅니다. 이메일 문의 제목에 [Tasting Class] 를 적습니다.",
+          "source": "https://www.magpiebrewing.com/tours",
+          "checked": "2026-12-07"
+        }
       ]
     },
     {
@@ -187,6 +246,165 @@
       "sources": [
         { "label": "벨라페트라 공식 연락 안내", "url": "https://bellapetra.com/contact" },
         { "label": "벨라페트라 이야기", "url": "https://bellapetra.com/story" }
+      ]
+    },
+    {
+      "id": "jejubeer",
+      "course": "jacheongbi",
+      "name": "제주맥주 양조장",
+      "kind": "beer",
+      "area": "제주시 한림읍",
+      "address": "제주특별자치도 제주시 한림읍 금능농공길 62-11",
+      "tel": "064-798-9872",
+      "status": "open",
+      "highlight": { "name": "제주 위트 에일", "note": "양조장 3층 펍에서 갓 만든 맥주를 마셔 볼 수 있어요" },
+      "summary": "서쪽 한림의 제주맥주 양조장. 펍과 브랜드샵은 예약 없이 들를 수 있고, 투어 · 체험은 네이버 예약입니다.",
+      "tour": { "ok": true, "text": "도슨트 투어 · 오디오 투어 · 전용잔 만들기(유료, 네이버 예약). 요금과 시간은 예약 페이지에서 확인", "source": "https://hanwoolnjeju.com/brewery-program" },
+      "tasting": { "ok": true, "text": "양조장 PUB 에서 갓 만든 맥주 시음 (예약 없이 무료 입장, 주문 마감 17:30)", "source": "https://hanwoolnjeju.com/brewery-program" },
+      "buy": { "ok": null, "text": "브랜드샵에서 전용잔 · 굿즈 · 소품을 팝니다. 맥주 병 · 캔 판매는 확인 못 함", "source": "https://hanwoolnjeju.com/brewery-space" },
+      "hours": "매일 12:30~18:00 (펍 주문 마감 17:30) · 설 · 추석 전날과 당일 휴무",
+      "nearby_spots": [
+        { "name": "금능해수욕장 · 협재해수욕장", "note": "서로 걸어서 갈 수 있는 거리 · 무료 · 상시 개방 · 투어 전후 산책" },
+        { "name": "한림공원", "note": "약 4km · 성인 15,000원 · 11~1월 16:30까지 입장 · 투어 전 낮에" },
+        { "name": "금능석물원", "note": "약 4km · 성인 6,000원 · 08:30~17:30 · 투어 전 낮에" },
+        { "name": "월령선인장군락지", "note": "약 4km · 무료 · 상시 개방" }
+      ],
+      "nearby_food": [
+        { "name": "협재온다정", "note": "흑돼지 맑은곰탕 · 08:00~20:00 · 연중무휴 · 전화 064-796-9222" },
+        { "name": "비양놀", "note": "오션뷰 카페 · 11:00~20:00 · 연중무휴 · 투어 후 들르기 좋음" }
+      ],
+      "sources": [
+        { "label": "제주맥주 공식 프로그램 안내", "url": "https://hanwoolnjeju.com/brewery-program" },
+        { "label": "비짓제주 제주맥주 양조장", "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014776" }
+      ],
+      "tours": [
+        {
+          "id": "jejubeer-docent",
+          "name": "양조장 도슨트 투어",
+          "kind": "guided",
+          "price": null,
+          "schedule": null,
+          "duration": null,
+          "group": null,
+          "age": null,
+          "language": null,
+          "booking_label": "네이버 예약",
+          "booking_url": "https://booking.naver.com/booking/12/bizes/1288328",
+          "inquiry_email": null,
+          "note": "비어 도슨트가 양조 과정을 설명하고 원료의 맛과 향을 체험합니다. 술을 못 마시면 논알코올이나 음료로 바꿀 수 있고, 맥주 · 논알코올 시음에는 신분증이 필요합니다.",
+          "source": "https://hanwoolnjeju.com/brewery-docent",
+          "checked": "2026-12-07"
+        },
+        {
+          "id": "jejubeer-audio",
+          "name": "오디오 투어 (스스로 둘러보기)",
+          "kind": "self_guided",
+          "price": null,
+          "schedule": null,
+          "duration": null,
+          "group": null,
+          "age": "만 7세 이상은 티켓 구매 (0~6세 무료)",
+          "language": null,
+          "booking_label": "네이버 예약",
+          "booking_url": "https://booking.naver.com/booking/12/bizes/1288328",
+          "inquiry_email": null,
+          "note": "스탬프 미션을 채우면 선물을 줍니다. 스마트폰 '큐피커' 앱으로 듣기 때문에 개인 이어폰이 필요합니다.",
+          "source": "https://hanwoolnjeju.com/brewery-audio",
+          "checked": "2026-12-07"
+        },
+        {
+          "id": "jejubeer-glass",
+          "name": "나만의 전용잔 만들기",
+          "kind": "diy",
+          "price": null,
+          "schedule": null,
+          "duration": null,
+          "group": null,
+          "age": null,
+          "language": null,
+          "booking_label": "네이버 예약",
+          "booking_url": "https://booking.naver.com/booking/12/bizes/1288328",
+          "inquiry_email": null,
+          "note": "제주맥주 전용잔에 원하는 문구를 새겨 가져갑니다. 술을 못 마시면 논알코올이나 음료로 바꿀 수 있습니다.",
+          "source": "https://hanwoolnjeju.com/DIY_reservation",
+          "checked": "2026-12-07"
+        },
+        {
+          "id": "jejubeer-group",
+          "name": "단체 투어 (20~30명 이상)",
+          "kind": "group",
+          "price": null,
+          "schedule": null,
+          "duration": null,
+          "group": "투어 공간 20~30명 한 팀 · 31~120명은 조를 나눠 진행",
+          "age": null,
+          "language": null,
+          "booking_label": "단체 문의 접수",
+          "booking_url": "https://hanwoolnjeju.com/groupbooking",
+          "inquiry_email": null,
+          "note": "접수 양식으로만 받고 2~3일 안에 회신합니다(전화 예약 불가). 20명 미만은 네이버 예약을 씁니다.",
+          "source": "https://hanwoolnjeju.com/groupbooking",
+          "checked": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "id": "gotbat",
+      "course": "seolmundae",
+      "name": "제주곶밭",
+      "kind": "soju",
+      "area": "서귀포시",
+      "address": "제주특별자치도 서귀포시 일주서로 1262",
+      "tel": "064-739-1254",
+      "status": "check",
+      "highlight": { "name": "진 증류 클래스", "note": "작은 증류기로 직접 증류한 진을 병에 담아 가요" },
+      "summary": "진 증류 · 감귤 막걸리 빚기를 배우는 체험 공방(곶밭마켓 & 스튜디오). 공식 사이트를 못 찾아 예약 대행 사이트 안내만 확인했습니다.",
+      "tour": { "ok": true, "text": "진 증류 원데이 클래스 · 감귤 막걸리 빚기. 예약은 대행 사이트(WAUG) 달력에서", "source": "https://www.waug.com/ko/activities/138573" },
+      "tasting": { "ok": true, "text": "진 클래스가 끝난 뒤 하이볼 또는 칵테일 시음", "source": "https://www.waug.com/ko/activities/138573" },
+      "buy": { "ok": null, "text": "직접 만든 술을 가져갑니다(진 2병 · 막걸리 원주 2L). 현장 판매는 확인 못 함", "source": "https://www.waug.com/ko/activities/138573" },
+      "hours": "11:00~18:00 · 여름은 수요일, 겨울은 화 · 수요일 휴무 · 막걸리 수업은 월마다 요일이 다름",
+      "nearby_spots": [],
+      "nearby_food": [],
+      "sources": [
+        { "label": "WAUG 진 증류 클래스", "url": "https://www.waug.com/ko/activities/138573" },
+        { "label": "WAUG 감귤 막걸리 빚기", "url": "https://www.waug.com/ko/activities/151070" },
+        { "label": "Airbnb 체험 (후기 · 예약 회차)", "url": "https://www.airbnb.co.in/experiences/6715631" }
+      ],
+      "tours": [
+        {
+          "id": "gotbat-gin",
+          "name": "진 증류 원데이 클래스 (Oh! My Gin School)",
+          "kind": "class",
+          "price": "1인 98,000원부터 (정가 110,000원)",
+          "schedule": "예약 달력에서 날짜 선택",
+          "duration": "약 2시간",
+          "group": "2인 이상",
+          "age": "만 19세 이상 시음",
+          "language": "한국어 (영어 안내는 후기 1건뿐이라 확인 못 함)",
+          "booking_label": "WAUG 예약 (대행 사이트)",
+          "booking_url": "https://www.waug.com/ko/activities/138573",
+          "inquiry_email": null,
+          "note": "소형 동 증류기로 직접 증류해 40% 375ml 진 2병을 가져갑니다. 8일 전까지 전액 환불.",
+          "source": "https://www.waug.com/ko/activities/138573",
+          "checked": "2026-12-07"
+        },
+        {
+          "id": "gotbat-makgeolli",
+          "name": "감귤 막걸리 빚기",
+          "kind": "class",
+          "price": "1인 50,000원 (정가 60,000원)",
+          "schedule": "월마다 요일이 다름 (예약 달력에서 확인)",
+          "duration": "약 1시간",
+          "group": null,
+          "age": null,
+          "language": "한국어 · 영어 표기",
+          "booking_label": "WAUG 예약 (대행 사이트)",
+          "booking_url": "https://www.waug.com/ko/activities/151070",
+          "inquiry_email": null,
+          "note": "막걸리 원주 2L 를 가져갑니다. 감귤 수확철이 지나면 미리 짠 즙으로 빚습니다. 1일 전 오후 6시까지 환불.",
+          "source": "https://www.waug.com/ko/activities/151070",
+          "checked": "2026-12-07"
+        }
       ]
     }
   ]

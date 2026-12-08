@@ -35,7 +35,8 @@ def list_items(
     spots = with_photo_addresses(repo.list_by_categories(tamra_spots.SPOT_CATEGORIES), request)
     sample_names = [row["name"]["ko"] for row in repo.list_tamra_items()]   # 샘플과 이름이 같은 여행지는 빼려고(거르기 전 전체)
     items = tamra_spots.archive_items([tamra.from_row(row) for row in rows], spots, category=category, course=course,
-                                      weather=weather, sample_names=sample_names)
+                                      weather=weather, sample_names=sample_names,
+                                      translations=tamra_spots.load_translations(repo))
     return {"notice": tamra.NOTICE, "total": len(items), "items": items}
 
 
@@ -46,7 +47,7 @@ def get_item(item_id: str, request: Request, repo=Depends(get_repo)):
         spot = repo.get_spot(number)
         if spot is None or spot.get("category") not in tamra_spots.SPOT_CATEGORIES:
             raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")
-        return tamra_spots.from_spot(with_photo_address(spot, request))
+        return tamra_spots.from_spot(with_photo_address(spot, request), tamra_spots.load_translations(repo).get(number))
     row = repo.get_tamra_item(item_id)
     if row is None:
         raise HTTPException(status_code=404, detail="TAMRA 항목을 찾을 수 없습니다.")
@@ -54,9 +55,9 @@ def get_item(item_id: str, request: Request, repo=Depends(get_repo)):
 
 
 @router.get("/dialect", response_model=TamraDialect)
-def get_dialect():
-    """제주어 사전. 파일을 읽어 돌려주기만 합니다."""
-    return tamra_dialect.load()
+def get_dialect(repo=Depends(get_repo)):
+    """제주어 사전. DB 표(없으면 파일)를 읽어 돌려주기만 합니다."""
+    return tamra_dialect.load(repo)
 
 
 @router.get("/dialect/travel", response_model=TamraDialectTravel)
@@ -148,7 +149,8 @@ def translate_dialect(body: DialectTranslateRequest, ticket: AiTicket = Depends(
         ai_guard.check_quota(repo, ticket.user.id, ticket.now)   # 오늘 무료 횟수를 다 썼으면 429
     asker = partial(translate, api_key=ticket.user_key) if ticket.user_key else translate
     try:
-        result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.translate(body.text, asker)}
+        with tamra_dialect_ai.with_items(tamra_dialect.load(repo)["items"]):   # 관리자가 고친 DB 사전이 근거
+            result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.translate(body.text, asker)}
     except tamra_dialect_ai.AIUnavailable:
         raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
     if ticket.free:   # 성공했을 때만 차감
@@ -167,7 +169,8 @@ def listen_dialect(body: DialectListenRequest, ticket: AiTicket = Depends(guard_
         ai_guard.check_quota(repo, ticket.user.id, ticket.now)
     asker = partial(listener, api_key=ticket.user_key) if ticket.user_key else listener
     try:
-        result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.listen(body.audio, body.media_type, asker)}
+        with tamra_dialect_ai.with_items(tamra_dialect.load(repo)["items"]):
+            result = {"mode": "mock" if mock else "ai", **tamra_dialect_ai.listen(body.audio, body.media_type, asker)}
     except tamra_dialect_ai.BadAudio:
         raise HTTPException(status_code=422, detail="소리를 읽을 수 없어요.") from None
     except tamra_dialect_ai.AudioTooLarge:

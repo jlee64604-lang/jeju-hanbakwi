@@ -28,6 +28,22 @@ class FakeRepo:
         self.rate_events: list[dict] = []    # {"bucket", "at"} (ai_rate_events)
         self.tamra_items: list[dict] = []    # tamra_items 표의 줄 (테스트가 upsert_tamra_items 로 채움)
         self.ai_edits: list[dict] = []       # admin_ai_edits 표의 줄
+        self.dialect: list[dict] = []        # tamra_dialect 표의 줄 (비어 있으면 서버는 JSON 파일을 읽음)
+        self.dialect_down = False            # True 면 사전 표 읽기가 실패함(표가 아직 없을 때를 흉내)
+        self.spot_translations: list[dict] = []   # spot_translations 표의 줄 {spot_id, lang, title, one_liner}
+
+    # ---------- 여행지 번역 ----------
+    def list_spot_translations(self):
+        return [dict(r) for r in self.spot_translations]
+
+    def upsert_spot_translations(self, rows):
+        for row in rows:
+            old = next((r for r in self.spot_translations if r["spot_id"] == row["spot_id"] and r["lang"] == row["lang"]), None)
+            if old:
+                old.update(row)
+            else:
+                self.spot_translations.append(dict(row))
+        return len(rows)
 
     # ---------- TAMRA JEJU 샘플 ----------
     def list_tamra_items(self, category=None, course=None, weather=None, include_hidden=False, hidden=None):
@@ -62,6 +78,32 @@ class FakeRepo:
             else:
                 self.tamra_items.append(dict(row))
         return len(rows)
+
+    # ---------- TAMRA 제주어 사전 ----------
+    def list_dialect(self, include_hidden=False, hidden=None):
+        if self.dialect_down:
+            raise RuntimeError("relation \"tamra_dialect\" does not exist")
+        rows = self.dialect
+        if not include_hidden:
+            rows = [r for r in rows if not r.get("hidden")]
+        elif hidden is not None:
+            rows = [r for r in rows if bool(r.get("hidden")) == hidden]
+        return sorted(rows, key=lambda r: r["sort_no"])
+
+    def get_dialect(self, word_id, include_hidden=False):
+        return next((r for r in self.dialect if r["id"] == word_id and (include_hidden or not r.get("hidden"))), None)
+
+    def add_dialect(self, row):
+        item = {"hidden": False, **row}
+        self.dialect.append(item)
+        return item
+
+    def update_dialect(self, word_id, changes):
+        item = self.get_dialect(word_id, include_hidden=True)
+        if item is None:
+            return None
+        item.update(changes)
+        return item
 
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,

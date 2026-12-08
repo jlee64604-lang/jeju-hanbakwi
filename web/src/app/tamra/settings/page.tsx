@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: { absolute: TAMRA_SETTINGS.title },
   description: "TAMRA JEJU 에서 내 Gemini API 키를 넣고 AI 사용량을 확인합니다.",
   robots: { index: false },
+  icons: { icon: [{ url: "/tamra/favicon.svg", type: "image/svg+xml", sizes: "any" }] },
 };
 
 export default SettingsPage;

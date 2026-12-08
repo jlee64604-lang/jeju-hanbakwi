@@ -278,6 +278,15 @@
     return (items || []).filter((i) => searchMatches([i.id, ...Object.values(i.name || {}), ...Object.values(i.summary || {})], query));
   }
   /** 양조장을 검색어로 거릅니다. 이름 · 지역 · 소개 · 대표 상품 이름. */
+  /** 공유 주소(#item=아이디)에서 아카이브 항목 id 를 꺼냅니다. 모양이 다르면 null (주소에 든 글자를 믿지 않음). */
+  function parseItemHash(hash) {
+    const m = /^#item=([A-Za-z0-9_-]{1,64})$/.exec(String(hash || ""));
+    return m ? m[1] : null;
+  }
+
+  /** 항목 하나를 가리키는 공유 주소. */
+  function itemShareUrl(origin, id) { return `${origin}/tamra#item=${encodeURIComponent(id)}`; }
+
   function filterBreweries(list, query) {
     return (list || []).filter((b) => searchMatches([b.name, b.area, b.summary, b.highlight && b.highlight.name], query));
   }
@@ -298,6 +307,32 @@
   function breweryMapUrl(b) {
     const query = b.address || `${b.name} 제주`;
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  }
+
+  /** 투어 한 가지의 보여 줄 칸. 요금 · 시간표는 늘 보이고(없으면 unknown → "예약 페이지에서 확인"), 나머지는 값이 있을 때만. */
+  function tourRows(tour) {
+    const always = ["price", "schedule"], optional = ["duration", "group", "age", "language"];
+    return [...always, ...optional]
+      .map((key) => ({ key, value: tour[key] ?? null, unknown: tour[key] == null }))
+      .filter((row) => !row.unknown || always.includes(row.key));
+  }
+
+  /** 예약 주소. 우리는 예약을 대신하지 않고 https 공식 주소로 연결만 합니다. 아니면 null. */
+  function tourBookingUrl(tour) {
+    return /^https:\/\/\S+$/.test(tour.booking_url || "") ? tour.booking_url : null;
+  }
+
+  /** 영어 투어 문의 메일 초안. 문의 주소가 있는 투어만(없으면 null). 제목에 [Tour] 또는 [Tasting Class] 를 붙입니다. */
+  function tourMailto(tour, brewery) {
+    if (!tour.inquiry_email) return null;
+    const tag = tour.kind === "class" ? "Tasting Class" : "Tour";
+    const subject = `[${tag}] English tour request - ${brewery.name}`;
+    const body = [
+      "Hello,", "",
+      `I would like to book an English-language session: ${tour.name} at ${brewery.name}.`, "",
+      "Date:", "Time:", "Number of people:", "Language: English", "", "Thank you.",
+    ].join("\n");
+    return `mailto:${tour.inquiry_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   /** 전화 걸기 링크. 숫자만 남깁니다. 번호가 없으면 null. */
@@ -369,21 +404,31 @@
     return new Uint8Array(view.buffer);
   }
 
-  // 아카이브 목록은 한꺼번에 띄우지 않고 ARCHIVE_PAGE 건씩 보여 주고 "더보기"로 늘립니다.
+  // 아카이브 목록은 한꺼번에 띄우지 않고 ARCHIVE_PAGE 건씩 한 쪽으로 나눠 번호 줄로 넘깁니다. 앱 tamra_planner.dart 의 pageSlice 와 같습니다.
   const ARCHIVE_PAGE = 6;
-  function pageOf(list, shown) {
-    const n = Math.max(ARCHIVE_PAGE, shown | 0);
-    return { items: list.slice(0, n), hasMore: list.length > n };
+  // list 의 page 쪽(1부터, 범위 밖이면 가까운 쪽)만 잘라 주고, 전체 쪽 수도 알려 줍니다.
+  function pageSlice(list, page) {
+    const pages = Math.max(1, Math.ceil(list.length / ARCHIVE_PAGE));
+    const p = Math.min(pages, Math.max(1, page | 0));
+    return { items: list.slice((p - 1) * ARCHIVE_PAGE, p * ARCHIVE_PAGE), page: p, pages };
+  }
+  // 번호 줄에 그릴 번호: 1 · 2 · 3 · 지금 쪽과 앞뒤 · 마지막 쪽. 건너뛴 자리는 null(…). 6쪽 이하면 모두 보여 줍니다.
+  function pageNumbers(page, pages) {
+    if (pages <= 6) return Array.from({ length: pages }, (_, i) => i + 1);
+    const shown = [...new Set([1, 2, 3, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((x, y) => x - y);
+    const out = [];
+    shown.forEach((n, i) => { if (i > 0 && n - shown[i - 1] > 1) out.push(null); out.push(n); });
+    return out;
   }
 
   root.TamraPlanner = {
-    ARCHIVE_PAGE, pageOf,
+    ARCHIVE_PAGE, pageSlice, pageNumbers,
     VOICE_RATE, VOICE_MAX_SECONDS, wavFromSamples,
     MAX_STOPS, ro, taxiLine, orderLine, snapshot, isSaved, toggleSaved, mapsUrl, relatedItems, stampRecord,
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, filterArchive, filterBreweries, archiveView, placeType, breweryMapUrl, telHref,
+    factState, breweriesFor, filterArchive, filterBreweries, parseItemHash, itemShareUrl, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto,
     CONSENT_KEY, consentOk, consentRecord,
     dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };

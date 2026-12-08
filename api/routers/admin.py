@@ -17,9 +17,9 @@ from constants import AREAS, CATEGORIES, PLACE_CATEGORIES, THEMES
 from repo import get_repo
 from schemas import (
     AdminArchiveItem, AdminArchivePage, ArchiveCreate, ArchivePatch, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AiApplyRequest, AiApplyResult, AiCommand,
-    AiEditPage, AiProposalPage, AiUndoResult, SpotCreate, SpotPatch, UsageReport, User,
+    AdminDialectItem, AdminDialectPage, AiEditPage, AiProposalPage, AiTranslateCommand, AiUndoResult, DialectCreate, DialectPatch, SpotCreate, SpotPatch, UsageReport, User,
 )
-from services import admin_ai, tamra_admin, usage
+from services import admin_ai, admin_translate, tamra_admin, tamra_dialect_admin, usage
 from services.paging import cut_page
 from services.photos import with_photo_address, with_photo_addresses
 
@@ -138,6 +138,22 @@ def ai_propose(
         raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
 
 
+@router.post("/ai/translate/propose", response_model=AiProposalPage)
+def ai_translate_propose(
+    body: AiTranslateCommand,
+    admin: User = Depends(get_admin_user),
+    ask=Depends(admin_translate.get_asker),
+    repo=Depends(get_repo),
+):
+    """번역이 아직 없는 여행지(한 번에 30곳)의 이름 · 한 줄 요약 번역 제안만 돌려줍니다. DB 는 바꾸지 않습니다(저장은 /ai/apply)."""
+    if ask is None:
+        raise HTTPException(status_code=503, detail="AI 번역이 아직 준비되지 않았어요(서버에 AI 키가 없음).")
+    try:
+        return admin_translate.propose(repo, ask, body.lang, admin.id)
+    except admin_ai.AdminAIError:
+        raise HTTPException(status_code=502, detail="AI 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.") from None
+
+
 @router.post("/ai/apply", response_model=AiApplyResult)
 def ai_apply(body: AiApplyRequest, admin: User = Depends(get_admin_user), repo=Depends(get_repo)):
     """관리자가 고른 줄만 저장합니다. 그사이 값이 바뀐 줄은 conflicts 로 돌려줍니다."""
@@ -196,3 +212,33 @@ def update_archive_item(item_id: str, body: ArchivePatch, repo=Depends(get_repo)
     rows = repo.list_tamra_items(include_hidden=True)
     row = repo.update_tamra_item(item_id, tamra_admin.patch_changes(changes, current, rows))
     return tamra_admin.to_admin(row)
+
+
+# ---------------------------------------------------------------- TAMRA 제주어 사전 (낱말 추가 · 수정 · 숨김, 지우기 없음)
+
+@router.get("/dialect", response_model=AdminDialectPage)
+def list_dialect(
+    hidden: bool | None = Query(default=None, description="true = 숨긴 것만, false = 보이는 것만"),
+    repo=Depends(get_repo),
+):
+    rows = repo.list_dialect(include_hidden=True, hidden=hidden)
+    return {"items": [tamra_dialect_admin.to_admin(row) for row in rows], "total": len(rows)}
+
+
+@router.post("/dialect", response_model=AdminDialectItem, status_code=201)
+def add_dialect(body: DialectCreate, repo=Depends(get_repo)):
+    rows = repo.list_dialect(include_hidden=True)
+    return tamra_dialect_admin.to_admin(repo.add_dialect(tamra_dialect_admin.new_row(body.model_dump(), rows)))
+
+
+@router.patch("/dialect/{word_id}", response_model=AdminDialectItem)
+def update_dialect(word_id: str, body: DialectPatch, repo=Depends(get_repo)):
+    changes = body.model_dump(exclude_unset=True)   # 보낸 칸만
+    if not changes:
+        raise HTTPException(status_code=400, detail="고칠 내용이 없습니다.")
+    if any(value is None for value in changes.values()):
+        raise HTTPException(status_code=422, detail="빈 값(null)으로는 고칠 수 없습니다.")
+    row = repo.update_dialect(word_id, changes)
+    if row is None:
+        raise HTTPException(status_code=404, detail="제주어 낱말을 찾을 수 없습니다.")
+    return tamra_dialect_admin.to_admin(row)
