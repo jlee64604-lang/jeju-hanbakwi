@@ -547,6 +547,9 @@ class LoginAuth extends AuthService {
   @override
   String? get accessToken => _in ? 'test-token' : null;
 
+  @override
+  String? get email => _in ? 'minji@example.com' : null;
+
   set loggedInNow(bool value) {
     _in = value;
     notifyListeners();

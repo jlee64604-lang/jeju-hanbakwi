@@ -96,6 +96,8 @@ class _OracleTabState extends State<OracleTab> {
           minLines: 2,
           maxLines: 4,
           maxLength: planner.noteMax,
+          keyboardType: TextInputType.text, // 여러 줄이어도 키보드 줄바꿈 키를 '완료'로
+          textInputAction: TextInputAction.done,
           decoration: InputDecoration(hintText: s.notePlaceholder),
         ),
         Wrap(spacing: 8, runSpacing: 8, children: [

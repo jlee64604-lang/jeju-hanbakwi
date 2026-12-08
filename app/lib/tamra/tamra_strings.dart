@@ -188,6 +188,9 @@ abstract class TamraStrings {
   String get aiOwnKey;
   String get aiFreeOut;
   String get aiUseOwnKey;
+  String get acctLogin; // 머리말 계정 메뉴
+  String get acctSignedIn;
+  String get acctKeySettings;
   String get aiLogin;
   String get aiQuotaOut;
   String aiSlowDown(int seconds);
@@ -835,6 +838,15 @@ class _Ko extends TamraStrings {
 
   @override
   String get aiUseOwnKey => '내 Gemini API 키로 계속 이용하기';
+
+  @override
+  String get acctLogin => '로그인';
+
+  @override
+  String get acctSignedIn => '로그인한 계정';
+
+  @override
+  String get acctKeySettings => '내 AI 키 설정';
 
   @override
   String get aiLogin => 'AI 기능은 로그인이 필요해요.';
@@ -1519,6 +1531,15 @@ class _ZhTw extends TamraStrings {
 
   @override
   String get aiUseOwnKey => '用我的 Gemini API 金鑰繼續使用';
+
+  @override
+  String get acctLogin => '登入';
+
+  @override
+  String get acctSignedIn => '已登入帳號';
+
+  @override
+  String get acctKeySettings => '我的 AI 金鑰設定';
 
   @override
   String get aiLogin => 'AI 功能需要登入。';
@@ -2275,6 +2296,15 @@ class _En extends TamraStrings {
 
   @override
   String get aiUseOwnKey => 'Keep going with my Gemini API key';
+
+  @override
+  String get acctLogin => 'Sign in';
+
+  @override
+  String get acctSignedIn => 'Signed in as';
+
+  @override
+  String get acctKeySettings => 'My AI key settings';
 
   @override
   String get aiLogin => 'AI features need a sign-in.';

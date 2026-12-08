@@ -123,6 +123,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   obscureText: true, // 화면에 글자가 보이지 않게
                   enableSuggestions: false,
                   autocorrect: false,
+                  textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     labelText: 'Gemini API 키',
                     hintText: 'AIza...',

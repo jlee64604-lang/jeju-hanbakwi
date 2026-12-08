@@ -9,6 +9,7 @@ import 'auth/favorites_store.dart';
 import 'brand.dart';
 import 'screens/home_shell.dart';
 import 'theme.dart';
+import 'widgets/dismiss_keyboard.dart';
 
 /// 앱의 뿌리. api 와 auth 를 밖에서 받으므로 테스트에서 가짜를 넣을 수 있습니다.
 class JejuApp extends StatefulWidget {
@@ -51,6 +52,7 @@ class _JejuAppState extends State<JejuApp> {
         title: Brand.name,
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        builder: (context, child) => DismissKeyboard(child: child ?? const SizedBox.shrink()),
         home: const HomeShell(),
       ),
     );

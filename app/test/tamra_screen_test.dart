@@ -11,6 +11,7 @@ import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/favorites_store.dart';
 import 'package:jeju_hanbakwi/models/tamra.dart';
 import 'package:jeju_hanbakwi/screens/tamra/tamra_screen.dart';
+import 'package:jeju_hanbakwi/tamra_app.dart';
 import 'package:jeju_hanbakwi/tamra/photo_picker.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_content.dart';
 import 'package:jeju_hanbakwi/tamra/tamra_storage.dart';
@@ -79,6 +80,7 @@ Future<void> agreeAndContinue(WidgetTester tester) async {
 }
 
 void main() {
+  accountMenuTests();
   consentScreenTests();
   dialectScreenTests();
   travelScreenTests();
@@ -1067,5 +1069,60 @@ void consentScreenTests() {
       // 샘플 카드의 쪽은 그대로 1쪽
       expect(find.text('카드1'), findsOneWidget);
     });
+  });
+}
+
+void accountMenuTests() {
+  testWidgets('머리말 계정 메뉴: 로그인 단추 → 이니셜 동그라미 → 이메일 · 남은 횟수 → 로그아웃', (tester) async {
+    final api = FakeApi()..aiQuota = const AiQuota(limit: 5, used: 1, remaining: 4);
+    final auth = LoginAuth();
+    await pumpTamra(tester, api, auth: auth);
+    expect(find.byKey(const Key('acct-avatar')), findsNothing);
+    await tester.tap(find.byKey(const Key('acct-login')));
+    await tester.pumpAndSettle();
+    await agreeAndContinue(tester);
+    expect(auth.signInCalls, 1);
+
+    expect(find.text('M'), findsOneWidget); // 이메일 첫 글자
+    await tester.tap(find.byKey(const Key('acct-avatar')));
+    await tester.pumpAndSettle();
+    expect(find.text('minji@example.com'), findsOneWidget);
+    expect(find.text('무료 이용 4/5회 남음'), findsOneWidget);
+    expect(find.text('🔑 내 AI 키 설정'), findsOneWidget);
+    await tester.tap(find.text('로그아웃'));
+    await tester.pumpAndSettle();
+    expect(auth.signOutCalls, 1);
+    expect(find.byKey(const Key('acct-login')), findsOneWidget);
+  });
+
+  testWidgets('머리말 계정 메뉴: 로그인 설정이 없으면 보이지 않는다', (tester) async {
+    await pumpTamra(tester, FakeApi(), auth: FakeAuthOff());
+    expect(find.byKey(const Key('acct-login')), findsNothing);
+    expect(find.byKey(const Key('acct-avatar')), findsNothing);
+  });
+
+  testWidgets('키보드 내리기: 입력창 바깥을 누르면 포커스가 사라진다', (tester) async {
+    // 래퍼는 TamraApp 의 MaterialApp.builder 에 있으므로 TamraApp 으로 띄웁니다.
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = FakeApi();
+    await tester.pumpWidget(TamraApp(
+      api: api,
+      auth: AuthService.disabled(),
+      aiKey: AiKeyStore(MemoryKeyVault()),
+      storage: MemoryTamraStorage(),
+      splash: Duration.zero,
+    ));
+    await tester.pumpAndSettle();
+    await openTab(tester, 'AI 신탁 플래너');
+    final field = find.byType(TextField).first;
+    await scrollTo(tester, field);
+    await tester.tap(field);
+    await tester.pump();
+    expect(tester.widget<EditableText>(find.byType(EditableText).first).focusNode.hasFocus, isTrue);
+    await tester.tapAt(const Offset(5, 450)); // 입력창 밖 빈 곳
+    await tester.pump();
+    expect(tester.widget<EditableText>(find.byType(EditableText).first).focusNode.hasFocus, isFalse);
   });
 }

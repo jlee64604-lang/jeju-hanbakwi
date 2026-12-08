@@ -15,6 +15,7 @@ import '../../tamra/tamra_storage.dart';
 import '../../tamra/tamra_strings.dart';
 import '../../theme.dart';
 import '../../widgets/tamra_logo.dart';
+import 'account_menu.dart';
 import 'archive_tab.dart';
 import 'brand_tab.dart';
 import 'decoder_tab.dart';
@@ -117,6 +118,7 @@ class _TamraScreenState extends State<TamraScreen> with SingleTickerProviderStat
               title: const _Logo(),
               actions: [
                 _LangMenu(c: _c),
+                AccountMenu(quota: _quota!, s: s, lang: _c.lang),
                 Padding(padding: const EdgeInsets.only(right: 12), child: _MyListButton(c: _c, s: s, plan: _listPlan!, quota: _quota!, goTab: _goTab)),
               ],
               bottom: TabBar(

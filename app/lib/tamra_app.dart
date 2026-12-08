@@ -11,6 +11,7 @@ import 'screens/tamra/tamra_screen.dart';
 import 'screens/tamra/tamra_splash.dart';
 import 'tamra/tamra_storage.dart';
 import 'theme.dart';
+import 'widgets/dismiss_keyboard.dart';
 
 /// TAMRA JEJU 전용 앱의 뿌리. 제주 한 바퀴의 하단 탭 · 다른 화면 없이 TAMRA 화면 하나만 보여 줍니다.
 /// [AppScope] 는 TAMRA 화면이 api · auth 를 꺼내 쓰는 문이라 같은 것을 넣습니다.
@@ -57,6 +58,7 @@ class _TamraAppState extends State<TamraApp> {
         title: Brand.tamraName,
         debugShowCheckedModeBanner: false,
         theme: buildTamraTheme(),
+        builder: (context, child) => DismissKeyboard(child: child ?? const SizedBox.shrink()),
         home: TamraSplash(duration: widget.splash, child: TamraScreen(storage: widget.storage)),
       ),
     );

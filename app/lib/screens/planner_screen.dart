@@ -135,6 +135,8 @@ class _PlannerScreenState extends State<PlannerScreen> {
           minLines: 2,
           maxLines: 4,
           maxLength: 500,
+          keyboardType: TextInputType.text, // 여러 줄이어도 키보드 줄바꿈 키를 '완료'로
+          textInputAction: TextInputAction.done,
           decoration: InputDecoration(
             hintText: '예: 부모님과 많이 걷지 않는 코스로 가고 싶어요',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
