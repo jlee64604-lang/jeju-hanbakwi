@@ -142,9 +142,13 @@ def build(brewery: dict, day: str, tour_id: str | None = None, at: str | None = 
         if meal and not LUNCH_FROM <= v - meal[1] - STAY_MEAL <= LUNCH_TO:
             omitted.append({"name": meal[0]["name"], "reason": "점심 시간대(11~15시)가 아님"})
             meal = None
+        first = v - meal[1] - STAY_MEAL if meal else v      # 방문(또는 식사) 시작 시각
+        spot = _pick(spot_pool, day, lambda t: (first - t - STAY_SPOT, first - t), omitted, used)
+        if spot:
+            s0 = first - spot[1] - STAY_SPOT
+            steps.append(_step("spot", s0, s0 + STAY_SPOT, spot[0], spot[1]))
         if meal:
-            ms = v - meal[1] - STAY_MEAL
-            steps.append(_step("meal", ms, ms + STAY_MEAL, meal[0], meal[1]))
+            steps.append(_step("meal", first, first + STAY_MEAL, meal[0], meal[1]))
         stay_end = min(v + VISIT_STAY, rng[1]) if rng else v + VISIT_STAY
         steps.append({"kind": "taproom", "start": to_hhmm(v), "end": to_hhmm(stay_end), "name": f"{brewery['name']} 방문", "note": "투어 시각이 정해져 있지 않아 방문 시각에 맞춤", "travel_min": None})
     return _result(brewery, day, mode, tour_id if mode == "tour" else None, steps, omitted, notes)

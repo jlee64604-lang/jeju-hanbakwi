@@ -86,3 +86,10 @@ def test_제주샘주는_수요일_모들한상이_휴무라_꽁순이네만_점
 
 def test_시트러스는_주말이_휴무다():
     assert brewery_course.build(_brewery("citrus"), "sat")["steps"] == []
+
+
+def test_제주맥주_방문_코스에도_근처_관광지가_앞에_붙는다():
+    r = brewery_course.build(_brewery("jejubeer"), "sat")
+    spots = _names(r, "spot")
+    assert spots and r["steps"][-1]["kind"] == "taproom"          # 관광지 → … → 방문 순서
+    assert r["steps"][0]["start"] < r["steps"][-1]["start"]
