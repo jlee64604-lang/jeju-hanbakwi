@@ -317,6 +317,14 @@
       .filter((row) => !row.unknown || always.includes(row.key));
   }
 
+  /** 서버가 DB 관광지에서 거리순으로 붙여 준 "근처 더 보기"(nearby_auto). 이름 · 거리가 올바른 것만, 가까운 순으로 돌려줍니다. */
+  function autoNearRows(brewery) {
+    return (Array.isArray(brewery && brewery.nearby_auto) ? brewery.nearby_auto : [])
+      .filter((row) => row && typeof row.name === "string" && row.name && typeof row.distance_km === "number" && isFinite(row.distance_km) && row.distance_km >= 0)
+      .map((row) => ({ name: row.name, category: row.category || "", km: row.distance_km, approx: row.approx === true }))
+      .sort((a, b) => a.km - b.km);
+  }
+
   /** 예약 주소. 우리는 예약을 대신하지 않고 https 공식 주소로 연결만 합니다. 아니면 null. */
   function tourBookingUrl(tour) {
     return /^https:\/\/\S+$/.test(tour.booking_url || "") ? tour.booking_url : null;
@@ -428,7 +436,7 @@
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, filterArchive, filterBreweries, parseItemHash, itemShareUrl, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto,
+    factState, breweriesFor, filterArchive, filterBreweries, parseItemHash, itemShareUrl, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto, autoNearRows,
     CONSENT_KEY, consentOk, consentRecord,
     dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };
