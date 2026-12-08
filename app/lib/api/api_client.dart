@@ -150,6 +150,14 @@ class ApiClient {
   Future<TamraBreweryList> getTamraBreweries() async =>
       TamraBreweryList.fromJson(await _get('/tamra/breweries') as Map<String, dynamic>);
 
+  /// 양조장 하루 코스(투어 시각에 맞춘 시간표). 로그인 없이.
+  Future<TamraDayCourse> getTamraBreweryCourse(String id, {required String day, String? tour, String? at}) async =>
+      TamraDayCourse.fromJson(await _get('/tamra/breweries/$id/course', query: {
+        'day': day,
+        if (tour != null && tour.isNotEmpty) 'tour': tour,
+        if (at != null && at.isNotEmpty) 'at': at,
+      }) as Map<String, dynamic>);
+
   /// TAMRA 지도에 찍을 장소 20곳. 로그인 없이.
   Future<BoardList> getTamraBoard() async => BoardList.fromJson(await _get('/tamra/board') as Map<String, dynamic>);
 

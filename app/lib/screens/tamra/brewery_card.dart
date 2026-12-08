@@ -22,7 +22,9 @@ class BreweryCard extends StatelessWidget {
     required this.b,
     required this.s,
     this.checked = '',
+    this.loadCourse,
   });
+  final CourseLoader? loadCourse; // 하루 코스를 부르는 함수(없으면 코스 상자를 숨김)
   final String checked; // 확인한 날(상세 시트에 보임)
   final TamraBrewery b;
   final TamraStrings s;
@@ -36,7 +38,7 @@ class BreweryCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => showBrewerySheet(context, b: b, s: s, checked: checked),
+        onTap: () => showBrewerySheet(context, b: b, s: s, checked: checked, loadCourse: loadCourse),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(

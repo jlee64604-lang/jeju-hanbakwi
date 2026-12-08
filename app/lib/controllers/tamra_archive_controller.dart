@@ -33,6 +33,10 @@ class TamraArchiveController extends ChangeNotifier with SafeNotifier {
   String breweryNotice = '';
   String breweryError = '';
 
+  /// 양조장 하루 코스(서버가 계산). 상세 시트의 코스 상자가 부릅니다.
+  Future<TamraDayCourse> loadCourse(String id, {required String day, String? tour, String? at}) =>
+      api.getTamraBreweryCourse(id, day: day, tour: tour, at: at);
+
   int _seq = 0;
 
   // 쪽 넘기기: 샘플 카드와 술 빚는 곳을 각각 [planner.archivePage] 건씩 한 쪽으로 보여 줍니다(1부터). 필터를 바꾸면 1쪽부터.

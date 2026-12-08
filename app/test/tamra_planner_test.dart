@@ -408,6 +408,21 @@ void translateTests() {
     expect(translateMaxChars, 500);
   });
 
+  group('하루 코스 (웹 planner.js 의 todayKey · courseAvailable · toursOnDay 와 같은 경우)', () {
+    test('DateTime 을 월요일 시작 요일 키로 바꾼다 (일요일 = sun)', () {
+      expect(todayKey(DateTime(2026, 12, 7)), 'mon'); // 2026-12-07 월요일
+      expect(todayKey(DateTime(2026, 12, 13)), 'sun');
+    });
+    test('open_days 가 있는 양조장만 코스를 짤 수 있고, 투어는 그 요일 것만 고른다', () {
+      final magpie = TamraBrewery.fromJson(tamraBrewerySamples().last);
+      expect(courseAvailable(magpie), isTrue);
+      expect(courseAvailable(TamraBrewery.fromJson(tamraBreweryJson())), isFalse);
+      expect(toursOnDay(magpie, 'wed').map((t) => t.id), ['magpie-weekday', 'magpie-class']);
+      expect(toursOnDay(magpie, 'mon').map((t) => t.id), ['magpie-weekday']);
+      expect(toursOnDay(magpie, 'sat'), isEmpty); // 평일 투어는 토요일에 없음
+    });
+  });
+
   group('투어 · 체험 카드 (웹 planner.js 의 tourRows · tourBookingUrl · tourMailto 와 같은 경우)', () {
     TamraBreweryTour tour(Map<String, dynamic> over) => TamraBreweryTour.fromJson({
           'id': 't', 'name': '투어', 'kind': 'guided', 'source': 'https://a.b', 'checked': '2026-12-07', ...over,

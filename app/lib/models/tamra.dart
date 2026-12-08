@@ -164,6 +164,8 @@ class TamraBreweryTour {
     this.bookingUrl,
     this.inquiryEmail,
     this.note = '',
+    this.days = const [],
+    this.starts = const [],
   });
   final String id;
   final String name;
@@ -173,6 +175,8 @@ class TamraBreweryTour {
   final String? price, schedule, duration, group, age, language;
   final String? bookingLabel, bookingUrl, inquiryEmail;
   final String note;
+  final List<String> days; // 하루 코스 계산용: 이 투어가 있는 요일(mon … sun)
+  final List<String> starts; // 시작 시각 "HH:MM" 목록
 
   factory TamraBreweryTour.fromJson(Map<String, dynamic> j) => TamraBreweryTour(
         id: j['id'] as String,
@@ -190,6 +194,8 @@ class TamraBreweryTour {
         bookingUrl: j['booking_url'] as String?,
         inquiryEmail: j['inquiry_email'] as String?,
         note: (j['note'] ?? '') as String,
+        days: [for (final d in (j['days'] as List? ?? const [])) d as String],
+        starts: [for (final d in (j['starts'] as List? ?? const [])) d as String],
       );
 }
 
@@ -216,6 +222,7 @@ class TamraBrewery {
     this.nearbyFood = const [],
     this.sources = const [],
     this.tours = const [],
+    this.openDays = const [],
   });
 
   final String id;
@@ -237,6 +244,7 @@ class TamraBrewery {
   final List<TamraBreweryNear> nearbyFood;
   final List<TamraBreweryLink> sources;
   final List<TamraBreweryTour> tours; // 투어 · 체험 상세(없으면 빈 목록)
+  final List<String> openDays; // 하루 코스 계산용: 여는 요일(mon … sun). 비면 코스를 짤 수 없음
 
   factory TamraBrewery.fromJson(Map<String, dynamic> j) {
     final highlight = j['highlight'] as Map<String, dynamic>;
@@ -262,8 +270,39 @@ class TamraBrewery {
       nearbyFood: list(j['nearby_food'], TamraBreweryNear.fromJson),
       sources: list(j['sources'], TamraBreweryLink.fromJson),
       tours: list(j['tours'], TamraBreweryTour.fromJson),
+      openDays: [for (final d in (j['open_days'] as List? ?? const [])) d as String],
     );
   }
+}
+
+/// 하루 코스의 한 칸(GET /tamra/breweries/{id}/course). 시각은 서버가 계산한 추정값입니다.
+class TamraCourseStep {
+  const TamraCourseStep({required this.kind, required this.start, required this.end, required this.name, this.note = '', this.travelMin});
+  final String kind; // spot · meal · tour · taproom
+  final String start, end; // "HH:MM"
+  final String name;
+  final String note;
+  final int? travelMin;
+
+  factory TamraCourseStep.fromJson(Map<String, dynamic> j) => TamraCourseStep(
+        kind: j['kind'] as String,
+        start: j['start'] as String,
+        end: j['end'] as String,
+        name: j['name'] as String,
+        note: (j['note'] ?? '') as String,
+        travelMin: (j['travel_min'] as num?)?.toInt(),
+      );
+}
+
+class TamraDayCourse {
+  const TamraDayCourse({required this.steps, required this.omitted});
+  final List<TamraCourseStep> steps;
+  final List<({String name, String reason})> omitted; // 코스에 넣지 못한 곳과 이유
+
+  factory TamraDayCourse.fromJson(Map<String, dynamic> j) => TamraDayCourse(
+        steps: [for (final e in (j['steps'] as List? ?? const [])) TamraCourseStep.fromJson(e as Map<String, dynamic>)],
+        omitted: [for (final e in (j['omitted'] as List? ?? const [])) (name: (e as Map)['name'] as String, reason: e['reason'] as String)],
+      );
 }
 
 class TamraBreweryList {

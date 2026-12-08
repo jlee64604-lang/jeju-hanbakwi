@@ -1743,3 +1743,9 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 단위 | 한 일 | 확인 |
 |---|---|---|
 | 웹 | 양조장 상세 창에 "🗓 하루 코스 짜기": 요일 단추(오늘 요일 기본) · 투어 고르기(그 요일에 있는 것만) · 시작 시각(여러 개일 때) → 서버 `/tamra/breweries/{id}/course` 결과를 시간표로 · "넣지 못한 곳" 접이식 · 추정 안내. `planner.js` 순수 함수(`todayKey` · `courseAvailable` · `toursOnDay` · `coursePath`), 문구 한국어 · 繁中 · EN | ✅ vitest 306개(새 4개) · lint · tsc · 로컬 서버(8001) + 웹(3001)에서 맥파이 수요일 투어 코스, 월요일 휴무 안내 확인(오류 없음). ⏳ `next build` 는 미실행 · 繁中 · EN 화면 눈으로 확인 못 함 · 앱은 다음 단계 |
+
+## 술길 투어 코스 5단계 — 하루 코스 화면 (앱, 2026-12-08)
+
+| 단위 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | 양조장 상세 시트에 "🗓 하루 코스 짜기": 요일 칩 7개(오늘 기본, 한 줄) · 투어 고르기 · 시작 시각 · 코스 보기 → 서버 결과를 시간표로 · "넣지 못한 곳" 접이식 · 추정 안내. 모델(`TamraDayCourse` · `open_days` · 투어 `days`/`starts`), `ApiClient.getTamraBreweryCourse`, 순수 함수(`todayKey` · `courseAvailable` · `toursOnDay`), `TamraCourseController`, 문구 한국어 · 繁中 · EN | ✅ flutter test 352개 통과(새 4개) · analyze 오류 없음 · 시뮬레이터(iPhone 18 Pro)에서 실제 서버로 화요일(휴무 안내) · 수요일(시간표) 확인. ⏳ 繁中 · EN · Android 화면 못 봄 · 실제 iPhone 은 배포 + 재설치 필요 · 투어 드롭다운 선택은 위젯 테스트로만 확인 |

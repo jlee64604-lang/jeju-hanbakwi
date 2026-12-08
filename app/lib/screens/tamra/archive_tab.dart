@@ -158,7 +158,7 @@ class _ArchiveTabState extends State<ArchiveTab> {
               style: const TextStyle(color: TamraColors.muted, fontSize: 12.5),
             ),
           ),
-          for (final b in a.visibleBreweries) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s, checked: a.breweryChecked)),
+          for (final b in a.visibleBreweries) Padding(padding: const EdgeInsets.only(bottom: 14), child: BreweryCard(b: b, s: s, checked: a.breweryChecked, loadCourse: a.loadCourse)),
           _Pager(
             keyPrefix: 'brewery',
             page: a.breweryPage,
