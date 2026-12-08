@@ -1749,3 +1749,11 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 웹 | `planner.js` `autoNearRows`(이름 · 거리가 올바른 줄만 가까운 순) · `index.html`(한 · 繁中 · EN 문구, 상세 시트의 손 조사 목록 아래 "근처 더 보기" + 직선 거리 안내) · `tamraPlanner.test.ts`(테스트 2) | ✅ vitest 304 · tsc · lint · build 통과 · 로컬 서버가 운영 DB 를 읽어 맥파이 상세에 4곳(제주4·3평화공원 5.8km 등) 표시, 사용자가 화면 확인 |
 | 한계 | 휴대폰 폭 · 繁體中文 · EN 화면은 눈으로 확인하지 못함 · 직선 거리만(이동 시간 없음) | ⏳ |
 | 남은 단계 | 앱 양조장 상세에 같은 목록 · 4단계 시간표 하루 코스 | ⏳ |
+
+## 앱: 술 빚는 곳 상세 시트에 "근처 더 보기" (2026-12-08, 투어 코스 3단계 · 앱)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `models/tamra.dart`(`TamraBreweryAutoNear` · `TamraBrewery.nearbyAuto`) · `tamra_planner.dart`(`autoNearRows` · `kmNumber`) · `tamra_strings.dart`(한 · 繁中 · EN 문구) · `brewery_sheet.dart`(`_AutoNear`, 손 조사 목록 아래) · 테스트(`support.dart` · planner 3 · 화면 2) | ✅ flutter test 353건 · analyze 오류 · 경고 0 · iOS 시뮬레이터에서 실제 서버 응답의 맥파이 상세에 4곳(제주4·3평화공원 5.8km 등) + 직선 거리 안내 확인 |
+| 한계 | 실제 아이폰 확인 전(운영 서버에 `nearby_auto` 가 배포돼야 보임) · 繁體中文 · EN 화면과 안드로이드는 눈으로 확인하지 못함 | ⏳ |
+| 남은 단계 | 4단계 시간표 하루 코스(서버) → 5단계 코스 화면(웹 → 앱) | ⏳ |

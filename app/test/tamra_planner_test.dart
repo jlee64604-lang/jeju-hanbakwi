@@ -408,6 +408,31 @@ void translateTests() {
     expect(translateMaxChars, 500);
   });
 
+  group('근처 더 보기 (웹 planner.js 의 autoNearRows 와 같은 경우)', () {
+    TamraBrewery brewery(List<Map<String, dynamic>> auto) => TamraBrewery.fromJson(tamraBreweryJson(nearbyAuto: auto));
+    Map<String, dynamic> near(int id, String name, num km, {bool approx = false}) =>
+        {'spot_id': id, 'name': name, 'category': '관광지', 'address': '', 'distance_km': km, 'approx': approx};
+
+    test('올바른 줄만 가까운 순으로, 대략 좌표 표시는 그대로', () {
+      final rows = autoNearRows(brewery([near(2, '먼 곳', 6.6, approx: true), near(1, '가까운 곳', 1.1), near(3, '', 2), near(4, '음수', -1)]));
+      expect(rows.map((r) => r.name), ['가까운 곳', '먼 곳']);
+      expect(rows[0].approx, isFalse);
+      expect(rows[1].approx, isTrue);
+      expect(rows[0].distanceKm, 1.1);
+    });
+
+    test('서버가 칸을 주지 않으면 빈 목록(옛 응답에도 죽지 않음)', () {
+      final json = tamraBreweryJson()..remove('nearby_auto');
+      expect(autoNearRows(TamraBrewery.fromJson(json)), isEmpty);
+      expect(autoNearRows(brewery([])), isEmpty);
+    });
+
+    test('거리 숫자: 정수는 소수점 없이, 아니면 그대로', () {
+      expect(kmNumber(7.0), '7');
+      expect(kmNumber(5.8), '5.8');
+    });
+  });
+
   group('투어 · 체험 카드 (웹 planner.js 의 tourRows · tourBookingUrl · tourMailto 와 같은 경우)', () {
     TamraBreweryTour tour(Map<String, dynamic> over) => TamraBreweryTour.fromJson({
           'id': 't', 'name': '투어', 'kind': 'guided', 'source': 'https://a.b', 'checked': '2026-12-07', ...over,

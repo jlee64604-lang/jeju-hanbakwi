@@ -746,6 +746,7 @@ class _Ko extends TamraStrings {
   @override
   Map<String, String> get brewSheet => {
         'address': '주소', 'tel': '전화', 'hours': '운영 시간', 'spots': '가까운 볼거리', 'food': '가까운 식당',
+        'autoNear': '근처 더 보기', 'approx': '약 ', 'kmUnit': 'km', 'autoNote': 'DB 관광지를 직선 거리로 찾은 것이라 걷거나 차로 가는 시간과 다를 수 있어요.',
         'corkage': '식당에 가져가 마시는 것(콜키지)은 확인하지 못했어요. 식당에 먼저 물어보세요.',
         'sources': '출처', 'koOnly': '양조장 자료는 한국어로만 제공돼요.', 'map': '지도에서 보기', 'close': '닫기',
         'unknown': '확인 못 함',
@@ -1422,6 +1423,7 @@ class _ZhTw extends TamraStrings {
   @override
   Map<String, String> get brewSheet => {
         'address': '地址', 'tel': '電話', 'hours': '營業時間', 'spots': '附近景點', 'food': '附近餐廳',
+        'autoNear': '更多附近景點', 'approx': '約 ', 'kmUnit': ' 公里', 'autoNote': '這是依直線距離從資料庫找出的景點，實際步行或車程可能不同。',
         'corkage': '尚未確認能否自帶酒水到餐廳，請先詢問餐廳。',
         'sources': '出處', 'koOnly': '酒廠資料僅提供韓文。', 'map': '在地圖上查看', 'close': '關閉',
         'unknown': '尚未確認',
@@ -2160,6 +2162,7 @@ class _En extends TamraStrings {
   @override
   Map<String, String> get brewSheet => {
         'address': 'Address', 'tel': 'Phone', 'hours': 'Hours', 'spots': 'Nearby sights', 'food': 'Nearby food',
+        'autoNear': 'More nearby', 'approx': '~', 'kmUnit': ' km', 'autoNote': 'Found by straight-line distance, so walking or driving time may differ.',
         'corkage': 'BYOB (corkage) not checked — ask the restaurant first.',
         'sources': 'Sources', 'koOnly': 'Brewery details are in Korean only.', 'map': 'Open in map', 'close': 'Close',
         'unknown': 'Not checked',
