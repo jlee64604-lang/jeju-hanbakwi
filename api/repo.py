@@ -15,6 +15,7 @@
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
   list_tamra_items(category, course, weather, include_hidden, hidden) / get_tamra_item(item_id, include_hidden) / upsert_tamra_items(rows)
   add_tamra_item(row) / update_tamra_item(item_id, changes) → 한 줄 (없으면 None)   (TAMRA JEJU 아카이브)
+  list_dialect(include_hidden, hidden) / get_dialect(word_id, include_hidden) / add_dialect(row) / update_dialect(word_id, changes)   (TAMRA 제주어 사전)
   add_ai_edit(row) / list_ai_edits(size) / get_ai_edit(edit_id) / mark_ai_edit_undone(edit_id, at)   (관리자 AI 수정 기록)
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
@@ -306,6 +307,31 @@ class SupabaseRepo:
         if not rows:
             return 0
         return len(self.db.table("tamra_items").upsert(rows, on_conflict="id").execute().data)
+
+    # ---------- TAMRA 제주어 사전 ----------
+    def list_dialect(self, include_hidden=False, hidden=None) -> list[dict]:
+        """화면에 보일 순서(sort_no)대로. 숨긴 낱말은 빼고 돌려줍니다. 관리자만 include_hidden=True (hidden 을 주면 그 상태만)."""
+        query = self.db.table("tamra_dialect").select("*")
+        if not include_hidden:
+            query = query.eq("hidden", False)
+        elif hidden is not None:
+            query = query.eq("hidden", hidden)
+        return query.order("sort_no").execute().data
+
+    def get_dialect(self, word_id: str, include_hidden=False):
+        query = self.db.table("tamra_dialect").select("*").eq("id", word_id)
+        if not include_hidden:
+            query = query.eq("hidden", False)
+        rows = query.limit(1).execute().data
+        return rows[0] if rows else None
+
+    def add_dialect(self, row: dict) -> dict:
+        return self.db.table("tamra_dialect").insert(row).execute().data[0]
+
+    def update_dialect(self, word_id: str, changes: dict):
+        """고친 뒤의 한 줄. 없는 id 면 None."""
+        result = self.db.table("tamra_dialect").update(changes).eq("id", word_id).execute()
+        return result.data[0] if result.data else None
 
 
 def get_repo() -> SupabaseRepo:

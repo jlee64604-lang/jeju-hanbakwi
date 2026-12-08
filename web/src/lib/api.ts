@@ -7,6 +7,7 @@ import { detailText } from "./errorDetail";
 import { buildQuery, spotsQuery } from "./format";
 import type {
   AdminArchiveItem,
+  AdminDialectItem,
   AdminSpot,
   AdminSpotPage,
   AdminSpotsParams,
@@ -18,6 +19,7 @@ import type {
   AiProposalPage,
   AiUndoResult,
   ArchiveBody,
+  DialectBody,
   CursorPage,
   CursorParams,
   Itinerary,
@@ -184,6 +186,13 @@ export const updateArchiveItem = (token: string, id: string, changes: Partial<Ar
   request<AdminArchiveItem>(`/admin/archive/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
 
 /** 아카이브에서 함께 보여 주는 콘텐츠와 양조장 목록을 가져옵니다. */
+export const getAdminDialect = (token: string, hidden?: boolean) =>
+  request<{ items: AdminDialectItem[]; total: number }>(`/admin/dialect${buildQuery({ hidden })}`, { token });
+export const createDialect = (token: string, body: DialectBody) =>
+  request<AdminDialectItem>("/admin/dialect", { method: "POST", body, token });
+export const updateDialect = (token: string, id: string, changes: Partial<DialectBody> & { hidden?: boolean }) =>
+  request<AdminDialectItem>(`/admin/dialect/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
+
 export async function getAdminArchive() {
   const [content, producers] = await Promise.all([
     request<{ items: ArchiveItem[] }>("/tamra/items"),

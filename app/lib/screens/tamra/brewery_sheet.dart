@@ -55,6 +55,13 @@ class _BrewerySheet extends StatelessWidget {
         if (b.address.isNotEmpty) _Line(label('address'), b.address),
         if (b.tel.isNotEmpty) _Line(label('tel'), b.tel),
         if (b.hours.isNotEmpty) _Line(label('hours'), b.hours),
+        if (b.tours.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(label('tourHead'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          const SizedBox(height: 8),
+          for (final tour in b.tours) _TourCard(tour: tour, brewery: b, s: s),
+          Text(label('tourNote'), style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5)),
+        ],
         if (b.nearbySpots.isNotEmpty) _Near(label('spots'), b.nearbySpots),
         if (b.nearbyFood.isNotEmpty) _Near(label('food'), b.nearbyFood),
         const SizedBox(height: 10),
@@ -145,4 +152,63 @@ class _Near extends StatelessWidget {
           for (final n in items) Text('· ${n.name}${n.note.isNotEmpty ? ' — ${n.note}' : ''}', style: const TextStyle(height: 1.5)),
         ]),
       );
+}
+
+/// 투어 · 체험 한 가지. 요금 · 시간은 값이 없으면 "예약 페이지에서 확인", 예약 단추는 https 주소로 연결만 합니다.
+class _TourCard extends StatelessWidget {
+  const _TourCard({required this.tour, required this.brewery, required this.s});
+  final TamraBreweryTour tour;
+  final TamraBrewery brewery;
+  final TamraStrings s;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = s.brewSheet;
+    final url = planner.tourBookingUrl(tour);
+    final mail = planner.tourMailto(tour, brewery);
+    return Container(
+      key: Key('tour-${tour.id}'),
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: TamraColors.bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: TamraColors.line),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tour.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+        const SizedBox(height: 6),
+        for (final row in planner.tourRows(tour))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: 56, child: Text(t[row.key] ?? '', style: const TextStyle(color: TamraColors.muted, fontSize: 12.5))),
+              Expanded(
+                child: Text(
+                  row.value ?? t['ask']!,
+                  style: TextStyle(fontSize: 12.5, height: 1.4, color: row.value == null ? TamraColors.muted : null),
+                ),
+              ),
+            ]),
+          ),
+        if (tour.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(tour.note, style: const TextStyle(color: TamraColors.muted, fontSize: 12.5, height: 1.5))),
+        if (url != null || mail != null) ...[
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            if (url != null) FilledButton(onPressed: () => openExternal(url), child: Text('${tour.bookingLabel ?? t['ask']} ↗')),
+            if (mail != null) OutlinedButton(onPressed: () => openExternal(mail), child: Text(t['mail']!)),
+          ]),
+        ],
+        const SizedBox(height: 6),
+        Row(children: [
+          Text('${s.brewChecked(tour.checked)} · ', style: const TextStyle(color: TamraColors.muted, fontSize: 12)),
+          InkWell(
+            onTap: () => openExternal(Uri.parse(tour.source)),
+            child: Text('${t['source']} ↗', style: const TextStyle(color: TamraColors.light, fontSize: 12, decoration: TextDecoration.underline)),
+          ),
+        ]),
+      ]),
+    );
+  }
 }

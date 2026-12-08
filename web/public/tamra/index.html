@@ -344,6 +344,19 @@ section.block .lead { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
 .brew-modal .facts b { font-size: 12.5px; }
 .brew-modal .facts a { color: var(--muted); font-size: 11.5px; }
 .brew-modal h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.brew-modal .tours { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.brew-modal .tour { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; display: grid; gap: 6px; }
+.brew-modal .tour .t-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.brew-modal .tour .t-name { font-size: 14.5px; }
+.brew-modal .tour dl { display: grid; grid-template-columns: 62px 1fr; gap: 3px 10px; margin: 0; font-size: 12.5px; }
+.brew-modal .tour dt { color: var(--muted); }
+.brew-modal .tour dd { margin: 0; }
+.brew-modal .tour dd.ask { color: var(--muted); }
+.brew-modal .tour .t-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+.brew-modal .tour .row { margin-top: 4px; }
+.brew-modal .tour .t-meta { font-size: 11.5px; color: var(--muted); }
+.brew-modal .tour .t-meta a { color: var(--muted); }
+.brew-modal .tours-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
 .brew-modal .near { display: flex; flex-wrap: wrap; gap: 6px; }
 .brew-modal .near span { background: var(--surface-2); border-radius: var(--pill); padding: 4px 10px; font-size: 12.5px; }
 .brew-modal .near small { color: var(--muted); }
@@ -1135,7 +1148,7 @@ Object.assign(UI.ko, {
   archiveLead: "서버(/tamra/items)에서 받아 온 샘플과 여행지(관광지 · 음식점)예요. 분류와 코스로 골라 보세요.",
   archiveSearch: "이름 · 소개로 찾기 (예: 한라산, 폭포, 오메기)",
   catAll: "전체", cats: { myth: "신화", spirit: "전통주", food: "향토음식", place: "장소" }, courseAll: "모든 코스",
-  loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
+  loading: "서버에서 불러오는 중…", loadError: "서버에 연결할 수 없어요.", apiMissing: "서버 주소가 설정되지 않았어요", retry: "다시 시도", empty: "조건에 맞는 항목이 없어요.",
   photo: "사진", map: "지도에서 보기", sourcePublic: "공공데이터", sourceSample: "샘플", count: (n) => `${n}건`,
   weatherAll: "날씨 상관없이", weatherHint: "오늘 날씨로 바로 고르기",
   weathers: { rain: "☔ 비 오는 날 (실내 양조장 · 몸국)", wind: "🌬️ 바람 부는 날 (영등할망 · 해안)", clear: "☀️ 맑은 날 (오름 · 바다 전망)" },
@@ -1166,7 +1179,7 @@ Object.assign(UI["zh-TW"], {
   archiveLead: "從伺服器（/tamra/items）取得的範例資料與旅遊地點（景點 · 餐廳），可依類別與路線篩選。",
   archiveSearch: "以名稱或介紹搜尋（例：한라산、폭포、Hallasan）",
   catAll: "全部", cats: { myth: "神話", spirit: "傳統酒", food: "鄉土料理", place: "景點" }, courseAll: "所有路線",
-  loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", retry: "重試", empty: "沒有符合條件的項目。",
+  loading: "正在從伺服器載入…", loadError: "無法連線到伺服器。", apiMissing: "尚未設定伺服器位址", retry: "重試", empty: "沒有符合條件的項目。",
   photo: "照片", map: "在地圖上查看", sourcePublic: "公共資料", sourceSample: "範例", count: (n) => `${n} 筆`,
   weatherAll: "不限天氣", weatherHint: "依今天的天氣快速挑選",
   weathers: { rain: "☔ 下雨天（室內釀酒廠・馬尾藻豬肉湯）", wind: "🌬️ 颳風天（Yeongdeung Halmang・海岸）", clear: "☀️ 晴天（寄生火山・海景）" },
@@ -1197,7 +1210,7 @@ Object.assign(UI.en, {
   archiveLead: "Samples and travel spots (sights · restaurants) loaded from the server (/tamra/items). Filter by category and course.",
   archiveSearch: "Search by name or description (e.g. Hallasan, waterfall)",
   catAll: "All", cats: { myth: "Myths", spirit: "Spirits", food: "Local food", place: "Places" }, courseAll: "All courses",
-  loading: "Loading from the server…", loadError: "Can’t reach the server.", retry: "Try again", empty: "No items match.",
+  loading: "Loading from the server…", loadError: "Can’t reach the server.", apiMissing: "Server address is not configured", retry: "Try again", empty: "No items match.",
   photo: "Photo", map: "View on map", sourcePublic: "Public data", sourceSample: "Sample", count: (n) => `${n} items`,
   weatherAll: "Any weather", weatherHint: "Pick by today’s weather",
   weathers: { rain: "☔ Rainy day (indoor breweries · Mom-guk)", wind: "🌬️ Windy day (Yeongdeung · coast)", clear: "☀️ Clear day (oreum · sea views)" },
@@ -1360,6 +1373,9 @@ Object.assign(UI.ko, {
   brewHours: "운영", brewCall: "전화", brewMap: "지도", brewNearSpots: "주변 관광지", brewNearFood: "주변 음식점",
   brewCorkage: "콜키지(술 반입)는 확인하지 못했어요. 가게에 먼저 물어보세요.", brewSources: "출처", brewSource: "출처",
   brewChecked: (d) => `확인한 날 ${d}`, brewKo: "",
+  tourHead: "🎟 투어 · 체험", tourRow: { price: "요금", schedule: "시간", duration: "소요", group: "인원", age: "나이", language: "언어" },
+  tourAsk: "예약 페이지에서 확인", tourMail: "✉️ 영어 투어 문의 메일", tourChecked: (d) => `확인한 날 ${d}`, tourSource: "근거",
+  tourNote: "예약 · 결제는 각 예약 사이트에서 진행돼요. 요금 · 시간은 바뀔 수 있으니 예약 전에 다시 확인하세요. 마신 뒤에는 운전하지 말고 택시 · 대리운전을 이용하세요.",
 });
 Object.assign(UI["zh-TW"], {
   placeTypes: { maker: "酒廠", winery: "酒莊", brewery: "啤酒廠" },
@@ -1371,6 +1387,9 @@ Object.assign(UI["zh-TW"], {
   brewHours: "營業", brewCall: "電話", brewMap: "地圖", brewNearSpots: "周邊景點", brewNearFood: "周邊餐廳",
   brewCorkage: "未確認是否可自帶酒水（開瓶費），請先詢問店家。", brewSources: "資料來源", brewSource: "來源",
   brewChecked: (d) => `確認日期 ${d}`, brewKo: "詳細內容以韓文標示。",
+  tourHead: "🎟 導覽・體驗", tourRow: { price: "費用", schedule: "時間", duration: "時長", group: "人數", age: "年齡", language: "語言" },
+  tourAsk: "請至預約頁面確認", tourMail: "✉️ 英語導覽詢問信", tourChecked: (d) => `確認日期 ${d}`, tourSource: "依據",
+  tourNote: "預約與付款在各預約網站進行。費用與時間可能變動，預約前請再確認。飲酒後請勿開車，請搭計程車或找代駕。",
 });
 Object.assign(UI.en, {
   placeTypes: { maker: "Distillery", winery: "Winery", brewery: "Brewery" },
@@ -1382,6 +1401,9 @@ Object.assign(UI.en, {
   brewHours: "Hours", brewCall: "Call", brewMap: "Map", brewNearSpots: "Nearby sights", brewNearFood: "Nearby food",
   brewCorkage: "BYOB (corkage) not checked — ask the restaurant first.", brewSources: "Sources", brewSource: "source",
   brewChecked: (d) => `Checked ${d}`, brewKo: "Details are written in Korean.",
+  tourHead: "🎟 Tours & experiences", tourRow: { price: "Price", schedule: "Times", duration: "Length", group: "Group", age: "Age", language: "Language" },
+  tourAsk: "Check on the booking page", tourMail: "✉️ Email to ask for an English tour", tourChecked: (d) => `Checked ${d}`, tourSource: "Source",
+  tourNote: "Booking and payment happen on each booking site. Prices and times can change, so check again before you book. If you drink, don’t drive — take a taxi or a designated driver.",
 });
 
 Object.assign(UI.ko, {
@@ -1804,10 +1826,20 @@ async function getConfig() {
     const res = await fetch("/tamra/config.json", { cache: "no-store" });
     config = res.ok ? await res.json() : {};
   } catch (e) { config = {}; }
-  config.apiUrl = config.apiUrl || "http://localhost:8000";
+  // 내 PC(localhost · 에뮬레이터 10.0.2.2)에서만 내 서버를 씁니다.
+  // 운영에서 주소가 비었거나 localhost 로 남아 있으면 방문자 PC 의 localhost 를 부르지 않고 오류로 알립니다.
+  const isLocal = (h) => ["localhost", "127.0.0.1", "10.0.2.2"].includes(h);
+  let apiHost = "";
+  try { apiHost = new URL(config.apiUrl || "").hostname; } catch (e) { /* 비었거나 잘못된 주소 */ }
+  if (!config.apiUrl && isLocal(location.hostname)) config.apiUrl = "http://localhost:8000";
+  else if (!isLocal(location.hostname) && isLocal(apiHost)) config.apiUrl = "";
   return config;
 }
-async function getApiBase() { return (await getConfig()).apiUrl; }
+async function getApiBase() {
+  const url = (await getConfig()).apiUrl;
+  if (!url) throw new Error(t("apiMissing"));
+  return url;
+}
 
 // ───────── AI 이용 규칙: 구글 로그인 · 봇 확인 · 하루 무료 횟수 · 내 키 (docs/api.md "AI 공통 규칙") ─────────
 // 로그인은 본 사이트와 같은 Supabase 를 써서, 같은 주소(도메인)면 본 사이트에서 한 로그인이 여기서도 이어집니다.
@@ -2272,6 +2304,16 @@ function renderBrew() {
 function nearList(rows) {
   return rows.map((r) => `<span>${esc(r.name)}${r.note ? ` <small>· ${esc(r.note)}</small>` : ""}</span>`).join("");
 }
+function tourCard(tour, b) {
+  const rows = P.tourRows(tour).map((r) => `<dt>${esc(t("tourRow")[r.key])}</dt><dd${r.unknown ? ' class="ask"' : ""}>${esc(r.unknown ? t("tourAsk") : r.value)}</dd>`).join("");
+  const url = P.tourBookingUrl(tour), mail = P.tourMailto(tour, b);
+  const links = (url || mail) ? `<div class="row">
+      ${url ? `<a class="btn btn-grad" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(tour.booking_label || t("tourAsk"))} ↗</a>` : ""}
+      ${mail ? `<a class="btn btn-ghost" href="${esc(mail)}">${esc(t("tourMail"))}</a>` : ""}</div>` : "";
+  return `<li class="tour"><div class="t-top"><b class="t-name">${esc(tour.name)}</b></div><dl>${rows}</dl>
+    ${tour.note ? `<p class="t-note">${esc(tour.note)}</p>` : ""}${links}
+    <span class="t-meta">${esc(t("tourChecked")(tour.checked))} · <a href="${esc(tour.source)}" target="_blank" rel="noopener noreferrer">${esc(t("tourSource"))} ↗</a></span></li>`;
+}
 function renderBrewDetail() {
   const b = brew.list.find((x) => x.id === brew.open);
   if (!b) return;
@@ -2291,6 +2333,7 @@ function renderBrewDetail() {
     ${t("brewKo") ? `<p class="muted" style="font-size:12px;margin:6px 0 0">${esc(t("brewKo"))}</p>` : ""}
     <ul class="facts">${fact("tour")}${fact("tasting")}${fact("buy")}
       <li><b>🕘 ${esc(t("brewHours"))}</b><span>${esc(b.hours)}</span></li></ul>
+    ${b.tours && b.tours.length ? `<h4>${esc(t("tourHead"))}</h4><ul class="tours">${b.tours.map((x) => tourCard(x, b)).join("")}</ul><p class="tours-note">${esc(t("tourNote"))}</p>` : ""}
     ${b.nearby_spots.length ? `<h4>${esc(t("brewNearSpots"))}</h4><div class="near">${nearList(b.nearby_spots)}</div>` : ""}
     ${b.nearby_food.length ? `<h4>${esc(t("brewNearFood"))}</h4><div class="near">${nearList(b.nearby_food)}</div>` : ""}
     <p class="muted" style="font-size:12px;margin:8px 0 0">🍾 ${esc(t("brewCorkage"))}</p>

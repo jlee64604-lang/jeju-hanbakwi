@@ -125,13 +125,16 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/admin/archive` | 관리자 | TAMRA 아카이브 항목(신화 · 전통주 · 향토음식 · 장소) — 숨긴 것 포함 |
 | POST | `/admin/archive` | 관리자 | 아카이브 항목 추가 |
 | PATCH | `/admin/archive/{id}` | 관리자 | 아카이브 항목 수정 · 숨김 · 복구 |
+| GET | `/admin/dialect` | 관리자 | 제주어 사전 낱말 — 숨긴 것 · 확인 안 한 것 포함 |
+| POST | `/admin/dialect` | 관리자 | 낱말 추가(출처 1개 이상 필수) |
+| PATCH | `/admin/dialect/{id}` | 관리자 | 낱말 수정 · 숨김 · 복구 · 확인 표시 |
 | GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
 | GET | `/topics/local` | - | 전통주 · 제철 특산품 · 양조장 — `month` = 1~12 (탐라아라길 · 로컬상품) |
 | GET | `/tamra/items` | - | TAMRA 아카이브 — 샘플(신화 · 전통주 · 향토음식 · 장소) + 여행지(관광지 · 음식점, `spot-번호`) (`category` · `course` · `weather` 로 거르기) |
 | GET | `/tamra/items/{id}` | - | TAMRA 아카이브 한 건 — 샘플 id 또는 `spot-번호` (없으면 404) |
-| GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 7곳 — 투어 · 시음 · 구매 · 주변 (출처 포함) |
+| GET | `/tamra/breweries` | - | TAMRA 술길 양조장 · 와이너리 · 브루어리 9곳 — 투어(요금 · 시간표 · 예약 주소) · 시음 · 구매 · 주변 (출처 포함) |
 | GET | `/tamra/dialect/travel` | 없음 | 여행 중 쓰기 좋은 제주어 문장 · 낱말(분류 · 상황 · 영어 · 중국어 뜻 · 출처) |
 | POST | `/tamra/dialect/translate` | 로그인 | 제주 말 글 → AI 가 표준어 · 영어 · 중국어로 번역(추정, 사전 낱말 근거) |
 | POST | `/tamra/dialect/listen` | 로그인 | 짧은 말 소리 → AI 가 들은 글 + 표준어 · 영어 · 중국어 · 제주어 번역(추정, 소리는 저장하지 않음) |
@@ -391,6 +394,22 @@ DB 에 `supabase/migrations/010_tamra_hidden.sql`(숨김 칸)을 먼저 실행�
 - 숨긴 항목은 `GET /tamra/items` 목록에서 빠지고, `GET /tamra/items/{id}` 는 `404` 입니다(웹 · 앱 모두).
 - 주의: `python -m tools.sync_tamra` 로 샘플 파일을 다시 넣으면 샘플 20건의 내용은 파일 값으로 돌아갑니다(숨김 상태와 관리자가 추가한 항목은 남음).
 
+### 제주어 사전 관리 (2026-12-07 추가)
+
+제주어 사전(`GET /tamra/dialect`)의 낱말을 관리자가 추가 · 수정 · 숨김 · 복구합니다. 지우는 주소는 없습니다(숨겼다가 복구).
+DB 에 `supabase/migrations/011_tamra_dialect.sql`(표 + 처음 22개)을 먼저 실행합니다. 실행 전에는 서버가 JSON 파일을 읽어 공개 사전은 그대로 나오지만, 관리자 주소의 저장은 실패합니다.
+**출처 규칙**: 사전은 "열어 확인한 출처만 적는다"는 약속으로 만들어졌습니다. 그래서 출처(`sources`)가 1개 이상(이름 + `http(s)` 주소) 있어야 저장되고, `verified`(출처를 열어 확인함)를 `true` 로 해야 공개 사전에 나옵니다. AI 가 지어낸 뜻을 넣는 길은 없습니다.
+사전 낱말만 다룹니다. 여행 제주어(`/tamra/dialect/travel`)와 번역기(AI)의 어미 · 예문 보조 자료는 아직 파일을 읽습니다.
+
+- `GET /admin/dialect?hidden=` → `{ "items": [ AdminDialectItem, ... ], "total": 22 }`. 화면 순서(`sort_no`)대로. `hidden=true` 면 숨긴 것만, `false` 면 보이는 것만.
+  AdminDialectItem 은 공개 낱말(`id` · `word` · `category` · `standard` · `explain` · `en` · `also` · `sources`)에 `verified` · `hidden` · `note`(내부 메모, 공개 안 함)가 더해진 모양입니다.
+- `POST /admin/dialect` → `201` AdminDialectItem.
+  - 필수: `word`(1~40자), `category`(1~30자, 자유 글), `standard`(1~200자), `explain`(1~1200자), `sources`(1~5개, 각 `name` 1~200자 + `url` `http://` 또는 `https://`).
+  - 선택: `en`(~300자), `also`(다른 표기, 10개까지), `note`(~500자), `verified`(기본 `false` = 임시 저장, 공개 안 됨).
+  - `id` 는 서버가 `d-짧은번호`(예: `d-a1b2c3`)로 정하고, 순서는 맨 뒤입니다.
+- `PATCH /admin/dialect/{id}` → 고친 뒤의 AdminDialectItem. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 복구는 `{ "hidden": false }`, 공개하려면 `{ "verified": true }`. `sources` 를 보내면 1개 이상이어야 합니다. 없는 id 면 `404`, 보낸 칸이 없으면 `400`, 칸에 `null` 을 보내면 `422`.
+- 번역기(`POST /tamra/dialect/translate` · `/listen`)의 근거 낱말도 같은 DB 사전을 읽습니다. 추가 · 수정은 바로 반영되고, 숨기거나 확인(`verified`) 전인 낱말은 근거에서 빠집니다. 표가 없거나 비어 있으면 JSON 파일을 읽습니다.
+
 ## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)
 
 기업이 낸 질문 세 가지를 지금 있는 데이터로 푼 샘플 기능입니다. 로그인 없이 볼 수 있습니다. 계산은 `api/services/topics.py`, 글과 샘플 자료는 `api/data/topic_coast.json` · `topic_global.json` · `topic_local.json` 에 있습니다.
@@ -561,7 +580,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 자료는 `api/data/tamra_breweries.json` 한 파일입니다(손으로 출처를 확인한 곳만). 로그인 없이 누구나 받습니다.
 
 ```json
-{ "checked": "2026-12-04", "course_note": "…", "notice": "…방문 전 전화로 확인…19세…운전…", "total": 7,
+{ "checked": "2026-12-07", "course_note": "…", "notice": "…예약 전에 공식 예약 페이지나 전화로 확인…19세…운전…", "total": 9,
   "breweries": [ { "id": "saemju", "name": "제주샘주", "kind": "traditional", "area": "제주시 애월읍",
     "address": "…", "tel": "064-799-4225", "status": "open", "course": "jacheongbi",
     "highlight": { "name": "고소리술", "note": "…" }, "summary": "…",
@@ -569,9 +588,19 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
     "tasting": { "ok": true, "text": "…", "source": "https://…" },
     "buy":     { "ok": null, "text": "…", "source": "https://…" },
     "hours": "…", "nearby_spots": [ { "name": "…", "note": "…" } ], "nearby_food": [ … ],
-    "sources": [ { "label": "…", "url": "https://…" } ] } ] }
+    "sources": [ { "label": "…", "url": "https://…" } ],
+    "tours": [ { "id": "magpie-weekend", "name": "양조장 투어 (주말)", "kind": "guided",
+      "price": "1인 20,000원", "schedule": "토 · 일 13:00 · 14:00 · 16:00 · 18:00", "duration": "…", "group": null,
+      "age": "…", "language": "한국어 (영어 투어는 이메일로 문의)", "booking_label": "네이버 예약",
+      "booking_url": "https://naver.me/…", "inquiry_email": "info@magpiebrewing.com", "note": "…",
+      "source": "https://…", "checked": "2026-12-07" } ] } ] }
 ```
 
+- `tours`(2026-12-07 추가): 투어 · 체험 상세. 투어가 없거나 아직 정리하지 않은 곳은 빈 목록입니다. 맥파이 · 제주맥주 · 제주곶밭에 먼저 넣었습니다.
+  - `kind`: `guided`(안내 투어) · `self_guided`(스스로 둘러보기) · `class`(클래스) · `diy`(만들기 체험) · `group`(단체).
+  - `price` · `schedule` · `duration` · `group` · `age` · `language` · `booking_*` · `inquiry_email` 이 `null` 이면 공식 자료에서 **확인하지 못한 것**입니다(예: 제주맥주는 요금 · 시간표를 공개하지 않음). 화면은 "예약 페이지에서 확인"으로 보여 주고, 값을 지어내지 않습니다.
+  - `booking_url` 은 공식 예약(또는 `booking_label` 에 "대행 사이트"로 밝힌 예약 대행) 주소입니다. 우리는 예약 · 결제를 하지 않고 연결만 합니다. `inquiry_email` 은 영어 투어 같은 문의 메일 주소입니다.
+  - 투어마다 근거 `source` 와 확인한 날 `checked` 가 있습니다.
 - `kind`: `traditional`(전통주) · `soju` · `beer` · `fruit`(과실주) · `wine`.
 - `course`: 지역을 보고 어울리는 신화 코스에 임의로 배치한 값(`seolmundae` · `yeongdeung` · `jacheongbi`). 날씨 칸은 없습니다 — 양조장은 어느 날씨에도 방문할 수 있어, 화면은 날씨 거르기와 관계없이 보여 줍니다.
 - `status`: `open`(운영 확인) · `check`(방문 전 확인 필요) · `private`(상시 개방 안 함).
@@ -582,7 +611,7 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
 
 ### GET /tamra/dialect — 제주어 사전 (2026-12-04 추가)
 
-제주 고유 표현 22개(신구간 · 올레 · 숨비소리 · 괸당 …). 자료는 `api/data/tamra_dialect.json` 이고, 항목마다 **열어 확인한 출처**만 적었습니다. 로그인 없이 누구나 받습니다.
+제주 고유 표현 22개(신구간 · 올레 · 숨비소리 · 괸당 …). 자료는 DB 표 `tamra_dialect`(관리자가 편집, 처음 내용은 `api/data/tamra_dialect.json` 22개)이고, 항목마다 **열어 확인한 출처**만 적었습니다. 표가 비어 있거나 아직 없으면 예전처럼 그 JSON 파일을 읽습니다. 숨긴 낱말 · 확인 표시(`verified`)가 없는 낱말 · 출처가 없는 낱말은 나오지 않습니다. 로그인 없이 누구나 받습니다.
 
 ```json
 { "notice": "학습용 데이터…", "checked": "2026-12-04", "total": 22,

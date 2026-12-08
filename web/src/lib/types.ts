@@ -201,6 +201,27 @@ export type ArchiveBody = {
   image: TamraImage | null;
 };
 
+// ---------- 관리자 제주어 사전 (/admin/dialect) ----------
+export type DialectSource = { name: string; url: string };
+
+/** 제주어 사전 낱말 + 확인 여부 · 숨김 여부 · 내부 메모(관리자에게만). */
+export type AdminDialectItem = {
+  id: string;
+  word: string;
+  category: string;
+  standard: string;
+  explain: string;
+  en: string;
+  also: string[];
+  sources: DialectSource[];
+  verified: boolean;
+  hidden: boolean;
+  note: string;
+};
+
+/** POST /admin/dialect 본문. PATCH 는 이 모양의 일부 + hidden. */
+export type DialectBody = Omit<AdminDialectItem, "id" | "hidden">;
+
 // ---------- 관리자 AI 명령 (POST /admin/ai/*) ----------
 /** AI 가 바꿀 수 있는 칸. 이름 · 주소 · 사진 · 숨김 · 소개는 바꾸지 못합니다. */
 export type AiField = "one_liner" | "category" | "area" | "theme_tags" | "indoor";

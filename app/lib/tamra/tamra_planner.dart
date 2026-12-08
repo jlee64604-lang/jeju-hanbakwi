@@ -91,6 +91,39 @@ String placeType(String kind) => switch (kind) { 'wine' || 'fruit' => 'winery', 
 /// 투어 · 시음 · 구매 한 칸의 상태: yes(✓) · no(✕) · unknown(⏳ 확인 못 함).
 String factState(TamraBreweryFact fact) => switch (fact.ok) { true => 'yes', false => 'no', null => 'unknown' };
 
+/// 투어 한 가지의 보여 줄 칸(웹 planner.js 의 tourRows 와 같음). 요금 · 시간은 늘 보이고(값이 없으면 value 가 null → "예약 페이지에서 확인"),
+/// 소요 · 인원 · 나이 · 언어는 값이 있을 때만.
+List<({String key, String? value})> tourRows(TamraBreweryTour t) {
+  final all = <String, String?>{
+    'price': t.price, 'schedule': t.schedule, 'duration': t.duration, 'group': t.group, 'age': t.age, 'language': t.language,
+  };
+  return [
+    for (final e in all.entries)
+      if (e.value != null || e.key == 'price' || e.key == 'schedule') (key: e.key, value: e.value),
+  ];
+}
+
+/// 예약 주소. 예약을 대신하지 않고 https 주소로 연결만 합니다. https 가 아니거나 없으면 null.
+Uri? tourBookingUrl(TamraBreweryTour t) {
+  final url = t.bookingUrl;
+  if (url == null || !RegExp(r'^https://\S+$').hasMatch(url)) return null;
+  return Uri.tryParse(url);
+}
+
+/// 영어 투어 문의 메일 초안. 문의 주소가 있는 투어만(없으면 null). 제목에 [Tour] 또는 [Tasting Class].
+Uri? tourMailto(TamraBreweryTour t, TamraBrewery b) {
+  final email = t.inquiryEmail;
+  if (email == null || email.isEmpty) return null;
+  final tag = t.kind == 'class' ? 'Tasting Class' : 'Tour';
+  final subject = '[$tag] English tour request - ${b.name}';
+  final body = [
+    'Hello,', '',
+    'I would like to book an English-language session: ${t.name} at ${b.name}.', '',
+    'Date:', 'Time:', 'Number of people:', 'Language: English', '', 'Thank you.',
+  ].join('\n');
+  return Uri(scheme: 'mailto', path: email, query: 'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}');
+}
+
 /// 술 종류 → 아카이브의 하위 분류. 전통주 · 소주는 spirit, 와인 · 과실주는 winery, 맥주는 brewery.
 const _breweryGroup = {'traditional': 'spirit', 'soju': 'spirit', 'wine': 'winery', 'fruit': 'winery', 'beer': 'brewery'};
 
@@ -112,13 +145,28 @@ List<TamraBrewery> breweriesFor(List<TamraBrewery> list, String group, String co
   return (fetchCategory: category, showMakers: category.isEmpty, makerGroup: '');
 }
 
-/// 아카이브 목록을 한꺼번에 띄우지 않고 이만큼씩 보여 주고 "더보기"로 늘립니다. 웹 planner.js 의 ARCHIVE_PAGE 와 같습니다.
+/// 아카이브 목록을 한꺼번에 띄우지 않고 이만큼씩 한 쪽으로 나눠 보여 줍니다. 웹 planner.js 의 ARCHIVE_PAGE 와 같습니다.
 const int archivePage = 6;
 
-/// [list] 에서 [shown] 건까지(최소 [archivePage] 건)만 잘라 보여 주고, 더 있는지 알려 줍니다. 웹 planner.js 의 pageOf 와 같습니다.
-({List<T> items, bool hasMore}) pageOf<T>(List<T> list, int shown) {
-  final n = shown < archivePage ? archivePage : shown;
-  return (items: list.length > n ? list.sublist(0, n) : list, hasMore: list.length > n);
+/// [list] 의 [page] 쪽(1부터, 범위 밖이면 가까운 쪽)만 잘라 주고, 전체 쪽 수도 알려 줍니다.
+({List<T> items, int page, int pages}) pageSlice<T>(List<T> list, int page) {
+  final pages = list.isEmpty ? 1 : (list.length + archivePage - 1) ~/ archivePage;
+  final p = page < 1 ? 1 : (page > pages ? pages : page);
+  final from = (p - 1) * archivePage;
+  final to = from + archivePage > list.length ? list.length : from + archivePage;
+  return (items: list.sublist(from, to), page: p, pages: pages);
+}
+
+/// 번호 줄에 그릴 번호: 1 · 2 · 3 · 지금 쪽과 앞뒤 · 마지막 쪽. 건너뛴 자리는 null(…). 6쪽 이하면 모두 보여 줍니다.
+List<int?> pageNumbers(int page, int pages) {
+  if (pages <= 6) return [for (var i = 1; i <= pages; i++) i];
+  final shown = <int>{1, 2, 3, page - 1, page, page + 1, pages}.where((n) => n >= 1 && n <= pages).toList()..sort();
+  final out = <int?>[];
+  for (var i = 0; i < shown.length; i++) {
+    if (i > 0 && shown[i] - shown[i - 1] > 1) out.add(null);
+    out.add(shown[i]);
+  }
+  return out;
 }
 
 /// 기념 카드의 한 줄: 어느 신의 코스에서 무엇을 찍었는지.
