@@ -85,3 +85,13 @@ def test_제주곶밭은_대행_사이트_예약이라고_밝힌다():
 
 def test_투어가_없는_곳은_빈_목록():
     assert tours_of("bellapetra") == []
+
+
+def test_맥파이와_제주맥주는_손으로_확인한_근처_목록이_있다():
+    by_id = {b["id"]: b for b in tamra_breweries.load()["breweries"]}
+    for key in ("magpie", "jejubeer"):
+        assert len(by_id[key]["nearby_spots"]) >= 3
+        assert len(by_id[key]["nearby_food"]) >= 2
+        # 거리 · 시간을 모르는 항목을 숫자처럼 보이게 적지 않는다
+        for near in by_id[key]["nearby_spots"] + by_id[key]["nearby_food"]:
+            assert "확인 못 함" not in near["note"]

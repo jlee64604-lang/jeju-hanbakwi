@@ -1550,3 +1550,11 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 앱 | `models/tamra.dart`(`TamraBreweryTour` · `tours`) · `tamra/tamra_planner.dart`(`tourRows` · `tourBookingUrl` · `tourMailto`) · `tamra/tamra_strings.dart`(`brewSheet` 키 3개 언어) · `screens/tamra/brewery_sheet.dart`(`_TourCard`) · 테스트(`tamra_planner_test` · `tamra_screen_test` · `support.dart`) | ✅ flutter test 348건(새 5건) · analyze error · warning 0 |
 | 화면 | iOS 시뮬레이터(iPhone 18 Pro)에서 로컬 서버 데이터로 맥파이 상세 시트의 투어 카드 · 예약 단추 · 영어 문의 메일 단추를 눈으로 확인 | ✅ 한국어. ⏳ 실제 아이폰(연결 필요 · 운영 API 에 투어 자료가 배포돼야 보임) · 안드로이드 · 繁體中文 · EN · 메일 앱이 실제로 열리는지 · 예약 링크 실제 열림 |
 | 남은 단계 | 근처 관광지 · 음식점 자동 추천(서버) → 시간표 맞춘 하루 코스(서버) → 코스 화면(웹 → 앱) | ⏳ |
+
+## 자료: 맥파이 · 제주맥주 근처 관광지 · 음식점 손 조사 (2026-12-07, 투어 코스 3단계 준비)
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 자료 | `tamra_breweries.json`: 맥파이(관광지 4 · 음식점 2) · 제주맥주(관광지 4 · 음식점 2) `nearby_spots` / `nearby_food`, 거리 · 요금 · 시간을 `note` 에 적음 | ✅ 하위 에이전트(sonnet)가 조사 → 직접 골라 넣음 · pytest 통과 |
+| 좌표 | 맥파이 좌표 두 값(보드 33.503 / 비짓제주 33.465) 중 OSM 이 보드 값과 일치해 보드 값 유지 | ✅ |
+| 한계 | 거리는 한국관광공사 목록의 반올림 직선 값 · 이동 시간은 못 찾음 · 영업 여부는 자료 갱신일 기준이라 방문 전 전화 확인 · 제주맥주 운영 시간(자료 18:00 / 안내 19:30)과 정확한 좌표는 미확인 · 타무라 식당은 수 · 목 휴무라 뺌 | ⏳ |

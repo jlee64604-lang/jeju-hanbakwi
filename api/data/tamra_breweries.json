@@ -101,9 +101,15 @@
       "buy": { "ok": null, "text": "병 · 캔 현장 판매는 확인 못 함", "source": "https://shop.magpiebrewing.com" },
       "hours": "수~일 12:00~20:00 · 월 · 화 휴무",
       "nearby_spots": [
-        { "name": "절물자연휴양림", "note": "거리 확인 못 함" }
+        { "name": "절물자연휴양림", "note": "직선 약 8km, 차로 이동 · 성인 1,000원 · 17:00까지(11~2월) · 연중무휴 · 투어 전 낮에" },
+        { "name": "불탑사 · 원당사지", "note": "약 3.4km · 무료 · 상시 개방 · 보물 오층석탑" },
+        { "name": "삼양동 유적", "note": "약 3.5km · 무료 · 09:00~18:00 · 연중무휴" },
+        { "name": "도련 감귤나무 숲", "note": "약 2.8km · 감귤 따기 2kg 12,000원 · 10:30~17:00 · 네이버 예약 · 12:00~12:40 준비 시간" }
       ],
-      "nearby_food": [],
+      "nearby_food": [
+        { "name": "금뽕똘", "note": "점심 · 갈치조림 · 약 2.5km · 11:00~16:00 · 일요일 휴무 · 전화 확인" },
+        { "name": "고우니가든", "note": "점심 · 저녁 · 말요리 코스 · 약 3.4km · 10:00~22:00 · 연중무휴 · 투어 후에도 가능" }
+      ],
       "sources": [
         { "label": "맥파이 공식 투어 안내", "url": "https://www.magpiebrewing.com/tours" },
         { "label": "관광 정보 (2026-11-03 갱신)", "url": "https://www.ktriptips.com/kor/tourspot/2469467" }
@@ -257,8 +263,16 @@
       "tasting": { "ok": true, "text": "양조장 PUB 에서 갓 만든 맥주 시음 (예약 없이 무료 입장, 주문 마감 17:30)", "source": "https://hanwoolnjeju.com/brewery-program" },
       "buy": { "ok": null, "text": "브랜드샵에서 전용잔 · 굿즈 · 소품을 팝니다. 맥주 병 · 캔 판매는 확인 못 함", "source": "https://hanwoolnjeju.com/brewery-space" },
       "hours": "매일 12:30~18:00 (펍 주문 마감 17:30) · 설 · 추석 전날과 당일 휴무",
-      "nearby_spots": [],
-      "nearby_food": [],
+      "nearby_spots": [
+        { "name": "금능해수욕장 · 협재해수욕장", "note": "서로 걸어서 갈 수 있는 거리 · 무료 · 상시 개방 · 투어 전후 산책" },
+        { "name": "한림공원", "note": "약 4km · 성인 15,000원 · 11~1월 16:30까지 입장 · 투어 전 낮에" },
+        { "name": "금능석물원", "note": "약 4km · 성인 6,000원 · 08:30~17:30 · 투어 전 낮에" },
+        { "name": "월령선인장군락지", "note": "약 4km · 무료 · 상시 개방" }
+      ],
+      "nearby_food": [
+        { "name": "협재온다정", "note": "흑돼지 맑은곰탕 · 08:00~20:00 · 연중무휴 · 전화 064-796-9222" },
+        { "name": "비양놀", "note": "오션뷰 카페 · 11:00~20:00 · 연중무휴 · 투어 후 들르기 좋음" }
+      ],
       "sources": [
         { "label": "제주맥주 공식 프로그램 안내", "url": "https://hanwoolnjeju.com/brewery-program" },
         { "label": "비짓제주 제주맥주 양조장", "url": "https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014776" }
