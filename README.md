@@ -22,25 +22,18 @@
 
 웹은 `/tamra`에서 이용할 수 있습니다. 화면 상단에서 한국어, 번체 중국어, 영어를 선택할 수 있습니다.
 
-## 제출물
+## 제출물 — 영상 · 포트폴리오 · 배포 주소
 
-최종 프로젝트 제출 자료를 [`portfolio/`](portfolio/README.md)에 모았습니다. 같은 폴더의 `jeju_*` 파일과 `qr_web.png`는 바탕이 된 수업 샘플 「제주 한 바퀴」의 제출물 예시입니다.
+최종 프로젝트에서 내는 것과 같은 묶음입니다. 파일은 [portfolio/](portfolio/README.md) 폴더에 있습니다.
 
 | 번호 | 무엇 | 어디 |
 |---|---|---|
-| 1 | 기능 구현·소개 영상 (2분 8초, 술 빚는 곳 9곳 · 투어 예약 · 근처 목록 · 메뉴 디코더 · 제주어 사전, 음성 해설·자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
-| 2 | 포트폴리오 (A4 PDF, 28쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
-| 3 | Vercel 배포 주소와 QR 코드 | 웹(TAMRA JEJU): <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra><br>서버(API 문서): <https://jeju-hanbakwi-api-jlee.vercel.app/docs><br>[QR 그림](portfolio/qr_tamra.png) |
-| 4 | 포트폴리오 PPTX (38장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
-| 5 | GitHub 코드 | <https://github.com/jlee64604-lang/jeju-hanbakwi> (이 저장소) |
+| 1 | 기능 구현 · 소개 영상 (2분 8초, 음성 해설 · 자막) | [portfolio/tamra_intro.mp4](portfolio/tamra_intro.mp4) |
+| 2 | 포트폴리오 (PDF 28쪽) | [portfolio/tamra_portfolio.pdf](portfolio/tamra_portfolio.pdf) |
+| 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra> · 서버 <https://jeju-hanbakwi-api-jlee.vercel.app/docs> · [QR 그림](portfolio/qr_tamra.png) |
+| 4 | 포트폴리오 pptx (38장) | [portfolio/tamra_portfolio.pptx](portfolio/tamra_portfolio.pptx) |
 
-![TAMRA JEJU 웹사이트 QR 코드](portfolio/qr_tamra.png)
-
-**TAMRA JEJU** — <https://jeju-hanbakwi-jlee64604-5451.vercel.app/tamra>
-
-> 제출물의 테스트 수 등은 `docs/CHECKLIST.md`의 기록을 기준으로 합니다. 확인하지 못한 내용은 문서에 ⏳로 표시했습니다. 영상의 목소리는 합성 음성이며, 앱 에뮬레이터 화면은 포함되어 있지 않습니다.
->
-> 소개 영상은 양조장 중심의 취향 선택과 코스, 술 빚는 곳 9곳의 투어 카드·예약 연결·근처 목록, 재미 요소인 메뉴 디코더와 제주어 사전을 보여 줍니다. 포트폴리오 PDF(28쪽)와 PPTX(38장)는 2026-12-08 기준으로 현재 기능, 실제 화면, 데이터·API·테스트(서버 517 · 웹 302 · 앱 348)·운영 내용을 반영했습니다. 영상 · PDF · PPTX를 다시 만드는 방법은 [portfolio/README.md](portfolio/README.md)에 있습니다.
+<img src="portfolio/qr_tamra.png" alt="웹으로 가는 QR 코드" width="180">
 
 ## 주요 기능
 
