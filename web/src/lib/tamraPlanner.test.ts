@@ -48,6 +48,9 @@ type Planner = {
   breweriesFor: (list: { id: string; kind: string; course?: string }[], category: string, course?: string) => { id: string; kind: string }[];
   breweryMapUrl: (b: { name: string; address: string }) => string;
   telHref: (tel: string) => string | null;
+  tourRows: (tour: Record<string, unknown>) => { key: string; value: string | null; unknown: boolean }[];
+  tourBookingUrl: (tour: { booking_url?: string | null }) => string | null;
+  tourMailto: (tour: { kind: string; name: string; inquiry_email?: string | null }, brewery: { name: string }) => string | null;
   CONSENT_KEY: string;
   consentOk: (raw: string | null) => boolean;
   consentRecord: (now?: Date) => string;
@@ -373,6 +376,32 @@ describe("술길 양조장", () => {
   it("전화 링크는 숫자만 남기고, 번호가 없으면 null", () => {
     expect(P.telHref("064-799-4225")).toBe("tel:0647994225");
     expect(P.telHref("")).toBeNull();
+  });
+
+  it("투어 칸: 요금 · 시간은 늘 보이고(없으면 '예약 페이지에서 확인'), 나머지는 값이 있을 때만", () => {
+    const rows = P.tourRows({ price: null, schedule: null, duration: null, group: "2인 이상", age: null, language: null });
+    expect(rows.map((r) => r.key)).toEqual(["price", "schedule", "group"]);
+    expect(rows.find((r) => r.key === "price")).toMatchObject({ value: null, unknown: true });
+    expect(rows.find((r) => r.key === "group")).toMatchObject({ value: "2인 이상", unknown: false });
+    expect(P.tourRows({ price: "1인 20,000원", schedule: "토 13:00" }).every((r) => !r.unknown)).toBe(true);
+  });
+
+  it("예약 주소는 https 만 연결한다", () => {
+    expect(P.tourBookingUrl({ booking_url: "https://naver.me/IDFUT0oh" })).toBe("https://naver.me/IDFUT0oh");
+    expect(P.tourBookingUrl({ booking_url: "http://a.b" })).toBeNull();
+    expect(P.tourBookingUrl({ booking_url: "javascript:alert(1)" })).toBeNull();
+    expect(P.tourBookingUrl({ booking_url: null })).toBeNull();
+  });
+
+  it("영어 투어 문의 메일: 문의 주소가 있을 때만, 제목에 [Tour] 또는 [Tasting Class]", () => {
+    const brewery = { name: "맥파이 브루어리" };
+    const tour = P.tourMailto({ kind: "guided", name: "양조장 투어", inquiry_email: "info@magpiebrewing.com" }, brewery)!;
+    expect(tour.startsWith("mailto:info@magpiebrewing.com?subject=")).toBe(true);
+    expect(decodeURIComponent(tour)).toContain("[Tour] English tour request");
+    expect(decodeURIComponent(tour)).toContain("Number of people:");
+    const cls = P.tourMailto({ kind: "class", name: "비어테이스팅 클래스", inquiry_email: "info@magpiebrewing.com" }, brewery)!;
+    expect(decodeURIComponent(cls)).toContain("[Tasting Class]");
+    expect(P.tourMailto({ kind: "guided", name: "x", inquiry_email: null }, brewery)).toBeNull();
   });
 });
 
