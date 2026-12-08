@@ -1775,3 +1775,11 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 | 앱 | `models/tamra.dart`(`TamraBreweryAutoNear` · `TamraBrewery.nearbyAuto`) · `tamra_planner.dart`(`autoNearRows` · `kmNumber`) · `tamra_strings.dart`(한 · 繁中 · EN 문구) · `brewery_sheet.dart`(`_AutoNear`, 손 조사 목록 아래) · 테스트(`support.dart` · planner 3 · 화면 2) | ✅ flutter test 353건 · analyze 오류 · 경고 0 · iOS 시뮬레이터에서 실제 서버 응답의 맥파이 상세에 4곳(제주4·3평화공원 5.8km 등) + 직선 거리 안내 확인 |
 | 한계 | 실제 아이폰 확인 전(운영 서버에 `nearby_auto` 가 배포돼야 보임) · 繁體中文 · EN 화면과 안드로이드는 눈으로 확인하지 못함 | ⏳ |
 | 남은 단계 | 4단계 시간표 하루 코스(서버) → 5단계 코스 화면(웹 → 앱) | ⏳ |
+
+## 앱: 양조장 상세 시트 미성년자 · 음주 안내 (2026-12-08)
+
+웹(`f3da728`)에만 있던 안내를 앱에도 맞췄습니다(앱은 이 작업을 한 적이 없어 누락처럼 보였음).
+
+| 구분 | 한 일 | 확인 |
+|---|---|---|
+| 앱 | `brewery_sheet.dart`: 콜키지 안내 아래 금색 안내 상자(`brewery-warn`) — "미성년자는 보호자의 관리가 필요, 시음 · 구매는 만 19세 이상" + "지나친 음주는 건강을 해칩니다, 마신 뒤 운전 금지". `tamra_strings.dart` 한국어 · 繁中 · EN(웹과 같은 문구). 기존 테스트 1개는 단추가 아래로 밀려 스크롤을 더함 | ✅ flutter test 358개 · analyze 오류 없음 · iPhone 에 릴리스 앱 설치. ⏳ iPhone 이 잠겨 있어 화면은 사용자가 확인 · 繁中 · EN 문구 감수 안 함 · 법적 충분성 확인 안 함(웹과 같은 한계) |
