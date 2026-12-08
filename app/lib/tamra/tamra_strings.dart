@@ -749,6 +749,9 @@ class _Ko extends TamraStrings {
         'corkage': '식당에 가져가 마시는 것(콜키지)은 확인하지 못했어요. 식당에 먼저 물어보세요.',
         'sources': '출처', 'koOnly': '양조장 자료는 한국어로만 제공돼요.', 'map': '지도에서 보기', 'close': '닫기',
         'unknown': '확인 못 함',
+        'tourHead': '🎟 투어 · 체험', 'price': '요금', 'schedule': '시간', 'duration': '소요', 'group': '인원', 'age': '나이', 'language': '언어',
+        'ask': '예약 페이지에서 확인', 'mail': '✉️ 영어 투어 문의 메일', 'source': '근거',
+        'tourNote': '예약 · 결제는 각 예약 사이트에서 진행돼요. 요금 · 시간은 바뀔 수 있으니 예약 전에 다시 확인하세요. 마신 뒤에는 운전하지 말고 택시 · 대리운전을 이용하세요.',
       };
 
   @override
@@ -1422,6 +1425,9 @@ class _ZhTw extends TamraStrings {
         'corkage': '尚未確認能否自帶酒水到餐廳，請先詢問餐廳。',
         'sources': '出處', 'koOnly': '酒廠資料僅提供韓文。', 'map': '在地圖上查看', 'close': '關閉',
         'unknown': '尚未確認',
+        'tourHead': '🎟 導覽・體驗', 'price': '費用', 'schedule': '時間', 'duration': '時長', 'group': '人數', 'age': '年齡', 'language': '語言',
+        'ask': '請至預約頁面確認', 'mail': '✉️ 英語導覽詢問信', 'source': '依據',
+        'tourNote': '預約與付款在各預約網站進行。費用與時間可能變動，預約前請再確認。飲酒後請勿開車，請搭計程車或找代駕。',
       };
 
   @override
@@ -2157,6 +2163,9 @@ class _En extends TamraStrings {
         'corkage': 'BYOB (corkage) not checked — ask the restaurant first.',
         'sources': 'Sources', 'koOnly': 'Brewery details are in Korean only.', 'map': 'Open in map', 'close': 'Close',
         'unknown': 'Not checked',
+        'tourHead': '🎟 Tours & experiences', 'price': 'Price', 'schedule': 'Times', 'duration': 'Length', 'group': 'Group', 'age': 'Age', 'language': 'Language',
+        'ask': 'Check on the booking page', 'mail': '✉️ Email to ask for an English tour', 'source': 'Source',
+        'tourNote': 'Booking and payment happen on each booking site. Prices and times can change, so check again before you book. If you drink, don’t drive — take a taxi or a designated driver.',
       };
 
   @override

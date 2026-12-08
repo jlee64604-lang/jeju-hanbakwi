@@ -91,6 +91,39 @@ String placeType(String kind) => switch (kind) { 'wine' || 'fruit' => 'winery', 
 /// 투어 · 시음 · 구매 한 칸의 상태: yes(✓) · no(✕) · unknown(⏳ 확인 못 함).
 String factState(TamraBreweryFact fact) => switch (fact.ok) { true => 'yes', false => 'no', null => 'unknown' };
 
+/// 투어 한 가지의 보여 줄 칸(웹 planner.js 의 tourRows 와 같음). 요금 · 시간은 늘 보이고(값이 없으면 value 가 null → "예약 페이지에서 확인"),
+/// 소요 · 인원 · 나이 · 언어는 값이 있을 때만.
+List<({String key, String? value})> tourRows(TamraBreweryTour t) {
+  final all = <String, String?>{
+    'price': t.price, 'schedule': t.schedule, 'duration': t.duration, 'group': t.group, 'age': t.age, 'language': t.language,
+  };
+  return [
+    for (final e in all.entries)
+      if (e.value != null || e.key == 'price' || e.key == 'schedule') (key: e.key, value: e.value),
+  ];
+}
+
+/// 예약 주소. 예약을 대신하지 않고 https 주소로 연결만 합니다. https 가 아니거나 없으면 null.
+Uri? tourBookingUrl(TamraBreweryTour t) {
+  final url = t.bookingUrl;
+  if (url == null || !RegExp(r'^https://\S+$').hasMatch(url)) return null;
+  return Uri.tryParse(url);
+}
+
+/// 영어 투어 문의 메일 초안. 문의 주소가 있는 투어만(없으면 null). 제목에 [Tour] 또는 [Tasting Class].
+Uri? tourMailto(TamraBreweryTour t, TamraBrewery b) {
+  final email = t.inquiryEmail;
+  if (email == null || email.isEmpty) return null;
+  final tag = t.kind == 'class' ? 'Tasting Class' : 'Tour';
+  final subject = '[$tag] English tour request - ${b.name}';
+  final body = [
+    'Hello,', '',
+    'I would like to book an English-language session: ${t.name} at ${b.name}.', '',
+    'Date:', 'Time:', 'Number of people:', 'Language: English', '', 'Thank you.',
+  ].join('\n');
+  return Uri(scheme: 'mailto', path: email, query: 'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}');
+}
+
 /// 술 종류 → 아카이브의 하위 분류. 전통주 · 소주는 spirit, 와인 · 과실주는 winery, 맥주는 brewery.
 const _breweryGroup = {'traditional': 'spirit', 'soju': 'spirit', 'wine': 'winery', 'fruit': 'winery', 'beer': 'brewery'};
 

@@ -431,6 +431,26 @@ void main() {
     expect(tester.getSize(card).height, lessThanOrEqualTo(150));
   });
 
+  testWidgets('아카이브: 술 빚는 곳 상세 시트에 투어 카드(요금 · 시간 · 예약 단추 · 영어 문의 메일, 값이 없으면 "예약 페이지에서 확인")', (tester) async {
+    await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
+    await openTab(tester, '탐라 가이드');
+    await tester.tap(find.text('맥파이 브루어리'));
+    await tester.pumpAndSettle();
+    expect(find.text('🎟 투어 · 체험'), findsOneWidget);
+    final sheet = find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable)); // 시트 안 목록은 보일 때만 그려서 밀어 올립니다
+    final weekday = find.byKey(const Key('tour-magpie-weekday'));
+    await tester.scrollUntilVisible(weekday, 200, scrollable: sheet);
+    expect(find.descendant(of: weekday, matching: find.text('1인 20,000원')), findsOneWidget);
+    expect(find.descendant(of: weekday, matching: find.text('네이버 예약 ↗')), findsOneWidget);
+    expect(find.descendant(of: weekday, matching: find.text('✉️ 영어 투어 문의 메일')), findsOneWidget);
+    expect(find.descendant(of: weekday, matching: find.text('만 19세 이상 시음')), findsOneWidget);
+    final cls = find.byKey(const Key('tour-magpie-class'));
+    await tester.scrollUntilVisible(cls, 200, scrollable: sheet);
+    expect(find.descendant(of: cls, matching: find.text('예약 페이지에서 확인')), findsNWidgets(2)); // 요금 · 시간
+    await tester.scrollUntilVisible(find.textContaining('예약 · 결제는 각 예약 사이트에서'), 200, scrollable: sheet);
+    expect(find.textContaining('예약 · 결제는 각 예약 사이트에서'), findsOneWidget);
+  });
+
   testWidgets('아카이브: 술 빚는 곳 카드를 누르면 상세 시트(확인 못 한 것은 "확인 못 함", 음주운전 안내, 지도)', (tester) async {
     await pumpTamra(tester, FakeApi(tamraBreweries: tamraBrewerySamples()));
     await openTab(tester, '탐라 가이드');

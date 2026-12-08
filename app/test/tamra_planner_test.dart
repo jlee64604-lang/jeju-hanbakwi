@@ -407,4 +407,42 @@ void translateTests() {
     expect(listenErrorOf(null), ListenError.offline);
     expect(translateMaxChars, 500);
   });
+
+  group('투어 · 체험 카드 (웹 planner.js 의 tourRows · tourBookingUrl · tourMailto 와 같은 경우)', () {
+    TamraBreweryTour tour(Map<String, dynamic> over) => TamraBreweryTour.fromJson({
+          'id': 't', 'name': '투어', 'kind': 'guided', 'source': 'https://a.b', 'checked': '2026-12-07', ...over,
+        });
+    final brewery = TamraBrewery.fromJson(tamraBreweryJson(id: 'magpie', name: '맥파이 브루어리', kind: 'beer'));
+
+    test('요금 · 시간은 늘 보이고(없으면 null), 나머지는 값이 있을 때만', () {
+      final rows = tourRows(tour({'group': '2인 이상'}));
+      expect(rows.map((r) => r.key), ['price', 'schedule', 'group']);
+      expect(rows.first.value, isNull);
+      expect(rows.last.value, '2인 이상');
+      expect(tourRows(tour({'price': '1인 20,000원', 'schedule': '토 13:00'})).every((r) => r.value != null), isTrue);
+    });
+
+    test('예약 주소는 https 만 연결한다', () {
+      expect(tourBookingUrl(tour({'booking_url': 'https://naver.me/IDFUT0oh'})).toString(), 'https://naver.me/IDFUT0oh');
+      expect(tourBookingUrl(tour({'booking_url': 'http://a.b'})), isNull);
+      expect(tourBookingUrl(tour({'booking_url': 'javascript:alert(1)'})), isNull);
+      expect(tourBookingUrl(tour({})), isNull);
+    });
+
+    test('영어 투어 문의 메일: 문의 주소가 있을 때만, 제목에 [Tour] 또는 [Tasting Class]', () {
+      final mail = tourMailto(tour({'inquiry_email': 'info@magpiebrewing.com'}), brewery)!;
+      expect(mail.scheme, 'mailto');
+      expect(mail.path, 'info@magpiebrewing.com');
+      expect(mail.queryParameters['subject'], '[Tour] English tour request - 맥파이 브루어리');
+      expect(mail.queryParameters['body'], contains('Number of people:'));
+      final cls = tourMailto(tour({'kind': 'class', 'inquiry_email': 'info@magpiebrewing.com'}), brewery)!;
+      expect(cls.queryParameters['subject'], startsWith('[Tasting Class]'));
+      expect(tourMailto(tour({}), brewery), isNull);
+    });
+
+    test('투어 칸이 없는 옛 서버 글도 읽고 빈 목록이 된다', () {
+      final json = tamraBreweryJson()..remove('tours');
+      expect(TamraBrewery.fromJson(json).tours, isEmpty);
+    });
+  });
 }
