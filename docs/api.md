@@ -615,6 +615,11 @@ TAMRA JEJU(신화 · 전통주 · 미식 페어링) 화면에 쓸 샘플 20건�
   - `price` · `schedule` · `duration` · `group` · `age` · `language` · `booking_*` · `inquiry_email` 이 `null` 이면 공식 자료에서 **확인하지 못한 것**입니다(예: 제주맥주는 요금 · 시간표를 공개하지 않음). 화면은 "예약 페이지에서 확인"으로 보여 주고, 값을 지어내지 않습니다.
   - `booking_url` 은 공식 예약(또는 `booking_label` 에 "대행 사이트"로 밝힌 예약 대행) 주소입니다. 우리는 예약 · 결제를 하지 않고 연결만 합니다. `inquiry_email` 은 영어 투어 같은 문의 메일 주소입니다.
   - 투어마다 근거 `source` 와 확인한 날 `checked` 가 있습니다.
+- `nearby_auto`(2026-12-08 추가): 양조장 가까이 있는 **DB 관광지**를 거리순으로 최대 4곳 붙인 보조 목록입니다. 손으로 조사한 `nearby_spots` · `nearby_food` 가 먼저이고 이것은 그 뒤에 덧붙입니다.
+  - 각 칸: `spot_id` · `name` · `category` · `address` · `distance_km`(직선 거리, 소수 한 자리) · `approx`.
+  - `approx` 가 `true` 면 양조장 좌표가 대략이라 거리도 대략입니다.
+  - 관광지 · 문화시설 · 레포츠만 붙이고(음식점은 손 조사 목록만 씁니다), 8km 보다 먼 곳과 손 조사 목록에 이미 있는 곳은 뺍니다.
+  - 양조장 좌표가 없는 곳(벨라페트라 · 제주맥주 · 제주곶밭)이나 DB 를 읽지 못할 때는 빈 목록 또는 칸 없음입니다. 이동 시간은 주지 않습니다(직선 거리만).
 - `kind`: `traditional`(전통주) · `soju` · `beer` · `fruit`(과실주) · `wine`.
 - `course`: 지역을 보고 어울리는 신화 코스에 임의로 배치한 값(`seolmundae` · `yeongdeung` · `jacheongbi`). 날씨 칸은 없습니다 — 양조장은 어느 날씨에도 방문할 수 있어, 화면은 날씨 거르기와 관계없이 보여 줍니다.
 - `status`: `open`(운영 확인) · `check`(방문 전 확인 필요) · `private`(상시 개방 안 함).
