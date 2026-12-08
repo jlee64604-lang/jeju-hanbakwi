@@ -335,6 +335,21 @@
     return `mailto:${tour.inquiry_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  /** 하루 코스 요일 키(서버 `day` 값과 같음). Date.getDay() 는 일요일이 0 이라 월요일부터로 다시 줄 세웁니다. */
+  const COURSE_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+  function todayKey(date) { return COURSE_DAYS[(date.getDay() + 6) % 7]; }
+  /** 코스 계산용 숫자 칸(open_days)이 있는 양조장만 코스를 짤 수 있습니다. */
+  function courseAvailable(brewery) { return Array.isArray(brewery.open_days) && brewery.open_days.length > 0; }
+  /** 그 요일에 있는 투어(days 칸이 있는 것만). 없으면 빈 목록 → "투어 없이 들르기"만 */
+  function toursOnDay(brewery, day) { return (brewery.tours || []).filter((t) => (t.days || []).includes(day)); }
+  /** 서버 코스 주소. 비어 있는 값은 붙이지 않습니다. */
+  function coursePath(id, q) {
+    const p = new URLSearchParams({ day: q.day });
+    if (q.tour) p.set("tour", q.tour);
+    if (q.at) p.set("at", q.at);
+    return `/tamra/breweries/${encodeURIComponent(id)}/course?${p.toString()}`;
+  }
+
   /** 전화 걸기 링크. 숫자만 남깁니다. 번호가 없으면 null. */
   function telHref(tel) {
     const digits = String(tel || "").replace(/[^0-9+]/g, "");
@@ -428,7 +443,7 @@
     apiLang, cleanNote, addNoteChip, oracleRequest, oraclePath, askedFor, noteCount, listRequest, dayMaps,
     PHOTO_MAX_SIDE, fitSize, menuDecodeRequest, menuErrorKey, scanCounts, chooseCandidate, rejectCandidates,
     AI_KEY_STORAGE, readUserKey, aiHeaders, aiErrorKey, waitSeconds, quotaView,
-    factState, breweriesFor, filterArchive, filterBreweries, parseItemHash, itemShareUrl, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto,
+    factState, breweriesFor, filterArchive, filterBreweries, parseItemHash, itemShareUrl, archiveView, placeType, breweryMapUrl, telHref, tourRows, tourBookingUrl, tourMailto, COURSE_DAYS, todayKey, courseAvailable, toursOnDay, coursePath,
     CONSENT_KEY, consentOk, consentRecord,
     dialectGroup, dialectGroups, filterDialect, travelCategories, filterTravel,
   };

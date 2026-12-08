@@ -1737,3 +1737,9 @@ TAMRA 에서 무료 AI 횟수가 끝나 "내 Gemini API 키로 계속 이용하�
 |---|---|---|
 | 자료 | `tamra_breweries.json` 에 숫자 칸 추가(맥파이 · 제주맥주): 양조장 `open_days`/`open`, 투어 `days`/`starts`/`minutes`, 근처 `km`/`open`/`closed_days`/`slot`/`meal`. 글(`note`)은 그대로, 모르는 값(제주맥주 근처 거리 등)은 비움 | ✅ JSON 읽힘 · 스키마 통과 |
 | 서버 | `services/brewery_course.py`(투어 시각에서 거꾸로 짜기, 휴무 · 마감 · 시간 부족 제외 + 이유), `GET /tamra/breweries/{id}/course?day=&tour=&at=`, `CourseStep` · `BreweryCourse` 스키마, `docs/api.md` | ✅ pytest 526개 통과(새 9개: 월 · 화 휴무, 일요일 금뽕똘 제외, 마감, 이른 시간, 요일에 없는 투어, 제주맥주 방문 모드, 시각 범위 밖, 주소 422 · 404). ⏳ 이동 시간은 직선 거리 추정이라 실제 길과 다름 · 투어 뒤 탭룸 30분 · 머무는 시간 60분은 가정 · 화면은 5단계 |
+
+## 술길 투어 코스 5단계 — 하루 코스 화면 (웹, 2026-12-08)
+
+| 단위 | 한 일 | 확인 |
+|---|---|---|
+| 웹 | 양조장 상세 창에 "🗓 하루 코스 짜기": 요일 단추(오늘 요일 기본) · 투어 고르기(그 요일에 있는 것만) · 시작 시각(여러 개일 때) → 서버 `/tamra/breweries/{id}/course` 결과를 시간표로 · "넣지 못한 곳" 접이식 · 추정 안내. `planner.js` 순수 함수(`todayKey` · `courseAvailable` · `toursOnDay` · `coursePath`), 문구 한국어 · 繁中 · EN | ✅ vitest 306개(새 4개) · lint · tsc · 로컬 서버(8001) + 웹(3001)에서 맥파이 수요일 투어 코스, 월요일 휴무 안내 확인(오류 없음). ⏳ `next build` 는 미실행 · 繁中 · EN 화면 눈으로 확인 못 함 · 앱은 다음 단계 |
